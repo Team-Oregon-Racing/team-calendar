@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { SignOutButton } from "@/components/SignOutButton";
+import { SiteNav } from "@/components/SiteNav";
 
-/** Top bar on every members' page: the app name and sign out. */
+/** Top bar on every members' page: the app name, page links and sign out. */
 export function SiteHeader() {
   return (
     <header className="border-b border-stroke-weak bg-base">
-      <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between gap-4 px-4 sm:px-8">
+      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-8">
         <Link href="/" className="text-h4 font-semibold text-strong">
           Team Oregon Calendar
         </Link>
-        <SignOutButton />
+        <div className="flex items-center gap-4">
+          <SiteNav />
+          <SignOutButton />
+        </div>
       </div>
     </header>
   );
