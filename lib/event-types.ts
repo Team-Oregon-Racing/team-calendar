@@ -1,0 +1,47 @@
+// Event types, labels and the shape of an event in a list. Safe to use in
+// browser code (no database access here; that is in lib/events.ts).
+
+export type EventType = "ride" | "race" | "community" | "off_bike";
+export type RideType = "no_drop" | "drop" | "spirited" | "cafe";
+export type Response = "going" | "maybe" | "not_going" | "registered" | "considering";
+
+export const eventTypeLabels: Record<EventType, string> = {
+  ride: "Group ride",
+  race: "Race",
+  community: "Community",
+  off_bike: "Off-bike",
+};
+
+export const rideTypeLabels: Record<RideType, string> = {
+  no_drop: "No-drop",
+  drop: "Drop",
+  spirited: "Spirited",
+  cafe: "Café",
+};
+
+/** What the signed-in member is doing at an event, if anything. */
+export type MyStatus =
+  | { kind: "lead" }
+  | { kind: "sweep" }
+  | { kind: "rsvp"; response: Response; racing: boolean; volunteering: boolean; spectating: boolean }
+  | null;
+
+export type EventSummary = {
+  id: string;
+  type: EventType;
+  title: string;
+  startsAt: Date;
+  endsAt: Date | null;
+  /** Oregon date the event is listed under (today, for one already under way). */
+  listDay: string;
+  locationType: "in_person" | "virtual";
+  locationName: string | null;
+  virtualPlatform: string | null;
+  rideType: RideType | null;
+  discipline: { id: string; name: string } | null;
+  subdiscipline: string | null;
+  wtfnbOnly: boolean;
+  canceled: boolean;
+  counts: { going: number; maybe: number };
+  my: MyStatus;
+};

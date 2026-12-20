@@ -1,0 +1,84 @@
+import Link from "next/link";
+import { Badge, Card, Heading, Tag } from "@/components/ui";
+import { eventTypeLabels, rideTypeLabels, type EventSummary, type MyStatus } from "@/lib/event-types";
+import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
+
+/** One event in a list. The whole card links to the event page. */
+export function EventCard({ event }: { event: EventSummary }) {
+  const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
+  const when = multiDay
+    ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
+    : formatTimeRange(event.startsAt, event.endsAt);
+  const where =
+    event.locationType === "virtual"
+      ? `Virtual${event.virtualPlatform ? ` · ${event.virtualPlatform}` : ""}`
+      : event.locationName;
+
+  return (
+    <Link href={`/events/${event.id}`} className="block rounded-lg">
+      <Card size="sm" interactive className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <p className="text-tiny font-semibold text-weak">{when}</p>
+          <Heading level={3} size={4}>
+            {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
+          </Heading>
+          {where && <p className="text-tiny text-weak">{where}</p>}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {event.canceled && (
+            <Badge size="sm" tone="error">
+              Canceled
+            </Badge>
+          )}
+          {event.wtfnbOnly && (
+            <Badge size="sm" tone="brand">
+              WTFNB+ only
+            </Badge>
+          )}
+          <Tag size="sm">{eventTypeLabels[event.type]}</Tag>
+          {event.discipline && (
+            <Tag size="sm">
+              {event.subdiscipline ? `${event.discipline.name} · ${event.subdiscipline}` : event.discipline.name}
+            </Tag>
+          )}
+          {event.rideType && <Tag size="sm">{rideTypeLabels[event.rideType]}</Tag>}
+          {event.locationType === "virtual" && <Tag size="sm">Virtual</Tag>}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-tiny text-weak">{countText(event)}</p>
+          <MyStatusBadge status={event.my} />
+        </div>
+      </Card>
+    </Link>
+  );
+}
+
+function countText({ type, counts }: EventSummary) {
+  if (counts.going === 0 && counts.maybe === 0) return "No one has replied yet";
+  const going = type === "race" ? `${counts.going} signed up or going` : `${counts.going} going`;
+  return counts.maybe > 0 ? `${going} · ${counts.maybe} maybe` : going;
+}
+
+function MyStatusBadge({ status }: { status: MyStatus }) {
+  if (!status) return null;
+  if (status.kind === "lead") return <Badge size="sm" tone="success">You&apos;re leading</Badge>;
+  if (status.kind === "sweep") return <Badge size="sm" tone="success">You&apos;re sweeping</Badge>;
+
+  const roles = [status.racing && "racing", status.volunteering && "volunteering", status.spectating && "spectating"]
+    .filter(Boolean)
+    .join(", ");
+  switch (status.response) {
+    case "going":
+      return <Badge size="sm" tone="success">{roles ? `Going · ${roles}` : "You're going"}</Badge>;
+    case "registered":
+      return <Badge size="sm" tone="success">Registered</Badge>;
+    case "maybe":
+      return <Badge size="sm" tone="warning">{roles ? `Maybe · ${roles}` : "Maybe"}</Badge>;
+    case "considering":
+      return <Badge size="sm" tone="warning">Considering</Badge>;
+    case "not_going":
+      return <Badge size="sm">Not going</Badge>;
+  }
+}

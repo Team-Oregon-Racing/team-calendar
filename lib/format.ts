@@ -1,0 +1,70 @@
+// Dates and times are stored in UTC and always shown in Oregon time,
+// whatever time zone the member's phone or computer is set to.
+
+export const TIME_ZONE = "America/Los_Angeles";
+
+const dayKeyFormat = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const timeFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" });
+const weekdayDateFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE,
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+});
+const shortDateFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE,
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+});
+
+/** The Oregon calendar date of a moment, as "2027-01-09". */
+export function dayKey(date: Date) {
+  return dayKeyFormat.format(date);
+}
+
+/** Adds whole days to a "2027-01-09" style date. */
+export function addDays(key: string, days: number) {
+  const d = new Date(`${key}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Midnight at the start of an Oregon calendar date, as a UTC moment. */
+export function startOfDay(key: string) {
+  // Try both possible offsets (PST -8, PDT -7) and keep the one that lands on that date.
+  for (const offset of ["-08:00", "-07:00"]) {
+    const d = new Date(`${key}T00:00:00${offset}`);
+    if (dayKey(d) === key && timeFormat.format(d) === "12:00 AM") return d;
+  }
+  return new Date(`${key}T00:00:00-08:00`);
+}
+
+/** "9:00 AM" */
+export function formatTime(date: Date) {
+  return timeFormat.format(date);
+}
+
+/** "9:00 – 11:30 AM" style range on one day, or just the start time. */
+export function formatTimeRange(start: Date, end: Date | null) {
+  if (!end || dayKey(end) !== dayKey(start)) return formatTime(start);
+  return `${formatTime(start)} – ${formatTime(end)}`;
+}
+
+/** Heading for a day in the list: "Today", "Tomorrow" or "Saturday, January 10". */
+export function formatDayHeading(key: string, todayKey: string) {
+  if (key === todayKey) return "Today";
+  if (key === addDays(todayKey, 1)) return "Tomorrow";
+  // Noon UTC is early morning the same day in Oregon.
+  return weekdayDateFormat.format(new Date(`${key}T12:00:00Z`));
+}
+
+/** "Sat, Jan 10" */
+export function formatShortDate(date: Date) {
+  return shortDateFormat.format(date);
+}
