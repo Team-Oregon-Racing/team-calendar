@@ -36,6 +36,13 @@ simple, explain changes in plain words, and prefer fewer moving parts.
 - Distances and speeds are stored in kilometres and shown in each member's unit.
 - UI uses only design tokens and components from `components/ui`. Change a
   component there, never restyle it on a single page.
+- Design tokens live in `app/globals.css` (values read from the Practical UI
+  kit through the Figma connector). Use the token classes, such as `bg-base`,
+  `bg-raised`, `text-strong`, `text-weak`, `border-stroke-weak`, `bg-fill-brand`,
+  `text-h3`, `rounded-md`, `shadow-raised`. Tailwind's own colour palette is
+  switched off on purpose.
+- Every component must look right in light and dark mode. Check `/design`
+  in both after changing one.
 
 ## Commands
 

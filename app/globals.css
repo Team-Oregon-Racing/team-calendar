@@ -1,29 +1,265 @@
 @import "tailwindcss";
 
 /*
-  Placeholder colours until the Practical UI design tokens are added
-  (build step 2). Pages must use theme tokens, never raw colour values.
+  Design tokens from the Practical UI kit (values only; no kit files are
+  stored in this repository). Pages and components use these through
+  Tailwind classes such as bg-base, text-strong, border-weak, bg-brand.
+  Never use raw colour values in pages.
+
+  Appearance: follows the device setting by default. Adding
+  data-theme="light" or data-theme="dark" to <html> overrides it
+  (the member's appearance setting will set this).
 */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Backgrounds */
+  --bg-base: #ffffff;
+  --bg-sunken: #f5f6fa;
+  --bg-raised: #ffffff;
+  --bg-overlay: #ffffff;
+  --bg-inverse: #12131a;
+  --bg-brand: #4c64d9;
+
+  /* Text */
+  --text-strong: #000626e5;
+  --text-weak: #000933a6;
+  --text-disabled: #0011661a;
+  --text-brand: #4c64d9;
+  --text-error: #c73a3a;
+  --text-warning: #8f6c1a;
+  --text-success: #067a57;
+  --text-info: #1a74a8;
+  --text-inverse: #ffffff;
+
+  /* Strokes (borders) */
+  --stroke-weak: #0011661a;
+  --stroke-strong: #000d4d73;
+  --stroke-focus: #4c64d9;
+  --stroke-brand-weak: #4c64d933;
+  --stroke-error-weak: #c73a3a24;
+  --stroke-error-strong: #c73a3acc;
+  --stroke-warning-weak: #8f6c1a33;
+  --stroke-success-weak: #067a5733;
+  --stroke-info-weak: #1a74a833;
+
+  /* Fills */
+  --fill-weak: #0015800a;
+  --fill-weaker: #00158005;
+  --fill-hover: #0015800a;
+  --fill-press: #0011661a;
+  --fill-disabled: #0011661a;
+  --fill-overlay: #000d4d73;
+  --fill-brand: #4c64d9;
+  --fill-brand-weak: #5975ff0d;
+  --fill-error: #c73a3a;
+  --fill-error-weak: #ff4a4a0d;
+  --fill-warning: #8f6c1a;
+  --fill-warning-weak: #ffc02e0d;
+  --fill-success: #067a57;
+  --fill-success-weak: #0acc920d;
+  --fill-info: #1a74a8;
+  --fill-info-weak: #26b0ff0d;
+  --fill-yellow: #fec62e;
+  --on-fill: #ffffff; /* text on strong fills such as a primary button */
+
+  --elevation-raised: 0 4px 8px -2px #0000000a, 0 2px 4px -2px #00000014;
+  --elevation-overlay: 0 20px 24px -4px #00000014, 0 8px 8px -4px #0000000a;
 }
 
+/*
+  Dark values use the kit's dark primitives (Grey/Brand/Red/Amber/Green/
+  Teal "Dark" scales). The kit names one dark background (#12131a); the
+  sunken and raised shades are small steps either side of it.
+*/
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg-base: #12131a;
+    --bg-sunken: #0c0d12;
+    --bg-raised: #1a1b24;
+    --bg-overlay: #1a1b24;
+    --bg-inverse: #ffffff;
+    --bg-brand: #a3b2ff;
+    --text-strong: #ffffff;
+    --text-weak: #ffffffc7;
+    --text-disabled: #ffffff1f;
+    --text-brand: #a3b2ff;
+    --text-error: #ff9c9c;
+    --text-warning: #e0be70;
+    --text-success: #77c7af;
+    --text-info: #7ec0e5;
+    --text-inverse: #12131a;
+    --stroke-weak: #ffffff1f;
+    --stroke-strong: #ffffff99;
+    --stroke-focus: #a3b2ff;
+    --stroke-brand-weak: #a3b2ff33;
+    --stroke-error-weak: #ff9c9c33;
+    --stroke-error-strong: #ff9c9ccc;
+    --stroke-warning-weak: #e0be7033;
+    --stroke-success-weak: #77c7af33;
+    --stroke-info-weak: #7ec0e533;
+    --fill-weak: #ffffff0f;
+    --fill-weaker: #ffffff08;
+    --fill-hover: #ffffff0f;
+    --fill-press: #ffffff1f;
+    --fill-disabled: #ffffff1f;
+    --fill-overlay: #000000a6;
+    --fill-brand: #a3b2ff;
+    --fill-brand-weak: #a3b2ff0f;
+    --fill-error: #ff9c9c;
+    --fill-error-weak: #ff9c9c14;
+    --fill-warning: #e0be70;
+    --fill-warning-weak: #e0be7014;
+    --fill-success: #77c7af;
+    --fill-success-weak: #77c7af14;
+    --fill-info: #7ec0e5;
+    --fill-info-weak: #7ec0e514;
+    --on-fill: #12131a;
+    --elevation-raised: 0 4px 8px -2px #0000003d, 0 2px 4px -2px #00000052;
+    --elevation-overlay: 0 20px 24px -4px #00000052, 0 8px 8px -4px #0000003d;
   }
 }
 
+/* Same dark values, forced on by the member's appearance setting. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-base: #12131a;
+  --bg-sunken: #0c0d12;
+  --bg-raised: #1a1b24;
+  --bg-overlay: #1a1b24;
+  --bg-inverse: #ffffff;
+  --bg-brand: #a3b2ff;
+  --text-strong: #ffffff;
+  --text-weak: #ffffffc7;
+  --text-disabled: #ffffff1f;
+  --text-brand: #a3b2ff;
+  --text-error: #ff9c9c;
+  --text-warning: #e0be70;
+  --text-success: #77c7af;
+  --text-info: #7ec0e5;
+  --text-inverse: #12131a;
+  --stroke-weak: #ffffff1f;
+  --stroke-strong: #ffffff99;
+  --stroke-focus: #a3b2ff;
+  --stroke-brand-weak: #a3b2ff33;
+  --stroke-error-weak: #ff9c9c33;
+  --stroke-error-strong: #ff9c9ccc;
+  --stroke-warning-weak: #e0be7033;
+  --stroke-success-weak: #77c7af33;
+  --stroke-info-weak: #7ec0e533;
+  --fill-weak: #ffffff0f;
+  --fill-weaker: #ffffff08;
+  --fill-hover: #ffffff0f;
+  --fill-press: #ffffff1f;
+  --fill-disabled: #ffffff1f;
+  --fill-overlay: #000000a6;
+  --fill-brand: #a3b2ff;
+  --fill-brand-weak: #a3b2ff0f;
+  --fill-error: #ff9c9c;
+  --fill-error-weak: #ff9c9c14;
+  --fill-warning: #e0be70;
+  --fill-warning-weak: #e0be7014;
+  --fill-success: #77c7af;
+  --fill-success-weak: #77c7af14;
+  --fill-info: #7ec0e5;
+  --fill-info-weak: #7ec0e514;
+  --on-fill: #12131a;
+  --elevation-raised: 0 4px 8px -2px #0000003d, 0 2px 4px -2px #00000052;
+  --elevation-overlay: 0 20px 24px -4px #00000052, 0 8px 8px -4px #0000003d;
+}
+
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Reset Tailwind's default palette so only kit colours exist. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-base: var(--bg-base);
+  --color-sunken: var(--bg-sunken);
+  --color-raised: var(--bg-raised);
+  --color-overlay: var(--bg-overlay);
+  --color-inverse: var(--bg-inverse);
+
+  --color-strong: var(--text-strong);
+  --color-weak: var(--text-weak);
+  --color-disabled: var(--text-disabled);
+  --color-brand: var(--text-brand);
+  --color-error: var(--text-error);
+  --color-warning: var(--text-warning);
+  --color-success: var(--text-success);
+  --color-info: var(--text-info);
+  --color-on-inverse: var(--text-inverse);
+  --color-on-fill: var(--on-fill);
+
+  --color-stroke-weak: var(--stroke-weak);
+  --color-stroke-strong: var(--stroke-strong);
+  --color-focus: var(--stroke-focus);
+  --color-stroke-brand: var(--stroke-brand-weak);
+  --color-stroke-error: var(--stroke-error-weak);
+  --color-stroke-error-strong: var(--stroke-error-strong);
+  --color-stroke-warning: var(--stroke-warning-weak);
+  --color-stroke-success: var(--stroke-success-weak);
+  --color-stroke-info: var(--stroke-info-weak);
+
+  --color-fill-weak: var(--fill-weak);
+  --color-fill-weaker: var(--fill-weaker);
+  --color-fill-hover: var(--fill-hover);
+  --color-fill-press: var(--fill-press);
+  --color-fill-disabled: var(--fill-disabled);
+  --color-scrim: var(--fill-overlay);
+  --color-fill-brand: var(--fill-brand);
+  --color-fill-brand-weak: var(--fill-brand-weak);
+  --color-fill-error: var(--fill-error);
+  --color-fill-error-weak: var(--fill-error-weak);
+  --color-fill-warning: var(--fill-warning);
+  --color-fill-warning-weak: var(--fill-warning-weak);
+  --color-fill-success: var(--fill-success);
+  --color-fill-success-weak: var(--fill-success-weak);
+  --color-fill-info: var(--fill-info);
+  --color-fill-info-weak: var(--fill-info-weak);
+  --color-fill-yellow: var(--fill-yellow);
+
+  /* Type: Inter for headings and body (loaded in app/layout.tsx). */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Roboto Mono", monospace;
+
+  /* Kit type scale: size / line height */
+  --text-tiny: 14px;
+  --text-tiny--line-height: 20px;
+  --text-small: 16px;
+  --text-small--line-height: 24px;
+  --text-h4: 20px;
+  --text-h4--line-height: 28px;
+  --text-h3: 24px;
+  --text-h3--line-height: 32px;
+  --text-h2: 32px;
+  --text-h2--line-height: 40px;
+  --text-h1: 40px;
+  --text-h1--line-height: 48px;
+  --text-h1--letter-spacing: -0.5px;
+
+  /* Kit spacing is a 4px grid (4, 8, 12, 16, 24, 32, 48, 64, 80, 96),
+     which matches Tailwind's default spacing steps (1 = 4px). */
+
+  /* Corner radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg-base);
+  color: var(--text-strong);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--stroke-focus);
+  outline-offset: 2px;
 }
