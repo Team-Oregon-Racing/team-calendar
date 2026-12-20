@@ -68,3 +68,40 @@ export function formatDayHeading(key: string, todayKey: string) {
 export function formatShortDate(date: Date) {
   return shortDateFormat.format(date);
 }
+
+const fullDateFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE,
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+});
+
+/** "Saturday, January 9, 2027" */
+export function formatFullDate(date: Date) {
+  return fullDateFormat.format(date);
+}
+
+/** "Sat, Jan 9" for a "2027-01-09" style date (a day with no time). */
+export function formatShortDay(key: string) {
+  return shortDateFormat.format(new Date(`${key}T12:00:00Z`));
+}
+
+// Distances and speeds are stored in kilometres and shown in each member's unit.
+export type Units = "mph" | "km";
+const KM_PER_MILE = 1.609344;
+
+/** "40 mi" or "64 km" */
+export function formatDistance(km: number, units: Units) {
+  return units === "mph" ? `${Math.round(km / KM_PER_MILE)} mi` : `${Math.round(km)} km`;
+}
+
+/** "18–20 mph" or "29–32 km/h"; either end may be missing. */
+export function formatSpeedRange(minKph: number | null, maxKph: number | null, units: Units) {
+  const show = (kph: number) => Math.round(units === "mph" ? kph / KM_PER_MILE : kph);
+  const label = units === "mph" ? "mph" : "km/h";
+  if (minKph != null && maxKph != null) return `${show(minKph)}–${show(maxKph)} ${label}`;
+  if (minKph != null) return `${show(minKph)}+ ${label}`;
+  if (maxKph != null) return `up to ${show(maxKph)} ${label}`;
+  return null;
+}
