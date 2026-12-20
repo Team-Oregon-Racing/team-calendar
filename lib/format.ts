@@ -105,3 +105,16 @@ export function formatSpeedRange(minKph: number | null, maxKph: number | null, u
   if (maxKph != null) return `up to ${show(maxKph)} ${label}`;
   return null;
 }
+
+const monthFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+const monthNameFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long" });
+
+/** "January 2027" for "2027-01" */
+export function formatMonth(month: string) {
+  return monthFormat.format(new Date(`${month}-15T12:00:00Z`));
+}
+
+/** "January" for "2027-01" */
+export function formatMonthName(month: string) {
+  return monthNameFormat.format(new Date(`${month}-15T12:00:00Z`));
+}
