@@ -58,6 +58,8 @@ export type EventDetail = {
   registrationUrl: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
+  /** Over: replies close (check-ins take over in a later step). */
+  ended: boolean;
   /** Links for the whole event, not one distance. */
   links: Link[];
   options: Option[];
@@ -72,7 +74,24 @@ export type EventDetail = {
   spectators: Person[];
   counts: { going: number; maybe: number; notGoing: number };
   my: MyStatus;
+  /** My own reply, to fill in the RSVP form. */
+  myRsvp: MyRsvp | null;
+  /** Whether I have said I identify as WTFNB+ (needed for WTFNB+ only events). */
+  myWtfnb: boolean;
+  /** The pace groups I lead or sweep, by name. */
+  myRoles: { role: "lead" | "sweep"; group: string }[];
   myUnits: Units;
+};
+
+export type MyRsvp = {
+  response: Response;
+  optionId: string | null;
+  paceGroupId: string | null;
+  racing: boolean;
+  volunteering: boolean;
+  spectating: boolean;
+  volunteerNote: string | null;
+  categoryIds: string[];
 };
 
 type Row = {
@@ -176,7 +195,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
   if (me) memberIds.add(me);
   const { data: members, error: membersError } = await supabase
     .from("members")
-    .select("id, full_name, units, removed_at")
+    .select("id, full_name, units, wtfnb, removed_at")
     .in("id", [...memberIds]);
   if (membersError) throw new Error(`Could not load member names: ${membersError.message}`);
 
@@ -272,6 +291,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     registrationUrl: row.registration_url,
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
+    // With no end time, an event counts as over 4 hours after it starts.
+    ended: (row.ends_at ? Date.parse(row.ends_at) : Date.parse(row.starts_at) + 4 * 3600_000) < Date.now(),
     links: links(null),
     options,
     paceGroups: groups.filter((g) => !g.option_id || !optionIds.has(g.option_id)).map(paceGroup),
@@ -298,6 +319,23 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       notGoing: row.rsvps.filter((r) => r.response === "not_going").length,
     },
     my,
+    myRsvp: mine
+      ? {
+          response: mine.response,
+          optionId: mine.option_id,
+          paceGroupId: mine.pace_group_id,
+          racing: mine.racing,
+          volunteering: mine.volunteering,
+          spectating: mine.spectating,
+          volunteerNote: mine.volunteer_note,
+          categoryIds: mine.rsvp_categories.map((c) => c.option_id),
+        }
+      : null,
+    myWtfnb: Boolean(byId.get(me ?? "")?.wtfnb),
+    myRoles: groups.flatMap((g) => [
+      ...(g.lead_id === me ? [{ role: "lead" as const, group: g.name }] : []),
+      ...(g.sweep_id === me ? [{ role: "sweep" as const, group: g.name }] : []),
+    ]),
     myUnits: (byId.get(me ?? "")?.units as Units | undefined) ?? "mph",
   };
 }
