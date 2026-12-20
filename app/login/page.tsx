@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Card, Eyebrow, Heading } from "@/components/ui";
+import Link from "next/link";
+import { Card, Eyebrow, Heading, TextLink } from "@/components/ui";
+import { testLoginEnabled } from "@/lib/test-login";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = {
@@ -21,6 +23,11 @@ export default function LoginPage() {
           <LoginForm />
         </Suspense>
       </Card>
+      {testLoginEnabled() && (
+        <p className="text-small text-weak">
+          Testing? <TextLink as={Link} href="/test-as">Sign in as a sample member</TextLink> instead.
+        </p>
+      )}
     </main>
   );
 }

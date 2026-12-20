@@ -11,6 +11,8 @@ export const NEXT_PATH_COOKIE = "signin_next";
 export function isPublicPath(pathname: string) {
   return (
     pathname === "/login" ||
+    // Local and staging only; it checks its own setting and says "not found" elsewhere.
+    pathname === "/test-as" ||
     pathname.startsWith("/auth/") ||
     // The calendar feed checks its own private token instead.
     pathname.startsWith("/ical/")
