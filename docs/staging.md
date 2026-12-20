@@ -84,7 +84,7 @@ strangers out.
    | --- | --- |
    | `NEXT_PUBLIC_SUPABASE_URL` | Supabase: **Project Settings > Data API**, "Project URL" |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase: **Project Settings > API Keys**, the publishable key (`sb_publishable_…`) |
-   | `SUPABASE_SECRET_KEY` | Supabase: **Project Settings > API Keys > Secret keys**, create one named `vercel-staging` (`sb_secret_…`) |
+   | `SUPABASE_SECRET_KEY` | Supabase: **Project Settings > API Keys > Secret keys**, create one named `vercel_staging` (`sb_secret_…`) |
    | `TEST_LOGIN_ENABLED` | `true` |
    | `TEST_LOGIN_SIGNED_OUT` | `true` (only while Vercel protection is on, step 3.5) |
 
