@@ -1,0 +1,105 @@
+# Testing checklist
+
+Scripted tasks for trying the calendar as each sample person. Tick each
+box as you go, and write anything odd, confusing or slow under **Notes**.
+Nothing here is real: every person and event is made up.
+
+**Where:** the staging address on your phone first, then on a computer.
+**Light and dark:** do one pass with your phone in light mode and one in
+dark mode (phone Settings > Display).
+**Switching people:** open `/test-as` (or tap **Switch person** in the
+yellow banner) and tap **Test as** next to a name.
+
+Sample events used below: Tuesday Night Worlds, Saturday Coffee Ride,
+WTFNB+ Gravel Explorer, Zwift Team Ride, Winter Social, The Dalles Omnium
+and Mudslinger XC.
+
+---
+
+## Round 1: prototype (members' pages and replies)
+
+### Signed out
+
+- [ ] Open the staging address. You land on the sign-in page.
+- [ ] Try `stranger@example.com`. You're told this email isn't on the
+      member list, and no email is sent.
+- [ ] Sign in with your own email. The link arrives and signs you in.
+- [ ] Open the link from the email a second time. You're told it didn't
+      work and can ask for a new one.
+
+### Lee Lead (leads a pace group)
+
+- [ ] Home page: Tuesday Night Worlds and Saturday Coffee Ride show
+      "You're leading".
+- [ ] Open Tuesday Night Worlds. The A group card shows Lee as lead and
+      Sam Sweep as sweep, and speeds in mph.
+- [ ] "Your reply" shows "Pace group lead: A group".
+- [ ] Change Lee's reply to Maybe, then back to Going in the A group. The
+      lists update each time.
+
+### Sam Sweep
+
+- [ ] Tuesday Night Worlds shows "You're sweeping" on the home page and
+      the event page.
+
+### Riley Racer (uses km)
+
+- [ ] Tuesday Night Worlds shows distances in km and speeds in km/h.
+- [ ] Open The Dalles Omnium. Riley shows as registered in two
+      categories.
+- [ ] Untick one category and save. Riley moves out of that category.
+- [ ] Tick Volunteering, add a note and save. Riley appears under
+      Volunteering with the note.
+- [ ] Untick Racing, Volunteering and Spectating and try to save. You're
+      asked to pick at least one.
+- [ ] Still on The Dalles Omnium, tap **Remove my reply**. Riley is off
+      every list there.
+
+### Morgan Member (everyday member)
+
+- [ ] Saturday Coffee Ride: pick Going and the 45 mi distance. The Café 45
+      pace group appears to choose. Save.
+- [ ] Switch to 25 mi. The pace group choice disappears. Save.
+- [ ] Winter Social: pick Not going and save. The counts change.
+- [ ] Zwift Team Ride shows "Virtual · Zwift" and a join link.
+- [ ] WTFNB+ Gravel Explorer: try to reply without ticking "I identify as
+      WTFNB+". The page won't let you save.
+
+### Wren WTFNB
+
+- [ ] WTFNB+ Gravel Explorer shows the "WTFNB+ only" badge, and Wren can
+      reply without the extra tick box.
+
+### Nia New (brand-new member)
+
+- [ ] Home page and calendar show events, but no "your status" badges.
+- [ ] Reply Going to any ride. The badge appears on the home page.
+
+### Alex Admin
+
+- [ ] Same pages as a member for now; admin pages come in a later round.
+
+### Every person, on phone and computer
+
+- [ ] **Calendar:** today is circled. Moving to next month and back works.
+      Tapping a day lists its events below.
+- [ ] **Filters:** tapping **Races** on the home page and the calendar
+      shows only races. **Show all events** clears it.
+- [ ] **Dark mode:** text is readable everywhere, and nothing disappears.
+- [ ] **Sign out** returns to the sign-in page.
+
+### Notes
+
+Write what happened, who you were testing as, and on which device.
+
+-
+-
+-
+
+---
+
+## Round 2: full (after the admin pages)
+
+Added in build step 25: creating, editing and canceling events, leads and
+sweeps, members and invites, reports, check-ins and ratings, calendar
+feeds and emails.
