@@ -1,3 +1,4 @@
+import { SignOutButton } from "@/components/SignOutButton";
 import { Eyebrow, Heading } from "@/components/ui";
 
 export default function Home() {
@@ -6,6 +7,10 @@ export default function Home() {
       <Eyebrow>Coming soon</Eyebrow>
       <Heading level={1}>Team Oregon Calendar</Heading>
       <p className="text-weak">Rides, races and events for Team Oregon members.</p>
+      {/* Moves into the site header when the home page is built (step 9). */}
+      <div className="mt-6">
+        <SignOutButton />
+      </div>
     </main>
   );
 }
