@@ -23,9 +23,10 @@ and Mudslinger XC.
 - [ ] Open the staging address. You land on the sign-in page.
 - [ ] Try `stranger@example.com`. You're told this email isn't on the
       member list, and no email is sent.
-- [ ] Sign in with your own email. The link arrives and signs you in.
-- [ ] Open the link from the email a second time. You're told it didn't
-      work and can ask for a new one.
+- [ ] *Later, once email sign-in is set up on staging (step 19):* sign in
+      with your own email. The link arrives and signs you in.
+- [ ] *Later:* open the link from the email a second time. You're told it
+      didn't work and can ask for a new one.
 
 ### Lee Lead (leads a pace group)
 

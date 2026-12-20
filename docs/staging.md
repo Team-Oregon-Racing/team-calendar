@@ -4,7 +4,7 @@ Staging is a private copy of the calendar on the web, with made-up sample
 data, for trying things on a real phone before real members see them. It
 has its own database, so nothing done there touches real member data.
 
-You do this once. It takes about 30 minutes. Claude can run the steps
+You do this once. It takes about 20 minutes. Claude can run the steps
 marked **(Claude can do this)** once you have signed in.
 
 You need:
@@ -53,12 +53,13 @@ npx supabase link --project-ref YOUR-PROJECT-REFERENCE
 ```
 
 ```bash
-npx supabase db push --include-seed
+npx supabase db push --remote --include-seed
 ```
 
 `login` opens your browser to approve. `link` asks for the database
 password from step 3. `db push` creates the tables, security rules and
-sample people.
+sample people. Without `--remote` it loads into the database on your
+laptop instead.
 
 ### Sign-in settings
 
@@ -66,32 +67,17 @@ In the Supabase dashboard for `team-calendar-staging`:
 
 1. **Authentication > Sign In / Providers**: turn **off** "Allow new users
    to sign up". Only invited people may sign in.
-2. **Authentication > Emails > Magic link**: set the subject to
-   `Your Team Oregon Calendar sign-in link`, and replace the message with
-   everything in `supabase/templates/magic_link.html`.
-3. **Authentication > URL Configuration**: leave this for step 4, once you
-   know the staging address.
 
-Staging uses Supabase's built-in email, which only delivers to people on
-your Supabase team. So staging can never email real members. Testers use
-the "Test as" switcher instead of their own email.
-
-### Invite yourself
-
-In **SQL Editor**, run this with your own email and name. Don't save it
-in any file:
-
-```sql
-insert into public.invites (email, full_name, role)
-values ('your-email@example.com', 'Your Name', 'admin');
-```
+Sign-in by email on staging comes later (see the last section). Until
+then, you use the "Test as" switcher, and Vercel's own protection keeps
+strangers out.
 
 ## 3. Create the staging site (Vercel)
 
 1. In Vercel, click **Add New… > Project**, and import
    `Team-Oregon-Racing/team-calendar`. Leave the build settings as they are.
 2. Before you click **Deploy**, open **Environment Variables** and add the
-   four below. For each one, tick **Preview** only; untick **Production**
+   five below. For each one, tick **Preview** only; untick **Production**
    and **Development**.
 
    | Name | Where to find the value |
@@ -100,6 +86,7 @@ values ('your-email@example.com', 'Your Name', 'admin');
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase: **Project Settings > API Keys**, the publishable key (`sb_publishable_…`) |
    | `SUPABASE_SECRET_KEY` | Supabase: **Project Settings > API Keys > Secret keys**, create one named `vercel-staging` (`sb_secret_…`) |
    | `TEST_LOGIN_ENABLED` | `true` |
+   | `TEST_LOGIN_SIGNED_OUT` | `true` (only while Vercel protection is on, step 3.5) |
 
    `TEST_LOGIN_ENABLED` must **never** be ticked for Production. If it is,
    the production build stops with an error that says so.
@@ -109,36 +96,62 @@ values ('your-email@example.com', 'Your Name', 'admin');
 4. **Settings > Domains**: add a domain such as
    `team-oregon-staging.vercel.app`, and under it choose **Git branch:
    staging**. This gives staging an address that never changes.
-5. **Settings > Deployment Protection**: turn **Vercel Authentication**
-   off. Otherwise only people on your Vercel account can open staging. The
-   app's own invite-only sign-in protects it, and its data is made up.
+5. **Settings > Deployment Protection**: leave **Vercel Authentication**
+   **on**. Only people signed in to your Vercel account can open staging,
+   which is what makes it safe for "Test as" to work without signing in.
+   On your phone, you'll sign in to Vercel once in the browser.
 
-## 4. Connect the two
+## 4. Build staging
 
-1. In Supabase, **Authentication > URL Configuration**:
-   - **Site URL**: `https://team-oregon-staging.vercel.app` (your address
-     from step 3.4)
-   - **Redirect URLs**: add `https://team-oregon-staging.vercel.app/auth/confirm`
-2. In GitHub Desktop, switch to `staging`, choose **Branch > Update from
-   main**, then **Push origin**. Vercel builds staging in a minute or two.
+In GitHub Desktop, switch to `staging`, choose **Branch > Update from
+main**, then **Push origin**. Vercel builds staging in a minute or two.
+Switch back to `main` afterwards.
 
 ## 5. Check it works
 
-1. Open the staging address on your phone. You should see the sign-in page.
-2. Enter your own email. The link should arrive within a minute and sign
-   you in, and the sample events should show on the home page.
-3. Open `/test-as` and tap **Test as Lee Lead**. A yellow "Testing as Lee
-   Lead" banner should appear.
-4. Follow `docs/uat-checklist.md`.
+1. Open the staging address on your phone. Vercel asks you to sign in;
+   use the same account as on your computer.
+2. You land on the calendar's sign-in page. Tap **Sign in as a sample
+   member**.
+3. Tap **Test as** next to Lee Lead. A yellow "Testing as Lee Lead"
+   banner appears, with the sample events below it.
+4. Follow `docs/uat-checklist.md`, skipping the email sign-in tasks.
 
 ## Later: updating staging
 
 - **New code:** merge `main` into `staging` in GitHub Desktop and push.
   Vercel rebuilds.
 - **New database changes:** after new migrations are committed, run
-  `npx supabase db push` (Claude can do this).
+  `npx supabase db push --remote` (Claude can do this).
 - **Fresh sample data:** sample dates are relative to the day they were
   loaded, so after a few weeks most events are in the past. To start over,
   run `npx supabase db reset --linked`. This **deletes everything** in
-  staging (including your invite) and reloads the sample data. Then run
-  the invite SQL in step 2 again.
+  staging (including any invite you added) and reloads the sample data.
+
+## Later: email sign-in on staging (build step 19)
+
+Supabase doesn't let free projects created after June 3, 2026 change the
+sign-in email while using its built-in email. Our sign-in page needs our
+own email (`supabase/templates/magic_link.html`), so staging needs an
+email service first. That's Brevo, which the email step sets up anyway.
+Then:
+
+1. In Brevo: verify a sender email, and create an SMTP key.
+2. In Supabase, **Authentication > Emails > SMTP Settings**: turn on custom
+   SMTP. Host `smtp-relay.brevo.com`, port `587`, and the username and key
+   from Brevo.
+3. **Authentication > Emails > Magic link**: subject `Your Team Oregon
+   Calendar sign-in link`, message from `supabase/templates/magic_link.html`.
+4. **Authentication > URL Configuration**: Site URL
+   `https://team-oregon-staging.vercel.app`; Redirect URLs, add
+   `https://team-oregon-staging.vercel.app/auth/confirm`.
+5. **SQL Editor**: invite yourself (with your own email and name; don't
+   save it in any file):
+
+   ```sql
+   insert into public.invites (email, full_name, role)
+   values ('your-email@example.com', 'Your Name', 'admin');
+   ```
+6. In Vercel, remove `TEST_LOGIN_SIGNED_OUT`. "Test as" then needs your own
+   sign-in first, and you can turn Vercel Authentication off so other
+   testers can open staging.
