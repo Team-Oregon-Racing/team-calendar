@@ -54,6 +54,12 @@ insert into public.pace_groups (id, event_id, option_id, name) values
   ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001',
    '20000000-0000-0000-0000-000000000001', 'A group');
 
+-- Totals as the database owner sees them, to compare against below.
+-- (The database may also hold sample data from seed.sql.)
+select set_config('test.members', (select count(*) from public.members)::text, true);
+select set_config('test.events', (select count(*) from public.events)::text, true);
+select set_config('test.invites', (select count(*) from public.invites)::text, true);
+
 -- ---------------------------------------------------------------------------
 -- Signed-out visitors
 -- ---------------------------------------------------------------------------
@@ -71,12 +77,12 @@ set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}', true);
 
-select is((select count(*)::int from public.members), 3, 'Members can see the member list');
+select is((select count(*)::int from public.members), current_setting('test.members')::int, 'Members can see the member list');
 select throws_ok($$ select email from public.members $$, '42501', null, 'Members cannot see emails');
 select is((select count(*)::int from public.admin_member_emails()), 0, 'Members get no emails from the admin email list');
 select is((select count(*)::int from public.member_secrets), 1, 'Members see only their own calendar token');
 select is((select count(*)::int from public.invites), 0, 'Members cannot see invites');
-select is((select count(*)::int from public.events), 4, 'Members can see all events, including WTFNB+ only ones');
+select is((select count(*)::int from public.events), current_setting('test.events')::int, 'Members can see all events, including WTFNB+ only ones');
 
 select throws_ok(
   $$ update public.members set role = 'admin' where id = '00000000-0000-0000-0000-0000000000b2' $$,
@@ -172,8 +178,8 @@ select is_empty(
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
 
-select is((select count(*)::int from public.admin_member_emails()), 3, 'Admins can see member emails');
-select is((select count(*)::int from public.invites), 3, 'Admins can see invites');
+select is((select count(*)::int from public.admin_member_emails()), current_setting('test.members')::int, 'Admins can see member emails');
+select is((select count(*)::int from public.invites), current_setting('test.invites')::int, 'Admins can see invites');
 select lives_ok(
   $$ update public.pace_groups set lead_id = '00000000-0000-0000-0000-0000000000a1'
      where id = '30000000-0000-0000-0000-000000000001' $$,
