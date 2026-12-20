@@ -1,0 +1,19 @@
+<!--
+  Sign-in email for the Team Oregon Calendar.
+  Used by local Supabase (see supabase/config.jsonc). For staging and
+  production, paste this into the Supabase dashboard under
+  Authentication > Emails > Magic link, and set the Site URL to the
+  site's address.
+  The link goes to our own /auth/confirm page so it works even when the
+  email is opened on a different device from the one that asked for it.
+-->
+<h2>Sign in to the Team Oregon Calendar</h2>
+<p>Tap the button below to sign in. The link works once and expires in an hour.</p>
+<p>
+  <a
+    href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email"
+    style="display:inline-block;padding:12px 20px;border-radius:8px;background:#4c64d9;color:#ffffff;font-weight:600;text-decoration:none"
+    >Sign in</a
+  >
+</p>
+<p>If you didn't ask to sign in, you can ignore this email.</p>
