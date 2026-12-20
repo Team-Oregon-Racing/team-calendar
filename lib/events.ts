@@ -35,14 +35,50 @@ export async function getUpcomingEvents(): Promise<{ events: EventSummary[]; tod
   // Wait for a real visit: this reads the clock and the member's data, so
   // it must never be baked into a page built ahead of time.
   await io();
+  const todayKey = dayKey(new Date());
+  const events = await loadEvents(
+    startOfDay(todayKey),
+    startOfDay(addDays(todayKey, UPCOMING_DAYS + 1)),
+    // Started earlier and still going (multi-day) counts as upcoming.
+    new Date(),
+    todayKey,
+  );
+  return { events, todayKey };
+}
+
+/**
+ * Every event on any day of a month, including multi-day events that start
+ * in the month before, for the month calendar. `asked` is the address's
+ * ?month=2027-01; anything else means this month.
+ */
+export async function getMonthEvents(
+  asked: unknown,
+): Promise<{ month: string; events: EventSummary[]; todayKey: string }> {
+  await io();
+  const todayKey = dayKey(new Date());
+  const month =
+    typeof asked === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : todayKey.slice(0, 7);
+  const first = `${month}-01`;
+  const monthStart = startOfDay(first);
+  const events = await loadEvents(monthStart, startOfDay(`${addMonths(month, 1)}-01`), monthStart, first);
+  return { month, events, todayKey };
+}
+
+/** "2027-01" plus or minus whole months. */
+export function addMonths(month: string, n: number) {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+/**
+ * Events starting in [from, until), plus earlier ones still going at
+ * `ongoingAt`. An earlier one is listed under `earliestDay`.
+ */
+async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay: string): Promise<EventSummary[]> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;
-
-  const todayKey = dayKey(new Date());
-  const from = startOfDay(todayKey).toISOString();
-  const until = startOfDay(addDays(todayKey, UPCOMING_DAYS + 1)).toISOString();
-  const now = new Date().toISOString();
 
   const { data, error } = await supabase
     .from("events")
@@ -54,15 +90,14 @@ export async function getUpcomingEvents(): Promise<{ events: EventSummary[]; tod
        rsvps (member_id, response, racing, volunteering, spectating),
        pace_groups (lead_id, sweep_id)`,
     )
-    // Starting today or later, or started earlier and still going (multi-day).
-    .or(`starts_at.gte."${from}",ends_at.gte."${now}"`)
-    .lt("starts_at", until)
+    .or(`starts_at.gte."${from.toISOString()}",ends_at.gte."${ongoingAt.toISOString()}"`)
+    .lt("starts_at", until.toISOString())
     .order("starts_at")
     .returns<Row[]>();
 
   if (error) throw new Error(`Could not load events: ${error.message}`);
 
-  const events = (data ?? []).map((row): EventSummary => {
+  return (data ?? []).map((row): EventSummary => {
     const startsAt = new Date(row.starts_at);
     const startKey = dayKey(startsAt);
     const mine = row.rsvps.find((r) => r.member_id === me);
@@ -74,7 +109,7 @@ export async function getUpcomingEvents(): Promise<{ events: EventSummary[]; tod
       title: row.title,
       startsAt,
       endsAt: row.ends_at ? new Date(row.ends_at) : null,
-      listDay: startKey < todayKey ? todayKey : startKey,
+      listDay: startKey < earliestDay ? earliestDay : startKey,
       locationType: row.location_type,
       locationName: row.location_name,
       virtualPlatform: row.virtual_platform,
@@ -96,6 +131,18 @@ export async function getUpcomingEvents(): Promise<{ events: EventSummary[]; tod
             : null,
     };
   });
+}
 
-  return { events, todayKey };
+/** Top-level disciplines (Road, Gravel…), for the calendar's filter tags. */
+export async function getDisciplineOptions(): Promise<{ id: string; name: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("disciplines")
+    .select("id, name")
+    .is("parent_id", null)
+    .or("for_rides.eq.true,for_races.eq.true")
+    .order("sort")
+    .order("name");
+  if (error) throw new Error(`Could not load disciplines: ${error.message}`);
+  return data ?? [];
 }
