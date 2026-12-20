@@ -8,10 +8,23 @@ const headingStyles = {
   4: "text-h4 font-semibold",
 } as const;
 
-/** Headings use the kit's scale and shrink one step on phones. */
-export function Heading({ level = 2, className, children }: { level?: 1 | 2 | 3 | 4; className?: string; children: ReactNode }) {
+/**
+ * Headings use the kit's scale and shrink one step on phones. `size` sets the
+ * look when it should differ from the level, e.g. a small h2 above a list.
+ */
+export function Heading({
+  level = 2,
+  size = level,
+  className,
+  children,
+}: {
+  level?: 1 | 2 | 3 | 4;
+  size?: 1 | 2 | 3 | 4;
+  className?: string;
+  children: ReactNode;
+}) {
   const Tag = `h${level}` as const;
-  return <Tag className={cn(headingStyles[level], "text-strong", className)}>{children}</Tag>;
+  return <Tag className={cn(headingStyles[size], "text-strong", className)}>{children}</Tag>;
 }
 
 /** Small caps label used above headings, such as a date or event type. */
