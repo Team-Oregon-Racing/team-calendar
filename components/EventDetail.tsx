@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { MyStatusBadge } from "@/components/EventCard";
+import { RsvpForm } from "@/components/RsvpForm";
 import { Alert, Avatar, Badge, Card, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
 import { eventTypeLabels, rideTypeLabels } from "@/lib/event-types";
@@ -48,11 +49,24 @@ export function EventDetail({ event }: { event: Detail }) {
         </Alert>
       )}
 
+      {event.ended ? (
+        <p className="text-small text-weak">This event is over, so replies are closed.</p>
+      ) : (
+        // A canceled event takes no new replies, but you can still remove yours.
+        (!event.canceled || event.myRsvp) && <RsvpForm event={rsvpPart(event)} />
+      )}
+
       <Details event={event} />
 
       {event.type === "race" ? <RaceRosters event={event} /> : <RideRosters event={event} />}
     </article>
   );
+}
+
+/** Only what the reply form needs, so the browser isn't sent every roster twice. */
+function rsvpPart(e: Detail) {
+  const { id, type, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits } = e;
+  return { id, type, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits };
 }
 
 function countText({ type, counts }: Detail) {
