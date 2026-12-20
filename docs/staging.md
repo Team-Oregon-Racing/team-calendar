@@ -82,7 +82,7 @@ strangers out.
 
    | Name | Where to find the value |
    | --- | --- |
-   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase: **Project Settings > Data API**, "Project URL" |
+   | `NEXT_PUBLIC_SUPABASE_URL` | `https://YOUR-PROJECT-REFERENCE.supabase.co`, with nothing after `.co` (if you copy it from Supabase, delete any `/rest/v1/` on the end) |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase: **Project Settings > API Keys**, the publishable key (`sb_publishable_…`) |
    | `SUPABASE_SECRET_KEY` | Supabase: **Project Settings > API Keys > Secret keys**, create one named `vercel_staging` (`sb_secret_…`) |
    | `TEST_LOGIN_ENABLED` | `true` |
