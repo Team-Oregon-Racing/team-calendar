@@ -1,0 +1,303 @@
+import { io } from "next/cache";
+import type { EventType, MyStatus, Response, RideType } from "@/lib/event-types";
+import type { Units } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+
+/** Someone on a roster. Removed members show as "Former member". */
+export type Person = { id: string; name: string; isMe: boolean };
+
+export type Link = { label: string; url: string };
+
+export type PaceGroup = {
+  id: string;
+  name: string;
+  speedMinKph: number | null;
+  speedMaxKph: number | null;
+  description: string;
+  lead: Person | null;
+  sweep: Person | null;
+  /** Everyone going in this group, lead and sweep included. */
+  riders: Person[];
+};
+
+/** A distance (rides) or category (races). */
+export type Option = {
+  id: string;
+  name: string;
+  distanceKm: number | null;
+  womensSpecific: boolean;
+  /** For multi-day races: the day this category runs, as "2027-01-09". */
+  day: string | null;
+  discipline: string | null;
+  links: Link[];
+  paceGroups: PaceGroup[];
+  /** Rides: going on this distance without a pace group. */
+  noPaceGroup: Person[];
+  /** Races: racers who picked this category. */
+  registered: Person[];
+  considering: Person[];
+};
+
+export type EventDetail = {
+  id: string;
+  type: EventType;
+  title: string;
+  description: string;
+  startsAt: Date;
+  endsAt: Date | null;
+  locationType: "in_person" | "virtual";
+  locationName: string | null;
+  address: string | null;
+  mapUrl: string | null;
+  virtualPlatform: string | null;
+  joinUrl: string | null;
+  organizer: string | null;
+  discipline: string | null;
+  subdiscipline: string | null;
+  rideType: RideType | null;
+  registrationUrl: string | null;
+  wtfnbOnly: boolean;
+  canceled: boolean;
+  /** Links for the whole event, not one distance. */
+  links: Link[];
+  options: Option[];
+  /** Pace groups that are not under a distance. */
+  paceGroups: PaceGroup[];
+  /** Going, but no distance or pace group chosen (or none offered). */
+  goingOther: Person[];
+  maybe: Person[];
+  /** Races: racing but no category picked yet. */
+  racingNoCategory: { registered: Person[]; considering: Person[] };
+  volunteers: (Person & { note: string | null })[];
+  spectators: Person[];
+  counts: { going: number; maybe: number; notGoing: number };
+  my: MyStatus;
+  myUnits: Units;
+};
+
+type Row = {
+  id: string;
+  type: EventType;
+  title: string;
+  description: string;
+  starts_at: string;
+  ends_at: string | null;
+  location_type: "in_person" | "virtual";
+  location_name: string | null;
+  address: string | null;
+  map_url: string | null;
+  virtual_platform: string | null;
+  join_url: string | null;
+  ride_type: RideType | null;
+  registration_url: string | null;
+  wtfnb_only: boolean;
+  canceled_at: string | null;
+  organizer: { name: string } | null;
+  discipline: { name: string } | null;
+  subdiscipline: { name: string } | null;
+  event_options: {
+    id: string;
+    name: string;
+    distance_km: number | null;
+    womens_specific: boolean;
+    event_day: string | null;
+    sort: number;
+    discipline: { name: string } | null;
+  }[];
+  pace_groups: {
+    id: string;
+    option_id: string | null;
+    name: string;
+    speed_min_kph: number | null;
+    speed_max_kph: number | null;
+    description: string;
+    lead_id: string | null;
+    sweep_id: string | null;
+    sort: number;
+  }[];
+  event_links: { option_id: string | null; kind: string; label: string; url: string; sort: number }[];
+  rsvps: {
+    id: string;
+    member_id: string;
+    response: Response;
+    option_id: string | null;
+    pace_group_id: string | null;
+    racing: boolean;
+    volunteering: boolean;
+    spectating: boolean;
+    volunteer_note: string | null;
+    created_at: string;
+    rsvp_categories: { option_id: string }[];
+  }[];
+};
+
+const linkKindLabels: Record<string, string> = { strava: "Strava route", ridewithgps: "Ride with GPS route" };
+
+/**
+ * One event with everything its page shows: details, distances or
+ * categories with their links and pace groups, and who is going.
+ * Returns null when there is no such event (or the visitor is not a member).
+ */
+export async function getEventDetail(id: string): Promise<EventDetail | null> {
+  await io();
+  // Supabase rejects anything that is not a UUID with an error; treat it as "not found".
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const me = auth?.claims?.sub;
+
+  const { data: row, error } = await supabase
+    .from("events")
+    .select(
+      `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
+       virtual_platform, join_url, ride_type, registration_url, wtfnb_only, canceled_at,
+       organizer:organizers (name),
+       discipline:disciplines!events_discipline_id_fkey (name),
+       subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
+       event_options (id, name, distance_km, womens_specific, event_day, sort, discipline:disciplines (name)),
+       pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort),
+       event_links (option_id, kind, label, url, sort),
+       rsvps (id, member_id, response, option_id, pace_group_id, racing, volunteering, spectating,
+              volunteer_note, created_at, rsvp_categories (option_id))`,
+    )
+    .eq("id", id)
+    .maybeSingle<Row>();
+
+  if (error) throw new Error(`Could not load the event: ${error.message}`);
+  if (!row) return null;
+
+  // Names for everyone on the page, plus my own distance unit.
+  const memberIds = new Set<string>(row.rsvps.map((r) => r.member_id));
+  for (const g of row.pace_groups) {
+    if (g.lead_id) memberIds.add(g.lead_id);
+    if (g.sweep_id) memberIds.add(g.sweep_id);
+  }
+  if (me) memberIds.add(me);
+  const { data: members, error: membersError } = await supabase
+    .from("members")
+    .select("id, full_name, units, removed_at")
+    .in("id", [...memberIds]);
+  if (membersError) throw new Error(`Could not load member names: ${membersError.message}`);
+
+  const byId = new Map((members ?? []).map((m) => [m.id as string, m]));
+  const person = (memberId: string): Person => {
+    const m = byId.get(memberId);
+    const name = !m || m.removed_at ? "Former member" : m.full_name || "Member";
+    return { id: memberId, name, isMe: memberId === me };
+  };
+  const byName = (a: Person, b: Person) => Number(b.isMe) - Number(a.isMe) || a.name.localeCompare(b.name);
+  const people = (rsvps: Row["rsvps"]) => rsvps.map((r) => person(r.member_id)).sort(byName);
+  const links = (optionId: string | null) =>
+    row.event_links
+      .filter((l) => l.option_id === optionId)
+      .sort((a, b) => a.sort - b.sort)
+      .map((l) => ({ url: l.url, label: l.label || linkKindLabels[l.kind] || "Link" }));
+
+  const isRace = row.type === "race";
+  const going = row.rsvps.filter((r) => r.response === "going" || r.response === "registered");
+  const goingRiders = isRace ? [] : going;
+
+  const paceGroup = (g: Row["pace_groups"][number]): PaceGroup => ({
+    id: g.id,
+    name: g.name,
+    speedMinKph: g.speed_min_kph,
+    speedMaxKph: g.speed_max_kph,
+    description: g.description,
+    lead: g.lead_id ? person(g.lead_id) : null,
+    sweep: g.sweep_id ? person(g.sweep_id) : null,
+    riders: people(goingRiders.filter((r) => r.pace_group_id === g.id)),
+  });
+  const groups = [...row.pace_groups].sort((a, b) => a.sort - b.sort);
+  const groupIds = new Set(groups.map((g) => g.id));
+  const groupOption = new Map(groups.map((g) => [g.id, g.option_id]));
+
+  // A rider's distance comes from their pace group when they picked one.
+  const optionOf = (r: Row["rsvps"][number]) =>
+    (r.pace_group_id && groupIds.has(r.pace_group_id) ? groupOption.get(r.pace_group_id) : null) ?? r.option_id;
+  const racers = row.rsvps.filter((r) => r.racing);
+  const racerHasCategory = (r: Row["rsvps"][number]) => r.rsvp_categories.length > 0;
+
+  const options = [...row.event_options]
+    .sort((a, b) => (a.event_day ?? "").localeCompare(b.event_day ?? "") || a.sort - b.sort)
+    .map(
+      (o): Option => ({
+        id: o.id,
+        name: o.name,
+        distanceKm: o.distance_km,
+        womensSpecific: o.womens_specific,
+        day: o.event_day,
+        discipline: o.discipline?.name ?? null,
+        links: links(o.id),
+        paceGroups: groups.filter((g) => g.option_id === o.id).map(paceGroup),
+        noPaceGroup: people(
+          goingRiders.filter((r) => optionOf(r) === o.id && !(r.pace_group_id && groupIds.has(r.pace_group_id))),
+        ),
+        registered: people(
+          racers.filter((r) => r.response === "registered" && r.rsvp_categories.some((c) => c.option_id === o.id)),
+        ),
+        considering: people(
+          racers.filter((r) => r.response !== "registered" && r.rsvp_categories.some((c) => c.option_id === o.id)),
+        ),
+      }),
+    );
+  const optionIds = new Set(options.map((o) => o.id));
+
+  const mine = row.rsvps.find((r) => r.member_id === me);
+  const my: MyStatus = groups.some((g) => g.lead_id === me)
+    ? { kind: "lead" }
+    : groups.some((g) => g.sweep_id === me)
+      ? { kind: "sweep" }
+      : mine
+        ? { kind: "rsvp", ...mine }
+        : null;
+
+  return {
+    id: row.id,
+    type: row.type,
+    title: row.title,
+    description: row.description,
+    startsAt: new Date(row.starts_at),
+    endsAt: row.ends_at ? new Date(row.ends_at) : null,
+    locationType: row.location_type,
+    locationName: row.location_name,
+    address: row.address,
+    mapUrl: row.map_url,
+    virtualPlatform: row.virtual_platform,
+    joinUrl: row.join_url,
+    organizer: row.organizer?.name ?? null,
+    discipline: row.discipline?.name ?? null,
+    subdiscipline: row.subdiscipline?.name ?? null,
+    rideType: row.ride_type,
+    registrationUrl: row.registration_url,
+    wtfnbOnly: row.wtfnb_only,
+    canceled: row.canceled_at !== null,
+    links: links(null),
+    options,
+    paceGroups: groups.filter((g) => !g.option_id || !optionIds.has(g.option_id)).map(paceGroup),
+    goingOther: people(
+      goingRiders.filter((r) => {
+        const option = optionOf(r);
+        const inGroup = r.pace_group_id && groupIds.has(r.pace_group_id);
+        return !inGroup && !(option && optionIds.has(option));
+      }),
+    ),
+    maybe: people(row.rsvps.filter((r) => r.response === "maybe" || (!isRace && r.response === "considering"))),
+    racingNoCategory: {
+      registered: people(racers.filter((r) => r.response === "registered" && !racerHasCategory(r))),
+      considering: people(racers.filter((r) => r.response !== "registered" && !racerHasCategory(r))),
+    },
+    volunteers: row.rsvps
+      .filter((r) => r.volunteering)
+      .map((r) => ({ ...person(r.member_id), note: r.volunteer_note }))
+      .sort(byName),
+    spectators: people(row.rsvps.filter((r) => r.spectating)),
+    counts: {
+      going: going.length,
+      maybe: row.rsvps.filter((r) => r.response === "maybe" || r.response === "considering").length,
+      notGoing: row.rsvps.filter((r) => r.response === "not_going").length,
+    },
+    my,
+    myUnits: (byId.get(me ?? "")?.units as Units | undefined) ?? "mph",
+  };
+}

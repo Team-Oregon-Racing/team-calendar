@@ -61,24 +61,24 @@ function countText({ type, counts }: EventSummary) {
   return counts.maybe > 0 ? `${going} · ${counts.maybe} maybe` : going;
 }
 
-function MyStatusBadge({ status }: { status: MyStatus }) {
+export function MyStatusBadge({ status, size = "sm" }: { status: MyStatus; size?: "sm" | "md" }) {
   if (!status) return null;
-  if (status.kind === "lead") return <Badge size="sm" tone="success">You&apos;re leading</Badge>;
-  if (status.kind === "sweep") return <Badge size="sm" tone="success">You&apos;re sweeping</Badge>;
+  if (status.kind === "lead") return <Badge size={size} tone="success">You&apos;re leading</Badge>;
+  if (status.kind === "sweep") return <Badge size={size} tone="success">You&apos;re sweeping</Badge>;
 
   const roles = [status.racing && "racing", status.volunteering && "volunteering", status.spectating && "spectating"]
     .filter(Boolean)
     .join(", ");
   switch (status.response) {
     case "going":
-      return <Badge size="sm" tone="success">{roles ? `Going · ${roles}` : "You're going"}</Badge>;
+      return <Badge size={size} tone="success">{roles ? `Going · ${roles}` : "You're going"}</Badge>;
     case "registered":
-      return <Badge size="sm" tone="success">Registered</Badge>;
+      return <Badge size={size} tone="success">Registered</Badge>;
     case "maybe":
-      return <Badge size="sm" tone="warning">{roles ? `Maybe · ${roles}` : "Maybe"}</Badge>;
+      return <Badge size={size} tone="warning">{roles ? `Maybe · ${roles}` : "Maybe"}</Badge>;
     case "considering":
-      return <Badge size="sm" tone="warning">Considering</Badge>;
+      return <Badge size={size} tone="warning">Considering</Badge>;
     case "not_going":
-      return <Badge size="sm">Not going</Badge>;
+      return <Badge size={size}>Not going</Badge>;
   }
 }
