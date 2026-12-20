@@ -1,20 +1,31 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   Alert,
   Avatar,
   Badge,
   Button,
   Card,
+  CheckIcon,
   Checkbox,
+  ChevronDownIcon,
   ChoiceGroup,
+  Divider,
+  ErrorIcon,
   Eyebrow,
   Heading,
+  InfoIcon,
   Radio,
   Select,
+  SuccessIcon,
   Tag,
   TextArea,
   TextInput,
+  TextLink,
+  WarningIcon,
+  XIcon,
 } from "@/components/ui";
+import { FilterTagDemo } from "./FilterTagDemo";
 
 export const metadata: Metadata = {
   title: "Design reference · Team Oregon Calendar",
@@ -30,6 +41,10 @@ const swatches: { name: string; className: string }[] = [
   { name: "Warning", className: "bg-fill-warning" },
   { name: "Error", className: "bg-fill-error" },
   { name: "Information", className: "bg-fill-info" },
+  { name: "Selected", className: "bg-fill-selected" },
+  { name: "Strong", className: "bg-fill-strong" },
+  { name: "Weak fill", className: "bg-fill-weak" },
+  { name: "Inverse", className: "bg-inverse" },
 ];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -79,17 +94,37 @@ export default function DesignPage() {
       </Section>
 
       <Section title="Buttons">
+        {(["brand", "neutral", "destructive"] as const).map((tone) => (
+          <div key={tone} className="flex flex-wrap items-center gap-3">
+            <Button tone={tone}>Primary</Button>
+            <Button tone={tone} variant="secondary">
+              Secondary
+            </Button>
+            <Button tone={tone} variant="tertiary">
+              Tertiary
+            </Button>
+          </div>
+        ))}
         <div className="flex flex-wrap items-center gap-3">
-          <Button>Going</Button>
-          <Button variant="secondary">Maybe</Button>
-          <Button variant="tertiary">Cancel</Button>
-          <Button variant="danger">Cancel event</Button>
           <Button disabled>Disabled</Button>
+          <Button variant="secondary" disabled>
+            Disabled
+          </Button>
+          <Button variant="tertiary" disabled>
+            Disabled
+          </Button>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button size="sm">Small</Button>
           <Button size="md">Medium</Button>
           <Button size="lg">Large</Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button>Going</Button>
+          <Button variant="secondary">Maybe</Button>
+          <Button variant="tertiary" tone="neutral">
+            Not going
+          </Button>
         </div>
         <Button fullWidth>Full-width button for phones</Button>
       </Section>
@@ -103,12 +138,24 @@ export default function DesignPage() {
           <Badge tone="error">Canceled</Badge>
           <Badge tone="info">From OBRA</Badge>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge size="sm">Small</Badge>
+          <Badge size="sm" tone="success">
+            Going
+          </Badge>
+          <Badge size="sm" tone="error">
+            Canceled
+          </Badge>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <Tag>Gravel</Tag>
           <Tag>No-drop</Tag>
           <Tag>45 mi</Tag>
           <Tag>Café ride</Tag>
+          <Tag size="sm">Small tag</Tag>
         </div>
+        <p className="text-tiny text-weak">Filter tags (tap to switch on and off):</p>
+        <FilterTagDemo />
       </Section>
 
       <Section title="Alerts">
@@ -122,6 +169,12 @@ export default function DesignPage() {
           Rain is likely. The organizer will post an update by 7 AM.
         </Alert>
         <Alert tone="error" title="This event has been canceled" />
+        <Alert tone="brand" title="WTFNB+ only">
+          This ride is for women, trans, femme and non-binary riders.
+        </Alert>
+        <Alert tone="neutral" title="Imported from OBRA">
+          Details come from the OBRA calendar and update daily.
+        </Alert>
       </Section>
 
       <Section title="Card">
@@ -146,6 +199,22 @@ export default function DesignPage() {
         </Card>
       </Section>
 
+      <Section title="Links, dividers and icons">
+        <p>
+          Read the <TextLink as={Link} href="/design">club ride guidelines</TextLink> before your first ride.
+        </p>
+        <Divider />
+        <div className="flex flex-wrap items-center gap-4">
+          <CheckIcon className="size-6 text-icon" />
+          <XIcon className="size-6 text-icon" />
+          <ChevronDownIcon className="size-6 text-icon" />
+          <InfoIcon className="size-6 text-icon-info" />
+          <SuccessIcon className="size-6 text-icon-success" />
+          <WarningIcon className="size-6 text-icon-warning" />
+          <ErrorIcon className="size-6 text-icon-error" />
+        </div>
+      </Section>
+
       <Section title="Form fields">
         <form className="flex flex-col gap-6">
           <TextInput label="Email address" type="email" placeholder="you@example.com" hint="We'll email you a sign-in link." />
@@ -159,15 +228,25 @@ export default function DesignPage() {
             <option>16–18 mph</option>
             <option>18–20 mph</option>
           </Select>
+          <TextInput label="Event name" defaultValue="Saturday Coffee Ride" disabled />
           <TextArea label="Comments" optional />
           <ChoiceGroup legend="I'm at this race to">
             <Checkbox label="Race" name="role" defaultChecked />
             <Checkbox label="Volunteer" name="role" />
             <Checkbox label="Spectate" name="role" />
           </ChoiceGroup>
-          <ChoiceGroup legend="Distance units">
+          <ChoiceGroup legend="Distance units" hint="Used for distances and speeds across the app.">
             <Radio label="Miles" name="units" defaultChecked />
             <Radio label="Kilometres" name="units" />
+          </ChoiceGroup>
+          <ChoiceGroup legend="Ride type" error="Choose a ride type">
+            <Radio label="No-drop" name="ride-type" />
+            <Radio label="Drop" name="ride-type" />
+            <Radio label="Café" name="ride-type" hint="Ends at a coffee shop" />
+          </ChoiceGroup>
+          <ChoiceGroup legend="Disabled choices" optional>
+            <Checkbox label="Checked and disabled" defaultChecked disabled />
+            <Checkbox label="Disabled" disabled />
           </ChoiceGroup>
         </form>
       </Section>

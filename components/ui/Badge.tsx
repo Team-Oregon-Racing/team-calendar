@@ -12,19 +12,30 @@ const tones: Record<Tone, string> = {
   info: "bg-fill-info-weak border-stroke-info text-info",
 };
 
-/** Status label, such as "Canceled" or "WTFNB+ only". */
-export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
-  return (
-    <span className={cn("inline-flex h-8 items-center rounded-lg border px-3 text-small whitespace-nowrap", tones[tone])}>
-      {children}
-    </span>
-  );
-}
+// Kit sizes: medium 32px, small 24px tall.
+const sizes = {
+  md: "h-8 px-3 text-small",
+  sm: "h-6 px-2 text-tiny",
+};
 
-/** Small grey label for categories, such as "Gravel" or "No-drop". */
-export function Tag({ children }: { children: ReactNode }) {
+/** Status label, such as "Canceled" or "WTFNB+ only". Not clickable. */
+export function Badge({
+  tone = "neutral",
+  size = "md",
+  children,
+}: {
+  tone?: Tone;
+  size?: keyof typeof sizes;
+  children: ReactNode;
+}) {
   return (
-    <span className="inline-flex h-6 items-center rounded-lg border border-stroke-weak bg-fill-weak px-3 text-tiny whitespace-nowrap text-strong">
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full border whitespace-nowrap",
+        tones[tone],
+        sizes[size],
+      )}
+    >
       {children}
     </span>
   );

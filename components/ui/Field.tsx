@@ -1,5 +1,33 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "./cn";
+import { ChevronDownIcon, ErrorIcon } from "./icons";
+
+/** Question text with the kit's required star or "(optional)" marker. */
+export function LabelText({ label, optional }: { label: ReactNode; optional?: boolean }) {
+  return (
+    <span className="flex items-baseline gap-1 text-small text-strong">
+      {label}
+      {optional ? (
+        <span className="text-tiny text-weak">(optional)</span>
+      ) : (
+        // The control itself tells screen readers it is required.
+        <span aria-hidden className="text-weak">
+          *
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Red error line with an icon, shown above the control as in the kit. */
+export function ErrorMessage({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <p id={id} className="flex items-center gap-2 py-1 text-tiny font-semibold text-error">
+      <ErrorIcon className="size-6 shrink-0 text-icon-error" />
+      {children}
+    </p>
+  );
+}
 
 type FieldProps = {
   label: string;
@@ -17,31 +45,28 @@ export function Field({ label, hint, error, optional, children }: FieldProps) {
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="flex w-full flex-col gap-1">
-      <label htmlFor={id} className="flex items-baseline gap-1 text-small text-strong">
-        {label}
-        {optional && <span className="text-tiny text-weak">(optional)</span>}
-      </label>
-      {hint && (
-        <p id={hintId} className="text-tiny text-weak">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className="text-tiny font-semibold text-error">
-          {error}
-        </p>
-      )}
+      <div className="flex flex-col">
+        <label htmlFor={id}>
+          <LabelText label={label} optional={optional} />
+        </label>
+        {hint && (
+          <p id={hintId} className="text-tiny text-weak">
+            {hint}
+          </p>
+        )}
+      </div>
+      {error && <ErrorMessage id={errorId}>{error}</ErrorMessage>}
       {children({ id, describedBy, invalid: Boolean(error) })}
     </div>
   );
 }
 
 const control =
-  "w-full rounded-sm border bg-raised px-4 text-small text-strong placeholder:text-weak " +
-  "disabled:bg-fill-disabled disabled:text-disabled";
+  "w-full rounded-sm bg-raised px-4 text-small text-strong placeholder:text-weak " +
+  "disabled:cursor-not-allowed disabled:border-stroke-disabled disabled:bg-fill-disabled disabled:text-disabled";
 
 function border(invalid: boolean) {
-  return invalid ? "border-stroke-error-strong border-2" : "border-stroke-strong";
+  return invalid ? "border-2 border-stroke-error-strong bg-fill-error-weak" : "border border-stroke-strong";
 }
 
 type Common = { label: string; hint?: ReactNode; error?: string; optional?: boolean };
@@ -85,16 +110,19 @@ export function Select({ label, hint, error, optional, className, children, ...p
   return (
     <Field label={label} hint={hint} error={error} optional={optional}>
       {({ id, describedBy, invalid }) => (
-        <select
-          id={id}
-          aria-describedby={describedBy}
-          aria-invalid={invalid || undefined}
-          required={!optional}
-          className={cn(control, "h-12", border(invalid), className)}
-          {...props}
-        >
-          {children}
-        </select>
+        <div className="relative w-full">
+          <select
+            id={id}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            required={!optional}
+            className={cn(control, "h-12 cursor-pointer appearance-none pr-12", border(invalid), className)}
+            {...props}
+          >
+            {children}
+          </select>
+          <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-icon" />
+        </div>
       )}
     </Field>
   );

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 import { cn } from "./cn";
 
 const headingStyles = {
@@ -17,4 +17,27 @@ export function Heading({ level = 2, className, children }: { level?: 1 | 2 | 3 
 /** Small caps label used above headings, such as a date or event type. */
 export function Eyebrow({ children }: { children: ReactNode }) {
   return <p className="text-tiny font-semibold tracking-[2px] text-weak uppercase">{children}</p>;
+}
+
+/**
+ * Underlined link for use inside text. For a link to another page, pass
+ * Next.js's Link as `as`, e.g. <TextLink as={Link} href="/events">.
+ */
+export function TextLink<T extends ElementType = "a">({
+  as,
+  className,
+  ...props
+}: { as?: T; className?: string } & Omit<ComponentPropsWithoutRef<T>, "as" | "className">) {
+  const Tag = as ?? "a";
+  return (
+    <Tag
+      className={cn("text-brand underline underline-offset-2 hover:decoration-2", className)}
+      {...props}
+    />
+  );
+}
+
+/** Thin line between sections. */
+export function Divider({ className }: { className?: string }) {
+  return <hr className={cn("border-0 border-t border-stroke-weak", className)} />;
 }

@@ -1,21 +1,34 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "./cn";
+import { ErrorMessage, LabelText } from "./Field";
+import { CheckIcon } from "./icons";
 
 type ChoiceProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   label: ReactNode;
   hint?: ReactNode;
 };
 
+// The kit's 32px box or circle. The real input stays in the page (for
+// keyboards and screen readers) and is styled to look like the kit.
+const box =
+  "peer size-8 shrink-0 cursor-pointer appearance-none border border-stroke-strong bg-raised " +
+  "checked:border-transparent checked:bg-fill-selected " +
+  "group-data-[invalid]:border-2 group-data-[invalid]:border-stroke-error-strong " +
+  "disabled:cursor-not-allowed disabled:border-stroke-disabled disabled:bg-fill-disabled";
+
 function Choice({ type, label, hint, className, ...props }: ChoiceProps & { type: "checkbox" | "radio" }) {
   return (
-    <label className={cn("flex cursor-pointer items-start gap-3 py-2", className)}>
-      <input
-        type={type}
-        className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--fill-brand)]"
-        {...props}
-      />
-      <span className="flex flex-col">
-        <span className="text-small text-strong">{label}</span>
+    <label className={cn("group/choice flex cursor-pointer items-start gap-3 has-disabled:cursor-not-allowed", className)}>
+      <span className="relative grid shrink-0 place-items-center">
+        <input type={type} className={cn(box, type === "checkbox" ? "rounded-[4px]" : "rounded-full")} {...props} />
+        {type === "checkbox" ? (
+          <CheckIcon className="pointer-events-none absolute size-6 text-on-fill opacity-0 peer-checked:opacity-100" />
+        ) : (
+          <span className="pointer-events-none absolute size-3 rounded-full bg-on-fill opacity-0 peer-checked:opacity-100" />
+        )}
+      </span>
+      <span className="flex flex-col pt-1">
+        <span className="text-small text-strong group-has-disabled/choice:text-disabled">{label}</span>
         {hint && <span className="text-tiny text-weak">{hint}</span>}
       </span>
     </label>
@@ -30,13 +43,33 @@ export function Radio(props: ChoiceProps) {
   return <Choice type="radio" {...props} />;
 }
 
-/** Groups checkboxes or radios under one question. */
-export function ChoiceGroup({ legend, hint, children }: { legend: string; hint?: ReactNode; children: ReactNode }) {
+/** Groups checkboxes or radios under one question, as in the kit. */
+export function ChoiceGroup({
+  legend,
+  hint,
+  error,
+  optional,
+  children,
+}: {
+  legend: string;
+  hint?: ReactNode;
+  error?: string;
+  optional?: boolean;
+  children: ReactNode;
+}) {
+  const id = useId();
   return (
-    <fieldset className="flex flex-col">
-      <legend className="text-small font-semibold text-strong">{legend}</legend>
+    <fieldset
+      className="group flex flex-col gap-1"
+      data-invalid={error ? "" : undefined}
+      aria-describedby={error ? `${id}-error` : undefined}
+    >
+      <legend className="contents">
+        <LabelText label={legend} optional={optional} />
+      </legend>
       {hint && <p className="text-tiny text-weak">{hint}</p>}
-      <div className="mt-1 flex flex-col">{children}</div>
+      {error && <ErrorMessage id={`${id}-error`}>{error}</ErrorMessage>}
+      <div className="flex flex-col gap-4 pt-5">{children}</div>
     </fieldset>
   );
 }

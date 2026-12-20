@@ -1,25 +1,41 @@
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "./cn";
 
-type Variant = "primary" | "secondary" | "tertiary" | "danger";
+type Variant = "primary" | "secondary" | "tertiary";
+type Tone = "brand" | "neutral" | "destructive";
 type Size = "sm" | "md" | "lg";
 
-const variants: Record<Variant, string> = {
-  primary: "bg-fill-brand text-on-fill shadow-raised hover:opacity-90 active:opacity-80",
-  secondary:
-    "bg-raised text-strong border border-stroke-strong shadow-raised hover:bg-fill-hover active:bg-fill-press",
-  tertiary: "text-strong hover:bg-fill-hover active:bg-fill-press",
-  danger: "bg-fill-error text-on-fill shadow-raised hover:opacity-90 active:opacity-80",
+// Colours for each kind of button, as in the kit.
+const styles: Record<Variant, Record<Tone, string>> = {
+  primary: {
+    brand: "bg-fill-brand text-on-fill shadow-raised disabled:bg-fill-disabled",
+    neutral: "bg-fill-strong text-on-inverse shadow-raised disabled:bg-fill-disabled",
+    destructive: "bg-fill-error text-on-fill shadow-raised disabled:bg-fill-disabled",
+  },
+  secondary: {
+    brand: "border border-stroke-brand-strong text-brand shadow-raised",
+    neutral: "border border-stroke-strong text-weak shadow-raised",
+    destructive: "border border-stroke-error-strong text-error shadow-raised",
+  },
+  tertiary: {
+    brand: "text-brand underline underline-offset-2",
+    neutral: "text-weak underline underline-offset-2",
+    destructive: "text-error underline underline-offset-2",
+  },
 };
 
+// Kit sizes: small 32px, medium 48px, large 56px tall.
 const sizes: Record<Size, string> = {
-  sm: "h-10 px-4 text-small rounded-sm",
-  md: "h-12 px-5 text-small rounded-md",
-  lg: "h-14 px-6 text-h4 rounded-md",
+  sm: "h-8 px-4 gap-1 text-tiny rounded-sm",
+  md: "h-12 px-5 gap-1 text-small rounded-sm",
+  lg: "h-14 px-7 gap-1 text-h4 rounded-md",
 };
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** primary = main action, secondary = other actions, tertiary = least important. */
   variant?: Variant;
+  /** destructive = deletes or cancels something. */
+  tone?: Tone;
   size?: Size;
   fullWidth?: boolean;
 };
@@ -27,6 +43,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 /** Practical UI button. Use one primary button per screen area. */
 export function Button({
   variant = "primary",
+  tone = "brand",
   size = "md",
   fullWidth,
   className,
@@ -37,9 +54,9 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition",
-        "disabled:pointer-events-none disabled:bg-fill-disabled disabled:text-disabled disabled:shadow-none disabled:border-transparent",
-        variants[variant],
+        "state-layer inline-flex cursor-pointer items-center justify-center font-semibold whitespace-nowrap",
+        "disabled:cursor-not-allowed disabled:border-stroke-disabled disabled:text-disabled disabled:no-underline disabled:shadow-none",
+        styles[variant][tone],
         sizes[size],
         fullWidth && "w-full",
         className,
