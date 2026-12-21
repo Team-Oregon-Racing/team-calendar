@@ -94,6 +94,21 @@ and Mudslinger XC.
 - [ ] Choose **Dark**, then **Light**, then **Match this device**. The
       page changes straight away, and the choice is kept after a refresh.
 
+### Calendars (any person)
+
+While Vercel's protection is on, calendar apps can't reach staging, so
+subscribing from staging won't work yet (it will on the real site). On
+staging, check the files instead:
+
+- [ ] On an event page, under **Add to calendar**, tap **Google Calendar**.
+      Google opens a new event with the title, time, place and notes filled
+      in. Don't save it if you don't want it.
+- [ ] Tap **Apple Calendar, Outlook or other (.ics file)**. Your phone
+      offers to add the event to its calendar, at the right time.
+- [ ] On **My events**, open the "Only my events" link in the browser. It
+      downloads or shows a calendar file with only this person's events.
+- [ ] After **Reset links…**, the old link says "Calendar not found".
+
 ### Every person, on phone and computer
 
 - [ ] **Calendar:** today is circled. Moving to next month and back works.
