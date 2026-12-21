@@ -64,6 +64,27 @@ export async function getMonthEvents(
   return { month, events, todayKey };
 }
 
+/** How far ahead "My events" looks: far enough for next season's races. */
+const MY_EVENTS_DAYS = 400;
+
+/**
+ * Upcoming events the signed-in member is part of: replied going, maybe,
+ * registered, considering, racing, volunteering or spectating, or leading
+ * or sweeping a pace group. "Not going" replies are left out.
+ */
+export async function getMyEvents(): Promise<{ events: EventSummary[]; todayKey: string }> {
+  await io();
+  const todayKey = dayKey(new Date());
+  const all = await loadEvents(
+    startOfDay(todayKey),
+    startOfDay(addDays(todayKey, MY_EVENTS_DAYS + 1)),
+    new Date(),
+    todayKey,
+  );
+  const events = all.filter((e) => e.my && !(e.my.kind === "rsvp" && e.my.response === "not_going"));
+  return { events, todayKey };
+}
+
 /** "2027-01" plus or minus whole months. */
 export function addMonths(month: string, n: number) {
   const [y, m] = month.split("-").map(Number);

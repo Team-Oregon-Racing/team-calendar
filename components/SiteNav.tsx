@@ -8,6 +8,7 @@ import { cn } from "@/components/ui";
 const links = [
   { href: "/", label: "Upcoming" },
   { href: "/calendar", label: "Calendar" },
+  { href: "/me", label: "My events" },
 ];
 
 /**
@@ -30,7 +31,7 @@ function CurrentLinks() {
 function Links({ path }: { path: string | null }) {
   return (
     <nav aria-label="Pages">
-      <ul className="flex items-center gap-4">
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
         {links.map(({ href, label }) => {
           const current = path !== null && (href === "/" ? path === "/" : path.startsWith(href));
           return (
@@ -39,7 +40,7 @@ function Links({ path }: { path: string | null }) {
                 href={href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "text-small",
+                  "text-small whitespace-nowrap",
                   current ? "font-semibold text-strong" : "text-brand underline underline-offset-2 hover:decoration-2",
                 )}
               >

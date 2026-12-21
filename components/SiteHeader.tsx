@@ -10,7 +10,7 @@ export function SiteHeader() {
         <Link href="/" className="text-h4 font-semibold text-strong">
           Team Oregon Calendar
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <SiteNav />
           <SignOutButton />
         </div>
