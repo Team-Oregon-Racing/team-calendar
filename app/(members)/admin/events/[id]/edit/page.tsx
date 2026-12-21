@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { EventDangerZone } from "@/components/admin/EventDangerZone";
+import { EventForm } from "@/components/admin/EventForm";
+import { Heading, TextLink } from "@/components/ui";
+import { getEventForm, getFormChoices } from "@/lib/admin-events";
+
+export const metadata: Metadata = {
+  title: "Edit event · Team Oregon Calendar",
+};
+
+/** Admins only: change, cancel or delete an event. */
+export default function EditEventPage({ params }: PageProps<"/admin/events/[id]/edit">) {
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
+      <Suspense fallback={<p className="text-weak">Loading…</p>}>
+        <EditEvent params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edit">["params"] }) {
+  const { id } = await params;
+  const choices = await getFormChoices();
+  if (!choices) notFound();
+  const event = await getEventForm(id, choices.units);
+  if (!event) notFound();
+
+  return (
+    <>
+      <div className="flex flex-col gap-3">
+        <TextLink as={Link} href={`/events/${id}`} className="self-start text-small">
+          ← Back to the event
+        </TextLink>
+        <Heading level={1}>Edit {event.title}</Heading>
+      </div>
+      <EventForm initial={event.form} choices={choices} cancelHref={`/events/${id}`} />
+      <EventDangerZone id={id} canceled={event.canceled} />
+    </>
+  );
+}
