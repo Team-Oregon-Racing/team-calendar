@@ -27,9 +27,10 @@ as $$
   feed_events as (
     select e.*
     from public.events e, me
-    -- Recent past events stay in the feed for three months, so a calendar
-    -- app doesn't drop rides the member just did.
-    where coalesce(e.ends_at, e.starts_at) >= now() - interval '90 days'
+    -- From 30 days ago (so a calendar app doesn't drop rides the member
+    -- just did) to 12 months ahead, as the plan sets out.
+    where coalesce(e.ends_at, e.starts_at) >= now() - interval '30 days'
+      and e.starts_at < now() + interval '12 months'
       and (
         not p_only_mine
         or exists (

@@ -28,7 +28,8 @@ insert into public.events (id, type, title, starts_at) values
   ('00000000-0000-0000-0000-00000000e002', 'community', 'Not going', now() + interval '2 days'),
   ('00000000-0000-0000-0000-00000000e003', 'ride', 'Leading', now() + interval '3 days'),
   ('00000000-0000-0000-0000-00000000e004', 'community', 'Not replied', now() + interval '4 days'),
-  ('00000000-0000-0000-0000-00000000e005', 'community', 'Long ago', now() - interval '200 days');
+  ('00000000-0000-0000-0000-00000000e005', 'community', 'Long ago', now() - interval '60 days'),
+  ('00000000-0000-0000-0000-00000000e006', 'community', 'Far ahead', now() + interval '13 months');
 
 insert into public.rsvps (event_id, member_id, response) values
   ('00000000-0000-0000-0000-00000000e001', '00000000-0000-0000-0000-0000000000f1', 'going'),
@@ -46,7 +47,7 @@ select is(public.calendar_feed('kai-test-token', false)->>'units', 'km', 'The fe
 
 select is(
   jsonb_array_length(public.calendar_feed('kai-test-token', false)->'events'), 4,
-  'All club events: every event except ones long past'
+  'All club events: 30 days back to 12 months ahead'
 );
 
 select is(
