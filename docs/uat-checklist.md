@@ -78,7 +78,26 @@ and Mudslinger XC.
 
 ### Alex Admin
 
-- [ ] Same pages as a member for now; admin pages come in a later round.
+- [ ] Home page and calendar show a **New event** button. Other people don't see it.
+- [ ] **New group ride:** add a title, date, start and end time and a place.
+      Add a distance with a pace group, pick a lead and sweep, add a route
+      link. Save. The event page shows everything, in Oregon time, and the
+      lead and sweep are listed as riding.
+- [ ] **Organizer "Add new…":** type a new organizer. It's in the menu next time.
+      Typing an existing one with different capitals doesn't make a copy.
+- [ ] **Edit:** on the event page, **Edit event**. Change the time and rename
+      the distance. Save. Replies already made stay in place.
+- [ ] **New race over two days:** add a registration link and two categories,
+      one on each day. The event page lists them by day.
+- [ ] **Online event:** choose Online. Place fields swap for platform and join link.
+- [ ] **WTFNB+ only:** tick it. The lead and sweep menus only list WTFNB+ members.
+- [ ] **Speeds and distances in km:** set Alex to km on My events. The form
+      asks for km and km/h, and members in miles still see miles.
+- [ ] **Cancel event…** then confirm. It stays on the calendar marked
+      Canceled, and replies are closed. **Restore event** brings it back.
+- [ ] **Delete event…** then confirm on a test event. It's gone, with its replies.
+- [ ] Switch to Morgan. No **New event** or **Edit event** buttons, and
+      /admin/events/new says "not found".
 
 ### My events (any person)
 
@@ -130,6 +149,5 @@ Write what happened, who you were testing as, and on which device.
 
 ## Round 2: full (after the admin pages)
 
-Added in build step 25: creating, editing and canceling events, leads and
-sweeps, members and invites, reports, check-ins and ratings, calendar
+Added in build step 25: members and invites, reports, check-ins and ratings, calendar
 feeds and emails.
