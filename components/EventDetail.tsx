@@ -7,6 +7,7 @@ import { eventTypeLabels, rideTypeLabels } from "@/lib/event-types";
 import {
   dayKey,
   formatDistance,
+  isDistanceName,
   formatFullDate,
   formatShortDate,
   formatShortDay,
@@ -15,8 +16,11 @@ import {
   type Units,
 } from "@/lib/format";
 
+/** "Add to calendar" links for one event. */
+export type CalendarLinks = { google: string; download: string };
+
 /** Everything on an event's page below the site header. */
-export function EventDetail({ event }: { event: Detail }) {
+export function EventDetail({ event, calendar }: { event: Detail; calendar?: CalendarLinks }) {
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
@@ -56,7 +60,7 @@ export function EventDetail({ event }: { event: Detail }) {
         (!event.canceled || event.myRsvp) && <RsvpForm event={rsvpPart(event)} />
       )}
 
-      <Details event={event} />
+      <Details event={event} calendar={event.canceled || event.ended ? undefined : calendar} />
 
       {event.type === "race" ? <RaceRosters event={event} /> : <RideRosters event={event} />}
     </article>
@@ -78,7 +82,7 @@ function countText({ type, counts }: Detail) {
   return parts.join(" · ");
 }
 
-function Details({ event }: { event: Detail }) {
+function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks }) {
   const where =
     event.locationType === "virtual" ? (
       <>
@@ -106,6 +110,20 @@ function Details({ event }: { event: Detail }) {
         {event.links.length > 0 && (
           <DetailRow label="Links">
             <LinkList links={event.links} />
+          </DetailRow>
+        )}
+        {calendar && (
+          <DetailRow label="Add to calendar">
+            <ul className="flex flex-col gap-1">
+              <li>
+                <ExternalLink url={calendar.google}>Google Calendar</ExternalLink>
+              </li>
+              <li>
+                <TextLink href={calendar.download} download className="text-small">
+                  Apple Calendar, Outlook or other (.ics file)
+                </TextLink>
+              </li>
+            </ul>
           </DetailRow>
         )}
       </dl>
@@ -267,7 +285,7 @@ function RacerRosters({ registered, considering }: { registered: Person[]; consi
 /** A distance or category: its heading, details and links, then what's under it. */
 function OptionSection({ option, units, children }: { option: Option; units: Units; children: ReactNode }) {
   // A name that is only a distance ("40 mi") is shown in the member's own unit.
-  const nameIsDistance = option.distanceKm != null && /^\s*[\d.]+\s*(mi|miles?|km)\s*$/i.test(option.name);
+  const nameIsDistance = isDistanceName(option.name, option.distanceKm);
   const title = nameIsDistance ? formatDistance(option.distanceKm!, units) : option.name;
   const meta = [
     option.day && formatShortDay(option.day),

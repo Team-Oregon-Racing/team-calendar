@@ -51,6 +51,10 @@ async function Me() {
           Add one of these to Google Calendar, Apple Calendar or Outlook, and club events appear there and stay up
           to date. Each link is private to you: anyone who has it can see the calendar, so don&apos;t share it.
         </p>
+        <p className="text-small text-weak">
+          Google Calendar checks for changes on its own schedule, often only every 12 to 24 hours, so a new or
+          changed event can take a day to appear there. This page and the event pages are always up to date.
+        </p>
         <Card>
           <CalendarLinks feeds={profile.feeds} />
         </Card>

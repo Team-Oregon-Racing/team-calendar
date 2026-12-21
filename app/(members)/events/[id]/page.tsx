@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventDetail } from "@/components/EventDetail";
 import { TextLink } from "@/components/ui";
+import { getCalendarEvent } from "@/lib/event-calendar";
 import { getEventDetail } from "@/lib/event-detail";
+import { googleEventUrl } from "@/lib/ical";
+import { siteOrigin } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
   const event = await getEventDetail((await params).id);
@@ -27,7 +31,14 @@ export default function EventPage({ params }: PageProps<"/events/[id]">) {
 
 // Loads fresh for every visit, since RSVPs change all the time.
 async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }) {
-  const event = await getEventDetail((await params).id);
+  const { id } = await params;
+  // A real visit only: the loads below read the clock and the member's data.
+  await io();
+  const [event, calendarEvent, origin] = await Promise.all([getEventDetail(id), getCalendarEvent(id), siteOrigin()]);
   if (!event) notFound();
-  return <EventDetail event={event} />;
+  const calendar = calendarEvent && {
+    google: googleEventUrl(calendarEvent.event, calendarEvent.units, origin),
+    download: `/events/${id}/event.ics`,
+  };
+  return <EventDetail event={event} calendar={calendar ?? undefined} />;
 }

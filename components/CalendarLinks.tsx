@@ -2,7 +2,8 @@
 
 import { useActionState, useRef, useState } from "react";
 import { resetCalendarLinks, type FormState } from "@/app/(members)/me/actions";
-import { Alert, Button, Heading } from "@/components/ui";
+import { Alert, Button, Heading, TextLink } from "@/components/ui";
+import { googleSubscribeUrl, webcalUrl } from "@/lib/ical";
 import type { MyProfile } from "@/lib/me";
 
 const idle: FormState = { status: "idle" };
@@ -13,7 +14,7 @@ export function CalendarLinks({ feeds }: { feeds: MyProfile["feeds"] }) {
   const [state, reset, resetting] = useActionState(resetCalendarLinks, idle);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <FeedLink title="All club events" hint="Every ride, race and event on the club calendar." url={feeds.all} />
       <FeedLink
         title="Only my events"
@@ -82,11 +83,24 @@ function FeedLink({ title, hint, url }: { title: string; hint: string; url: stri
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <Heading level={3} size={4}>
-        {title}
-      </Heading>
-      <p className="text-tiny text-weak">{hint}</p>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <Heading level={3} size={4}>
+          {title}
+        </Heading>
+        <p className="text-tiny text-weak">{hint}</p>
+      </div>
+      <ul className="flex flex-col gap-1 text-small">
+        <li>
+          <TextLink href={googleSubscribeUrl(url)} target="_blank" rel="noopener noreferrer">
+            Add to Google Calendar<span className="sr-only"> (opens in a new tab)</span>
+          </TextLink>
+        </li>
+        <li>
+          <TextLink href={webcalUrl(url)}>Add to Apple Calendar or Outlook</TextLink>
+        </li>
+      </ul>
+      <p className="text-tiny text-weak">Or copy the link into another calendar app:</p>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <code
           ref={text}
