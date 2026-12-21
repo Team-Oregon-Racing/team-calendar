@@ -28,6 +28,18 @@ export function dayKey(date: Date) {
   return dayKeyFormat.format(date);
 }
 
+const clockFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** The Oregon clock time of a moment, as "18:00", for time fields in forms. */
+export function clockTime(date: Date) {
+  return clockFormat.format(date);
+}
+
 /** Adds whole days to a "2027-01-09" style date. */
 export function addDays(key: string, days: number) {
   const d = new Date(`${key}T12:00:00Z`);
@@ -90,6 +102,14 @@ export function formatShortDay(key: string) {
 // Distances and speeds are stored in kilometres and shown in each member's unit.
 export type Units = "mph" | "km";
 const KM_PER_MILE = 1.609344;
+
+/** Kilometres to the member's unit, and back, for form fields. */
+export function fromKm(km: number, units: Units) {
+  return units === "mph" ? km / KM_PER_MILE : km;
+}
+export function toKm(value: number, units: Units) {
+  return units === "mph" ? value * KM_PER_MILE : value;
+}
 
 /** "40 mi" or "64 km" */
 export function formatDistance(km: number, units: Units) {
