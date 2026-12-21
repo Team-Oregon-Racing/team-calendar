@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ComponentPropsWithoutRef, ElementType } from "react";
 import { cn } from "./cn";
 
 type Variant = "primary" | "secondary" | "tertiary";
@@ -59,6 +59,35 @@ export function Button({
         styles[variant][tone],
         sizes[size],
         fullWidth && "w-full",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * A link that looks like a button, for actions that open another page
+ * (such as "New event"). Pass `as={Link}` for links within the site.
+ */
+export function ButtonLink<T extends ElementType = "a">({
+  as,
+  variant = "secondary",
+  tone = "brand",
+  size = "md",
+  className,
+  ...props
+}: { as?: T; variant?: Variant; tone?: Tone; size?: Size; className?: string } & Omit<
+  ComponentPropsWithoutRef<T>,
+  "as" | "className"
+>) {
+  const Tag = as ?? "a";
+  return (
+    <Tag
+      className={cn(
+        "state-layer inline-flex cursor-pointer items-center justify-center font-semibold whitespace-nowrap",
+        styles[variant][tone],
+        sizes[size],
         className,
       )}
       {...props}

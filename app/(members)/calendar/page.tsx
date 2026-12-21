@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
+import { NewEventLink } from "@/components/admin/NewEventLink";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import { Heading } from "@/components/ui";
+import { isAdmin } from "@/lib/admin-events";
 import { addMonths, getDisciplineOptions, getMonthEvents } from "@/lib/events";
 
 export const metadata: Metadata = {
@@ -25,18 +27,22 @@ export default function CalendarPage({ searchParams }: PageProps<"/calendar">) {
 async function Month({ searchParams }: { searchParams: PageProps<"/calendar">["searchParams"] }) {
   // Wait for a real visit before reading the clock or the database.
   await io();
-  const [{ month, events, todayKey }, disciplines] = await Promise.all([
+  const [{ month, events, todayKey }, disciplines, admin] = await Promise.all([
     getMonthEvents((await searchParams).month),
     getDisciplineOptions(),
+    isAdmin(),
   ]);
   return (
-    <MonthCalendar
+    <>
+      {admin && <NewEventLink />}
+      <MonthCalendar
       month={month}
       prevMonth={addMonths(month, -1)}
       nextMonth={addMonths(month, 1)}
       events={events}
       todayKey={todayKey}
       disciplines={disciplines}
-    />
+      />
+    </>
   );
 }

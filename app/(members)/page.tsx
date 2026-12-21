@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { UpcomingList } from "@/components/UpcomingList";
+import { NewEventLink } from "@/components/admin/NewEventLink";
 import { Heading } from "@/components/ui";
+import { isAdmin } from "@/lib/admin-events";
 import { getUpcomingEvents } from "@/lib/events";
 
 export const metadata: Metadata = {
@@ -22,6 +24,11 @@ export default function Home() {
 
 // Loads fresh for every visit, since RSVPs change all the time.
 async function Upcoming() {
-  const { events, todayKey } = await getUpcomingEvents();
-  return <UpcomingList events={events} todayKey={todayKey} />;
+  const [{ events, todayKey }, admin] = await Promise.all([getUpcomingEvents(), isAdmin()]);
+  return (
+    <>
+      {admin && <NewEventLink />}
+      <UpcomingList events={events} todayKey={todayKey} />
+    </>
+  );
 }

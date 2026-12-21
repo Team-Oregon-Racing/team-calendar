@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventDetail } from "@/components/EventDetail";
-import { TextLink } from "@/components/ui";
+import { ButtonLink, TextLink } from "@/components/ui";
+import { isAdmin } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
 import { getEventDetail } from "@/lib/event-detail";
 import { googleEventUrl } from "@/lib/ical";
@@ -34,11 +35,25 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   const { id } = await params;
   // A real visit only: the loads below read the clock and the member's data.
   await io();
-  const [event, calendarEvent, origin] = await Promise.all([getEventDetail(id), getCalendarEvent(id), siteOrigin()]);
+  const [event, calendarEvent, origin, admin] = await Promise.all([
+    getEventDetail(id),
+    getCalendarEvent(id),
+    siteOrigin(),
+    isAdmin(),
+  ]);
   if (!event) notFound();
   const calendar = calendarEvent && {
     google: googleEventUrl(calendarEvent.event, calendarEvent.units, origin),
     download: `/events/${id}/event.ics`,
   };
-  return <EventDetail event={event} calendar={calendar ?? undefined} />;
+  return (
+    <>
+      {admin && (
+        <ButtonLink as={Link} href={`/admin/events/${id}/edit`} size="sm" className="self-start">
+          Edit event
+        </ButtonLink>
+      )}
+      <EventDetail event={event} calendar={calendar ?? undefined} />
+    </>
+  );
 }

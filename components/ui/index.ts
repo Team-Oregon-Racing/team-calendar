@@ -3,7 +3,7 @@
 export { Alert } from "./Alert";
 export { Avatar } from "./Avatar";
 export { Badge, type Tone } from "./Badge";
-export { Button, type ButtonProps } from "./Button";
+export { Button, ButtonLink, type ButtonProps } from "./Button";
 export { Card } from "./Card";
 export { Checkbox, ChoiceGroup, Radio } from "./Choice";
 export { cn } from "./cn";
