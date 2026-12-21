@@ -23,7 +23,7 @@ and Mudslinger XC.
 - [ ] Open the staging address. You land on the sign-in page.
 - [ ] Try `stranger@example.com`. You're told this email isn't on the
       member list, and no email is sent.
-- [ ] *Later, once email sign-in is set up on staging (step 19):* sign in
+- [ ] *Later, once email sign-in is set up on staging (email steps):* sign in
       with your own email. The link arrives and signs you in.
 - [ ] *Later:* open the link from the email a second time. You're told it
       didn't work and can ask for a new one.
@@ -79,6 +79,20 @@ and Mudslinger XC.
 ### Alex Admin
 
 - [ ] Same pages as a member for now; admin pages come in a later round.
+
+### My events (any person)
+
+- [ ] Tap **My events** in the header. Only events this person replied to,
+      leads or sweeps are listed. "Not going" replies are left out.
+- [ ] Reply Going to another event, then come back. It's on the list.
+- [ ] Tap **Copy** on a calendar link. It says "Copied", or highlights the
+      link so you can copy it yourself.
+- [ ] Tap **Reset links…**, then **Keep my links**. Nothing changes.
+- [ ] Tap **Reset links…**, then **Reset links**. Both links change.
+- [ ] Change the name, switch to kilometres and save. Event pages show km
+      and km/h, and the new name shows on rosters. Switch back afterwards.
+- [ ] Choose **Dark**, then **Light**, then **Match this device**. The
+      page changes straight away, and the choice is kept after a refresh.
 
 ### Every person, on phone and computer
 

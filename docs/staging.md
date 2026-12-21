@@ -128,7 +128,7 @@ Switch back to `main` afterwards.
   run `npx supabase db reset --linked`. This **deletes everything** in
   staging (including any invite you added) and reloads the sample data.
 
-## Later: email sign-in on staging (build step 19)
+## Later: email sign-in on staging (with the email steps)
 
 Supabase doesn't let free projects created after June 3, 2026 change the
 sign-in email while using its built-in email. Our sign-in page needs our
