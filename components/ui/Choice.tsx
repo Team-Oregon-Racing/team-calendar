@@ -49,12 +49,15 @@ export function ChoiceGroup({
   hint,
   error,
   optional,
+  marker,
   children,
 }: {
   legend: string;
   hint?: ReactNode;
   error?: string;
   optional?: boolean;
+  /** false: no star or "(optional)", for settings that apply straight away. */
+  marker?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
@@ -65,7 +68,7 @@ export function ChoiceGroup({
       aria-describedby={error ? `${id}-error` : undefined}
     >
       <legend className="contents">
-        <LabelText label={legend} optional={optional} />
+        <LabelText label={legend} optional={optional} marker={marker} />
       </legend>
       {hint && <p className="text-tiny text-weak">{hint}</p>}
       {error && <ErrorMessage id={`${id}-error`}>{error}</ErrorMessage>}

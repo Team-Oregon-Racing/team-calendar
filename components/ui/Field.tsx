@@ -2,12 +2,16 @@ import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttribu
 import { cn } from "./cn";
 import { ChevronDownIcon, ErrorIcon } from "./icons";
 
-/** Question text with the kit's required star or "(optional)" marker. */
-export function LabelText({ label, optional }: { label: ReactNode; optional?: boolean }) {
+/**
+ * Question text with the kit's required star or "(optional)" marker.
+ * `marker={false}` leaves both off, for settings that apply straight away
+ * rather than questions in a form.
+ */
+export function LabelText({ label, optional, marker = true }: { label: ReactNode; optional?: boolean; marker?: boolean }) {
   return (
     <span className="flex items-baseline gap-1 text-small text-strong">
       {label}
-      {optional ? (
+      {!marker ? null : optional ? (
         <span className="text-tiny text-weak">(optional)</span>
       ) : (
         // The control itself tells screen readers it is required.
