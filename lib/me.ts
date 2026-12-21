@@ -1,6 +1,6 @@
 import { io } from "next/cache";
-import { headers } from "next/headers";
 import type { Units } from "@/lib/format";
+import { siteOrigin } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export type MyProfile = {
@@ -43,12 +43,4 @@ export async function getMyProfile(): Promise<MyProfile> {
     wtfnb: member.data.wtfnb,
     feeds: { all: `${base}/all.ics`, mine: `${base}/mine.ics` },
   };
-}
-
-/** This site's address as the visitor reached it, such as https://team-oregon-staging.vercel.app. */
-async function siteOrigin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
-  return `${proto}://${host}`;
 }

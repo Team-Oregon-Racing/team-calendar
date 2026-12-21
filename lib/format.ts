@@ -96,6 +96,14 @@ export function formatDistance(km: number, units: Units) {
   return units === "mph" ? `${Math.round(km / KM_PER_MILE)} mi` : `${Math.round(km)} km`;
 }
 
+/**
+ * A distance or category name that is only a length ("40 mi", "64 km"),
+ * so it can be shown in the member's own unit instead.
+ */
+export function isDistanceName(name: string, km: number | null): km is number {
+  return km != null && /^\s*[\d.]+\s*(mi|miles?|km)\s*$/i.test(name);
+}
+
 /** "18–20 mph" or "29–32 km/h"; either end may be missing. */
 export function formatSpeedRange(minKph: number | null, maxKph: number | null, units: Units) {
   const show = (kph: number) => Math.round(units === "mph" ? kph / KM_PER_MILE : kph);
