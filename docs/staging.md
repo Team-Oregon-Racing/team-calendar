@@ -111,11 +111,24 @@ Switch back to `main` afterwards.
 
 1. Open the staging address on your phone. Vercel asks you to sign in;
    use the same account as on your computer.
-2. You land on the calendar's sign-in page. Tap **Sign in as a sample
-   member**.
+2. You land on a welcome page with the sample people.
 3. Tap **Test as** next to Lee Lead. A yellow "Testing as Lee Lead"
    banner appears, with the sample events below it.
 4. Follow `docs/uat-checklist.md`, skipping the email sign-in tasks.
+
+## Sharing staging with other people
+
+Vercel can make a link that opens staging without a Vercel account.
+
+1. In Vercel, open **Deployments** and click the newest `staging` build.
+2. Click **Share**, choose **Anyone with the link**, and copy the link.
+3. Open it in a private browser window to check it works. Check again after
+   each staging update, in case it still shows the older build.
+
+To switch it off, choose **Only people with access** in the same place.
+
+Anyone with the link can act as any sample person, including the admin, so
+send it only to people you trust. Never add real members' details to staging.
 
 ## Later: updating staging
 

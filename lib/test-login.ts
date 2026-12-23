@@ -16,11 +16,16 @@ export function testLoginEnabled() {
  * invited email, so a stranger with the address can't use the switcher.
  * The exception: TEST_LOGIN_SIGNED_OUT is "true", which is only safe while
  * Vercel's own Deployment Protection is on, so only people signed in to
- * the Vercel account can open staging at all. On the laptop it always works
- * signed out.
+ * the Vercel account, or given its shareable link, can open staging at all.
+ * On the laptop it always works signed out.
  */
 export function testLoginNeedsSignIn() {
   return process.env.VERCEL_ENV === "preview" && process.env.TEST_LOGIN_SIGNED_OUT !== "true";
+}
+
+/** Staging before email sign-in works: the sign-in page welcomes testers instead. */
+export function openToTesters() {
+  return testLoginEnabled() && process.env.TEST_LOGIN_SIGNED_OUT === "true";
 }
 
 export type Persona = { email: string; name: string; role: string; checks: string };
@@ -31,7 +36,7 @@ export const PERSONAS: Persona[] = [
     email: "alex.admin@example.com",
     name: "Alex Admin",
     role: "Admin",
-    checks: "Creating, editing and canceling events; leads and sweeps; members; reports",
+    checks: "Creating, editing and canceling events; leads and sweeps; OBRA races",
   },
   { email: "lee.lead@example.com", name: "Lee Lead", role: "Member", checks: "Seeing “You're leading”" },
   { email: "sam.sweep@example.com", name: "Sam Sweep", role: "Member", checks: "Seeing “You're sweeping”" },
@@ -45,7 +50,7 @@ export const PERSONAS: Persona[] = [
     email: "morgan.member@example.com",
     name: "Morgan Member",
     role: "Member",
-    checks: "Everyday replies; being turned away from a WTFNB+ only event",
+    checks: "Everyday replies; how a WTFNB+ only event looks to other members",
   },
   {
     email: "wren.wtfnb@example.com",

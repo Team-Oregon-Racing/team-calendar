@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Card, Eyebrow, Heading, TextLink } from "@/components/ui";
-import { testLoginEnabled } from "@/lib/test-login";
+import { openToTesters, testLoginEnabled } from "@/lib/test-login";
 import { LoginForm } from "./LoginForm";
+import { TesterWelcome } from "./TesterWelcome";
 
 export const metadata: Metadata = {
   title: "Sign in · Team Oregon Calendar",
 };
 
 export default function LoginPage() {
+  if (openToTesters()) return <TesterWelcome />;
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-4 py-10">
       <header className="flex flex-col gap-2">
