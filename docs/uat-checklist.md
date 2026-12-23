@@ -79,7 +79,7 @@ Mossy Log XC and Tuesday No-Drop.
       Reply to one date: the other dates stay unanswered.
 - [ ] WTFNB+ Gravel Explorer shows where it rides, when and where to meet and
       roll out, and where it ends. Each address opens a map.
-- [ ] Cards say "Team only" or "Open to community".
+- [ ] Cards say "Team Oregon only" or "Open to community".
 - [ ] Foxglove Omnium: tap **Reply**. Only "Are you going?" shows at first. The
       other questions appear as you answer.
 - [ ] WTFNB+ Gravel Explorer has no Reply button. **Go to my profile**, tick "I

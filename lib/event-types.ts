@@ -20,6 +20,12 @@ export const rideTypeLabels: Record<RideType, string> = {
   cafe: "☕\u00a0 Café",
 };
 
+/** Who an event is open to. */
+export const audienceLabels: Record<Audience, string> = {
+  team: "Team Oregon only",
+  community: "Open to community",
+};
+
 /** Races are open to anyone who registers, so they don't say who can come. */
 export function hasAudience(type: EventType) {
   return type !== "race";
@@ -28,7 +34,7 @@ export function hasAudience(type: EventType) {
 /** Who it's open to, for the tag beside the type. Null for races, or when nobody has said. */
 export function audienceLabel(e: { type: EventType; audience: Audience | null }) {
   if (!e.audience || !hasAudience(e.type)) return null;
-  return e.audience === "team" ? "Team only" : "Open to community";
+  return audienceLabels[e.audience];
 }
 
 /** What the signed-in member is doing at an event, if anything. */
