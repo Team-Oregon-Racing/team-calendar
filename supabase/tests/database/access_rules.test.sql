@@ -57,7 +57,7 @@ insert into public.pace_groups (id, event_id, option_id, name) values
 -- Totals as the database owner sees them, to compare against below.
 -- (The database may also hold sample data from seed.sql.)
 select set_config('test.members', (select count(*) from public.members)::text, true);
-select set_config('test.events', (select count(*) from public.events)::text, true);
+select set_config('test.events', (select count(*) from public.events where audience is distinct from 'admins')::text, true);
 select set_config('test.invites', (select count(*) from public.invites)::text, true);
 
 -- ---------------------------------------------------------------------------
@@ -82,7 +82,7 @@ select throws_ok($$ select email from public.members $$, '42501', null, 'Members
 select is((select count(*)::int from public.admin_member_emails()), 0, 'Members get no emails from the admin email list');
 select is((select count(*)::int from public.member_secrets), 1, 'Members see only their own calendar token');
 select is((select count(*)::int from public.invites), 0, 'Members cannot see invites');
-select is((select count(*)::int from public.events), current_setting('test.events')::int, 'Members can see all events, including WTFNB+ only ones');
+select is((select count(*)::int from public.events), current_setting('test.events')::int, 'Members can see every event except admins only ones, including WTFNB+ only ones');
 
 select throws_ok(
   $$ update public.members set role = 'admin' where id = '00000000-0000-0000-0000-0000000000b2' $$,

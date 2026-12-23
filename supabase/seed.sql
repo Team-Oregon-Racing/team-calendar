@@ -237,3 +237,9 @@ insert into public.rsvps (event_id, member_id, response) values
   ('e0000000-0000-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000001', 'going'),
   ('e0000000-0000-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000004', 'maybe'),
   ('e0000000-0000-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000003', 'not_going');
+
+-- Something only admins can see
+insert into public.events (id, type, title, description, starts_at, ends_at, location_name, organizer_id, audience, created_by) values
+  ('e0000000-0000-0000-0000-000000000011', 'off_bike', 'Board Meeting', 'Budget and season planning.',
+   pg_temp.at(pg_temp.next(3) + 7, '18:00'), pg_temp.at(pg_temp.next(3) + 7, '19:30'), 'The library meeting room',
+   pg_temp.org('Team Oregon'), 'admins', 'a0000000-0000-0000-0000-000000000001');
