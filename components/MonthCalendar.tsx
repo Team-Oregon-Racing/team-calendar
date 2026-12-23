@@ -33,7 +33,12 @@ export function MonthCalendar({
   /** The day to open on, when coming back from an event. */
   initialDay?: string;
 }) {
-  const { matches, filtered, chosen, clear, bar } = useEventFilters(filterChoices);
+  const { matches, filtered, chosen, clear, bar } = useEventFilters(
+    filterChoices,
+    <ButtonLink as={Link} href="/calendar" size="sm">
+      Go to today
+    </ButtonLink>,
+  );
 
   // Every day of the month, as "2027-01-09".
   const first = `${month}-01`;
@@ -56,7 +61,7 @@ export function MonthCalendar({
 
   return (
     <div className="flex flex-col gap-8">
-      <nav aria-label="Months" className="flex items-start justify-between gap-4">
+      <nav aria-label="Months" className="flex items-center justify-between gap-4">
         <ArrowLink
           as={Link}
           href={`/calendar?month=${prevMonth}`}
@@ -65,14 +70,9 @@ export function MonthCalendar({
         >
           <MonthName month={prevMonth} />
         </ArrowLink>
-        <div className="flex flex-col items-center gap-1">
-          <Heading level={2} size={3} className="whitespace-nowrap">
-            {formatMonth(month)}
-          </Heading>
-          <ButtonLink as={Link} href="/calendar" size="sm">
-            Go to today
-          </ButtonLink>
-        </div>
+        <Heading level={2} size={3} className="whitespace-nowrap">
+          {formatMonth(month)}
+        </Heading>
         <ArrowLink
           as={Link}
           arrow="next"

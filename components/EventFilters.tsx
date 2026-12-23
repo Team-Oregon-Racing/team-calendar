@@ -48,8 +48,9 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
  * when no event on the page has it, so none seem to be missing.
  *
  * The tags stay hidden behind a "Filter by" button, which says how many are on.
+ * `beside` goes at the other end of that button's row.
  */
-export function useEventFilters(choices: FilterChoices) {
+export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [open, setOpen] = useState(false);
   const rowsId = useId();
@@ -71,16 +72,20 @@ export function useEventFilters(choices: FilterChoices) {
 
   const bar = (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
+      <div className={cn("flex flex-wrap items-center gap-y-2", beside ? "gap-x-2 sm:gap-x-4" : "gap-x-4")}>
         <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={rowsId} onClick={() => setOpen(!open)}>
           {filtered ? `Filter by (${count})` : "Filter by"}
           <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
         </Button>
         {filtered && (
           <Button variant="tertiary" size="sm" onClick={clear}>
-            Clear filters
+            {/* Phones have no room for both words when something is beside it. */}
+            <span>
+              Clear<span className={cn(!!beside && "max-sm:sr-only")}> filters</span>
+            </span>
           </Button>
         )}
+        {beside && <div className="ml-auto">{beside}</div>}
       </div>
       <div id={rowsId} hidden={!open} className={cn("flex-col gap-3", open && "flex")}>
         {groups.map((group) => (
