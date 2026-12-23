@@ -2,64 +2,77 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { Button, ChevronDownIcon, FilterTag, cn } from "@/components/ui";
-import { eventTypeLabels, type EventSummary, type EventType } from "@/lib/event-types";
+import { audienceLabel, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
 
-const typeFilterLabels: Record<EventType, string> = {
-  ride: "Rides",
-  race: "Races",
-  community: "Skills clinics",
-  off_bike: "Off-bike",
+type Group = {
+  label: string;
+  /** What an event counts as here, worded as on its card. */
+  of: (e: EventSummary) => (string | null | undefined | false)[];
+  /** The order to offer them in. Without one, they go A to Z. */
+  order?: string[];
+  /** An event has to match every choice, not just one of them. */
+  every?: boolean;
 };
 
-export type DisciplineOption = { id: string; name: string };
+const EXTRAS = { wtfnb: "WTFNB+ only", online: "Online", obra: "OBRA" };
+
+const groups: Group[] = [
+  { label: "Kind of event", of: (e) => [eventTypeLabels[e.type]], order: Object.values(eventTypeLabels) },
+  { label: "Ride type", of: (e) => [e.rideType && rideTypeLabels[e.rideType]], order: Object.values(rideTypeLabels) },
+  { label: "Open to", of: (e) => [audienceLabel(e)], order: ["Team only", "Open to community"] },
+  { label: "Discipline", of: (e) => [e.discipline?.name] },
+  {
+    label: "More",
+    of: (e) => [
+      e.wtfnbOnly && EXTRAS.wtfnb,
+      e.locationType === "virtual" && EXTRAS.online,
+      e.fromObra && EXTRAS.obra,
+    ],
+    order: Object.values(EXTRAS),
+    every: true,
+  },
+];
 
 /**
- * Filter tags for event type, discipline and OBRA races, used by the upcoming list and
- * the month calendar. No tag selected in a row means "show all" for that row.
+ * Filter tags used by the upcoming list and the month calendar. No tag
+ * selected in a row means "show all" for that row.
+ *
+ * Only tags that some event has are offered, worded as on the event cards, so
+ * the filters always match the events. A selected tag stays, so it can be
+ * switched off, even in a month with no such events.
  *
  * The tags stay hidden behind a "Filter by" button, which says how many are on.
- *
- * By default the tags offered are the ones the events have. The calendar
- * passes `allTypes` and `disciplineOptions` so the tags stay put from month
- * to month.
  */
-export function useEventFilters(
-  events: EventSummary[],
-  { allTypes, disciplineOptions }: { allTypes?: boolean; disciplineOptions?: DisciplineOption[] } = {},
-) {
-  const [types, setTypes] = useState<EventType[]>([]);
-  const [disciplines, setDisciplines] = useState<string[]>([]);
-  const [obraOnly, setObraOnly] = useState(false);
+export function useEventFilters(events: EventSummary[]) {
+  const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [open, setOpen] = useState(false);
   const rowsId = useId();
 
-  const typeOptions = (Object.keys(eventTypeLabels) as EventType[]).filter(
-    (t) => allTypes || events.some((e) => e.type === t),
-  );
-  const disciplineChoices =
-    disciplineOptions ??
-    [...new Map(events.filter((e) => e.discipline).map((e) => [e.discipline!.id, e.discipline!.name]))].map(
-      ([id, name]) => ({ id, name }),
-    );
+  const chosen = (g: Group) => selected[g.label] ?? [];
+  const rows = groups
+    .map((g) => {
+      const options = [...new Set([...events.flatMap(g.of), ...chosen(g)])].filter((o) => typeof o === "string");
+      options.sort((a, b) => (g.order ? g.order.indexOf(a) - g.order.indexOf(b) : a.localeCompare(b)));
+      return { group: g, options };
+    })
+    .filter((r) => r.options.length > 0);
 
   const matches = (e: EventSummary) =>
-    (!obraOnly || e.fromObra) &&
-    (types.length === 0 || types.includes(e.type)) &&
-    (disciplines.length === 0 || (e.discipline !== null && disciplines.includes(e.discipline.id)));
+    groups.every((g) => {
+      const wanted = chosen(g);
+      const has = (option: string) => g.of(e).includes(option);
+      return wanted.length === 0 || (g.every ? wanted.every(has) : wanted.some(has));
+    });
 
-  const filtered = types.length > 0 || disciplines.length > 0 || obraOnly;
-  const count = types.length + disciplines.length + (obraOnly ? 1 : 0);
-  const clear = () => {
-    setTypes([]);
-    setDisciplines([]);
-    setObraOnly(false);
-  };
+  const count = Object.values(selected).flat().length;
+  const filtered = count > 0;
+  const clear = () => setSelected({});
 
-  const bar = (
+  const bar = rows.length > 0 && (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
         <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={rowsId} onClick={() => setOpen(!open)}>
-          {count > 0 ? `Filter by (${count})` : "Filter by"}
+          {filtered ? `Filter by (${count})` : "Filter by"}
           <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
         </Button>
         {filtered && (
@@ -68,31 +81,21 @@ export function useEventFilters(
           </Button>
         )}
       </div>
-    <div id={rowsId} hidden={!open} className={cn("flex-col gap-3", open && "flex")}>
-      <FilterRow label="Event type">
-        {typeOptions.map((t) => (
-          <FilterTag key={t} selected={types.includes(t)} onClick={() => setTypes(toggle(types, t))}>
-            {typeFilterLabels[t]}
-          </FilterTag>
+      <div id={rowsId} hidden={!open} className={cn("flex-col gap-3", open && "flex")}>
+        {rows.map(({ group, options }) => (
+          <FilterRow key={group.label} label={group.label}>
+            {options.map((o) => (
+              <FilterTag
+                key={o}
+                selected={chosen(group).includes(o)}
+                onClick={() => setSelected({ ...selected, [group.label]: toggle(chosen(group), o) })}
+              >
+                {o}
+              </FilterTag>
+            ))}
+          </FilterRow>
         ))}
-      </FilterRow>
-      {disciplineChoices.length > 0 && (
-        <FilterRow label="Discipline">
-          {disciplineChoices.map(({ id, name }) => (
-            <FilterTag key={id} selected={disciplines.includes(id)} onClick={() => setDisciplines(toggle(disciplines, id))}>
-              {name}
-            </FilterTag>
-          ))}
-        </FilterRow>
-      )}
-      {(allTypes || obraOnly || events.some((e) => e.fromObra)) && (
-        <FilterRow label="Source">
-          <FilterTag selected={obraOnly} onClick={() => setObraOnly(!obraOnly)}>
-            OBRA
-          </FilterTag>
-        </FilterRow>
-      )}
-    </div>
+      </div>
     </div>
   );
 

@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import { Heading } from "@/components/ui";
-import { addMonths, getDisciplineOptions, getMonthEvents } from "@/lib/events";
+import { addMonths, getMonthEvents } from "@/lib/events";
 
 export const metadata: Metadata = {
   title: "Calendar · Team Oregon Calendar",
@@ -26,10 +26,7 @@ async function Month({ searchParams }: { searchParams: PageProps<"/calendar">["s
   // Wait for a real visit before reading the clock or the database.
   await io();
   const { month: askedMonth, day } = await searchParams;
-  const [{ month, events, todayKey }, disciplines] = await Promise.all([
-    getMonthEvents(askedMonth),
-    getDisciplineOptions(),
-  ]);
+  const { month, events, todayKey } = await getMonthEvents(askedMonth);
   return (
       <MonthCalendar
         month={month}
@@ -37,7 +34,6 @@ async function Month({ searchParams }: { searchParams: PageProps<"/calendar">["s
         nextMonth={addMonths(month, 1)}
         events={events}
         todayKey={todayKey}
-        disciplines={disciplines}
         initialDay={typeof day === "string" && day.startsWith(`${month}-`) ? day : undefined}
       />
   );

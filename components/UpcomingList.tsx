@@ -4,7 +4,7 @@ import { EventDayGroups } from "@/components/EventDayGroups";
 import { EmptyEvents, useEventFilters } from "@/components/EventFilters";
 import type { EventSummary } from "@/lib/event-types";
 
-/** Upcoming events grouped by day, with filter tags for event type and discipline. */
+/** Upcoming events grouped by day, with filters. */
 export function UpcomingList({ events, todayKey }: { events: EventSummary[]; todayKey: string }) {
   const { matches, filtered, clear, bar } = useEventFilters(events);
   const shown = events.filter(matches);

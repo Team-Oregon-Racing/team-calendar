@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { EventCard } from "@/components/EventCard";
-import { EmptyEvents, useEventFilters, type DisciplineOption } from "@/components/EventFilters";
+import { EmptyEvents, useEventFilters } from "@/components/EventFilters";
 import { ButtonLink, Drawer, Heading, ArrowLink, cn } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import { addDays, dayKey, formatDayHeading, formatMonth, formatMonthName, formatShortDay } from "@/lib/format";
@@ -21,7 +21,6 @@ export function MonthCalendar({
   nextMonth,
   events,
   todayKey,
-  disciplines,
   initialDay,
 }: {
   month: string;
@@ -29,11 +28,10 @@ export function MonthCalendar({
   nextMonth: string;
   events: EventSummary[];
   todayKey: string;
-  disciplines: DisciplineOption[];
   /** The day to open on, when coming back from an event. */
   initialDay?: string;
 }) {
-  const { matches, filtered, clear, bar } = useEventFilters(events, { allTypes: true, disciplineOptions: disciplines });
+  const { matches, filtered, clear, bar } = useEventFilters(events);
 
   // Every day of the month, as "2027-01-09".
   const first = `${month}-01`;

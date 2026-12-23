@@ -163,17 +163,3 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
     };
   });
 }
-
-/** Top-level disciplines (Road, Gravel…), for the calendar's filter tags. */
-export async function getDisciplineOptions(): Promise<{ id: string; name: string }[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("disciplines")
-    .select("id, name")
-    .is("parent_id", null)
-    .or("for_rides.eq.true,for_races.eq.true")
-    .order("sort")
-    .order("name");
-  if (error) throw new Error(`Could not load disciplines: ${error.message}`);
-  return data ?? [];
-}

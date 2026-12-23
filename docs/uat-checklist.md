@@ -193,8 +193,9 @@ staging, check the files instead:
       Tapping a day opens its events in a drawer. The X, tapping outside it
       and Escape on a computer all close it.
 - [ ] **Filters:** tap **Filter by** on the home page and the calendar, then
-      **Races**. Only races show, and the button says "Filter by (1)".
-      **Clear filters** clears it.
+      **Race**. Only races show, and the button says "Filter by (1)".
+      **Clear filters** clears it. The choices use the same words as the labels
+      on the event cards, and only list what the events on that page have.
 - [ ] **Navigation:** at the bottom of the screen on a phone, at the top on a
       computer. The page you're on is marked.
 - [ ] **Dark mode:** text is readable everywhere, and nothing disappears.
