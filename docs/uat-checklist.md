@@ -32,8 +32,9 @@ and Mossy Log XC.
 
 - [ ] Home page: Tuesday Night Worlds and Saturday Coffee Ride show
       "You're leading".
-- [ ] Open Tuesday Night Worlds. The A group card shows Lee as lead and
-      Sam Sweep as sweep, and speeds in mph.
+- [ ] Open Tuesday Night Worlds. Your reply comes first, then the details, then
+      who's going. The details show the distance and route, and the A group with
+      Lee as lead, Sam Sweep as sweep, and speeds in mph.
 - [ ] "Your reply" shows "Pace group lead: A group".
 - [ ] Tap **Edit reply** and change Lee's reply to Maybe, then back to Going in
       the A group. The drawer closes and the lists update each time.
@@ -52,7 +53,10 @@ and Mossy Log XC.
 - [ ] Tick Volunteering, add a note and save. Riley appears under
       Volunteering with the note.
 - [ ] Untick "I've signed up on the race website" and save. Riley moves from
-      Registered to "Going, not registered yet".
+      Registered to "Going, not registered yet", and a reminder to register
+      shows under "Your reply". Home page and My events cards say so too.
+- [ ] Tap **I've registered** in the reminder. It goes away and Riley is back
+      under Registered.
 - [ ] Untick Racing, Volunteering and Spectating and try to save. You're
       asked to pick at least one.
 - [ ] Still in the drawer, tap **Remove my reply**. Riley is off every list
@@ -135,6 +139,8 @@ and Mossy Log XC.
 
 ### Profile (any person)
 
+- [ ] **Your details**, **Calendar links** and **Appearance** are tabs. Refresh the
+      page: the same tab stays open.
 - [ ] Tap **Copy** on a calendar link. It says "Copied", or highlights the
       link so you can copy it yourself.
 - [ ] Tap **Reset links…**, then **Keep my links**. Nothing changes.

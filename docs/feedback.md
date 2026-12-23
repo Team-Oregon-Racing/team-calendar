@@ -39,6 +39,13 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] 34. Races ask "Are you going?" first, then only the questions that apply. Racers can be going before they've registered
 - [ ] 38. WTFNB+ is set in your profile, with a link there from WTFNB+ only events
 
+## Added after round 2
+
+- [ ] Racers who haven't registered see "Going · not registered yet" on cards and a reminder on the event
+- [ ] Event page order: your reply, details (with distances, leads and sweeps), who's going
+- [ ] Profile sections are tabs
+- [ ] Icons beside the names in the computer navigation, as on phones
+
 ## Round 3: what an event can be (database changes)
 
 - [ ] 12. Two separate things on every event:
