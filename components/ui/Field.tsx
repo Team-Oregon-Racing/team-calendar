@@ -1,6 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "./cn";
-import { ChevronDownIcon, ErrorIcon } from "./icons";
+import { ChevronDownIcon, ErrorIcon, XIcon } from "./icons";
 
 /**
  * Question text with the kit's required star or "(optional)" marker.
@@ -75,18 +75,39 @@ function border(invalid: boolean) {
 
 type Common = { label: string; hint?: ReactNode; error?: string; optional?: boolean };
 
-export function TextInput({ label, hint, error, optional, className, ...props }: Common & InputHTMLAttributes<HTMLInputElement>) {
+/** `onClear` adds a clear button while there is a value, for dates and times that are hard to empty by hand. */
+export function TextInput({
+  label,
+  hint,
+  error,
+  optional,
+  className,
+  onClear,
+  ...props
+}: Common & InputHTMLAttributes<HTMLInputElement> & { onClear?: () => void }) {
   return (
     <Field label={label} hint={hint} error={error} optional={optional}>
       {({ id, describedBy, invalid }) => (
-        <input
-          id={id}
-          aria-describedby={describedBy}
-          aria-invalid={invalid || undefined}
-          required={!optional}
-          className={cn(control, "h-12", border(invalid), className)}
-          {...props}
-        />
+        <div className="flex items-center gap-2">
+          <input
+            id={id}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            required={!optional}
+            className={cn(control, "h-12 min-w-0", border(invalid), className)}
+            {...props}
+          />
+          {onClear && props.value && (
+            <button
+              type="button"
+              onClick={onClear}
+              aria-label={`Clear ${label.toLowerCase()}`}
+              className="state-layer grid size-12 shrink-0 cursor-pointer place-items-center rounded-sm text-icon"
+            >
+              <XIcon className="size-5" />
+            </button>
+          )}
+        </div>
       )}
     </Field>
   );

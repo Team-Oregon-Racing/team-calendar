@@ -26,10 +26,14 @@ const styles: Record<Variant, Record<Tone, string>> = {
 
 // Kit sizes: small 32px, medium 48px, large 56px tall.
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-4 gap-1 text-tiny rounded-sm",
-  md: "h-12 px-5 gap-1 text-small rounded-sm",
-  lg: "h-14 px-7 gap-1 text-h4 rounded-md",
+  sm: "h-8 gap-1 text-tiny rounded-sm",
+  md: "h-12 gap-1 text-small rounded-sm",
+  lg: "h-14 gap-1 text-h4 rounded-md",
 };
+
+// Tertiary buttons look like links, so they have no side padding: they line
+// up with the text and buttons around them.
+const sidePadding: Record<Size, string> = { sm: "px-4", md: "px-5", lg: "px-7" };
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** primary = main action, secondary = other actions, tertiary = least important. */
@@ -58,6 +62,7 @@ export function Button({
         "disabled:cursor-not-allowed disabled:border-stroke-disabled disabled:text-disabled disabled:no-underline disabled:shadow-none",
         styles[variant][tone],
         sizes[size],
+        variant !== "tertiary" && sidePadding[size],
         fullWidth && "w-full",
         className,
       )}
@@ -88,6 +93,7 @@ export function ButtonLink<T extends ElementType = "a">({
         "state-layer inline-flex cursor-pointer items-center justify-center font-semibold whitespace-nowrap",
         styles[variant][tone],
         sizes[size],
+        variant !== "tertiary" && sidePadding[size],
         className,
       )}
       {...props}

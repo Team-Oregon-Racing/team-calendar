@@ -82,7 +82,7 @@ export function EventDangerZone({ id, canceled, fromObra }: { id: string; cancel
               {fromObra && " The OBRA sync won't add it again unless you bring it back on the OBRA races page."}
             </p>
             <div>
-              <Button variant="tertiary" tone="destructive" disabled={busy} onClick={() => setConfirm("delete")} className="px-0">
+              <Button variant="tertiary" tone="destructive" disabled={busy} onClick={() => setConfirm("delete")}>
                 Delete event…
               </Button>
             </div>
