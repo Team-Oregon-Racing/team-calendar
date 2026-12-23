@@ -106,9 +106,11 @@ Mossy Log XC and Tuesday No-Drop.
       one on each day. The event page lists them by day.
 - [ ] **New skills clinic:** pick Skills clinic, any discipline and **Open to the
       community**. The card says "Skills clinic" and "Open to community".
-- [ ] **New recurring ride:** add a date, set **Repeats** to Weekly and pick a last
+- [ ] **New recurring ride:** add a date, turn on **Recurring?** and pick a last
       date. The dates are listed; tap one to skip it. Save. Each date is its own
       event on the calendar, without the skipped one.
+- [ ] **Times:** save a ride with only a roll-out time. Its page says "Roll out"
+      and the time. Edit it to **Time TBD**: cards and the page say "Time TBD".
 - [ ] **Edit one date** of it, with "Only this date". The others don't change.
 - [ ] **Edit with "This and the later dates":** change the time. Later dates change,
       earlier ones don't, and a lead you set on one date stays there.
@@ -185,8 +187,8 @@ staging, check the files instead:
 - [ ] **Calendar:** today is circled. Moving to next month and back works.
       Tapping a day opens its events in a drawer. The X, tapping outside it
       and Escape on a computer all close it.
-- [ ] **Filters:** tap **Filters** on the home page and the calendar, then
-      **Races**. Only races show, and the button says "Filters (1)".
+- [ ] **Filters:** tap **Filter by** on the home page and the calendar, then
+      **Races**. Only races show, and the button says "Filter by (1)".
       **Clear filters** clears it.
 - [ ] **Navigation:** at the bottom of the screen on a phone, at the top on a
       computer. The page you're on is marked.

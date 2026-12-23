@@ -64,6 +64,21 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] 18. Recurring events (build step 20): weekly, monthly or chosen dates; skip or add dates;
   change, cancel or delete one date or that and all later ones
 
+## After round 3
+
+- [ ] "Community event" and "Drop" are gone; "Spirited" is "Spirited (competitive)". OBRA's own meetings are off-bike events
+- [ ] New wording under "Who it's open to"
+- [ ] Meeting time and roll-out time can each be given alone
+- [ ] Events can have set times, be all day, or say "Time TBD"
+- [ ] "Recurring?" is a switch in the When section
+- [ ] Where it ends comes before the map link
+- [ ] Miles or kilometers only shows after adding a distance, category or pace group
+- [ ] Example text in empty fields is much fainter
+- [ ] Field hints sit below the field with an info icon
+- [ ] Arrows beside links aren't underlined
+- [ ] "Filters" is now "Filter by"
+- [ ] The phone navigation bar is brand blue with white
+
 ## Round 4: new features
 
 - [ ] 1. Members suggest events; an admin approves them
