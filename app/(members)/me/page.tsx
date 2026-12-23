@@ -42,7 +42,7 @@ async function Me() {
 
       <p className="text-small text-weak">
         Want these in your own calendar app? Your calendar links are in{" "}
-        <TextLink as={Link} href="/profile#calendar-links">
+        <TextLink as={Link} href="/profile?tab=calendar-links">
           your profile
         </TextLink>
         .
