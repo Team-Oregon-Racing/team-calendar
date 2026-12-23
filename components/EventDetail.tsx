@@ -35,6 +35,7 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
         </Heading>
         <div className="flex flex-wrap items-center gap-2">
           {event.canceled && <Badge tone="error">Canceled</Badge>}
+          {event.dateChanged && !event.canceled && <Badge tone="warning">Date changed</Badge>}
           {event.wtfnbOnly && <Badge tone="brand">WTFNB+ only</Badge>}
           <MyStatusBadge status={event.my} size="md" />
           <Tag>{eventTypeLabels[event.type]}</Tag>
@@ -102,6 +103,11 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
       <dl className="grid gap-4 sm:grid-cols-[8rem_1fr] sm:gap-x-6">
         {where && <DetailRow label={event.locationType === "virtual" ? "Where (online)" : "Where"}>{where}</DetailRow>}
         {event.organizer && <DetailRow label="Organizer">{event.organizer}</DetailRow>}
+        {event.websiteUrl && (
+          <DetailRow label="Website">
+            <ExternalLink url={event.websiteUrl}>Event website</ExternalLink>
+          </DetailRow>
+        )}
         {event.registrationUrl && (
           <DetailRow label="Registration">
             <ExternalLink url={event.registrationUrl}>Register on the race website</ExternalLink>

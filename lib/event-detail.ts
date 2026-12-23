@@ -1,6 +1,6 @@
 import { io } from "next/cache";
-import type { EventType, MyStatus, Response, RideType } from "@/lib/event-types";
-import type { Units } from "@/lib/format";
+import { dateChangedLately, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
+import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 /** Someone on a roster. Removed members show as "Former member". */
@@ -56,8 +56,10 @@ export type EventDetail = {
   subdiscipline: string | null;
   rideType: RideType | null;
   registrationUrl: string | null;
+  websiteUrl: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
+  dateChanged: boolean;
   /** Over: replies close (check-ins take over in a later step). */
   ended: boolean;
   /** Links for the whole event, not one distance. */
@@ -111,6 +113,8 @@ type Row = {
   registration_url: string | null;
   wtfnb_only: boolean;
   canceled_at: string | null;
+  website_url: string | null;
+  date_changed_at: string | null;
   organizer: { name: string } | null;
   discipline: { name: string } | null;
   subdiscipline: { name: string } | null;
@@ -150,6 +154,17 @@ type Row = {
   }[];
 };
 
+/**
+ * When an event counts as over: its end; with no end, 4 hours after it
+ * starts; with no times at all, when the day is over.
+ */
+function endOf(row: { starts_at: string; ends_at: string | null }) {
+  const start = new Date(row.starts_at);
+  if (row.ends_at) return new Date(row.ends_at);
+  if (isAllDay(start, null)) return startOfDay(addDays(dayKey(start), 1));
+  return new Date(start.getTime() + 4 * 3600_000);
+}
+
 const linkKindLabels: Record<string, string> = { strava: "Strava route", ridewithgps: "Ride with GPS route" };
 
 /**
@@ -171,6 +186,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
        virtual_platform, join_url, ride_type, registration_url, wtfnb_only, canceled_at,
+       website_url, date_changed_at,
        organizer:organizers (name),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
@@ -289,10 +305,11 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     subdiscipline: row.subdiscipline?.name ?? null,
     rideType: row.ride_type,
     registrationUrl: row.registration_url,
+    websiteUrl: row.website_url,
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
-    // With no end time, an event counts as over 4 hours after it starts.
-    ended: (row.ends_at ? Date.parse(row.ends_at) : Date.parse(row.starts_at) + 4 * 3600_000) < Date.now(),
+    dateChanged: dateChangedLately(row.date_changed_at),
+    ended: endOf(row).getTime() < Date.now(),
     links: links(null),
     options,
     paceGroups: groups.filter((g) => !g.option_id || !optionIds.has(g.option_id)).map(paceGroup),

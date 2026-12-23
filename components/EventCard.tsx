@@ -31,6 +31,11 @@ export function EventCard({ event }: { event: EventSummary }) {
               Canceled
             </Badge>
           )}
+          {event.dateChanged && !event.canceled && (
+            <Badge size="sm" tone="warning">
+              Date changed
+            </Badge>
+          )}
           {event.wtfnbOnly && (
             <Badge size="sm" tone="brand">
               WTFNB+ only

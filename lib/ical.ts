@@ -2,7 +2,7 @@
 // written by hand following the iCalendar standard (RFC 5545), and the
 // one-tap "Add to Google Calendar" addresses. No database access here.
 
-import { formatDistance, isDistanceName, type Units } from "@/lib/format";
+import { addDays, dayKey, formatDistance, isAllDay, isDistanceName, type Units } from "@/lib/format";
 import type { EventType } from "@/lib/event-types";
 
 /** One event, as the feed function (calendar_feed) returns it. */
@@ -57,16 +57,16 @@ export function buildCalendar({
   ];
 
   for (const e of events) {
-    const start = new Date(e.starts_at);
-    const end = e.ends_at ? new Date(e.ends_at) : new Date(start.getTime() + DEFAULT_LENGTH_MS);
+    const { start, end, allDay } = when(e);
+    const kind = allDay ? ";VALUE=DATE" : "";
     const page = `${origin}/events/${e.id}`;
     lines.push(
       "BEGIN:VEVENT",
       `UID:${e.id}@team-oregon-calendar`,
       `DTSTAMP:${now}`,
       `LAST-MODIFIED:${stamp(new Date(e.updated_at))}`,
-      `DTSTART:${stamp(start)}`,
-      `DTEND:${stamp(end)}`,
+      `DTSTART${kind}:${start}`,
+      `DTEND${kind}:${end}`,
       `SUMMARY:${text(eventTitle(e))}`,
       `STATUS:${e.canceled ? "CANCELLED" : "CONFIRMED"}`,
     );
@@ -81,12 +81,11 @@ export function buildCalendar({
 
 /** "Add to Google Calendar" for one event: opens Google's new-event page, filled in. */
 export function googleEventUrl(e: CalendarEvent, units: Units, origin: string) {
-  const start = new Date(e.starts_at);
-  const end = e.ends_at ? new Date(e.ends_at) : new Date(start.getTime() + DEFAULT_LENGTH_MS);
+  const { start, end } = when(e);
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: eventTitle(e),
-    dates: `${stamp(start)}/${stamp(end)}`,
+    dates: `${start}/${end}`,
     details: details(e, units, `${origin}/events/${e.id}`),
     location: location(e) ?? "",
     ctz: "America/Los_Angeles",
@@ -119,6 +118,20 @@ export function icsFileName(title: string) {
 }
 
 // ---------------------------------------------------------------------------
+
+/**
+ * Start and end as calendar files write them. An event with no time takes up
+ * whole days; the end is then the day after the last one, as the standard says.
+ */
+function when(e: CalendarEvent) {
+  const start = new Date(e.starts_at);
+  const end = e.ends_at ? new Date(e.ends_at) : null;
+  if (isAllDay(start, end)) {
+    const day = (key: string) => key.replaceAll("-", "");
+    return { allDay: true, start: day(dayKey(start)), end: day(addDays(dayKey(end ?? start), 1)) };
+  }
+  return { allDay: false, start: stamp(start), end: stamp(end ?? new Date(start.getTime() + DEFAULT_LENGTH_MS)) };
+}
 
 function eventTitle(e: CalendarEvent) {
   return e.canceled ? `Canceled: ${e.title}` : e.title;

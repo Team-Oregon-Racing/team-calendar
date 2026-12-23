@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { addDays, dayKey, startOfDay } from "@/lib/format";
-import type { EventSummary, EventType, Response, RideType } from "@/lib/event-types";
+import { dateChangedLately, type EventSummary, type EventType, type Response, type RideType } from "@/lib/event-types";
 import { createClient } from "@/lib/supabase/server";
 
 export * from "@/lib/event-types";
@@ -17,6 +17,7 @@ type Row = {
   ride_type: RideType | null;
   wtfnb_only: boolean;
   canceled_at: string | null;
+  date_changed_at: string | null;
   discipline: { id: string; name: string } | null;
   subdiscipline: { name: string } | null;
   rsvps: { member_id: string; response: Response; racing: boolean; volunteering: boolean; spectating: boolean }[];
@@ -105,7 +106,7 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
     .from("events")
     .select(
       `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-       ride_type, wtfnb_only, canceled_at,
+       ride_type, wtfnb_only, canceled_at, date_changed_at,
        discipline:disciplines!events_discipline_id_fkey (id, name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
        rsvps (member_id, response, racing, volunteering, spectating),
@@ -139,6 +140,7 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
       subdiscipline: row.subdiscipline?.name ?? null,
       wtfnbOnly: row.wtfnb_only,
       canceled: row.canceled_at !== null,
+      dateChanged: dateChangedLately(row.date_changed_at),
       counts: {
         going: row.rsvps.filter((r) => r.response === "going" || r.response === "registered").length,
         maybe: row.rsvps.filter((r) => r.response === "maybe" || r.response === "considering").length,

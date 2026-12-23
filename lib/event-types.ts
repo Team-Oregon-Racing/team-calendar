@@ -26,6 +26,12 @@ export type MyStatus =
   | { kind: "rsvp"; response: Response; racing: boolean; volunteering: boolean; spectating: boolean }
   | null;
 
+/** How long the "Date changed" label stays. */
+const DATE_CHANGED_MS = 14 * 24 * 60 * 60 * 1000;
+export function dateChangedLately(changedAt: string | null) {
+  return changedAt !== null && Date.now() - Date.parse(changedAt) < DATE_CHANGED_MS;
+}
+
 export type EventSummary = {
   id: string;
   type: EventType;
@@ -42,6 +48,8 @@ export type EventSummary = {
   subdiscipline: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
+  /** OBRA moved it to another date in the last 14 days. */
+  dateChanged: boolean;
   counts: { going: number; maybe: number };
   my: MyStatus;
 };

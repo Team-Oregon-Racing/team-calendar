@@ -62,8 +62,17 @@ export function formatTime(date: Date) {
   return timeFormat.format(date);
 }
 
-/** "9:00 – 11:30 AM" style range on one day, or just the start time. */
+/**
+ * Whether an event has days but no times. With no start time it is stored
+ * from midnight, with no end or (over several days) to 23:59 on the last day.
+ */
+export function isAllDay(start: Date, end: Date | null) {
+  return clockTime(start) === "00:00" && (!end || clockTime(end) === "23:59");
+}
+
+/** "9:00 – 11:30 AM" style range on one day, just the start time, or "All day". */
 export function formatTimeRange(start: Date, end: Date | null) {
+  if (isAllDay(start, end)) return "All day";
   if (!end || dayKey(end) !== dayKey(start)) return formatTime(start);
   return `${formatTime(start)} – ${formatTime(end)}`;
 }
