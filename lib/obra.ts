@@ -159,7 +159,11 @@ function sameDays(a: Row, b: Row) {
   return first(a) <= last(b) && first(b) <= last(a);
 }
 
-const FILLER = new Set(["the", "a", "of", "at", "and", "race", "races", "series", "event", "obra", "annual"]);
+// Too common to mean two events are the same: "Tuesday Night PIR" isn't "Tuesday Night Worlds".
+const FILLER = new Set(
+  `the a of at and race races series event obra annual night
+   monday tuesday wednesday thursday friday saturday sunday`.split(/\s+/),
+);
 
 /** Whether two names share most of their words ("Echo Red to Red XC" and "Echo Red 2 Red"). */
 function similar(a: string, b: string) {
