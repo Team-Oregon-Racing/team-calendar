@@ -1,7 +1,7 @@
 "use client";
 
 import { EventDayGroups } from "@/components/EventDayGroups";
-import { NoMatches, useEventFilters } from "@/components/EventFilters";
+import { NoMatches, useEventFilters, type FilterChoices } from "@/components/EventFilters";
 import { CalendarIcon, EmptyState } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 
@@ -9,13 +9,13 @@ import type { EventSummary } from "@/lib/event-types";
 export function UpcomingList({
   events,
   todayKey,
-  disciplines,
+  filterChoices,
 }: {
   events: EventSummary[];
   todayKey: string;
-  disciplines: string[];
+  filterChoices: FilterChoices;
 }) {
-  const { matches, filtered, chosen, clear, bar } = useEventFilters(disciplines);
+  const { matches, filtered, chosen, clear, bar } = useEventFilters(filterChoices);
   const shown = events.filter(matches);
 
   return (

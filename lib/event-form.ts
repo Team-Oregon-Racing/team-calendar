@@ -104,7 +104,7 @@ export type FormChoices = {
     forRaces: boolean;
     forCommunity: boolean;
   }[];
-  members: { id: string; name: string; wtfnb: boolean }[];
+  members: { id: string; name: string; wtfnb: boolean; admin: boolean }[];
 };
 
 export const VIRTUAL_PLATFORMS = ["Zwift", "Rouvy", "Slack Huddle", "Google Meet"];

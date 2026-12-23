@@ -1,6 +1,14 @@
 import Link from "next/link";
-import { Badge, Card, Heading, ScreenIcon, Tag } from "@/components/ui";
-import { audienceLabel, eventTypeLabels, rideTypeLabels, type EventSummary, type MyStatus } from "@/lib/event-types";
+import { Badge, Card, Heading, ScreenIcon, ShieldIcon, Tag } from "@/components/ui";
+import {
+  audienceLabel,
+  eventTypeLabels,
+  rideTypeLabels,
+  type Audience,
+  type EventSummary,
+  type EventType,
+  type MyStatus,
+} from "@/lib/event-types";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
 /**
@@ -19,7 +27,6 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
       : event.rideArea && event.locationName
         ? `${event.rideArea} · Meet at ${event.locationName}`
         : (event.rideArea ?? event.locationName);
-  const audience = audienceLabel(event);
 
   return (
     <Link href={`/events/${event.id}${from ? `?from=${from}` : ""}`} className="block rounded-lg">
@@ -54,7 +61,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
             </Badge>
           )}
           <Tag size="sm">{eventTypeLabels[event.type]}</Tag>
-          {audience && <Tag size="sm">{audience}</Tag>}
+          <AudienceTag event={event} size="sm" />
           {event.discipline && (
             <Tag size="sm">
               {event.subdiscipline ? `${event.discipline.name} · ${event.subdiscipline}` : event.discipline.name}
@@ -80,6 +87,24 @@ function countText({ counts }: EventSummary) {
   if (counts.going === 0 && counts.maybe === 0) return "No one has replied yet";
   const going = `${counts.going} going`;
   return counts.maybe > 0 ? `${going} · ${counts.maybe} maybe` : going;
+}
+
+/** Who it's open to. "Admins only" has a shield, so admins notice it's private. */
+export function AudienceTag({
+  event,
+  size,
+}: {
+  event: { type: EventType; audience: Audience | null };
+  size?: "sm" | "md";
+}) {
+  const label = audienceLabel(event);
+  if (!label) return null;
+  return (
+    <Tag size={size}>
+      {event.audience === "admins" && <ShieldIcon className="size-4 shrink-0" />}
+      {label}
+    </Tag>
+  );
 }
 
 /** Where an online event happens, such as "Zwift". */

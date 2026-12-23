@@ -32,7 +32,7 @@ export async function getFormChoices(): Promise<FormChoices | null> {
       .select("id, name, parent_id, for_rides, for_races, for_community")
       .order("sort")
       .order("name"),
-    supabase.from("members").select("id, full_name, wtfnb").is("removed_at", null).order("full_name"),
+    supabase.from("members").select("id, full_name, wtfnb, role").is("removed_at", null).order("full_name"),
   ]);
   if (member.data?.role !== "admin") return null;
   for (const r of [organizers, disciplines, members]) {
@@ -50,7 +50,7 @@ export async function getFormChoices(): Promise<FormChoices | null> {
       forRaces: d.for_races,
       forCommunity: d.for_community,
     })),
-    members: (members.data ?? []).map((m) => ({ id: m.id, name: m.full_name, wtfnb: m.wtfnb })),
+    members: (members.data ?? []).map((m) => ({ id: m.id, name: m.full_name, wtfnb: m.wtfnb, admin: m.role === "admin" })),
   };
 }
 

@@ -16,10 +16,17 @@ type Group = {
 
 const EXTRAS = { wtfnb: "WTFNB+ only", online: "Online", obra: "OBRA" };
 
-const filterGroups = (disciplines: string[]): Group[] => [
+/** What the filters need to know: discipline names, and whether to offer "Admins only". */
+export type FilterChoices = { disciplines: string[]; admin: boolean };
+
+const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
   { label: "Kind of event", of: (e) => [eventTypeLabels[e.type]], options: Object.values(eventTypeLabels) },
   { label: "Ride type", of: (e) => [e.rideType && rideTypeLabels[e.rideType]], options: Object.values(rideTypeLabels) },
-  { label: "Open to", of: (e) => [audienceLabel(e)], options: Object.values(audienceLabels) },
+  {
+    label: "Open to",
+    of: (e) => [audienceLabel(e)],
+    options: [audienceLabels.team, audienceLabels.community, ...(admin ? [audienceLabels.admins] : [])],
+  },
   { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines },
   {
     label: "More",
@@ -42,12 +49,12 @@ const filterGroups = (disciplines: string[]): Group[] => [
  *
  * The tags stay hidden behind a "Filter by" button, which says how many are on.
  */
-export function useEventFilters(disciplines: string[]) {
+export function useEventFilters(choices: FilterChoices) {
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [open, setOpen] = useState(false);
   const rowsId = useId();
 
-  const groups = filterGroups(disciplines);
+  const groups = filterGroups(choices);
   const chosen = (g: Group) => selected[g.label] ?? [];
 
   const matches = (e: EventSummary) =>

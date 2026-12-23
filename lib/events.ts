@@ -1,4 +1,5 @@
 import { io } from "next/cache";
+import { isAdmin } from "@/lib/admin-events";
 import { addDays, dayKey, startOfDay } from "@/lib/format";
 import { dateChangedLately, type Audience, type EventSummary, type EventType, type Response, type RideType } from "@/lib/event-types";
 import { createClient } from "@/lib/supabase/server";
@@ -164,16 +165,14 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
   });
 }
 
-/** Names of the main disciplines (Road, Gravel…), in order, for the filters. */
-export async function getDisciplineNames(): Promise<string[]> {
+/** What the filters offer: the main disciplines, in order, and "Admins only" for admins. */
+export async function getFilterChoices(): Promise<{ disciplines: string[]; admin: boolean }> {
   await io();
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("disciplines")
-    .select("name")
-    .is("parent_id", null)
-    .order("sort")
-    .order("name");
+  const [{ data, error }, admin] = await Promise.all([
+    supabase.from("disciplines").select("name").is("parent_id", null).order("sort").order("name"),
+    isAdmin(),
+  ]);
   if (error) throw new Error(`Could not load disciplines: ${error.message}`);
-  return (data ?? []).map((d) => d.name as string);
+  return { disciplines: (data ?? []).map((d) => d.name as string), admin };
 }

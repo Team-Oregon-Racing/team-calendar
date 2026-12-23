@@ -123,7 +123,16 @@ export function EventForm({
   const flag = form.type === "ride" ? "forRides" : form.type === "race" ? "forRaces" : "forCommunity";
   const disciplines = choices.disciplines.filter((d) => !d.parentId && d[flag]);
   const subtypes = choices.disciplines.filter((d) => d.parentId === form.disciplineId && d[flag]);
-  const people = choices.members.filter((m) => !form.wtfnbOnly || m.wtfnb);
+  const adminsOnly = hasAudience(form.type) && form.audience === "admins";
+  const people = choices.members.filter((m) => (!form.wtfnbOnly || m.wtfnb) && (!adminsOnly || m.admin));
+  /** Only admins can lead or sweep, so anyone else is taken off. */
+  const makeAdminsOnly = () => {
+    const keep = (id: string) => (choices.members.some((m) => m.id === id && m.admin) ? id : "");
+    set({
+      audience: "admins",
+      paceGroups: form.paceGroups.map((g) => ({ ...g, leadId: keep(g.leadId), sweepId: keep(g.sweepId) })),
+    });
+  };
   const raceDays =
     isRace && form.startDate && form.endDate > form.startDate ? daysBetween(form.startDate, form.endDate) : [];
 
@@ -274,12 +283,20 @@ export function EventForm({
               checked={form.audience === "community"}
               onChange={() => set({ audience: "community" })}
             />
+            <Radio
+              name="audience"
+              value="admins"
+              label="Admins only"
+              hint="Hidden from everyone else, such as for board meetings. Only admins can see it or reply."
+              checked={form.audience === "admins"}
+              onChange={makeAdminsOnly}
+            />
           </ChoiceGroup>
         )}
         <ChoiceGroup legend="Who can reply" optional>
           <Checkbox
             label="WTFNB+ only"
-            hint="Everyone can see it; only members who identify as WTFNB+ can reply, lead or sweep."
+            hint={`${adminsOnly ? "Admins" : "Everyone"} can see it; only members who identify as WTFNB+ can reply, lead or sweep.`}
             checked={form.wtfnbOnly}
             onChange={(e) => set({ wtfnbOnly: e.target.checked })}
           />

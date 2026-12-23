@@ -1,10 +1,10 @@
 import NextLink from "next/link";
 import type { ReactNode } from "react";
-import { MyStatusBadge, PlatformTag } from "@/components/EventCard";
+import { AudienceTag, MyStatusBadge, PlatformTag } from "@/components/EventCard";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
-import { audienceLabel, eventTypeLabels, rideTypeLabels } from "@/lib/event-types";
+import { eventTypeLabels, rideTypeLabels } from "@/lib/event-types";
 import {
   dayKey,
   formatMeeting,
@@ -28,8 +28,6 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
     : `${formatFullDate(event.startsAt)} · ${formatTimeRange(event.startsAt, event.endsAt, event.timesTbd)}`;
 
-  const audience = audienceLabel(event);
-
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
@@ -44,7 +42,7 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
           <MyStatusBadge status={event.my} size="md" />
           {event.fromObra && <Badge tone="info">OBRA</Badge>}
           <Tag>{eventTypeLabels[event.type]}</Tag>
-          {audience && <Tag>{audience}</Tag>}
+          <AudienceTag event={event} />
           {event.discipline && (
             <Tag>{event.subdiscipline ? `${event.discipline} · ${event.subdiscipline}` : event.discipline}</Tag>
           )}

@@ -3,7 +3,8 @@
 
 export type EventType = "ride" | "race" | "community" | "off_bike";
 export type RideType = "no_drop" | "spirited" | "cafe";
-export type Audience = "team" | "community";
+/** "admins" events are hidden from everyone else by the database. */
+export type Audience = "team" | "community" | "admins";
 export type Response = "going" | "maybe" | "not_going" | "registered" | "considering";
 
 /** What an event is. In the database, "community" means a skills clinic. */
@@ -24,6 +25,7 @@ export const rideTypeLabels: Record<RideType, string> = {
 export const audienceLabels: Record<Audience, string> = {
   team: "Team Oregon only",
   community: "Open to community",
+  admins: "Admins only",
 };
 
 /** Races are open to anyone who registers, so they don't say who can come. */
