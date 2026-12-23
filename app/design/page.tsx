@@ -73,7 +73,7 @@ export default function DesignPage() {
       </header>
 
       <Section title="Colours">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {swatches.map((s) => (
             <div key={s.name} className="flex flex-col gap-1">
               <div className={`h-16 rounded-md border border-stroke-weak ${s.className}`} />
@@ -95,7 +95,7 @@ export default function DesignPage() {
 
       <Section title="Buttons">
         {(["brand", "neutral", "destructive"] as const).map((tone) => (
-          <div key={tone} className="flex flex-wrap items-center gap-3">
+          <div key={tone} className="flex flex-wrap items-center gap-4">
             <Button tone={tone}>Primary</Button>
             <Button tone={tone} variant="secondary">
               Secondary
@@ -105,7 +105,7 @@ export default function DesignPage() {
             </Button>
           </div>
         ))}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <Button disabled>Disabled</Button>
           <Button variant="secondary" disabled>
             Disabled
@@ -114,12 +114,12 @@ export default function DesignPage() {
             Disabled
           </Button>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <Button size="sm">Small</Button>
           <Button size="md">Medium</Button>
           <Button size="lg">Large</Button>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <Button>Going</Button>
           <Button variant="secondary">Maybe</Button>
           <Button variant="tertiary" tone="neutral">
@@ -189,7 +189,7 @@ export default function DesignPage() {
             <Tag>Café ride</Tag>
             <Badge tone="success">Going</Badge>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Avatar name="Lee Lead" />
             <div className="flex flex-col">
               <span>Lee Lead</span>

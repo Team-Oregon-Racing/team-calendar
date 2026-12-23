@@ -114,7 +114,7 @@ export function MonthCalendar({
         </ol>
       </div>
 
-      <section className="flex flex-col gap-3" aria-live="polite" aria-label="Events on the chosen day">
+      <section className="flex flex-col gap-4" aria-live="polite" aria-label="Events on the chosen day">
         <Heading level={2} size={4}>
           {formatDayHeading(selected, todayKey)}
         </Heading>
@@ -123,7 +123,7 @@ export function MonthCalendar({
             {filtered ? "No events on this day match these filters." : "No events on this day."}
           </EmptyEvents>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             {selectedEvents.map((e) => (
               <li key={e.id}>
                 <EventCard event={e} from={selected} />

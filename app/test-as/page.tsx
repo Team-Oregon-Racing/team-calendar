@@ -35,7 +35,7 @@ export default function TestAsPage() {
         <PersonaButtons personas={PERSONAS} />
       </Card>
 
-      <section className="flex flex-col gap-3">
+      <section className="flex flex-col gap-4">
         <Heading level={2} size={4}>
           Without a sample person
         </Heading>

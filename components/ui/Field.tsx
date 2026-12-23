@@ -123,7 +123,7 @@ export function TextArea({ label, hint, error, optional, className, ...props }: 
           aria-invalid={invalid || undefined}
           required={!optional}
           rows={4}
-          className={cn(control, "py-3", border(invalid), className)}
+          className={cn(control, "py-4", border(invalid), className)}
           {...props}
         />
       )}

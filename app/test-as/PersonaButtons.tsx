@@ -13,7 +13,7 @@ export function PersonaButtons({ personas }: { personas: Persona[] }) {
       {state && <Alert tone="error" title={state.message} />}
       <ul className="flex flex-col divide-y divide-stroke-weak">
         {personas.map((p) => (
-          <li key={p.email} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+          <li key={p.email} className="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0">
             <Avatar name={p.name} size="sm" />
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="text-small font-semibold text-strong">

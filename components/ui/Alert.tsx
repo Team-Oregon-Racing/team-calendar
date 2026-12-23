@@ -29,7 +29,7 @@ export function Alert({
       className={cn("flex overflow-hidden rounded-sm border", t.box)}
     >
       <div aria-hidden className={cn("w-1 shrink-0", t.bar)} />
-      <div className="flex flex-1 items-start gap-3 p-4">
+      <div className="flex flex-1 items-start gap-2 p-4">
         <t.Icon className={cn("size-6 shrink-0", t.icon)} />
         <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5 text-tiny">
           <p className="font-semibold text-strong">{title}</p>

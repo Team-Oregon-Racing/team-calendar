@@ -20,7 +20,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
 
   return (
     <Link href={`/events/${event.id}${from ? `?from=${from}` : ""}`} className="block rounded-lg">
-      <Card size="sm" interactive className="flex flex-col gap-3">
+      <Card size="sm" interactive className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <p className="text-tiny font-semibold text-weak">{when}</p>
           <Heading level={3} size={4}>

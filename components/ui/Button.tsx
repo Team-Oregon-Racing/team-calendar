@@ -33,7 +33,7 @@ const sizes: Record<Size, string> = {
 
 // Tertiary buttons look like links, so they have no side padding: they line
 // up with the text and buttons around them.
-const sidePadding: Record<Size, string> = { sm: "px-4", md: "px-5", lg: "px-7" };
+const sidePadding: Record<Size, string> = { sm: "px-4", md: "px-5", lg: "px-8" };
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** primary = main action, secondary = other actions, tertiary = least important. */

@@ -6,10 +6,10 @@ export function AdminBar({ children }: { children: ReactNode }) {
   return (
     <section
       aria-label="Admin tools"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stroke-brand bg-fill-brand-weak px-4 py-3"
+      className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-stroke-brand bg-fill-brand-weak px-4 py-4"
     >
       <Eyebrow>Admin</Eyebrow>
-      <div className="flex flex-wrap gap-3">{children}</div>
+      <div className="flex flex-wrap gap-4">{children}</div>
     </section>
   );
 }

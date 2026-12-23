@@ -37,7 +37,7 @@ export function CalendarLinks({ feeds }: { feeds: MyProfile["feeds"] }) {
               setConfirming(false);
               reset();
             }}
-            className="flex flex-wrap gap-3"
+            className="flex flex-wrap gap-4"
           >
             <Button type="submit" tone="destructive" disabled={resetting}>
               Reset links
@@ -83,7 +83,7 @@ function FeedLink({ title, hint, url }: { title: string; hint: string; url: stri
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <Heading level={3} size={4}>
           {title}
@@ -104,7 +104,7 @@ function FeedLink({ title, hint, url }: { title: string; hint: string; url: stri
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <code
           ref={text}
-          className="min-w-0 flex-1 rounded-sm border border-stroke-weak bg-sunken px-3 py-2 text-tiny break-all text-strong select-all"
+          className="min-w-0 flex-1 rounded-sm border border-stroke-weak bg-sunken px-4 py-2 text-tiny break-all text-strong select-all"
         >
           {url}
         </code>

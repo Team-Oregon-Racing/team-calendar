@@ -21,11 +21,11 @@ export function EventDayGroups({
   for (const e of events) days.set(e.listDay, [...(days.get(e.listDay) ?? []), e]);
 
   return [...days].map(([day, dayEvents]) => (
-    <section key={day} className="flex flex-col gap-3" aria-label={formatDayHeading(day, todayKey)}>
+    <section key={day} className="flex flex-col gap-4" aria-label={formatDayHeading(day, todayKey)}>
       <Heading level={level} size={4}>
         {formatDayHeading(day, todayKey)}
       </Heading>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-4">
         {dayEvents.map((e) => (
           <li key={e.id}>
             <EventCard event={e} from={from} />

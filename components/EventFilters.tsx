@@ -51,7 +51,7 @@ export function useEventFilters(
   };
 
   const bar = (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <FilterRow label="Event type">
         {typeOptions.map((t) => (
           <FilterTag key={t} selected={types.includes(t)} onClick={() => setTypes(toggle(types, t))}>

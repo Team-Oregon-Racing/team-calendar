@@ -6,7 +6,7 @@ import { SiteNav } from "@/components/SiteNav";
 export function SiteHeader() {
   return (
     <header className="border-b border-stroke-weak bg-base">
-      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-8">
+      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4 sm:px-8">
         <Link href="/" className="text-h4 font-semibold text-strong">
           Team Oregon Calendar
         </Link>

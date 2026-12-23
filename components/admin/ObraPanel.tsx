@@ -33,11 +33,11 @@ export function ObraPanel({ id, obra }: { id: string; obra: ObraInfo }) {
         </Alert>
       )}
       {obra.pinned.length > 0 && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <p className="text-small font-semibold text-strong">Changed by an admin, so the sync leaves these alone</p>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             {obra.pinned.map((field) => (
-              <li key={field} className="flex flex-wrap items-center justify-between gap-3">
+              <li key={field} className="flex flex-wrap items-center justify-between gap-4">
                 <span className="text-small text-strong">
                   {labels[field] ?? field}
                   <span className="text-weak"> · {obraSays(field, obra.values)}</span>

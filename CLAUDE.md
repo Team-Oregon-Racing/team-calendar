@@ -41,6 +41,9 @@ simple, explain changes in plain words, and prefer fewer moving parts.
   `bg-raised`, `text-strong`, `text-weak`, `border-stroke-weak`, `bg-fill-brand`,
   `text-h3`, `rounded-md`, `shadow-raised`. Tailwind's own colour palette is
   switched off on purpose.
+- Spacing (padding, margins, gaps) goes in multiples of 8 pixels. The only
+  exceptions are 2, 4 and 20. In Tailwind steps: 2, 4, 6, 8, 10, 12 and so on,
+  plus 0.5, 1 and 5. So no `gap-3` or `px-3`.
 - Every component must look right in light and dark mode. Check `/design`
   in both after changing one.
 
