@@ -8,7 +8,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] 4, 8. Every list of people sits in a card, including distances without pace groups
 - [ ] 5. "Remove my reply" and "Sign out" line up with what's around them
 - [ ] 6. Sample rides fall on the weekday in their name
-- [ ] 9. Today button on the calendar
+- [ ] 9. "Go to today" button on the calendar
 - [ ] 10. Spacing in multiples of 8 everywhere, with only 2, 4, 12 and 20 as exceptions
 - [ ] 11. Your status stays in the card's right corner
 - [ ] 13, 15. OBRA filter on Upcoming and Calendar; OBRA label on cards and event pages

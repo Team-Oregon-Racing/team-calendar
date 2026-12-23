@@ -70,7 +70,7 @@ export function MonthCalendar({
             {formatMonth(month)}
           </Heading>
           <ButtonLink as={Link} href="/calendar" size="sm">
-            Today
+            Go to today
           </ButtonLink>
         </div>
         <ArrowLink
