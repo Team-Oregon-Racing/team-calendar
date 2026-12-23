@@ -9,6 +9,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] 5. "Remove my reply" and "Sign out" line up with what's around them
 - [ ] 6. Sample rides fall on the weekday in their name
 - [ ] 9. Today button on the calendar
+- [ ] 10. Spacing in multiples of 8 everywhere, with only 2, 4 and 20 as exceptions
 - [ ] 11. Your status stays in the card's right corner
 - [ ] 13, 15. OBRA filter on Upcoming and Calendar; OBRA label on cards and event pages
 - [ ] 16. Events opened from the calendar lead back to the same month and day (also from My events)
@@ -31,7 +32,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 ## Round 2: getting around and replying
 
 - [ ] 7, 40. Proper navigation
-- [ ] 39. Team Oregon logo in the header (needs the logo file)
+- [ ] 39. Team Oregon logo in the header (waiting for the logo file)
 - [ ] 14. Picking a calendar day opens a drawer
 - [ ] 26. Show and hide filters
 - [ ] 27, 41. Your reply is a short summary; choosing to reply or edit opens the form in a drawer
@@ -40,8 +41,16 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 
 ## Round 3: what an event can be (database changes)
 
-- [ ] 12. Event kinds and who hosts, such as "Community · Skills clinic"
-- [ ] 19. Separate meeting place and roll-out
+- [ ] 12. Two separate things on every event:
+  - what it is: group ride, skills clinic, race, off-bike and so on
+  - who it's open to: Team Oregon only, or open to the community. Team Oregon
+    can host either. This only tells members what to expect; people outside
+    the team still can't reply here.
+- [ ] 19. Where and when, all optional:
+  - where the ride goes, such as Leif Erikson Road in Forest Park
+  - where to meet and roll out (one place), such as a shop on NW Thurman
+  - meeting time and roll-out time
+  - where it ends, if somewhere else, such as a café or food cart
 - [ ] 28. Zwift, Rouvy and other platforms shown by logo or name
 - [ ] 18. Recurring events (build step 20)
 
@@ -51,7 +60,3 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] 35. Ride leads email people going and maybe (with the email steps, 18 and 19)
 - [ ] 37. Profile page, with a link to Slack
 - [ ] 2. Strava and Ride with GPS events (needs looking into)
-
-## Needs an answer
-
-- 10. "Rule of 8?"
