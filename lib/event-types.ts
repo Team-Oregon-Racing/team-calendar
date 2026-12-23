@@ -3,6 +3,7 @@
 
 export type EventType = "ride" | "race" | "community" | "off_bike";
 export type RideType = "no_drop" | "drop" | "spirited" | "cafe";
+export type CommunityType = "skills_clinic";
 export type Response = "going" | "maybe" | "not_going" | "registered" | "considering";
 
 export const eventTypeLabels: Record<EventType, string> = {
@@ -18,6 +19,16 @@ export const rideTypeLabels: Record<RideType, string> = {
   spirited: "Spirited",
   cafe: "☕\u00a0 Café",
 };
+
+export const communityTypeLabels: Record<CommunityType, string> = {
+  skills_clinic: "Skills clinic",
+};
+
+/** The type tag on cards and event pages, such as "Race" or "Community · Skills clinic". */
+export function typeLabel({ type, communityType }: { type: EventType; communityType: CommunityType | null }) {
+  const kind = type === "community" && communityType ? communityTypeLabels[communityType] : null;
+  return kind ? `${eventTypeLabels[type]} · ${kind}` : eventTypeLabels[type];
+}
 
 /** What the signed-in member is doing at an event, if anything. */
 export type MyStatus =
@@ -44,6 +55,7 @@ export type EventSummary = {
   locationName: string | null;
   virtualPlatform: string | null;
   rideType: RideType | null;
+  communityType: CommunityType | null;
   discipline: { id: string; name: string } | null;
   subdiscipline: string | null;
   wtfnbOnly: boolean;

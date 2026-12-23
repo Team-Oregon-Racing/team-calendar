@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { addDays, dayKey, startOfDay } from "@/lib/format";
-import { dateChangedLately, type EventSummary, type EventType, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, type CommunityType, type EventSummary, type EventType, type Response, type RideType } from "@/lib/event-types";
 import { createClient } from "@/lib/supabase/server";
 
 export * from "@/lib/event-types";
@@ -15,6 +15,7 @@ type Row = {
   location_name: string | null;
   virtual_platform: string | null;
   ride_type: RideType | null;
+  community_type: CommunityType | null;
   wtfnb_only: boolean;
   canceled_at: string | null;
   date_changed_at: string | null;
@@ -107,7 +108,7 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
     .from("events")
     .select(
       `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-       ride_type, wtfnb_only, canceled_at, date_changed_at, source,
+       ride_type, community_type, wtfnb_only, canceled_at, date_changed_at, source,
        discipline:disciplines!events_discipline_id_fkey (id, name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
        rsvps (member_id, response, racing, volunteering, spectating),
@@ -137,6 +138,7 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
       locationName: row.location_name,
       virtualPlatform: row.virtual_platform,
       rideType: row.ride_type,
+      communityType: row.community_type,
       discipline: row.discipline,
       subdiscipline: row.subdiscipline?.name ?? null,
       wtfnbOnly: row.wtfnb_only,

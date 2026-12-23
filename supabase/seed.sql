@@ -135,6 +135,9 @@ insert into public.events (
    pg_temp.org('Unknown'), pg_temp.disc('Cyclocross (CX)'), null, null,
    'https://example.com/register/pumpkin-patch-cx', false, 'a0000000-0000-0000-0000-000000000001');
 
+update public.events set community_type = 'skills_clinic'
+where id = 'e0000000-0000-0000-0000-000000000006';
+
 -- A virtual event
 insert into public.events (id, type, title, description, starts_at, ends_at, location_type,
   virtual_platform, join_url, organizer_id, discipline_id, created_by)

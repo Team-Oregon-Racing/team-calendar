@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Badge, Card, Heading, Tag } from "@/components/ui";
-import { eventTypeLabels, rideTypeLabels, type EventSummary, type MyStatus } from "@/lib/event-types";
+import { rideTypeLabels, typeLabel, type EventSummary, type MyStatus } from "@/lib/event-types";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
 /**
@@ -50,7 +50,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
               OBRA
             </Badge>
           )}
-          <Tag size="sm">{eventTypeLabels[event.type]}</Tag>
+          <Tag size="sm">{typeLabel(event)}</Tag>
           {event.discipline && (
             <Tag size="sm">
               {event.subdiscipline ? `${event.discipline.name} · ${event.subdiscipline}` : event.discipline.name}

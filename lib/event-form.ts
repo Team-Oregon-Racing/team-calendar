@@ -2,7 +2,7 @@
 // action (server). Distances and speeds here are in the form's `units`;
 // the save action turns them into kilometres. No database access here.
 
-import type { EventType, RideType } from "@/lib/event-types";
+import type { CommunityType, EventType, RideType } from "@/lib/event-types";
 import type { Units } from "@/lib/format";
 
 export type LinkKind = "strava" | "ridewithgps" | "other";
@@ -65,6 +65,7 @@ export type EventForm = {
   disciplineId: string;
   subdisciplineId: string;
   rideType: RideType | "";
+  communityType: CommunityType | "";
   registrationUrl: string;
   websiteUrl: string;
   wtfnbOnly: boolean;
@@ -110,6 +111,7 @@ export function emptyEventForm(): EventForm {
     disciplineId: "",
     subdisciplineId: "",
     rideType: "",
+    communityType: "",
     registrationUrl: "",
     websiteUrl: "",
     wtfnbOnly: false,

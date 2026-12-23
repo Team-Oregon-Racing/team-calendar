@@ -1,5 +1,5 @@
 import { io } from "next/cache";
-import { dateChangedLately, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, type CommunityType, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
 import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -58,6 +58,7 @@ export type EventDetail = {
   discipline: string | null;
   subdiscipline: string | null;
   rideType: RideType | null;
+  communityType: CommunityType | null;
   registrationUrl: string | null;
   websiteUrl: string | null;
   wtfnbOnly: boolean;
@@ -115,6 +116,7 @@ type Row = {
   virtual_platform: string | null;
   join_url: string | null;
   ride_type: RideType | null;
+  community_type: CommunityType | null;
   registration_url: string | null;
   wtfnb_only: boolean;
   canceled_at: string | null;
@@ -200,7 +202,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .from("events")
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, ride_type, registration_url, wtfnb_only, canceled_at,
+       virtual_platform, join_url, ride_type, community_type, registration_url, wtfnb_only, canceled_at,
        website_url, date_changed_at, source,
        organizer:organizers (name),
        discipline:disciplines!events_discipline_id_fkey (name),
@@ -329,6 +331,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     discipline: row.discipline?.name ?? null,
     subdiscipline: row.subdiscipline?.name ?? null,
     rideType: row.ride_type,
+    communityType: row.community_type,
     registrationUrl: row.registration_url,
     websiteUrl: row.website_url,
     wtfnbOnly: row.wtfnb_only,

@@ -189,6 +189,7 @@ function toPayload(f: EventForm, units: Units): { payload: Record<string, unknow
       discipline_id: f.type === "off_bike" ? "" : f.disciplineId,
       subdiscipline_id: f.type === "off_bike" || !f.disciplineId ? "" : f.subdisciplineId,
       ride_type: isRide ? f.rideType : "",
+      community_type: f.type === "community" ? f.communityType : "",
       registration_url: registrationUrl.ok,
       website_url: websiteUrl.ok,
       wtfnb_only: f.wtfnbOnly,

@@ -25,7 +25,14 @@ import {
   type FormOption,
   type FormPaceGroup,
 } from "@/lib/event-form";
-import { eventTypeLabels, rideTypeLabels, type EventType, type RideType } from "@/lib/event-types";
+import {
+  communityTypeLabels,
+  eventTypeLabels,
+  rideTypeLabels,
+  type CommunityType,
+  type EventType,
+  type RideType,
+} from "@/lib/event-types";
 import { addDays, formatShortDay, fromKm, toKm, type Units } from "@/lib/format";
 
 const idle: SaveState = { status: "idle" };
@@ -184,6 +191,21 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
             {(Object.keys(rideTypeLabels) as RideType[]).map((r) => (
               <option key={r} value={r}>
                 {rideTypeLabels[r]}
+              </option>
+            ))}
+          </Select>
+        )}
+        {form.type === "community" && (
+          <Select
+            label="Kind of community event"
+            optional
+            value={form.communityType}
+            onChange={(e) => set({ communityType: e.target.value as CommunityType | "" })}
+          >
+            <option value="">Not set</option>
+            {(Object.keys(communityTypeLabels) as CommunityType[]).map((c) => (
+              <option key={c} value={c}>
+                {communityTypeLabels[c]}
               </option>
             ))}
           </Select>

@@ -3,7 +3,7 @@ import { MyStatusBadge } from "@/components/EventCard";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalIcon, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
-import { eventTypeLabels, rideTypeLabels } from "@/lib/event-types";
+import { rideTypeLabels, typeLabel } from "@/lib/event-types";
 import {
   dayKey,
   formatDistance,
@@ -39,7 +39,7 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
           {event.wtfnbOnly && <Badge tone="brand">WTFNB+ only</Badge>}
           <MyStatusBadge status={event.my} size="md" />
           {event.fromObra && <Badge tone="info">OBRA</Badge>}
-          <Tag>{eventTypeLabels[event.type]}</Tag>
+          <Tag>{typeLabel(event)}</Tag>
           {event.discipline && (
             <Tag>{event.subdiscipline ? `${event.discipline} · ${event.subdiscipline}` : event.discipline}</Tag>
           )}

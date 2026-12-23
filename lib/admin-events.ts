@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import type { EventForm, FormChoices, LinkKind } from "@/lib/event-form";
-import type { EventType, RideType } from "@/lib/event-types";
+import type { CommunityType, EventType, RideType } from "@/lib/event-types";
 import { clockTime, dayKey, fromKm, isDistanceName, type Units } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -87,6 +87,7 @@ type EventRow = {
   discipline_id: string | null;
   subdiscipline_id: string | null;
   ride_type: RideType | null;
+  community_type: CommunityType | null;
   registration_url: string | null;
   website_url: string | null;
   wtfnb_only: boolean;
@@ -123,7 +124,7 @@ export async function getEventForm(
     .from("events")
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type,
+       virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type, community_type,
        registration_url, website_url, wtfnb_only, canceled_at, updated_at,
        source, pinned_fields, sync_flag, obra_values,
        options:event_options (id, name, distance_km, womens_specific, event_day, sort),
@@ -184,6 +185,7 @@ export async function getEventForm(
       disciplineId: data.discipline_id ?? "",
       subdisciplineId: data.subdiscipline_id ?? "",
       rideType: data.ride_type ?? "",
+      communityType: data.community_type ?? "",
       registrationUrl: data.registration_url ?? "",
       websiteUrl: data.website_url ?? "",
       wtfnbOnly: data.wtfnb_only,
