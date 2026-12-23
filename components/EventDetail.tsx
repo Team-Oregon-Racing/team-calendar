@@ -437,7 +437,7 @@ function Roster({ title, people, notes }: { title: string; people: (Person & { n
         <ul className="flex flex-col gap-2">
           {people.map((p) => (
             <li key={p.id} className="flex items-center gap-3">
-              <Avatar name={p.name} size="sm" />
+              <Avatar name={p.name} src={p.photo} size="sm" />
               <div className="flex flex-col">
                 <span className="text-small text-strong">
                   {p.name}

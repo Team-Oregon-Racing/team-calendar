@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AppearanceChoice } from "@/components/AppearanceChoice";
 import { CalendarLinks } from "@/components/CalendarLinks";
 import { MyDetailsForm } from "@/components/MyDetailsForm";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { SignOutButton } from "@/components/SignOutButton";
 import { Card, Heading, Tabs, ArrowLink } from "@/components/ui";
 import { getMyProfile } from "@/lib/me";
@@ -52,7 +53,10 @@ async function Profile() {
             label: "Your details",
             content: (
               <Card>
-                <MyDetailsForm profile={{ name: profile.name, units: profile.units, wtfnb: profile.wtfnb }} />
+                <div className="flex flex-col gap-8">
+                  <ProfilePhoto name={profile.name} photo={profile.photo} />
+                  <MyDetailsForm profile={{ name: profile.name, units: profile.units, wtfnb: profile.wtfnb }} />
+                </div>
               </Card>
             ),
           },

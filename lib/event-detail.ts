@@ -1,3 +1,4 @@
+import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
 import { dateChangedLately, type Audience, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
 import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
@@ -5,7 +6,7 @@ import { describeRule } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
 
 /** Someone on a roster. Removed members show as "Former member". */
-export type Person = { id: string; name: string; isMe: boolean };
+export type Person = { id: string; name: string; photo: string | null; isMe: boolean };
 
 /** `site` names the route service, when it is one we know. */
 export type Link = { label: string; url: string; site: string | null };
@@ -261,15 +262,15 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
   if (me) memberIds.add(me);
   const { data: members, error: membersError } = await supabase
     .from("members")
-    .select("id, full_name, units, wtfnb, removed_at")
+    .select("id, full_name, units, wtfnb, removed_at, avatar_path")
     .in("id", [...memberIds]);
   if (membersError) throw new Error(`Could not load member names: ${membersError.message}`);
 
   const byId = new Map((members ?? []).map((m) => [m.id as string, m]));
   const person = (memberId: string): Person => {
     const m = byId.get(memberId);
-    const name = !m || m.removed_at ? "Former member" : m.full_name || "Member";
-    return { id: memberId, name, isMe: memberId === me };
+    if (!m || m.removed_at) return { id: memberId, name: "Former member", photo: null, isMe: false };
+    return { id: memberId, name: m.full_name || "Member", photo: avatarUrl(m.avatar_path), isMe: memberId === me };
   };
   const byName = (a: Person, b: Person) => Number(b.isMe) - Number(a.isMe) || a.name.localeCompare(b.name);
   const people = (rsvps: Row["rsvps"]) => rsvps.map((r) => person(r.member_id)).sort(byName);

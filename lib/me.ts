@@ -1,4 +1,5 @@
 import { io } from "next/cache";
+import { avatarUrl } from "@/lib/avatar";
 import type { Units } from "@/lib/format";
 import { siteOrigin } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
@@ -9,6 +10,8 @@ export type MyProfile = {
   role: "admin" | "member";
   units: Units;
   wtfnb: boolean;
+  /** Address of their photo, or null for initials. */
+  photo: string | null;
   /** Private calendar-feed addresses. Anyone with one can read the feed. */
   feeds: { all: string; mine: string };
 };
@@ -24,9 +27,15 @@ export async function getMyProfile(): Promise<MyProfile> {
   const [member, secret, origin] = await Promise.all([
     supabase
       .from("members")
-      .select("full_name, role, units, wtfnb")
+      .select("full_name, role, units, wtfnb, avatar_path")
       .eq("id", me)
-      .single<{ full_name: string; role: MyProfile["role"]; units: Units; wtfnb: boolean }>(),
+      .single<{
+        full_name: string;
+        role: MyProfile["role"];
+        units: Units;
+        wtfnb: boolean;
+        avatar_path: string | null;
+      }>(),
     // Row-level security lets each member read only their own token.
     supabase.from("member_secrets").select("ical_token").eq("member_id", me).single<{ ical_token: string }>(),
     siteOrigin(),
@@ -41,6 +50,7 @@ export async function getMyProfile(): Promise<MyProfile> {
     role: member.data.role,
     units: member.data.units,
     wtfnb: member.data.wtfnb,
+    photo: avatarUrl(member.data.avatar_path),
     feeds: { all: `${base}/all.ics`, mine: `${base}/mine.ics` },
   };
 }
