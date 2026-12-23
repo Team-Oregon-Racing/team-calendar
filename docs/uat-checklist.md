@@ -99,6 +99,23 @@ and Mudslinger XC.
 - [ ] Switch to Morgan. No **New event** or **Edit event** buttons, and
       /admin/events/new says "not found".
 
+### OBRA races (as Alex Admin)
+
+- [ ] Home page, **OBRA races**, **Sync now**. It says how many races were
+      added. Press it again: 0 added.
+- [ ] On the calendar, open a month in next year's season. OBRA's races are
+      there, marked "All day", with city and discipline.
+- [ ] Open a race, **Edit event**. Add a start time and a description, change
+      the title, save. **Sync now** again: your changes are still there.
+- [ ] **Edit event** again. The From OBRA box lists Title. **Reset to OBRA
+      default** puts OBRA's title back, and keeps your time and description.
+- [ ] Add a race by hand on the same day as an OBRA race, with nearly the same
+      name. It shows under **Possible duplicates**. **Same race, link them**
+      leaves one event, with your details.
+- [ ] Delete an OBRA race, then **Sync now**. It stays away. **Bring back**
+      and **Sync now** returns it.
+- [ ] Switch to Morgan. No **OBRA races** button, and /admin/obra says "not found".
+
 ### My events (any person)
 
 - [ ] Tap **My events** in the header. Only events this person replied to,

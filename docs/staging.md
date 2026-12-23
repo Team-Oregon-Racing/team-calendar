@@ -155,3 +155,16 @@ Then:
 6. In Vercel, remove `TEST_LOGIN_SIGNED_OUT`. "Test as" then needs your own
    sign-in first, and you can turn Vercel Authentication off so other
    testers can open staging.
+
+## Later: the daily OBRA sync (at launch)
+
+The site reads OBRA's race schedule once a day. Vercel only runs daily jobs on
+the live site, so on staging use **Sync now** on the OBRA races page instead.
+
+At launch, add two settings in Vercel for **Production** only, both as Secret:
+
+- `CRON_SECRET`: a long random text, for example from a password manager. It
+  stops anyone but Vercel starting the job.
+- `SUPABASE_SECRET_KEY`: from the live Supabase project, not staging.
+
+Until then Vercel still tries once a day and is turned away. That's harmless.
