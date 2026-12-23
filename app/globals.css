@@ -340,3 +340,33 @@ body {
     background-image: linear-gradient(var(--fill-press), var(--fill-press));
   }
 }
+
+/* Drawer (components/ui/Drawer.tsx): slides in, and the page behind stays put. */
+@keyframes drawer-up {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+@keyframes drawer-left {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+}
+.drawer[open] {
+  animation: drawer-up 160ms ease-out;
+}
+@media (min-width: 768px) {
+  .drawer[open] {
+    animation-name: drawer-left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer[open] {
+    animation: none;
+  }
+}
+html:has(.drawer[open]) {
+  overflow: hidden;
+}

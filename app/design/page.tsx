@@ -1,3 +1,4 @@
+import { DrawerExample } from "./DrawerExample";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -197,6 +198,10 @@ export default function DesignPage() {
             </div>
           </div>
         </Card>
+      </Section>
+
+      <Section title="Drawer">
+        <DrawerExample />
       </Section>
 
       <Section title="Links, dividers and icons">

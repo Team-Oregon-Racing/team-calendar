@@ -8,6 +8,21 @@ export { Card } from "./Card";
 export { Checkbox, ChoiceGroup, Radio } from "./Choice";
 export { cn } from "./cn";
 export { ErrorMessage, Field, LabelText, Select, TextArea, TextInput } from "./Field";
-export { CheckIcon, ChevronDownIcon, ErrorIcon, ExternalIcon, InfoIcon, SuccessIcon, WarningIcon, XIcon } from "./icons";
+export { Drawer } from "./Drawer";
+export {
+  BookmarkIcon,
+  CalendarIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ErrorIcon,
+  ExternalIcon,
+  InfoIcon,
+  ListIcon,
+  PersonIcon,
+  ShieldIcon,
+  SuccessIcon,
+  WarningIcon,
+  XIcon,
+} from "./icons";
 export { FilterTag, Tag } from "./Tag";
 export { Divider, Eyebrow, Heading, TextLink } from "./Text";
