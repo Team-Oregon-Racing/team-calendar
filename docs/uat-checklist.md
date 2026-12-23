@@ -11,8 +11,8 @@ dark mode (phone Settings > Display).
 yellow banner) and tap **Test as** next to a name.
 
 Sample events used below: Tuesday Night Worlds, Saturday Coffee Ride,
-WTFNB+ Gravel Explorer, Zwift Team Ride, Winter Social, The Dalles Omnium
-and Mudslinger XC.
+WTFNB+ Gravel Explorer, Zwift Team Ride, Winter Social, Foxglove Omnium
+and Mossy Log XC.
 
 ---
 
@@ -46,14 +46,14 @@ and Mudslinger XC.
 ### Riley Racer (uses km)
 
 - [ ] Tuesday Night Worlds shows distances in km and speeds in km/h.
-- [ ] Open The Dalles Omnium. Riley shows as registered in two
+- [ ] Open Foxglove Omnium. Riley shows as registered in two
       categories.
 - [ ] Untick one category and save. Riley moves out of that category.
 - [ ] Tick Volunteering, add a note and save. Riley appears under
       Volunteering with the note.
 - [ ] Untick Racing, Volunteering and Spectating and try to save. You're
       asked to pick at least one.
-- [ ] Still on The Dalles Omnium, tap **Remove my reply**. Riley is off
+- [ ] Still on Foxglove Omnium, tap **Remove my reply**. Riley is off
       every list there.
 
 ### Morgan Member (everyday member)

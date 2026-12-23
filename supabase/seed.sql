@@ -73,6 +73,8 @@ $$ select d.id from public.disciplines d
    where (sub is null and d.parent_id is null and d.name = parent)
       or (sub is not null and p.name = parent and d.name = sub) $$;
 
+-- Race names are made up on purpose, so they never clash with the real races
+-- imported from OBRA.
 insert into public.events (
   id, type, title, description, starts_at, ends_at, location_name, address,
   organizer_id, discipline_id, subdiscipline_id, ride_type, registration_url,
@@ -95,16 +97,16 @@ insert into public.events (
    pg_temp.org('Team Oregon'), pg_temp.disc('Gravel'), null, 'no_drop', null, true,
    'a0000000-0000-0000-0000-000000000001'),
   -- Upcoming races
-  ('e0000000-0000-0000-0000-000000000004', 'race', 'The Dalles Omnium',
+  ('e0000000-0000-0000-0000-000000000004', 'race', 'Foxglove Omnium',
    'Two days: road race Saturday, criterium Sunday.',
-   pg_temp.at(20, '08:00'), pg_temp.at(21, '16:00'), 'The Dalles', 'The Dalles, OR',
-   pg_temp.org('Breakaway Promotions'), pg_temp.disc('Road'), pg_temp.disc('Road', 'Stage race'), null,
-   'https://example.com/register/dalles-omnium', false, 'a0000000-0000-0000-0000-000000000001'),
-  ('e0000000-0000-0000-0000-000000000005', 'race', 'Mudslinger XC',
-   'Classic cross-country race near Blodgett.',
-   pg_temp.at(30, '09:00'), pg_temp.at(30, '15:00'), 'Blodgett', 'Blodgett, OR',
-   pg_temp.org('Mudslinger'), pg_temp.disc('Mountain'), pg_temp.disc('Mountain', 'XC'), null,
-   'https://example.com/register/mudslinger-xc', false, 'a0000000-0000-0000-0000-000000000001'),
+   pg_temp.at(20, '08:00'), pg_temp.at(21, '16:00'), 'Foxglove Fairgrounds', 'Foxglove, OR',
+   pg_temp.org('Team Oregon'), pg_temp.disc('Road'), pg_temp.disc('Road', 'Stage race'), null,
+   'https://example.com/register/foxglove-omnium', false, 'a0000000-0000-0000-0000-000000000001'),
+  ('e0000000-0000-0000-0000-000000000005', 'race', 'Mossy Log XC',
+   'Cross-country race on forest singletrack.',
+   pg_temp.at(30, '09:00'), pg_temp.at(30, '15:00'), 'Mossy Log Trailhead', 'Foxglove, OR',
+   pg_temp.org('Unknown'), pg_temp.disc('Mountain'), pg_temp.disc('Mountain', 'XC'), null,
+   'https://example.com/register/mossy-log-xc', false, 'a0000000-0000-0000-0000-000000000001'),
   -- Community and off-bike
   ('e0000000-0000-0000-0000-000000000006', 'community', 'Cornering Skills Clinic',
    'Practice cornering and bike handling in a parking lot. Bring your road bike.',
@@ -122,11 +124,11 @@ insert into public.events (
    pg_temp.at(-9, '09:00'), pg_temp.at(-9, '12:00'), 'River City Bicycles', 'SE Martin Luther King Jr Blvd, Portland',
    pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'cafe', null, false,
    'a0000000-0000-0000-0000-000000000001'),
-  ('e0000000-0000-0000-0000-000000000009', 'race', 'Cross Crusade #1',
+  ('e0000000-0000-0000-0000-000000000009', 'race', 'Pumpkin Patch CX #1',
    'Season opener.',
-   pg_temp.at(-30, '09:00'), pg_temp.at(-30, '16:00'), 'Alpenrose', 'SW Shattuck Rd, Portland',
+   pg_temp.at(-30, '09:00'), pg_temp.at(-30, '16:00'), 'Pumpkin Patch Farm', 'Foxglove, OR',
    pg_temp.org('Unknown'), pg_temp.disc('Cyclocross (CX)'), null, null,
-   'https://example.com/register/cross-crusade', false, 'a0000000-0000-0000-0000-000000000001');
+   'https://example.com/register/pumpkin-patch-cx', false, 'a0000000-0000-0000-0000-000000000001');
 
 -- A virtual event
 insert into public.events (id, type, title, description, starts_at, ends_at, location_type,
@@ -167,7 +169,7 @@ insert into public.event_links (event_id, option_id, kind, label, url, sort) val
   ('e0000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000001', 'ridewithgps', '40 mi route', 'https://example.com/routes/tnw-40', 1),
   ('e0000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000002', 'strava', '25 mi route', 'https://example.com/routes/coffee-25', 1),
   ('e0000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000003', 'strava', '45 mi route', 'https://example.com/routes/coffee-45', 2),
-  ('e0000000-0000-0000-0000-000000000004', null, 'other', 'Race flyer', 'https://example.com/dalles-omnium-flyer', 1);
+  ('e0000000-0000-0000-0000-000000000004', null, 'other', 'Race flyer', 'https://example.com/foxglove-omnium-flyer', 1);
 
 -- ---------------------------------------------------------------------------
 -- RSVPs (leads and sweeps were RSVP'd automatically above)
