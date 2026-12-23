@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, cn } from "@/components/ui";
+import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, ShieldLockIcon, cn } from "@/components/ui";
 import { audienceLabel, audienceLabels, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
 
 type Group = {
@@ -91,6 +91,7 @@ export function useEventFilters(choices: FilterChoices) {
                 selected={chosen(group).includes(o)}
                 onClick={() => setSelected({ ...selected, [group.label]: toggle(chosen(group), o) })}
               >
+                {o === audienceLabels.admins && <ShieldLockIcon className="size-4 shrink-0" />}
                 {o}
               </FilterTag>
             ))}

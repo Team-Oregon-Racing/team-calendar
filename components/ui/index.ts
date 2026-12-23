@@ -23,6 +23,7 @@ export {
   PersonIcon,
   ScreenIcon,
   ShieldIcon,
+  ShieldLockIcon,
   SuccessIcon,
   WarningIcon,
   XIcon,

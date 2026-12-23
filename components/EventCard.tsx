@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, Card, Heading, ScreenIcon, ShieldIcon, Tag } from "@/components/ui";
+import { Badge, Card, Heading, ScreenIcon, ShieldLockIcon, Tag } from "@/components/ui";
 import {
   audienceLabel,
   eventTypeLabels,
@@ -89,7 +89,7 @@ function countText({ counts }: EventSummary) {
   return counts.maybe > 0 ? `${going} · ${counts.maybe} maybe` : going;
 }
 
-/** Who it's open to. "Admins only" has a shield, so admins notice it's private. */
+/** Who it's open to. "Admins only" has a shield and lock, so admins notice it's private. */
 export function AudienceTag({
   event,
   size,
@@ -101,7 +101,7 @@ export function AudienceTag({
   if (!label) return null;
   return (
     <Tag size={size}>
-      {event.audience === "admins" && <ShieldIcon className="size-4 shrink-0" />}
+      {event.audience === "admins" && <ShieldLockIcon className="size-4 shrink-0" />}
       {label}
     </Tag>
   );

@@ -156,3 +156,14 @@ export function InfoIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** A shield with a padlock inside, for things only admins can see. */
+export function ShieldLockIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6l8-3z" />
+      <path d="M10 11V9.25a2 2 0 0 1 4 0V11" strokeWidth={1.75} />
+      <rect x="8.25" y="10.75" width="7.5" height="5.5" rx="1" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}

@@ -97,7 +97,7 @@ Mossy Log XC and Tuesday No-Drop.
 
 ### Alex Admin
 
-- [ ] **Admins only:** Board Meeting shows with a shield and "Admins only", and
+- [ ] **Admins only:** Board Meeting shows with a shield and lock and "Admins only", and
       there's an "Admins only" filter under "Open to". Copy its address, then
       switch to Morgan: it isn't on Upcoming or Calendar, the filter is gone, and
       the address says "Event not found". (On staging, make a board meeting first:

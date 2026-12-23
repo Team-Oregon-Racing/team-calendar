@@ -19,6 +19,7 @@ import {
   InfoIcon,
   Radio,
   Select,
+  ShieldLockIcon,
   Switch,
   SuccessIcon,
   Tag,
@@ -219,6 +220,7 @@ export default function DesignPage() {
           <CheckIcon className="size-6 text-icon" />
           <XIcon className="size-6 text-icon" />
           <ChevronDownIcon className="size-6 text-icon" />
+          <ShieldLockIcon className="size-6 text-icon" />
           <InfoIcon className="size-6 text-icon-info" />
           <SuccessIcon className="size-6 text-icon-success" />
           <WarningIcon className="size-6 text-icon-warning" />
