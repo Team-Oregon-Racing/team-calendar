@@ -163,9 +163,10 @@ function DayCell({
   isSelected: boolean;
   onSelect: () => void;
 }) {
+  const canceled = events.filter((e) => e.canceled).length;
   const label = `${formatShortDay(day)}${isToday ? ", today" : ""}: ${
     events.length === 0 ? "no events" : events.length === 1 ? "1 event" : `${events.length} events`
-  }`;
+  }${canceled > 0 ? `, ${canceled} canceled` : ""}`;
   const extra = events.length - TITLES_SHOWN;
 
   return (
@@ -192,7 +193,7 @@ function DayCell({
       {/* Phones: a dot per event, up to three. */}
       <span className="flex gap-1 sm:hidden">
         {events.slice(0, 3).map((e) => (
-          <span key={e.id} className={cn("size-1.5 rounded-full", e.canceled ? "bg-stroke-strong" : "bg-fill-brand")} />
+          <span key={e.id} className={cn("size-1.5 rounded-full", e.canceled ? "bg-fill-error" : "bg-fill-brand")} />
         ))}
       </span>
 
@@ -202,8 +203,8 @@ function DayCell({
           <span
             key={e.id}
             className={cn(
-              "line-clamp-2 rounded-[4px] bg-fill-brand-weak px-1 text-left text-tiny break-words text-brand",
-              e.canceled && "text-weak line-through",
+              "line-clamp-2 rounded-[4px] px-1 text-left text-tiny break-words",
+              e.canceled ? "bg-fill-error-weak text-error line-through" : "bg-fill-brand-weak text-brand",
             )}
           >
             {e.rideType === "cafe" && "☕ "}

@@ -79,6 +79,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] "Filters" is now "Filter by"
 - [ ] The phone navigation bar is brand blue with white
 - [ ] In a narrow window on a computer, the browser's link preview no longer covers the bottom navigation
+- [ ] Canceled events are red in the calendar
 
 ## Round 4: new features
 
