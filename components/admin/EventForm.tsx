@@ -13,6 +13,7 @@ import {
   Heading,
   Radio,
   Select,
+  Switch,
   TextArea,
   TextInput,
   TextLink,
@@ -27,7 +28,7 @@ import {
   type FormPaceGroup,
   type SeriesInfo,
 } from "@/lib/event-form";
-import { eventKinds, hasAudience, rideTypeLabels, type RideType } from "@/lib/event-types";
+import { eventTypeLabels, hasAudience, rideTypeLabels, type EventType, type RideType } from "@/lib/event-types";
 import { addDays, formatShortDay, fromKm, toKm, type Units } from "@/lib/format";
 import { noRepeat } from "@/lib/recurrence";
 
@@ -67,7 +68,6 @@ export function EventForm({
   canRepeat?: boolean;
 }) {
   const [form, setForm] = useState<Form>({ ...initial, units: choices.units });
-  const [allDay, setAllDay] = useState(Boolean(initial.id) && !initial.startTime && !initial.endTime);
   const [state, save, saving] = useActionState(saveEvent, idle);
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
 
@@ -95,6 +95,8 @@ export function EventForm({
       </div>
     </ChoiceGroup>
   );
+  const repeat = form.repeat ?? noRepeat;
+  const recurring = repeat.pattern !== "none";
   const isRide = form.type === "ride";
   const isRace = form.type === "race";
   /** Rides on real roads can meet in one place, ride in another and end somewhere else. */
@@ -128,7 +130,7 @@ export function EventForm({
   const paceGroupFields = (g: FormPaceGroup) => (
     <Row key={g.key} title={g.name || "New pace group"} onRemove={() => set({ paceGroups: form.paceGroups.filter((x) => x.key !== g.key) })}>
       <TextInput label="Name" placeholder="A group" value={g.name} onChange={(e) => updateGroup(g.key, { name: e.target.value })} />
-      <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
         <TextInput
           label={`Slowest speed (${speedUnit})`}
           optional
@@ -151,7 +153,7 @@ export function EventForm({
         value={g.description}
         onChange={(e) => updateGroup(g.key, { description: e.target.value })}
       />
-      <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
         <PersonSelect label="Lead" value={g.leadId} people={people} onChange={(leadId) => updateGroup(g.key, { leadId })} />
         <PersonSelect label="Sweep" value={g.sweepId} people={people} onChange={(sweepId) => updateGroup(g.key, { sweepId })} />
       </div>
@@ -160,7 +162,7 @@ export function EventForm({
 
   const linkFields = (l: FormLink, labelHint: string) => (
     <Row key={l.key} title={l.label || "New link"} onRemove={() => set({ links: form.links.filter((x) => x.key !== l.key) })}>
-      <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
         <TextInput label="Label" placeholder={labelHint} value={l.label} onChange={(e) => updateLink(l.key, { label: e.target.value })} />
         <TextInput
           label="Web address"
@@ -180,20 +182,14 @@ export function EventForm({
 
       <Section title="What">
         <ChoiceGroup legend="Kind of event">
-          {eventKinds.map((k) => (
+          {(Object.keys(eventTypeLabels) as EventType[]).map((type) => (
             <Radio
-              key={k.label}
+              key={type}
               name="kind"
-              value={k.label}
-              label={k.label}
-              checked={form.type === k.type && (k.type !== "community" || form.communityType === k.communityType)}
-              onChange={() =>
-                set({
-                  type: k.type,
-                  communityType: k.communityType,
-                  ...(k.type !== form.type && { disciplineId: "", subdisciplineId: "" }),
-                })
-              }
+              value={type}
+              label={eventTypeLabels[type]}
+              checked={form.type === type}
+              onChange={() => set({ type, disciplineId: "", subdisciplineId: "" })}
             />
           ))}
         </ChoiceGroup>
@@ -214,7 +210,7 @@ export function EventForm({
           </Select>
         )}
         {form.type !== "off_bike" && (
-          <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+          <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
             <Select
               label="Discipline"
               optional
@@ -262,8 +258,8 @@ export function EventForm({
             onChange={(e) => set({ newOrganizer: e.target.value })}
           />
         )}
-        {hasAudience(form.type, form.communityType) && (
-          <ChoiceGroup legend="Who it's open to" hint="So members know what to expect. Only members can reply here.">
+        {hasAudience(form.type) && (
+          <ChoiceGroup legend="Who it's open to" hint="Only invited Team Oregon members will be able to RSVP on this app.">
             <Radio
               name="audience"
               value="team"
@@ -291,7 +287,7 @@ export function EventForm({
       </Section>
 
       <Section title="When" note="Oregon time.">
-        <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+        <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
           <TextInput label="Date" type="date" value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
           <TextInput
             label="End date"
@@ -304,17 +300,20 @@ export function EventForm({
             onClear={() => set({ endDate: "" })}
           />
         </div>
-        <Checkbox
-          label="All day"
-          hint="No start or end time, or not known yet."
-          checked={allDay}
-          onChange={(e) => {
-            setAllDay(e.target.checked);
-            if (e.target.checked) set({ startTime: "", endTime: "", rolloutTime: "" });
-          }}
-        />
-        {!allDay && (
-          <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+        <ChoiceGroup legend="Time">
+          <Radio name="timing" value="set" label="Set times" checked={form.timing === "set"} onChange={() => set({ timing: "set" })} />
+          <Radio name="timing" value="all_day" label="All day" checked={form.timing === "all_day"} onChange={() => set({ timing: "all_day" })} />
+          <Radio
+            name="timing"
+            value="tbd"
+            label="Time TBD"
+            hint="Not decided yet. Come back and set it later."
+            checked={form.timing === "tbd"}
+            onChange={() => set({ timing: "tbd" })}
+          />
+        </ChoiceGroup>
+        {form.timing === "set" && (
+          <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
             <TextInput
               label={outside ? "Meeting time" : "Start time"}
               type="time"
@@ -343,20 +342,25 @@ export function EventForm({
             />
           </div>
         )}
+        {canRepeat && !series && (
+          <>
+            <Switch
+              label="Recurring?"
+              checked={recurring}
+              onChange={(e) => set({ repeat: { ...noRepeat, pattern: e.target.checked ? "weekly" : "none" } })}
+            />
+            {recurring && (
+              <>
+                <p className="text-small text-weak">
+                  Each date becomes its own event, with its own replies. Any leads and sweeps you pick are signed up for
+                  every date.
+                </p>
+                <RepeatFields repeat={repeat} startDate={form.startDate} onChange={(next) => set({ repeat: next })} />
+              </>
+            )}
+          </>
+        )}
       </Section>
-
-      {canRepeat && !series && (
-        <Section
-          title="Repeat"
-          note="Each date becomes its own event, with its own replies. Any leads and sweeps you pick are signed up for every date."
-        >
-          <RepeatFields
-            repeat={form.repeat ?? noRepeat}
-            startDate={form.startDate}
-            onChange={(repeat) => set({ repeat })}
-          />
-        </Section>
-      )}
 
       <Section title="Where">
         <ChoiceGroup legend="Location">
@@ -395,17 +399,8 @@ export function EventForm({
               onChange={(e) => set({ locationName: e.target.value })}
             />
             <TextInput label="Address" optional value={form.address} onChange={(e) => set({ address: e.target.value })} />
-            <TextInput
-              label="Map link"
-              optional
-              type="url"
-              inputMode="url"
-              placeholder="https://…"
-              value={form.mapUrl}
-              onChange={(e) => set({ mapUrl: e.target.value })}
-            />
             {outside && (
-              <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+              <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
                 <TextInput
                   label="Where it ends"
                   optional
@@ -421,6 +416,16 @@ export function EventForm({
                 />
               </div>
             )}
+            <TextInput
+              label="Map link"
+              optional
+              hint={outside ? "For where you meet. Leave empty to use the address." : "Leave empty to use the address."}
+              type="url"
+              inputMode="url"
+              placeholder="https://…"
+              value={form.mapUrl}
+              onChange={(e) => set({ mapUrl: e.target.value })}
+            />
           </>
         ) : (
           <>
@@ -456,7 +461,7 @@ export function EventForm({
           title="Distances and pace groups"
           note="Optional. Add a distance for each route, with its pace groups and route links."
         >
-          {unitChoice}
+          {(form.options.length > 0 || form.paceGroups.length > 0) && unitChoice}
           {form.options.map((o) => (
             <Card key={o.key} size="sm" className="flex flex-col gap-5">
               <div className="flex items-start justify-between gap-3">
@@ -465,7 +470,7 @@ export function EventForm({
                 </Heading>
                 <RemoveButton onClick={() => removeOption(o.key)}>Remove distance</RemoveButton>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+              <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
                 <TextInput
                   label={`Distance (${distanceUnit})`}
                   inputMode="decimal"
@@ -523,7 +528,7 @@ export function EventForm({
             value={form.registrationUrl}
             onChange={(e) => set({ registrationUrl: e.target.value })}
           />
-          {unitChoice}
+          {(form.options.length > 0 || form.paceGroups.length > 0) && unitChoice}
           <SubList
             title="Categories"
             note="Racers can enter several, such as both days of an omnium."
@@ -532,7 +537,7 @@ export function EventForm({
           >
             {form.options.map((o) => (
               <Row key={o.key} title={o.name || "New category"} onRemove={() => removeOption(o.key)}>
-                <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+                <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
                   <TextInput label="Name" placeholder="Cat 3/4 men" value={o.name} onChange={(e) => updateOption(o.key, { name: e.target.value })} />
                   <TextInput
                     label={`Distance (${distanceUnit})`}

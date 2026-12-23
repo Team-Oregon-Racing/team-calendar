@@ -5,7 +5,7 @@ import { Suspense, type ReactNode } from "react";
 import { bringBack, cancelDropped, keepDropped, reviewAgain, syncNow } from "./actions";
 import { DuplicateReview } from "@/components/admin/DuplicateReview";
 import { ObraButton } from "@/components/admin/ObraButton";
-import { Alert, Card, Heading, TextLink } from "@/components/ui";
+import { Alert, Card, Heading, ArrowLink, TextLink } from "@/components/ui";
 import { formatShortDate, formatShortDay, formatTime } from "@/lib/format";
 import { getObraOverview, type ObraEvent, type SyncRun } from "@/lib/obra";
 
@@ -17,9 +17,9 @@ export const metadata: Metadata = {
 export default function ObraPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
-      <TextLink as={Link} href="/admin" className="self-start text-small">
-        ← Admin
-      </TextLink>
+      <ArrowLink as={Link} href="/admin">
+        Admin
+      </ArrowLink>
       <div className="flex flex-col gap-3">
         <Heading level={1}>OBRA races</Heading>
         <p className="text-weak">

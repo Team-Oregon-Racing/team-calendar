@@ -21,7 +21,7 @@ export async function getCalendarEvent(id: string): Promise<{ event: CalendarEve
       .from("events")
       .select(
         `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-         ride_area, rollout_time, end_name, end_address,
+         ride_area, rollout_time, times_tbd, end_name, end_address,
          virtual_platform, join_url, registration_url, canceled_at, updated_at,
          options:event_options (name, distance_km, sort)`,
       )

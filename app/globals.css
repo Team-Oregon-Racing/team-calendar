@@ -24,6 +24,7 @@
   --text-strong: #000626e5;
   --text-weak: #000933a6;
   --text-disabled: #0011661a;
+  --text-placeholder: #00093359; /* example text in empty fields: faint on purpose */
   --text-brand: #4c64d9;
   --text-error: #c73a3a;
   --text-warning: #8f6c1a;
@@ -61,6 +62,10 @@
   --fill-info-weak: #26b0ff0d;
   --fill-yellow: #fec62e;
   --on-fill: #ffffff; /* text on strong fills such as a primary button */
+
+  /* Phone navigation bar: brand colour with white, the same in light and dark */
+  --bg-nav: #4c64d9;
+  --on-nav: #ffffff;
 
   /* Strong strokes, selection and disabled */
   --stroke-brand-strong: #4c64d9cc;
@@ -101,6 +106,7 @@
     --text-strong: #ffffff;
     --text-weak: #ffffffc7;
     --text-disabled: #ffffff1f;
+    --text-placeholder: #ffffff59;
     --text-brand: #a3b2ff;
     --text-error: #ff9c9c;
     --text-warning: #e0be70;
@@ -164,6 +170,7 @@
   --text-strong: #ffffff;
   --text-weak: #ffffffc7;
   --text-disabled: #ffffff1f;
+  --text-placeholder: #ffffff59;
   --text-brand: #a3b2ff;
   --text-error: #ff9c9c;
   --text-warning: #e0be70;
@@ -229,6 +236,9 @@
   --color-strong: var(--text-strong);
   --color-weak: var(--text-weak);
   --color-disabled: var(--text-disabled);
+  --color-placeholder: var(--text-placeholder);
+  --color-nav: var(--bg-nav);
+  --color-on-nav: var(--on-nav);
   --color-brand: var(--text-brand);
   --color-error: var(--text-error);
   --color-warning: var(--text-warning);

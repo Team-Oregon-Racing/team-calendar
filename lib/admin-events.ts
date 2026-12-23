@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import type { EventForm, FormChoices, LinkKind, SeriesInfo } from "@/lib/event-form";
-import type { Audience, CommunityType, EventType, RideType } from "@/lib/event-types";
+import type { Audience, EventType, RideType } from "@/lib/event-types";
 import { clockTime, dayKey, fromKm, isDistanceName, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
@@ -88,10 +88,10 @@ type EventRow = {
   discipline_id: string | null;
   subdiscipline_id: string | null;
   ride_type: RideType | null;
-  community_type: CommunityType | null;
   audience: Audience | null;
   ride_area: string | null;
   rollout_time: string | null;
+  times_tbd: boolean;
   end_name: string | null;
   end_address: string | null;
   series_id: string | null;
@@ -121,8 +121,8 @@ type EventRow = {
 };
 
 const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type, community_type,
-  audience, ride_area, rollout_time, end_name, end_address, series_id, series:event_series (rrule),
+  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type,
+  audience, ride_area, rollout_time, times_tbd, end_name, end_address, series_id, series:event_series (rrule),
   registration_url, website_url, wtfnb_only, canceled_at, updated_at,
   source, pinned_fields, sync_flag, obra_values,
   options:event_options (id, name, distance_km, womens_specific, event_day, sort),
@@ -208,6 +208,10 @@ function toForm(data: EventRow, units: Units): EventForm {
   const start = new Date(data.starts_at);
   const end = data.ends_at ? new Date(data.ends_at) : null;
   const endDay = end ? dayKey(end) : "";
+  const startClock = clockTime(start) === "00:00" ? "" : clockTime(start);
+  // 23:59 is how a multi-day event with no end time is stored.
+  const endTime = end && clockTime(end) !== "23:59" ? clockTime(end) : "";
+  const rolloutTime = data.rollout_time?.slice(0, 5) ?? "";
 
   return {
     id: data.id,
@@ -215,11 +219,12 @@ function toForm(data: EventRow, units: Units): EventForm {
     title: data.title,
     description: data.description,
     startDate: dayKey(start),
-    startTime: clockTime(start) === "00:00" ? "" : clockTime(start),
+    timing: data.times_tbd ? "tbd" : startClock || endTime ? "set" : "all_day",
+    // A ride with only a roll-out time is stored as starting then.
+    startTime: startClock === rolloutTime ? "" : startClock,
     endDate: endDay && endDay !== dayKey(start) ? endDay : "",
-    // 23:59 is how a multi-day event with no end time is stored.
-    endTime: end && clockTime(end) !== "23:59" ? clockTime(end) : "",
-    rolloutTime: data.rollout_time?.slice(0, 5) ?? "",
+    endTime,
+    rolloutTime,
     locationType: data.location_type,
     rideArea: data.ride_area ?? "",
     locationName: data.location_name ?? "",
@@ -234,7 +239,6 @@ function toForm(data: EventRow, units: Units): EventForm {
     disciplineId: data.discipline_id ?? "",
     subdisciplineId: data.subdiscipline_id ?? "",
     rideType: data.ride_type ?? "",
-    communityType: data.community_type ?? "",
     audience: data.audience ?? "",
     registrationUrl: data.registration_url ?? "",
     websiteUrl: data.website_url ?? "",

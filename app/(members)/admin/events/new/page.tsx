@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventForm } from "@/components/admin/EventForm";
-import { Heading, TextLink } from "@/components/ui";
+import { Heading, ArrowLink } from "@/components/ui";
 import { getFormChoices } from "@/lib/admin-events";
 import { emptyEventForm } from "@/lib/event-form";
 
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 export default function NewEventPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
-      <TextLink as={Link} href="/admin" className="self-start text-small">
-        ← Admin
-      </TextLink>
+      <ArrowLink as={Link} href="/admin">
+        Admin
+      </ArrowLink>
       <Heading level={1}>New event</Heading>
       <Suspense fallback={<p className="text-weak">Loading…</p>}>
         <NewEvent />

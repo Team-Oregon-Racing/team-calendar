@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Badge, Card, Heading, ScreenIcon, Tag } from "@/components/ui";
-import { audienceLabel, rideTypeLabels, typeLabel, type EventSummary, type MyStatus } from "@/lib/event-types";
+import { audienceLabel, eventTypeLabels, rideTypeLabels, type EventSummary, type MyStatus } from "@/lib/event-types";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
 /**
@@ -12,7 +12,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
-    : formatTimeRange(event.startsAt, event.endsAt);
+    : formatTimeRange(event.startsAt, event.endsAt, event.timesTbd);
   const where =
     event.locationType === "virtual"
       ? "Online"
@@ -53,7 +53,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
               OBRA
             </Badge>
           )}
-          <Tag size="sm">{typeLabel(event)}</Tag>
+          <Tag size="sm">{eventTypeLabels[event.type]}</Tag>
           {audience && <Tag size="sm">{audience}</Tag>}
           {event.discipline && (
             <Tag size="sm">

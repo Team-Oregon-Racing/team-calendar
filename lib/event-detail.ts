@@ -1,5 +1,5 @@
 import { io } from "next/cache";
-import { dateChangedLately, type Audience, type CommunityType, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, type Audience, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
 import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
@@ -59,11 +59,12 @@ export type EventDetail = {
   discipline: string | null;
   subdiscipline: string | null;
   rideType: RideType | null;
-  communityType: CommunityType | null;
   audience: Audience | null;
   /** Rides: where it goes, when it leaves ("18:00") and where it ends, if given. */
   rideArea: string | null;
   rolloutTime: string | null;
+  /** The day is set, but not the times. */
+  timesTbd: boolean;
   endName: string | null;
   endAddress: string | null;
   /** For a recurring event: the pattern in words, and its next other dates. */
@@ -125,10 +126,10 @@ type Row = {
   virtual_platform: string | null;
   join_url: string | null;
   ride_type: RideType | null;
-  community_type: CommunityType | null;
   audience: Audience | null;
   ride_area: string | null;
   rollout_time: string | null;
+  times_tbd: boolean;
   end_name: string | null;
   end_address: string | null;
   series_id: string | null;
@@ -218,7 +219,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .from("events")
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, ride_type, community_type, audience, ride_area, rollout_time, end_name, end_address,
+       virtual_platform, join_url, ride_type, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
        website_url, date_changed_at, source,
        organizer:organizers (name),
@@ -363,10 +364,10 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     discipline: row.discipline?.name ?? null,
     subdiscipline: row.subdiscipline?.name ?? null,
     rideType: row.ride_type,
-    communityType: row.community_type,
     audience: row.audience,
     rideArea: row.ride_area,
     rolloutTime: row.rollout_time?.slice(0, 5) ?? null,
+    timesTbd: row.times_tbd,
     endName: row.end_name,
     endAddress: row.end_address,
     series: row.series_id ? { summary: describeRule(row.series?.rrule ?? null), next: nextDates } : null,

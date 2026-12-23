@@ -18,6 +18,7 @@ import {
   InfoIcon,
   Radio,
   Select,
+  Switch,
   SuccessIcon,
   Tag,
   TextArea,
@@ -240,6 +241,7 @@ export default function DesignPage() {
             <Checkbox label="Volunteer" name="role" />
             <Checkbox label="Spectate" name="role" />
           </ChoiceGroup>
+          <Switch label="Recurring?" defaultChecked />
           <ChoiceGroup legend="Distance units" hint="Used for distances and speeds across the app.">
             <Radio label="Miles" name="units" defaultChecked />
             <Radio label="Kilometres" name="units" />

@@ -29,7 +29,7 @@ export function RepeatFields({
   const all = patternDates(repeat, startDate);
   const kept = repeatDates(repeat, startDate);
   const shown = showAll ? all : all.slice(0, FIRST);
-  const needsUntil = repeat.pattern !== "none" && repeat.pattern !== "custom";
+  const needsUntil = repeat.pattern !== "custom";
   const toggleDay = (day: number) =>
     set({
       weekdays: filled.weekdays.includes(day) ? filled.weekdays.filter((d) => d !== day) : [...filled.weekdays, day],
@@ -39,11 +39,9 @@ export function RepeatFields({
     <>
       <Select
         label="Repeats"
-        optional
         value={repeat.pattern}
         onChange={(e) => onChange({ ...noRepeat, until: repeat.until, pattern: e.target.value as Repeat["pattern"] })}
       >
-        <option value="none">Doesn&apos;t repeat</option>
         <option value="weekly">Weekly</option>
         <option value="monthly_date">Monthly on the {ordinal(Number(startDate.slice(8)))}</option>
         <option value="monthly_weekday">Monthly on a weekday</option>
@@ -71,7 +69,7 @@ export function RepeatFields({
       )}
 
       {repeat.pattern === "monthly_weekday" && (
-        <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+        <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
           <Select label="Which one" value={String(filled.nth)} onChange={(e) => set({ nth: Number(e.target.value) })}>
             {[1, 2, 3, 4, 5].map((n) => (
               <option key={n} value={n}>
@@ -102,32 +100,30 @@ export function RepeatFields({
         />
       )}
 
-      {repeat.pattern !== "none" && (
-        <div className="flex items-end gap-4">
-          <TextInput
-            label={repeat.pattern === "custom" ? "Add a date" : "Add an extra date"}
-            optional
-            type="date"
-            min={startDate}
-            max={latestUntil(startDate)}
-            value={extra}
-            onChange={(e) => setExtra(e.target.value)}
-          />
-          <Button
-            variant="secondary"
-            disabled={!extra}
-            onClick={() => {
-              set({
-                extra: [...repeat.extra.filter((d) => d !== extra), extra],
-                skipped: repeat.skipped.filter((d) => d !== extra),
-              });
-              setExtra("");
-            }}
-          >
-            Add
-          </Button>
-        </div>
-      )}
+      <div className="flex items-end gap-4">
+        <TextInput
+          label={repeat.pattern === "custom" ? "Add a date" : "Add an extra date"}
+          optional
+          type="date"
+          min={startDate}
+          max={latestUntil(startDate)}
+          value={extra}
+          onChange={(e) => setExtra(e.target.value)}
+        />
+        <Button
+          variant="secondary"
+          disabled={!extra}
+          onClick={() => {
+            set({
+              extra: [...repeat.extra.filter((d) => d !== extra), extra],
+              skipped: repeat.skipped.filter((d) => d !== extra),
+            });
+            setExtra("");
+          }}
+        >
+          Add
+        </Button>
+      </div>
 
       {all.length > 0 && (
         <ChoiceGroup

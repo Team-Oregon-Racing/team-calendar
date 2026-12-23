@@ -5,7 +5,7 @@ export { Avatar } from "./Avatar";
 export { Badge, type Tone } from "./Badge";
 export { Button, ButtonLink, type ButtonProps } from "./Button";
 export { Card } from "./Card";
-export { Checkbox, ChoiceGroup, Radio } from "./Choice";
+export { Checkbox, ChoiceGroup, Radio, Switch } from "./Choice";
 export { cn } from "./cn";
 export { ErrorMessage, Field, LabelText, Select, TextArea, TextInput } from "./Field";
 export { Drawer } from "./Drawer";
@@ -27,4 +27,4 @@ export {
 } from "./icons";
 export { Tabs } from "./Tabs";
 export { FilterTag, Tag } from "./Tag";
-export { Divider, Eyebrow, Heading, TextLink } from "./Text";
+export { ArrowLink, Divider, ExternalLink, Eyebrow, Heading, TextLink } from "./Text";

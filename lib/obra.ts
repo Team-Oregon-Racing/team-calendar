@@ -98,6 +98,7 @@ type Row = {
   type: EventType;
   title: string;
   starts_at: string;
+  times_tbd: boolean;
   ends_at: string | null;
   location_name: string | null;
   source: "manual" | "obra";
@@ -128,7 +129,7 @@ export async function getObraOverview(): Promise<ObraOverview | null> {
     supabase
       .from("events")
       .select(
-        `id, type, title, starts_at, ends_at, location_name, source, sync_flag, discipline_id, pinned_fields,
+        `id, type, title, starts_at, ends_at, times_tbd, location_name, source, sync_flag, discipline_id, pinned_fields,
          obra_values, not_duplicate_of, description, website_url,
          organizer:organizers (name),
          discipline:disciplines!events_discipline_id_fkey (name),
@@ -185,7 +186,7 @@ function compared(e: Row): ComparedEvent {
     facts: [
       { name: "Kind", value: eventTypeLabels[e.type] },
       { name: "Date", value: days },
-      { name: "Time", value: formatTimeRange(start, end) },
+      { name: "Time", value: formatTimeRange(start, end, e.times_tbd) },
       { name: "Place", value: e.location_name ?? "" },
       { name: "Discipline", value: [e.discipline?.name, e.subdiscipline?.name].filter(Boolean).join(" · ") },
       { name: "Organizer", value: e.organizer?.name ?? "" },

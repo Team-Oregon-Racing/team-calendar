@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventDetail } from "@/components/EventDetail";
 import { AdminBar } from "@/components/admin/AdminBar";
-import { ButtonLink, TextLink } from "@/components/ui";
+import { ButtonLink, ArrowLink } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
 import { getEventDetail } from "@/lib/event-detail";
@@ -34,9 +34,9 @@ export default function EventPage({ params, searchParams }: PageProps<"/events/[
 
 function BackLink({ href, children }: { href: string; children: string }) {
   return (
-    <TextLink as={Link} href={href} className="self-start text-small">
-      ← {children}
-    </TextLink>
+    <ArrowLink as={Link} href={href}>
+      {children}
+    </ArrowLink>
   );
 }
 

@@ -76,6 +76,12 @@ export function formatTime(date: Date) {
   return timeFormat.format(date);
 }
 
+/** "Meet 5:45 PM, roll out 6:00 PM", or just "Roll out 6:00 PM" when both are the same. */
+export function formatMeeting(meet: Date, rollout: string) {
+  const leaves = formatClock(rollout);
+  return clockTime(meet) === rollout.slice(0, 5) ? `Roll out ${leaves}` : `Meet ${formatTime(meet)}, roll out ${leaves}`;
+}
+
 /**
  * Whether an event has days but no times. With no start time it is stored
  * from midnight, with no end or (over several days) to 23:59 on the last day.
@@ -84,8 +90,9 @@ export function isAllDay(start: Date, end: Date | null) {
   return clockTime(start) === "00:00" && (!end || clockTime(end) === "23:59");
 }
 
-/** "9:00 – 11:30 AM" style range on one day, just the start time, or "All day". */
-export function formatTimeRange(start: Date, end: Date | null) {
+/** "9:00 – 11:30 AM" style range on one day, just the start time, "All day" or "Time TBD". */
+export function formatTimeRange(start: Date, end: Date | null, timesTbd = false) {
+  if (timesTbd) return "Time TBD";
   if (isAllDay(start, end)) return "All day";
   if (!end || dayKey(end) !== dayKey(start)) return formatTime(start);
   return `${formatTime(start)} – ${formatTime(end)}`;

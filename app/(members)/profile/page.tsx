@@ -5,7 +5,7 @@ import { AppearanceChoice } from "@/components/AppearanceChoice";
 import { CalendarLinks } from "@/components/CalendarLinks";
 import { MyDetailsForm } from "@/components/MyDetailsForm";
 import { SignOutButton } from "@/components/SignOutButton";
-import { Card, Heading, Tabs, TextLink } from "@/components/ui";
+import { Card, Heading, Tabs, ArrowLink } from "@/components/ui";
 import { getMyProfile } from "@/lib/me";
 
 export const metadata: Metadata = {
@@ -34,9 +34,9 @@ async function BackToEvent({ searchParams }: { searchParams: PageProps<"/profile
   const { event } = await searchParams;
   if (typeof event !== "string" || !/^[0-9a-f-]{36}$/i.test(event)) return null;
   return (
-    <TextLink as={Link} href={`/events/${event}`} className="self-start text-small">
-      ← Back to the event
-    </TextLink>
+    <ArrowLink as={Link} href={`/events/${event}`}>
+      Back to the event
+    </ArrowLink>
   );
 }
 

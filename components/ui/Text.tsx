@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 import { cn } from "./cn";
+import { ExternalIcon } from "./icons";
 
 const headingStyles = {
   1: "text-h2 sm:text-h1 font-semibold",
@@ -47,6 +48,41 @@ export function TextLink<T extends ElementType = "a">({
       className={cn("text-brand underline underline-offset-2 hover:decoration-2", className)}
       {...props}
     />
+  );
+}
+
+/**
+ * Link with an arrow beside it: "← Admin" back to a page, or "January →" on
+ * to the next. Only the words are underlined. Pass Next.js's Link as `as`.
+ */
+export function ArrowLink<T extends ElementType = "a">({
+  as,
+  arrow = "back",
+  className,
+  children,
+  ...props
+}: { as?: T; arrow?: "back" | "next"; className?: string; children: ReactNode } & Omit<
+  ComponentPropsWithoutRef<T>,
+  "as" | "className" | "children"
+>) {
+  const Tag: ElementType = as ?? "a";
+  return (
+    <Tag className={cn("group/link inline-flex items-baseline gap-1 self-start text-small text-brand", className)} {...props}>
+      {arrow === "back" && <span aria-hidden>←</span>}
+      <span className="underline underline-offset-2 group-hover/link:decoration-2">{children}</span>
+      {arrow === "next" && <span aria-hidden>→</span>}
+    </Tag>
+  );
+}
+
+/** Opens in a new tab, since it leaves the calendar; the arrow says so. Only the words are underlined. */
+export function ExternalLink({ url, children }: { url: string; children: ReactNode }) {
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="group/link text-small text-brand">
+      <span className="underline underline-offset-2 group-hover/link:decoration-2">{children}</span>
+      <ExternalIcon className="ml-1 inline size-4 align-[-2px]" />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
   );
 }
 

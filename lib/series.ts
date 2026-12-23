@@ -23,10 +23,10 @@ export function copyToDate(form: EventForm, date: string): EventForm {
 /** Everything that's one value per event. Dates and lists are handled below. */
 const FIELDS = [
   "type",
-  "communityType",
   "audience",
   "title",
   "description",
+  "timing",
   "startTime",
   "endTime",
   "rolloutTime",

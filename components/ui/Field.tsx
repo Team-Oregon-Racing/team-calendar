@@ -1,6 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "./cn";
-import { ChevronDownIcon, ErrorIcon, XIcon } from "./icons";
+import { ChevronDownIcon, ErrorIcon, InfoIcon, XIcon } from "./icons";
 
 /**
  * Question text with the kit's required star or "(optional)" marker.
@@ -41,7 +41,7 @@ type FieldProps = {
   children: (ids: { id: string; describedBy?: string; invalid: boolean }) => ReactNode;
 };
 
-/** Label, hint and error message around a form control, as in the kit. */
+/** Label and error message above a form control, and a hint below it, so controls side by side line up. */
 export function Field({ label, hint, error, optional, children }: FieldProps) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
@@ -49,24 +49,23 @@ export function Field({ label, hint, error, optional, children }: FieldProps) {
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="flex w-full flex-col gap-1">
-      <div className="flex flex-col">
-        <label htmlFor={id}>
-          <LabelText label={label} optional={optional} />
-        </label>
-        {hint && (
-          <p id={hintId} className="text-tiny text-weak">
-            {hint}
-          </p>
-        )}
-      </div>
+      <label htmlFor={id}>
+        <LabelText label={label} optional={optional} />
+      </label>
       {error && <ErrorMessage id={errorId}>{error}</ErrorMessage>}
       {children({ id, describedBy, invalid: Boolean(error) })}
+      {hint && (
+        <p id={hintId} className="flex items-start gap-1 text-tiny text-weak">
+          <InfoIcon className="size-5 shrink-0 text-icon" />
+          <span>{hint}</span>
+        </p>
+      )}
     </div>
   );
 }
 
 const control =
-  "w-full rounded-sm bg-raised px-4 text-small text-strong placeholder:text-weak " +
+  "w-full rounded-sm bg-raised px-4 text-small placeholder:text-placeholder " +
   "disabled:cursor-not-allowed disabled:border-stroke-disabled disabled:bg-fill-disabled disabled:text-disabled";
 
 function border(invalid: boolean) {
@@ -94,7 +93,16 @@ export function TextInput({
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             required={!optional}
-            className={cn(control, "h-12 min-w-0", border(invalid), className)}
+            className={cn(
+              control,
+              "h-12 min-w-0",
+              // An empty date or time shows "mm/dd/yyyy" in the text colour, so it gets the placeholder's.
+              (props.type === "date" || props.type === "time") && props.value === ""
+                ? "text-placeholder focus:text-strong"
+                : "text-strong",
+              border(invalid),
+              className,
+            )}
             {...props}
           />
           {onClear && props.value && (
@@ -123,7 +131,7 @@ export function TextArea({ label, hint, error, optional, className, ...props }: 
           aria-invalid={invalid || undefined}
           required={!optional}
           rows={4}
-          className={cn(control, "py-3", border(invalid), className)}
+          className={cn(control, "py-3 text-strong", border(invalid), className)}
           {...props}
         />
       )}
@@ -141,7 +149,7 @@ export function Select({ label, hint, error, optional, className, children, ...p
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             required={!optional}
-            className={cn(control, "h-12 cursor-pointer appearance-none pr-12", border(invalid), className)}
+            className={cn(control, "h-12 cursor-pointer text-strong appearance-none pr-12", border(invalid), className)}
             {...props}
           >
             {children}

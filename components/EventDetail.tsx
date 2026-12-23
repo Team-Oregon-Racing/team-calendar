@@ -2,13 +2,12 @@ import NextLink from "next/link";
 import type { ReactNode } from "react";
 import { MyStatusBadge, PlatformTag } from "@/components/EventCard";
 import { YourReply } from "@/components/YourReply";
-import { Alert, Avatar, Badge, Card, ExternalIcon, Heading, Tag, TextLink } from "@/components/ui";
+import { Alert, Avatar, Badge, Card, ExternalLink, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
-import { audienceLabel, rideTypeLabels, typeLabel } from "@/lib/event-types";
+import { audienceLabel, eventTypeLabels, rideTypeLabels } from "@/lib/event-types";
 import {
   dayKey,
-  formatClock,
-  formatTime,
+  formatMeeting,
   formatDistance,
   isDistanceName,
   formatFullDate,
@@ -27,7 +26,7 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
-    : `${formatFullDate(event.startsAt)} · ${formatTimeRange(event.startsAt, event.endsAt)}`;
+    : `${formatFullDate(event.startsAt)} · ${formatTimeRange(event.startsAt, event.endsAt, event.timesTbd)}`;
 
   const audience = audienceLabel(event);
 
@@ -44,7 +43,7 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
           {event.wtfnbOnly && <Badge tone="brand">WTFNB+ only</Badge>}
           <MyStatusBadge status={event.my} size="md" />
           {event.fromObra && <Badge tone="info">OBRA</Badge>}
-          <Tag>{typeLabel(event)}</Tag>
+          <Tag>{eventTypeLabels[event.type]}</Tag>
           {audience && <Tag>{audience}</Tag>}
           {event.discipline && (
             <Tag>{event.subdiscipline ? `${event.discipline} · ${event.subdiscipline}` : event.discipline}</Tag>
@@ -117,7 +116,7 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
           <DetailRow label={whereLabel}>
             {event.rolloutTime && (
               <p className="font-semibold">
-                Meet {formatTime(event.startsAt)}, roll out {formatClock(event.rolloutTime)}
+                {formatMeeting(event.startsAt, event.rolloutTime)}
               </p>
             )}
             {where}
@@ -465,16 +464,5 @@ function LinkList({ links }: { links: Link[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/** Opens in a new tab, since it leaves the calendar; the arrow says so. */
-function ExternalLink({ url, children }: { url: string; children: ReactNode }) {
-  return (
-    <TextLink href={url} target="_blank" rel="noopener noreferrer" className="text-small">
-      {children}
-      <ExternalIcon className="ml-1 inline size-4 align-[-2px]" />
-      <span className="sr-only"> (opens in a new tab)</span>
-    </TextLink>
   );
 }

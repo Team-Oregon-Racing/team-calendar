@@ -6,7 +6,7 @@ import { AddSeriesDate } from "@/components/admin/AddSeriesDate";
 import { EventDangerZone } from "@/components/admin/EventDangerZone";
 import { EventForm } from "@/components/admin/EventForm";
 import { ObraPanel } from "@/components/admin/ObraPanel";
-import { Heading, TextLink } from "@/components/ui";
+import { Heading, ArrowLink } from "@/components/ui";
 import { getEventForm, getFormChoices } from "@/lib/admin-events";
 
 export const metadata: Metadata = {
@@ -34,9 +34,9 @@ async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edi
   return (
     <>
       <div className="flex flex-col gap-3">
-        <TextLink as={Link} href={`/events/${id}`} className="self-start text-small">
-          ← Back to the event
-        </TextLink>
+        <ArrowLink as={Link} href={`/events/${id}`}>
+          Back to the event
+        </ArrowLink>
         <Heading level={1}>Edit {event.title}</Heading>
       </div>
       {event.obra && <ObraPanel id={id} obra={event.obra} />}

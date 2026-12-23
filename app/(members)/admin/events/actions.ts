@@ -59,7 +59,7 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
         rrule: moveRule(row?.series?.rrule ?? null, moved),
         start_date: dates[0],
         end_date: dates[dates.length - 1],
-        start_time: form.startTime,
+        start_time: checked.payload.start_time as string,
       };
     }
   } else if (form.repeat && form.repeat.pattern !== "none") {
@@ -76,7 +76,7 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
       rrule: toRule(form.repeat, form.startDate),
       start_date: dates[0],
       end_date: dates[dates.length - 1],
-      start_time: form.startTime,
+      start_time: checked.payload.start_time as string,
     };
     if (!form.id) payloads.pop();
     others.push(...dates.filter((d) => !form.id || d !== form.startDate).map((d) => copyToDate(form, d)));
@@ -208,9 +208,14 @@ function toPayload(f: EventForm, units: Units): { payload: Record<string, unknow
   const isRace = f.type === "race";
   const virtual = f.locationType === "virtual";
   const outside = isRide && !virtual;
-  const rolloutTime = outside ? f.rolloutTime : "";
-  if (rolloutTime && !f.startTime) return { error: "Add the meeting time as well as the roll-out time." };
-  if (rolloutTime && rolloutTime < f.startTime) return { error: "The roll-out time is before the meeting time." };
+  const times = f.timing === "set" ? f : { startTime: "", rolloutTime: "", endTime: "" };
+  const rolloutTime = outside ? times.rolloutTime : "";
+  if (rolloutTime && times.startTime && rolloutTime < times.startTime) {
+    return { error: "The roll-out time is before the meeting time." };
+  }
+  // With only a roll-out time, that's when the ride starts.
+  const startTime = times.startTime || rolloutTime;
+  if (times.endTime && !startTime) return { error: "Add a time it starts as well, or clear the end time." };
 
   const url = (value: string, what: string) => {
     const v = value.trim();
@@ -298,9 +303,11 @@ function toPayload(f: EventForm, units: Units): { payload: Record<string, unknow
       title: f.title.trim(),
       description: f.description.trim(),
       start_date: f.startDate,
-      start_time: f.startTime,
+      start_time: startTime,
       end_date: f.endDate,
-      end_time: f.endTime,
+      end_time: times.endTime,
+      // Left empty without ticking All day: the times aren't known yet.
+      times_tbd: f.timing !== "all_day" && !startTime,
       location_type: f.locationType,
       location_name: virtual ? "" : f.locationName,
       address: virtual ? "" : f.address,
@@ -312,8 +319,8 @@ function toPayload(f: EventForm, units: Units): { payload: Record<string, unknow
       discipline_id: f.type === "off_bike" ? "" : f.disciplineId,
       subdiscipline_id: f.type === "off_bike" || !f.disciplineId ? "" : f.subdisciplineId,
       ride_type: isRide ? f.rideType : "",
-      community_type: f.type === "community" ? f.communityType : "",
-      audience: hasAudience(f.type, f.communityType) ? f.audience : "",
+      community_type: f.type === "community" ? "skills_clinic" : "",
+      audience: hasAudience(f.type) ? f.audience : "",
       ride_area: outside ? f.rideArea : "",
       rollout_time: rolloutTime,
       end_name: outside ? f.endName : "",

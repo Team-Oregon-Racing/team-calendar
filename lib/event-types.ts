@@ -2,51 +2,32 @@
 // browser code (no database access here; that is in lib/events.ts).
 
 export type EventType = "ride" | "race" | "community" | "off_bike";
-export type RideType = "no_drop" | "drop" | "spirited" | "cafe";
-export type CommunityType = "skills_clinic";
+export type RideType = "no_drop" | "spirited" | "cafe";
 export type Audience = "team" | "community";
 export type Response = "going" | "maybe" | "not_going" | "registered" | "considering";
 
+/** What an event is. In the database, "community" means a skills clinic. */
 export const eventTypeLabels: Record<EventType, string> = {
   ride: "Group ride",
   race: "Race",
-  community: "Community",
+  community: "Skills clinic",
   off_bike: "Off-bike",
 };
 
 export const rideTypeLabels: Record<RideType, string> = {
   no_drop: "No-drop",
-  drop: "Drop",
-  spirited: "Spirited",
+  spirited: "Spirited (competitive)",
   cafe: "☕\u00a0 Café",
 };
 
-export const communityTypeLabels: Record<CommunityType, string> = {
-  skills_clinic: "Skills clinic",
-};
-
-/** The kinds an admin picks from. */
-export const eventKinds: { label: string; type: EventType; communityType: CommunityType | "" }[] = [
-  { label: "Group ride", type: "ride", communityType: "" },
-  { label: "Race", type: "race", communityType: "" },
-  { label: "Skills clinic", type: "community", communityType: "skills_clinic" },
-  { label: "Community event", type: "community", communityType: "" },
-  { label: "Off-bike", type: "off_bike", communityType: "" },
-];
-
-/** The type tag on cards and event pages, such as "Race" or "Skills clinic". */
-export function typeLabel({ type, communityType }: { type: EventType; communityType: CommunityType | null }) {
-  return type === "community" && communityType ? communityTypeLabels[communityType] : eventTypeLabels[type];
+/** Races are open to anyone who registers, so they don't say who can come. */
+export function hasAudience(type: EventType) {
+  return type !== "race";
 }
 
-/** Races are open to anyone who registers, and a community event says so in its name. */
-export function hasAudience(type: EventType, communityType: CommunityType | "" | null) {
-  return type !== "race" && !(type === "community" && !communityType);
-}
-
-/** Who it's open to, for the tag beside the type. Null when it goes without saying, or nobody has said. */
-export function audienceLabel(e: { type: EventType; communityType: CommunityType | null; audience: Audience | null }) {
-  if (!e.audience || !hasAudience(e.type, e.communityType)) return null;
+/** Who it's open to, for the tag beside the type. Null for races, or when nobody has said. */
+export function audienceLabel(e: { type: EventType; audience: Audience | null }) {
+  if (!e.audience || !hasAudience(e.type)) return null;
   return e.audience === "team" ? "Team only" : "Open to community";
 }
 
@@ -69,13 +50,14 @@ export type EventSummary = {
   title: string;
   startsAt: Date;
   endsAt: Date | null;
+  /** The day is set, but not the times. */
+  timesTbd: boolean;
   /** Oregon date the event is listed under (today, for one already under way). */
   listDay: string;
   locationType: "in_person" | "virtual";
   locationName: string | null;
   virtualPlatform: string | null;
   rideType: RideType | null;
-  communityType: CommunityType | null;
   audience: Audience | null;
   rideArea: string | null;
   discipline: { id: string; name: string } | null;

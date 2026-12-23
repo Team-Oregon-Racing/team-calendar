@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { EventCard } from "@/components/EventCard";
 import { EmptyEvents, useEventFilters, type DisciplineOption } from "@/components/EventFilters";
-import { ButtonLink, Drawer, Heading, TextLink, cn } from "@/components/ui";
+import { ButtonLink, Drawer, Heading, ArrowLink, cn } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import { addDays, dayKey, formatDayHeading, formatMonth, formatMonthName, formatShortDay } from "@/lib/format";
 
@@ -57,14 +57,14 @@ export function MonthCalendar({
   return (
     <div className="flex flex-col gap-8">
       <nav aria-label="Months" className="flex items-start justify-between gap-4">
-        <TextLink
+        <ArrowLink
           as={Link}
           href={`/calendar?month=${prevMonth}`}
           aria-label={`Previous month, ${formatMonth(prevMonth)}`}
-          className="text-small whitespace-nowrap"
+          className="whitespace-nowrap"
         >
-          ← <MonthName month={prevMonth} />
-        </TextLink>
+          <MonthName month={prevMonth} />
+        </ArrowLink>
         <div className="flex flex-col items-center gap-1">
           <Heading level={2} size={3} className="whitespace-nowrap">
             {formatMonth(month)}
@@ -73,14 +73,15 @@ export function MonthCalendar({
             Today
           </ButtonLink>
         </div>
-        <TextLink
+        <ArrowLink
           as={Link}
+          arrow="next"
           href={`/calendar?month=${nextMonth}`}
           aria-label={`Next month, ${formatMonth(nextMonth)}`}
-          className="text-small whitespace-nowrap"
+          className="whitespace-nowrap"
         >
-          <MonthName month={nextMonth} /> →
-        </TextLink>
+          <MonthName month={nextMonth} />
+        </ArrowLink>
       </nav>
 
       {bar}

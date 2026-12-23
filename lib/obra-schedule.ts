@@ -10,7 +10,7 @@
 export type ObraItem = {
   /** OBRA's ID for each day of the event, first day first. */
   ids: number[];
-  type: "race" | "community";
+  type: "race" | "off_bike";
   title: string;
   /** "2027-05-01" */
   start_date: string;
@@ -52,7 +52,7 @@ export function buildSchedule(json: string, ics: string): ObraItem[] {
     const isMeeting = discipline === "Team" || /\bmeeting\b/i.test(day.title);
     items.push({
       ids: [day.id],
-      type: isMeeting ? "community" : "race",
+      type: isMeeting ? "off_bike" : "race",
       title: day.title,
       start_date: day.date,
       end_date: day.date,

@@ -7,7 +7,7 @@ import { eventTypeLabels, type EventSummary, type EventType } from "@/lib/event-
 const typeFilterLabels: Record<EventType, string> = {
   ride: "Rides",
   race: "Races",
-  community: "Clinics & community",
+  community: "Skills clinics",
   off_bike: "Off-bike",
 };
 
@@ -17,7 +17,7 @@ export type DisciplineOption = { id: string; name: string };
  * Filter tags for event type, discipline and OBRA races, used by the upcoming list and
  * the month calendar. No tag selected in a row means "show all" for that row.
  *
- * The tags stay hidden behind a Filters button, which says how many are on.
+ * The tags stay hidden behind a "Filter by" button, which says how many are on.
  *
  * By default the tags offered are the ones the events have. The calendar
  * passes `allTypes` and `disciplineOptions` so the tags stay put from month
@@ -59,7 +59,7 @@ export function useEventFilters(
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
         <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={rowsId} onClick={() => setOpen(!open)}>
-          {count > 0 ? `Filters (${count})` : "Filters"}
+          {count > 0 ? `Filter by (${count})` : "Filter by"}
           <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
         </Button>
         {filtered && (

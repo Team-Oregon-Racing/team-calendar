@@ -53,7 +53,7 @@ export function SiteNavLinks({ admin, path }: { admin: boolean; path: string | n
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-stroke-weak bg-base pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 bg-nav pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul className="flex">
           {all.map(({ href, label, icon: Icon }) => (
@@ -62,11 +62,13 @@ export function SiteNavLinks({ admin, path }: { admin: boolean; path: string | n
                 href={href}
                 aria-current={isCurrent(href) ? "page" : undefined}
                 className={cn(
-                  "state-layer flex h-16 flex-col items-center justify-center gap-1 text-tiny whitespace-nowrap",
-                  isCurrent(href) ? "font-semibold text-brand" : "text-weak",
+                  "state-layer flex h-16 flex-col items-center justify-center gap-1 text-tiny whitespace-nowrap text-on-nav",
+                  isCurrent(href) && "font-semibold",
                 )}
               >
-                <Icon className="size-6" />
+                <span className={cn("rounded-full px-3 py-0.5", isCurrent(href) && "bg-on-nav text-nav")}>
+                  <Icon className="size-6" />
+                </span>
                 {label}
               </Link>
             </li>

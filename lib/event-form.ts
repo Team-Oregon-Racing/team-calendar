@@ -2,7 +2,7 @@
 // action (server). Distances and speeds here are in the form's `units`;
 // the save action turns them into kilometres. No database access here.
 
-import type { Audience, CommunityType, EventType, RideType } from "@/lib/event-types";
+import type { Audience, EventType, RideType } from "@/lib/event-types";
 import type { Units } from "@/lib/format";
 import type { Repeat } from "@/lib/recurrence";
 
@@ -52,10 +52,12 @@ export type EventForm = {
   title: string;
   description: string;
   startDate: string;
+  /** "set": the times below, any of which may be empty. Otherwise they are ignored. */
+  timing: "set" | "all_day" | "tbd";
   startTime: string;
   endDate: string;
   endTime: string;
-  /** Rides: when it leaves, if later than the meeting time (startTime). */
+  /** Rides: when it leaves. startTime is when it meets; either can be given alone. */
   rolloutTime: string;
   locationType: "in_person" | "virtual";
   /** Rides: where the ride goes. */
@@ -74,7 +76,6 @@ export type EventForm = {
   disciplineId: string;
   subdisciplineId: string;
   rideType: RideType | "";
-  communityType: CommunityType | "";
   audience: Audience | "";
   registrationUrl: string;
   websiteUrl: string;
@@ -114,6 +115,7 @@ export function emptyEventForm(): EventForm {
     title: "",
     description: "",
     startDate: "",
+    timing: "set",
     startTime: "",
     endDate: "",
     endTime: "",
@@ -132,7 +134,6 @@ export function emptyEventForm(): EventForm {
     disciplineId: "",
     subdisciplineId: "",
     rideType: "",
-    communityType: "",
     audience: "team",
     registrationUrl: "",
     websiteUrl: "",

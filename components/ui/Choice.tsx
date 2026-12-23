@@ -43,6 +43,31 @@ export function Radio(props: ChoiceProps) {
   return <Choice type="radio" {...props} />;
 }
 
+/** On/off switch, for a setting that opens or closes part of a form. */
+export function Switch({ label, hint, className, ...props }: ChoiceProps) {
+  return (
+    <label className={cn("group/choice flex cursor-pointer items-start gap-3 has-disabled:cursor-not-allowed", className)}>
+      <span className="relative shrink-0">
+        <input
+          type="checkbox"
+          role="switch"
+          className={
+            "peer block h-8 w-14 cursor-pointer appearance-none rounded-full border border-stroke-strong bg-raised " +
+            "checked:border-transparent checked:bg-fill-selected " +
+            "disabled:cursor-not-allowed disabled:border-stroke-disabled disabled:bg-fill-disabled"
+          }
+          {...props}
+        />
+        <span className="pointer-events-none absolute top-1 left-1 size-6 rounded-full bg-icon transition-transform peer-checked:translate-x-6 peer-checked:bg-on-fill motion-reduce:transition-none" />
+      </span>
+      <span className="flex flex-col pt-1">
+        <span className="text-small text-strong group-has-disabled/choice:text-disabled">{label}</span>
+        {hint && <span className="text-tiny text-weak">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
 /** Groups checkboxes or radios under one question, as in the kit. */
 export function ChoiceGroup({
   legend,
