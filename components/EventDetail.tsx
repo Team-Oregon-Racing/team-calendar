@@ -1,11 +1,14 @@
+import NextLink from "next/link";
 import type { ReactNode } from "react";
-import { MyStatusBadge } from "@/components/EventCard";
+import { MyStatusBadge, PlatformTag } from "@/components/EventCard";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalIcon, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
-import { rideTypeLabels, typeLabel } from "@/lib/event-types";
+import { audienceLabel, rideTypeLabels, typeLabel } from "@/lib/event-types";
 import {
   dayKey,
+  formatClock,
+  formatTime,
   formatDistance,
   isDistanceName,
   formatFullDate,
@@ -26,6 +29,8 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
     : `${formatFullDate(event.startsAt)} · ${formatTimeRange(event.startsAt, event.endsAt)}`;
 
+  const audience = audienceLabel(event);
+
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
@@ -40,11 +45,12 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
           <MyStatusBadge status={event.my} size="md" />
           {event.fromObra && <Badge tone="info">OBRA</Badge>}
           <Tag>{typeLabel(event)}</Tag>
+          {audience && <Tag>{audience}</Tag>}
           {event.discipline && (
             <Tag>{event.subdiscipline ? `${event.discipline} · ${event.subdiscipline}` : event.discipline}</Tag>
           )}
           {event.rideType && <Tag>{rideTypeLabels[event.rideType]}</Tag>}
-          {event.locationType === "virtual" && <Tag>Virtual</Tag>}
+          {event.locationType === "virtual" && <PlatformTag name={event.virtualPlatform} />}
         </div>
         <p className="text-small text-weak">{countText(event)}</p>
       </header>
@@ -91,19 +97,53 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
     event.locationType === "virtual" ? (
       <>
         <p>{event.virtualPlatform ?? "Online"}</p>
-        {event.joinUrl && <ExternalLink url={event.joinUrl}>Join link</ExternalLink>}
+        {event.joinUrl && <ExternalLink url={event.joinUrl}>{event.virtualPlatform ? `Join on ${event.virtualPlatform}` : "Join link"}</ExternalLink>}
       </>
     ) : event.locationName || event.address ? (
       <>
-        {event.locationName && event.address && <p>{event.locationName}</p>}
-        <ExternalLink url={mapLink(event)}>{event.address || event.locationName}</ExternalLink>
+        <Place name={event.locationName} address={event.address} url={event.mapUrl} />
       </>
     ) : null;
+
+  // A ride with a roll-out time, its own area or another end spot says where to meet, not just where.
+  const meets = event.rolloutTime || event.rideArea || event.endName || event.endAddress;
+  const whereLabel = event.locationType === "virtual" ? "Where (online)" : meets ? "Meet and roll out" : "Where";
 
   return (
     <Card size="sm" className="flex flex-col gap-5">
       <dl className="grid gap-4 sm:grid-cols-[8rem_1fr] sm:gap-x-6">
-        {where && <DetailRow label={event.locationType === "virtual" ? "Where (online)" : "Where"}>{where}</DetailRow>}
+        {event.rideArea && <DetailRow label="Riding">{event.rideArea}</DetailRow>}
+        {(where || event.rolloutTime) && (
+          <DetailRow label={whereLabel}>
+            {event.rolloutTime && (
+              <p className="font-semibold">
+                Meet {formatTime(event.startsAt)}, roll out {formatClock(event.rolloutTime)}
+              </p>
+            )}
+            {where}
+          </DetailRow>
+        )}
+        {(event.endName || event.endAddress) && (
+          <DetailRow label="Ends at">
+            <Place name={event.endName} address={event.endAddress} url={null} />
+          </DetailRow>
+        )}
+        {event.series && (
+          <DetailRow label="Repeats">
+            <p>{event.series.summary}</p>
+            {event.series.next.length > 0 && (
+              <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                {event.series.next.map((d) => (
+                  <li key={d.id}>
+                    <TextLink as={NextLink} href={`/events/${d.id}`} className="text-small">
+                      {formatShortDate(d.startsAt)}
+                    </TextLink>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </DetailRow>
+        )}
         {event.organizer && <DetailRow label="Organizer">{event.organizer}</DetailRow>}
         {event.websiteUrl && (
           <DetailRow label="Website">
@@ -222,10 +262,15 @@ function optionTitle(option: Option, units: Units) {
   return isDistanceName(option.name, option.distanceKm) ? formatDistance(option.distanceKm!, units) : option.name;
 }
 
-/** The admin's own map link, or a map search for the place, which phones open in their maps app. */
-function mapLink({ mapUrl, locationName, address }: Detail) {
-  const place = [locationName, address].filter(Boolean).join(", ");
-  return mapUrl ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+/** A place with its map: the admin's own link, or a map search, which phones open in their maps app. */
+function Place({ name, address, url }: { name: string | null; address: string | null; url: string | null }) {
+  const search = encodeURIComponent([name, address].filter(Boolean).join(", "));
+  return (
+    <>
+      {name && address && <p>{name}</p>}
+      <ExternalLink url={url ?? `https://www.google.com/maps/search/?api=1&query=${search}`}>{address || name}</ExternalLink>
+    </>
+  );
 }
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {

@@ -1,6 +1,7 @@
 import { io } from "next/cache";
-import { dateChangedLately, type CommunityType, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, type Audience, type CommunityType, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
 import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
+import { describeRule } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
 
 /** Someone on a roster. Removed members show as "Former member". */
@@ -59,6 +60,14 @@ export type EventDetail = {
   subdiscipline: string | null;
   rideType: RideType | null;
   communityType: CommunityType | null;
+  audience: Audience | null;
+  /** Rides: where it goes, when it leaves ("18:00") and where it ends, if given. */
+  rideArea: string | null;
+  rolloutTime: string | null;
+  endName: string | null;
+  endAddress: string | null;
+  /** For a recurring event: the pattern in words, and its next other dates. */
+  series: { summary: string; next: { id: string; startsAt: Date }[] } | null;
   registrationUrl: string | null;
   websiteUrl: string | null;
   wtfnbOnly: boolean;
@@ -117,6 +126,13 @@ type Row = {
   join_url: string | null;
   ride_type: RideType | null;
   community_type: CommunityType | null;
+  audience: Audience | null;
+  ride_area: string | null;
+  rollout_time: string | null;
+  end_name: string | null;
+  end_address: string | null;
+  series_id: string | null;
+  series: { rrule: string | null } | null;
   registration_url: string | null;
   wtfnb_only: boolean;
   canceled_at: string | null;
@@ -202,7 +218,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .from("events")
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, ride_type, community_type, registration_url, wtfnb_only, canceled_at,
+       virtual_platform, join_url, ride_type, community_type, audience, ride_area, rollout_time, end_name, end_address,
+       series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
        website_url, date_changed_at, source,
        organizer:organizers (name),
        discipline:disciplines!events_discipline_id_fkey (name),
@@ -218,6 +235,21 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
 
   if (error) throw new Error(`Could not load the event: ${error.message}`);
   if (!row) return null;
+
+  // The next few other dates of a recurring event.
+  let nextDates: { id: string; startsAt: Date }[] = [];
+  if (row.series_id) {
+    const { data: dates } = await supabase
+      .from("events")
+      .select("id, starts_at")
+      .eq("series_id", row.series_id)
+      .neq("id", row.id)
+      .is("canceled_at", null)
+      .gte("starts_at", new Date().toISOString())
+      .order("starts_at")
+      .limit(3);
+    nextDates = (dates ?? []).map((d) => ({ id: d.id, startsAt: new Date(d.starts_at) }));
+  }
 
   // Names for everyone on the page, plus my own distance unit.
   const memberIds = new Set<string>(row.rsvps.map((r) => r.member_id));
@@ -332,6 +364,12 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     subdiscipline: row.subdiscipline?.name ?? null,
     rideType: row.ride_type,
     communityType: row.community_type,
+    audience: row.audience,
+    rideArea: row.ride_area,
+    rolloutTime: row.rollout_time?.slice(0, 5) ?? null,
+    endName: row.end_name,
+    endAddress: row.end_address,
+    series: row.series_id ? { summary: describeRule(row.series?.rrule ?? null), next: nextDates } : null,
     registrationUrl: row.registration_url,
     websiteUrl: row.website_url,
     wtfnbOnly: row.wtfnb_only,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AddSeriesDate } from "@/components/admin/AddSeriesDate";
 import { EventDangerZone } from "@/components/admin/EventDangerZone";
 import { EventForm } from "@/components/admin/EventForm";
 import { ObraPanel } from "@/components/admin/ObraPanel";
@@ -40,8 +41,21 @@ async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edi
       </div>
       {event.obra && <ObraPanel id={id} obra={event.obra} />}
       {/* The key starts the form afresh when a reset changes the event under it. */}
-      <EventForm key={event.version} initial={event.form} choices={choices} cancelHref={`/events/${id}`} />
-      <EventDangerZone id={id} canceled={event.canceled} fromObra={event.obra !== null} />
+      <EventForm
+        key={event.version}
+        initial={event.form}
+        choices={choices}
+        cancelHref={`/events/${id}`}
+        series={event.series}
+        canRepeat={event.obra === null}
+      />
+      {event.series && <AddSeriesDate id={id} />}
+      <EventDangerZone
+        id={id}
+        canceled={event.canceled}
+        fromObra={event.obra !== null}
+        laterDates={event.series?.laterDates ?? 0}
+      />
     </>
   );
 }

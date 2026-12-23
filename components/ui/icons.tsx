@@ -90,6 +90,16 @@ export function ShieldIcon(props: IconProps) {
   );
 }
 
+/** Online events. Our own drawing: platforms' logos aren't ours to use. */
+export function ScreenIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3" y="4.5" width="18" height="12" rx="2" />
+      <path d="M12 16.5v3.5M8 20h8" />
+    </Icon>
+  );
+}
+
 /** After a link that leaves the calendar. */
 export function ExternalIcon(props: IconProps) {
   return (

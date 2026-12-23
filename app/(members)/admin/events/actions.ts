@@ -1,8 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getEventForm, getLaterForms } from "@/lib/admin-events";
 import { NEW_ORGANIZER, type EventForm } from "@/lib/event-form";
-import { toKm, type Units } from "@/lib/format";
+import { hasAudience } from "@/lib/event-types";
+import { formatShortDay, startOfDay, toKm, addDays, type Units } from "@/lib/format";
+import { daysFrom, moveRule, repeatDates, toRule } from "@/lib/recurrence";
+import { carryOver, copyToDate } from "@/lib/series";
 import { createClient } from "@/lib/supabase/server";
 
 export type SaveState = { status: "idle" } | { status: "error"; message: string };
@@ -33,7 +37,60 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
   const checked = toPayload(form, units);
   if ("error" in checked) return { status: "error", message: checked.error };
 
-  const { data: id, error } = await supabase.rpc("admin_save_event", { form: checked.payload });
+  // Recurring events: work out every date to save, then save them together.
+  let series: Record<string, string> | null = null;
+  const payloads = [checked.payload];
+  const others: EventForm[] = [];
+  if (form.id && form.scope === "future") {
+    const [before, later] = await Promise.all([getEventForm(form.id, units), getLaterForms(form.id, units)]);
+    if (!before) return { status: "error", message: "That event no longer exists." };
+    others.push(...later.map((l) => carryOver(before.form, form, l)));
+    // Moved to another day: these dates become their own series, so the
+    // earlier ones keep saying "Every Tuesday" and these say "Every Wednesday".
+    const moved = daysFrom(before.form.startDate, form.startDate);
+    if (moved !== 0) {
+      const { data: row } = await supabase
+        .from("events")
+        .select("series:event_series (rrule)")
+        .eq("id", form.id)
+        .maybeSingle<{ series: { rrule: string | null } | null }>();
+      const dates = [form.startDate, ...others.map((o) => o.startDate)].sort();
+      series = {
+        rrule: moveRule(row?.series?.rrule ?? null, moved),
+        start_date: dates[0],
+        end_date: dates[dates.length - 1],
+        start_time: form.startTime,
+      };
+    }
+  } else if (form.repeat && form.repeat.pattern !== "none") {
+    if (form.repeat.pattern !== "custom" && !form.repeat.until) {
+      return { status: "error", message: "Choose the date to repeat until." };
+    }
+    const dates = repeatDates(form.repeat, form.startDate);
+    // An event that's already on the calendar keeps its own date.
+    if (form.id && !dates.includes(form.startDate)) dates.unshift(form.startDate);
+    if (dates.length < 2) {
+      return { status: "error", message: "The repeat pattern gives fewer than two dates. Check it, or choose Doesn't repeat." };
+    }
+    series = {
+      rrule: toRule(form.repeat, form.startDate),
+      start_date: dates[0],
+      end_date: dates[dates.length - 1],
+      start_time: form.startTime,
+    };
+    if (!form.id) payloads.pop();
+    others.push(...dates.filter((d) => !form.id || d !== form.startDate).map((d) => copyToDate(form, d)));
+  }
+  for (const other of others) {
+    const payload = toPayload(other, units);
+    if ("error" in payload) return { status: "error", message: `${formatShortDay(other.startDate)}: ${payload.error}` };
+    payloads.push(payload.payload);
+  }
+
+  const { data: id, error } =
+    payloads.length === 1 && !series
+      ? await supabase.rpc("admin_save_event", { form: payloads[0] })
+      : await supabase.rpc("admin_save_events", { forms: payloads, series });
   if (error) {
     if (error.code === "P0001") return { status: "error", message: error.message };
     console.error("Saving event failed", error.code, error.message);
@@ -42,19 +99,81 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
   redirect(`/events/${id}`);
 }
 
+/** Adds a date to a recurring event, copied from one of its dates. */
+export async function addSeriesDate(id: string, _prev: SaveState, data: FormData): Promise<SaveState> {
+  const date = String(data.get("date") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { status: "error", message: "Choose a date." };
+
+  const supabase = await createClient();
+  const [event, { data: row }] = await Promise.all([
+    getEventForm(id, "km"),
+    supabase.from("events").select("series_id").eq("id", id).maybeSingle<{ series_id: string | null }>(),
+  ]);
+  if (!event || !row?.series_id) return { status: "error", message: "That recurring event no longer exists." };
+
+  const { data: taken } = await supabase
+    .from("events")
+    .select("id")
+    .eq("series_id", row.series_id)
+    .gte("starts_at", startOfDay(date).toISOString())
+    .lt("starts_at", startOfDay(addDays(date, 1)).toISOString())
+    .limit(1);
+  if (taken?.length) return { status: "error", message: `It's already on the calendar for ${formatShortDay(date)}.` };
+
+  const copy = copyToDate(event.form, date);
+  copy.paceGroups = copy.paceGroups.map((g) => ({ ...g, leadId: "", sweepId: "" }));
+  const checked = toPayload(copy, "km");
+  if ("error" in checked) return { status: "error", message: checked.error };
+  const { data: added, error } = await supabase.rpc("admin_save_events", {
+    forms: [checked.payload],
+    series: { id: row.series_id },
+  });
+  if (error) {
+    if (error.code === "P0001") return { status: "error", message: error.message };
+    console.error("Adding a date failed", error.code, error.message);
+    return { status: "error", message: "Something went wrong adding the date. Try again in a minute." };
+  }
+  redirect(`/events/${added}`);
+}
+
+/** Just this event, or it and the later dates of the same recurring event. */
+export type Scope = "this" | "future";
+
 /** Marks an event canceled. It stays on the calendar with a Canceled label. */
-export async function cancelEvent(id: string): Promise<SaveState> {
-  return setCanceled(id, new Date().toISOString());
+export async function cancelEvent(id: string, scope: Scope): Promise<SaveState> {
+  return setCanceled(id, scope, new Date().toISOString());
 }
 
 /** Undoes a cancellation. */
-export async function restoreEvent(id: string): Promise<SaveState> {
-  return setCanceled(id, null);
+export async function restoreEvent(id: string, scope: Scope): Promise<SaveState> {
+  return setCanceled(id, scope, null);
 }
 
-async function setCanceled(id: string, canceledAt: string | null): Promise<SaveState> {
+/** The ids a scope covers. */
+async function idsFor(id: string, scope: Scope): Promise<string[]> {
+  if (scope !== "future") return [id];
   const supabase = await createClient();
-  const { data, error } = await supabase.from("events").update({ canceled_at: canceledAt }).eq("id", id).select("id");
+  const { data: event } = await supabase
+    .from("events")
+    .select("series_id, starts_at")
+    .eq("id", id)
+    .maybeSingle<{ series_id: string | null; starts_at: string }>();
+  if (!event?.series_id) return [id];
+  const { data } = await supabase
+    .from("events")
+    .select("id")
+    .eq("series_id", event.series_id)
+    .gt("starts_at", event.starts_at);
+  return [id, ...(data ?? []).map((e) => e.id as string)];
+}
+
+async function setCanceled(id: string, scope: Scope, canceledAt: string | null): Promise<SaveState> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .update({ canceled_at: canceledAt })
+    .in("id", await idsFor(id, scope))
+    .select("id");
   if (error || !data?.length) {
     if (error) console.error("Cancel or restore failed", error.code, error.message);
     return { status: "error", message: "Couldn't change the event. Only admins can cancel events." };
@@ -63,9 +182,9 @@ async function setCanceled(id: string, canceledAt: string | null): Promise<SaveS
 }
 
 /** Deletes an event with its replies, for good. */
-export async function deleteEvent(id: string): Promise<SaveState> {
+export async function deleteEvent(id: string, scope: Scope): Promise<SaveState> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("events").delete().eq("id", id).select("id");
+  const { data, error } = await supabase.from("events").delete().in("id", await idsFor(id, scope)).select("id");
   if (error || !data?.length) {
     if (error) console.error("Delete failed", error.code, error.message);
     return { status: "error", message: "Couldn't delete the event. Only admins can delete events." };
@@ -88,6 +207,10 @@ function toPayload(f: EventForm, units: Units): { payload: Record<string, unknow
   const isRide = f.type === "ride";
   const isRace = f.type === "race";
   const virtual = f.locationType === "virtual";
+  const outside = isRide && !virtual;
+  const rolloutTime = outside ? f.rolloutTime : "";
+  if (rolloutTime && !f.startTime) return { error: "Add the meeting time as well as the roll-out time." };
+  if (rolloutTime && rolloutTime < f.startTime) return { error: "The roll-out time is before the meeting time." };
 
   const url = (value: string, what: string) => {
     const v = value.trim();
@@ -190,6 +313,11 @@ function toPayload(f: EventForm, units: Units): { payload: Record<string, unknow
       subdiscipline_id: f.type === "off_bike" || !f.disciplineId ? "" : f.subdisciplineId,
       ride_type: isRide ? f.rideType : "",
       community_type: f.type === "community" ? f.communityType : "",
+      audience: hasAudience(f.type, f.communityType) ? f.audience : "",
+      ride_area: outside ? f.rideArea : "",
+      rollout_time: rolloutTime,
+      end_name: outside ? f.endName : "",
+      end_address: outside ? f.endAddress : "",
       registration_url: registrationUrl.ok,
       website_url: websiteUrl.ok,
       wtfnb_only: f.wtfnbOnly,

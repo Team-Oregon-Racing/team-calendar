@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState, type ReactNode } from "react";
+import { RepeatFields } from "./RepeatFields";
 import { saveEvent, type SaveState } from "@/app/(members)/admin/events/actions";
 import {
   Alert,
@@ -24,16 +25,11 @@ import {
   type FormLink,
   type FormOption,
   type FormPaceGroup,
+  type SeriesInfo,
 } from "@/lib/event-form";
-import {
-  communityTypeLabels,
-  eventTypeLabels,
-  rideTypeLabels,
-  type CommunityType,
-  type EventType,
-  type RideType,
-} from "@/lib/event-types";
+import { eventKinds, hasAudience, rideTypeLabels, type RideType } from "@/lib/event-types";
 import { addDays, formatShortDay, fromKm, toKm, type Units } from "@/lib/format";
+import { noRepeat } from "@/lib/recurrence";
 
 const idle: SaveState = { status: "idle" };
 
@@ -55,7 +51,21 @@ const blankGroup = (optionKey: string): FormPaceGroup => ({
 const blankLink = (optionKey: string): FormLink => ({ key: newKey(), optionKey, kind: "other", label: "", url: "" });
 
 /** The admin form for a new event or an existing one. Shows only the fields for the chosen type. */
-export function EventForm({ initial, choices, cancelHref }: { initial: Form; choices: FormChoices; cancelHref: string }) {
+export function EventForm({
+  initial,
+  choices,
+  cancelHref,
+  series,
+  canRepeat = true,
+}: {
+  initial: Form;
+  choices: FormChoices;
+  cancelHref: string;
+  /** Set when this is one date of a recurring event. */
+  series?: SeriesInfo | null;
+  /** Races from OBRA can't repeat: OBRA lists each date itself. */
+  canRepeat?: boolean;
+}) {
   const [form, setForm] = useState<Form>({ ...initial, units: choices.units });
   const [allDay, setAllDay] = useState(Boolean(initial.id) && !initial.startTime && !initial.endTime);
   const [state, save, saving] = useActionState(saveEvent, idle);
@@ -87,6 +97,8 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
   );
   const isRide = form.type === "ride";
   const isRace = form.type === "race";
+  /** Rides on real roads can meet in one place, ride in another and end somewhere else. */
+  const outside = isRide && form.locationType === "in_person";
 
   // Lists of rows
   const updateOption = (key: string, patch: Partial<FormOption>) =>
@@ -168,14 +180,20 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
 
       <Section title="What">
         <ChoiceGroup legend="Kind of event">
-          {(Object.keys(eventTypeLabels) as EventType[]).map((t) => (
+          {eventKinds.map((k) => (
             <Radio
-              key={t}
-              name="type"
-              value={t}
-              label={eventTypeLabels[t]}
-              checked={form.type === t}
-              onChange={() => set({ type: t, disciplineId: "", subdisciplineId: "" })}
+              key={k.label}
+              name="kind"
+              value={k.label}
+              label={k.label}
+              checked={form.type === k.type && (k.type !== "community" || form.communityType === k.communityType)}
+              onChange={() =>
+                set({
+                  type: k.type,
+                  communityType: k.communityType,
+                  ...(k.type !== form.type && { disciplineId: "", subdisciplineId: "" }),
+                })
+              }
             />
           ))}
         </ChoiceGroup>
@@ -191,21 +209,6 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
             {(Object.keys(rideTypeLabels) as RideType[]).map((r) => (
               <option key={r} value={r}>
                 {rideTypeLabels[r]}
-              </option>
-            ))}
-          </Select>
-        )}
-        {form.type === "community" && (
-          <Select
-            label="Kind of community event"
-            optional
-            value={form.communityType}
-            onChange={(e) => set({ communityType: e.target.value as CommunityType | "" })}
-          >
-            <option value="">Not set</option>
-            {(Object.keys(communityTypeLabels) as CommunityType[]).map((c) => (
-              <option key={c} value={c}>
-                {communityTypeLabels[c]}
               </option>
             ))}
           </Select>
@@ -259,6 +262,24 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
             onChange={(e) => set({ newOrganizer: e.target.value })}
           />
         )}
+        {hasAudience(form.type, form.communityType) && (
+          <ChoiceGroup legend="Who it's open to" hint="So members know what to expect. Only members can reply here.">
+            <Radio
+              name="audience"
+              value="team"
+              label="Team Oregon only"
+              checked={form.audience === "team"}
+              onChange={() => set({ audience: "team" })}
+            />
+            <Radio
+              name="audience"
+              value="community"
+              label="Open to the community"
+              checked={form.audience === "community"}
+              onChange={() => set({ audience: "community" })}
+            />
+          </ChoiceGroup>
+        )}
         <ChoiceGroup legend="Who can reply" optional>
           <Checkbox
             label="WTFNB+ only"
@@ -289,19 +310,29 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
           checked={allDay}
           onChange={(e) => {
             setAllDay(e.target.checked);
-            if (e.target.checked) set({ startTime: "", endTime: "" });
+            if (e.target.checked) set({ startTime: "", endTime: "", rolloutTime: "" });
           }}
         />
         {!allDay && (
           <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
             <TextInput
-              label="Start time"
+              label={outside ? "Meeting time" : "Start time"}
               type="time"
               optional
               value={form.startTime}
               onChange={(e) => set({ startTime: e.target.value })}
               onClear={() => set({ startTime: "" })}
             />
+            {outside && (
+              <TextInput
+                label="Roll-out time"
+                type="time"
+                optional
+                value={form.rolloutTime}
+                onChange={(e) => set({ rolloutTime: e.target.value })}
+                onClear={() => set({ rolloutTime: "" })}
+              />
+            )}
             <TextInput
               label="End time"
               type="time"
@@ -313,6 +344,19 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
           </div>
         )}
       </Section>
+
+      {canRepeat && !series && (
+        <Section
+          title="Repeat"
+          note="Each date becomes its own event, with its own replies. Any leads and sweeps you pick are signed up for every date."
+        >
+          <RepeatFields
+            repeat={form.repeat ?? noRepeat}
+            startDate={form.startDate}
+            onChange={(repeat) => set({ repeat })}
+          />
+        </Section>
+      )}
 
       <Section title="Where">
         <ChoiceGroup legend="Location">
@@ -333,8 +377,18 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
         </ChoiceGroup>
         {form.locationType === "in_person" ? (
           <>
+            {outside && (
+              <TextInput
+                label="Where the ride goes"
+                optional
+                hint="If that's different from where you meet."
+                placeholder="Leif Erikson Drive, Forest Park"
+                value={form.rideArea}
+                onChange={(e) => set({ rideArea: e.target.value })}
+              />
+            )}
             <TextInput
-              label="Place"
+              label={outside ? "Where you meet and roll out" : "Place"}
               optional
               placeholder="River City Bicycles"
               value={form.locationName}
@@ -350,6 +404,23 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
               value={form.mapUrl}
               onChange={(e) => set({ mapUrl: e.target.value })}
             />
+            {outside && (
+              <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+                <TextInput
+                  label="Where it ends"
+                  optional
+                  hint="If it's somewhere else, such as a café."
+                  value={form.endName}
+                  onChange={(e) => set({ endName: e.target.value })}
+                />
+                <TextInput
+                  label="Address where it ends"
+                  optional
+                  value={form.endAddress}
+                  onChange={(e) => set({ endAddress: e.target.value })}
+                />
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -515,6 +586,29 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
       </Section>
 
       <div className="flex flex-col gap-4">
+        {series && series.laterDates > 0 && (
+          <Card>
+            <ChoiceGroup
+              legend="Which dates to change"
+              hint={`${series.summary}. Later dates get only what you changed here, so their own leads and other differences stay.`}
+            >
+              <Radio
+                name="scope"
+                value="this"
+                label="Only this date"
+                checked={form.scope !== "future"}
+                onChange={() => set({ scope: "this" })}
+              />
+              <Radio
+                name="scope"
+                value="future"
+                label={`This and the ${series.laterDates === 1 ? "later date" : `${series.laterDates} later dates`}`}
+                checked={form.scope === "future"}
+                onChange={() => set({ scope: "future" })}
+              />
+            </ChoiceGroup>
+          </Card>
+        )}
         {state.status === "error" && <Alert tone="error" title={state.message} />}
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" disabled={saving}>

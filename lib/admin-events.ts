@@ -1,7 +1,8 @@
 import { io } from "next/cache";
-import type { EventForm, FormChoices, LinkKind } from "@/lib/event-form";
-import type { CommunityType, EventType, RideType } from "@/lib/event-types";
+import type { EventForm, FormChoices, LinkKind, SeriesInfo } from "@/lib/event-form";
+import type { Audience, CommunityType, EventType, RideType } from "@/lib/event-types";
 import { clockTime, dayKey, fromKm, isDistanceName, type Units } from "@/lib/format";
+import { describeRule } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
 
 /** Whether the signed-in member is an admin. */
@@ -88,6 +89,13 @@ type EventRow = {
   subdiscipline_id: string | null;
   ride_type: RideType | null;
   community_type: CommunityType | null;
+  audience: Audience | null;
+  ride_area: string | null;
+  rollout_time: string | null;
+  end_name: string | null;
+  end_address: string | null;
+  series_id: string | null;
+  series: { rrule: string | null } | null;
   registration_url: string | null;
   website_url: string | null;
   wtfnb_only: boolean;
@@ -112,25 +120,26 @@ type EventRow = {
   links: { id: string; option_id: string | null; kind: LinkKind; label: string; url: string; sort: number }[];
 };
 
+const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
+  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type, community_type,
+  audience, ride_area, rollout_time, end_name, end_address, series_id, series:event_series (rrule),
+  registration_url, website_url, wtfnb_only, canceled_at, updated_at,
+  source, pinned_fields, sync_flag, obra_values,
+  options:event_options (id, name, distance_km, womens_specific, event_day, sort),
+  pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort),
+  links:event_links (id, option_id, kind, label, url, sort)`;
+
 /** An existing event as the form shows it, in the admin's units. Null if it doesn't exist. */
 export async function getEventForm(
   id: string,
   units: Units,
-): Promise<{ form: EventForm; canceled: boolean; title: string; version: string; obra: ObraInfo | null } | null> {
+): Promise<{ form: EventForm; canceled: boolean; title: string; version: string; obra: ObraInfo | null; series: SeriesInfo | null } | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   await io();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("events")
-    .select(
-      `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type, community_type,
-       registration_url, website_url, wtfnb_only, canceled_at, updated_at,
-       source, pinned_fields, sync_flag, obra_values,
-       options:event_options (id, name, distance_km, womens_specific, event_day, sort),
-       pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort),
-       links:event_links (id, option_id, kind, label, url, sort)`,
-    )
+    .select(EVENT_COLUMNS)
     .eq("id", id)
     .maybeSingle<EventRow>();
   if (error) throw new Error(`Could not load the event: ${error.message}`);
@@ -153,6 +162,47 @@ export async function getEventForm(
     };
   }
 
+  let series: SeriesInfo | null = null;
+  if (data.series_id) {
+    const { count } = await supabase
+      .from("events")
+      .select("id", { count: "exact", head: true })
+      .eq("series_id", data.series_id)
+      .gt("starts_at", data.starts_at);
+    series = { summary: describeRule(data.series?.rrule ?? null), laterDates: count ?? 0 };
+  }
+
+  return {
+    title: data.title,
+    canceled: data.canceled_at !== null,
+    version: data.updated_at,
+    obra,
+    series,
+    form: toForm(data, units),
+  };
+}
+
+/** The dates of the same recurring event after this one, as forms. */
+export async function getLaterForms(id: string, units: Units): Promise<EventForm[]> {
+  const supabase = await createClient();
+  const { data: event } = await supabase
+    .from("events")
+    .select("series_id, starts_at")
+    .eq("id", id)
+    .maybeSingle<{ series_id: string | null; starts_at: string }>();
+  if (!event?.series_id) return [];
+  const { data, error } = await supabase
+    .from("events")
+    .select(EVENT_COLUMNS)
+    .eq("series_id", event.series_id)
+    .gt("starts_at", event.starts_at)
+    .order("starts_at")
+    .returns<EventRow[]>();
+  if (error) throw new Error(`Could not load the later dates: ${error.message}`);
+  return (data ?? []).map((row) => toForm(row, units));
+}
+
+function toForm(data: EventRow, units: Units): EventForm {
   const bySort = <T extends { sort: number }>(rows: T[]) => [...rows].sort((a, b) => a.sort - b.sort);
   const num = (v: number | null) => (v == null ? "" : String(Math.round(fromKm(Number(v), units) * 10) / 10));
   const start = new Date(data.starts_at);
@@ -160,64 +210,63 @@ export async function getEventForm(
   const endDay = end ? dayKey(end) : "";
 
   return {
+    id: data.id,
+    type: data.type,
     title: data.title,
-    canceled: data.canceled_at !== null,
-    version: data.updated_at,
-    obra,
-    form: {
-      id: data.id,
-      type: data.type,
-      title: data.title,
-      description: data.description,
-      startDate: dayKey(start),
-      startTime: clockTime(start) === "00:00" ? "" : clockTime(start),
-      endDate: endDay && endDay !== dayKey(start) ? endDay : "",
-      // 23:59 is how a multi-day event with no end time is stored.
-      endTime: end && clockTime(end) !== "23:59" ? clockTime(end) : "",
-      locationType: data.location_type,
-      locationName: data.location_name ?? "",
-      address: data.address ?? "",
-      mapUrl: data.map_url ?? "",
-      virtualPlatform: data.virtual_platform ?? "",
-      joinUrl: data.join_url ?? "",
-      organizerId: data.organizer_id ?? "",
-      newOrganizer: "",
-      disciplineId: data.discipline_id ?? "",
-      subdisciplineId: data.subdiscipline_id ?? "",
-      rideType: data.ride_type ?? "",
-      communityType: data.community_type ?? "",
-      registrationUrl: data.registration_url ?? "",
-      websiteUrl: data.website_url ?? "",
-      wtfnbOnly: data.wtfnb_only,
-      options: bySort(data.options).map((o) => ({
-        key: o.id,
-        id: o.id,
-        // A name that's just the distance ("40 mi") was filled in on save;
-        // leave it empty so it follows the distance if that changes.
-        name: isDistanceName(o.name, o.distance_km) ? "" : o.name,
-        distance: num(o.distance_km),
-        womensSpecific: o.womens_specific,
-        eventDay: o.event_day ?? "",
-      })),
-      paceGroups: bySort(data.pace_groups).map((g) => ({
-        key: g.id,
-        id: g.id,
-        optionKey: g.option_id ?? "",
-        name: g.name,
-        speedMin: num(g.speed_min_kph),
-        speedMax: num(g.speed_max_kph),
-        description: g.description,
-        leadId: g.lead_id ?? "",
-        sweepId: g.sweep_id ?? "",
-      })),
-      links: bySort(data.links).map((l) => ({
-        key: l.id,
-        id: l.id,
-        optionKey: l.option_id ?? "",
-        kind: l.kind,
-        label: l.label,
-        url: l.url,
-      })),
-    },
+    description: data.description,
+    startDate: dayKey(start),
+    startTime: clockTime(start) === "00:00" ? "" : clockTime(start),
+    endDate: endDay && endDay !== dayKey(start) ? endDay : "",
+    // 23:59 is how a multi-day event with no end time is stored.
+    endTime: end && clockTime(end) !== "23:59" ? clockTime(end) : "",
+    rolloutTime: data.rollout_time?.slice(0, 5) ?? "",
+    locationType: data.location_type,
+    rideArea: data.ride_area ?? "",
+    locationName: data.location_name ?? "",
+    address: data.address ?? "",
+    mapUrl: data.map_url ?? "",
+    endName: data.end_name ?? "",
+    endAddress: data.end_address ?? "",
+    virtualPlatform: data.virtual_platform ?? "",
+    joinUrl: data.join_url ?? "",
+    organizerId: data.organizer_id ?? "",
+    newOrganizer: "",
+    disciplineId: data.discipline_id ?? "",
+    subdisciplineId: data.subdiscipline_id ?? "",
+    rideType: data.ride_type ?? "",
+    communityType: data.community_type ?? "",
+    audience: data.audience ?? "",
+    registrationUrl: data.registration_url ?? "",
+    websiteUrl: data.website_url ?? "",
+    wtfnbOnly: data.wtfnb_only,
+    options: bySort(data.options).map((o) => ({
+      key: o.id,
+      id: o.id,
+      // A name that's just the distance ("40 mi") was filled in on save;
+      // leave it empty so it follows the distance if that changes.
+      name: isDistanceName(o.name, o.distance_km) ? "" : o.name,
+      distance: num(o.distance_km),
+      womensSpecific: o.womens_specific,
+      eventDay: o.event_day ?? "",
+    })),
+    paceGroups: bySort(data.pace_groups).map((g) => ({
+      key: g.id,
+      id: g.id,
+      optionKey: g.option_id ?? "",
+      name: g.name,
+      speedMin: num(g.speed_min_kph),
+      speedMax: num(g.speed_max_kph),
+      description: g.description,
+      leadId: g.lead_id ?? "",
+      sweepId: g.sweep_id ?? "",
+    })),
+    links: bySort(data.links).map((l) => ({
+      key: l.id,
+      id: l.id,
+      optionKey: l.option_id ?? "",
+      kind: l.kind,
+      label: l.label,
+      url: l.url,
+    })),
   };
 }

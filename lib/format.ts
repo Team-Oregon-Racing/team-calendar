@@ -57,6 +57,20 @@ export function startOfDay(key: string) {
   return new Date(`${key}T00:00:00-08:00`);
 }
 
+const weekdayFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" });
+
+/** "Tuesday" for 2; 0 is Sunday. */
+export function formatWeekday(day: number) {
+  // January 3, 2027 is a Sunday.
+  return weekdayFormat.format(new Date(Date.UTC(2027, 0, 3 + day, 12)));
+}
+
+/** "6:00 PM" for an "18:00" clock time. */
+export function formatClock(clock: string) {
+  const [h, m] = clock.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
 /** "9:00 AM" */
 export function formatTime(date: Date) {
   return timeFormat.format(date);

@@ -1,19 +1,33 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { cancelEvent, deleteEvent, restoreEvent, type SaveState } from "@/app/(members)/admin/events/actions";
-import { Alert, Button, Card, Heading } from "@/components/ui";
+import { cancelEvent, deleteEvent, restoreEvent, type SaveState, type Scope } from "@/app/(members)/admin/events/actions";
+import { Alert, Button, Card, ChoiceGroup, Heading, Radio } from "@/components/ui";
 
 const idle: SaveState = { status: "idle" };
 
 /** Cancel (or restore) and delete, each behind a confirm step. */
-export function EventDangerZone({ id, canceled, fromObra }: { id: string; canceled: boolean; fromObra?: boolean }) {
+export function EventDangerZone({
+  id,
+  canceled,
+  fromObra,
+  laterDates = 0,
+}: {
+  id: string;
+  canceled: boolean;
+  fromObra?: boolean;
+  /** How many later dates a recurring event has. */
+  laterDates?: number;
+}) {
+  const [scope, setScope] = useState<Scope>("this");
   const [confirm, setConfirm] = useState<"cancel" | "delete" | null>(null);
-  const [cancelState, cancel, canceling] = useActionState(() => cancelEvent(id), idle);
-  const [restoreState, restore, restoring] = useActionState(() => restoreEvent(id), idle);
-  const [deleteState, remove, deleting] = useActionState(() => deleteEvent(id), idle);
+  const [cancelState, cancel, canceling] = useActionState(() => cancelEvent(id, scope), idle);
+  const [restoreState, restore, restoring] = useActionState(() => restoreEvent(id, scope), idle);
+  const [deleteState, remove, deleting] = useActionState(() => deleteEvent(id, scope), idle);
   const error = [cancelState, restoreState, deleteState].find((s) => s.status === "error");
   const busy = canceling || restoring || deleting;
+  const many = scope === "future";
+  const total = laterDates + 1;
 
   return (
     <section className="flex flex-col gap-4">
@@ -23,24 +37,49 @@ export function EventDangerZone({ id, canceled, fromObra }: { id: string; cancel
       <Card className="flex flex-col gap-6">
         {error?.status === "error" && <Alert tone="error" title={error.message} />}
 
+        {laterDates > 0 && (
+          <ChoiceGroup legend="Which dates">
+            <Radio
+              name="danger-scope"
+              value="this"
+              label="Only this date"
+              checked={!many}
+              onChange={() => {
+                setScope("this");
+                setConfirm(null);
+              }}
+            />
+            <Radio
+              name="danger-scope"
+              value="future"
+              label={`This and the ${laterDates === 1 ? "later date" : `${laterDates} later dates`}`}
+              checked={many}
+              onChange={() => {
+                setScope("future");
+                setConfirm(null);
+              }}
+            />
+          </ChoiceGroup>
+        )}
+
         {canceled ? (
           <div className="flex flex-col gap-3">
             <p className="text-small text-weak">This event is canceled. Restore it if it&apos;s happening after all.</p>
             <form action={restore}>
               <Button type="submit" variant="secondary" disabled={busy}>
-                Restore event
+                {many ? `Restore ${total} dates` : "Restore event"}
               </Button>
             </form>
           </div>
         ) : confirm === "cancel" ? (
           <div className="flex flex-col gap-4">
-            <Alert tone="warning" title="Cancel this event?">
+            <Alert tone="warning" title={many ? `Cancel ${total} dates?` : "Cancel this event?"}>
               It stays on the calendar marked Canceled, so everyone who replied sees the change. No one can reply
               any more. You can restore it later. (Emails to attendees come in a later version.)
             </Alert>
             <form action={cancel} className="flex flex-wrap gap-3">
               <Button type="submit" tone="destructive" disabled={busy}>
-                Cancel event
+                {many ? `Cancel ${total} dates` : "Cancel event"}
               </Button>
               <Button variant="secondary" tone="neutral" onClick={() => setConfirm(null)}>
                 Keep it
@@ -54,7 +93,7 @@ export function EventDangerZone({ id, canceled, fromObra }: { id: string; cancel
             </p>
             <div>
               <Button variant="secondary" tone="destructive" disabled={busy} onClick={() => setConfirm("cancel")}>
-                Cancel event…
+                {many ? `Cancel ${total} dates…` : "Cancel event…"}
               </Button>
             </div>
           </div>
@@ -62,7 +101,7 @@ export function EventDangerZone({ id, canceled, fromObra }: { id: string; cancel
 
         {confirm === "delete" ? (
           <div className="flex flex-col gap-4">
-            <Alert tone="error" title="Delete this event for good?">
+            <Alert tone="error" title={many ? `Delete ${total} dates for good?` : "Delete this event for good?"}>
               The event and everyone&apos;s replies are removed and can&apos;t be brought back. To keep a record,
               cancel it instead.
             </Alert>
@@ -83,7 +122,7 @@ export function EventDangerZone({ id, canceled, fromObra }: { id: string; cancel
             </p>
             <div>
               <Button variant="tertiary" tone="destructive" disabled={busy} onClick={() => setConfirm("delete")}>
-                Delete event…
+                {many ? `Delete ${total} dates…` : "Delete event…"}
               </Button>
             </div>
           </div>

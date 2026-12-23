@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Badge, Card, Heading, Tag } from "@/components/ui";
-import { rideTypeLabels, typeLabel, type EventSummary, type MyStatus } from "@/lib/event-types";
+import { Badge, Card, Heading, ScreenIcon, Tag } from "@/components/ui";
+import { audienceLabel, rideTypeLabels, typeLabel, type EventSummary, type MyStatus } from "@/lib/event-types";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
 /**
@@ -15,8 +15,11 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
     : formatTimeRange(event.startsAt, event.endsAt);
   const where =
     event.locationType === "virtual"
-      ? `Virtual${event.virtualPlatform ? ` · ${event.virtualPlatform}` : ""}`
-      : event.locationName;
+      ? "Online"
+      : event.rideArea && event.locationName
+        ? `${event.rideArea} · Meet at ${event.locationName}`
+        : (event.rideArea ?? event.locationName);
+  const audience = audienceLabel(event);
 
   return (
     <Link href={`/events/${event.id}${from ? `?from=${from}` : ""}`} className="block rounded-lg">
@@ -51,13 +54,14 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
             </Badge>
           )}
           <Tag size="sm">{typeLabel(event)}</Tag>
+          {audience && <Tag size="sm">{audience}</Tag>}
           {event.discipline && (
             <Tag size="sm">
               {event.subdiscipline ? `${event.discipline.name} · ${event.subdiscipline}` : event.discipline.name}
             </Tag>
           )}
           {event.rideType && <Tag size="sm">{rideTypeLabels[event.rideType]}</Tag>}
-          {event.locationType === "virtual" && <Tag size="sm">Virtual</Tag>}
+          {event.locationType === "virtual" && <PlatformTag name={event.virtualPlatform} size="sm" />}
         </div>
 
         {/* The status stays in the right corner; the count wraps beside it. */}
@@ -76,6 +80,16 @@ function countText({ counts }: EventSummary) {
   if (counts.going === 0 && counts.maybe === 0) return "No one has replied yet";
   const going = `${counts.going} going`;
   return counts.maybe > 0 ? `${going} · ${counts.maybe} maybe` : going;
+}
+
+/** Where an online event happens, such as "Zwift". */
+export function PlatformTag({ name, size }: { name: string | null; size?: "sm" | "md" }) {
+  return (
+    <Tag size={size}>
+      <ScreenIcon className="size-4 shrink-0" />
+      {name || "Online"}
+    </Tag>
+  );
 }
 
 export function MyStatusBadge({ status, size = "sm" }: { status: MyStatus; size?: "sm" | "md" }) {

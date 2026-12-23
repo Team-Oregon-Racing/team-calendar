@@ -2,7 +2,7 @@
 // written by hand following the iCalendar standard (RFC 5545), and the
 // one-tap "Add to Google Calendar" addresses. No database access here.
 
-import { addDays, dayKey, formatDistance, isAllDay, isDistanceName, type Units } from "@/lib/format";
+import { addDays, dayKey, formatClock, formatDistance, formatTime, isAllDay, isDistanceName, type Units } from "@/lib/format";
 import type { EventType } from "@/lib/event-types";
 
 /** One event, as the feed function (calendar_feed) returns it. */
@@ -17,6 +17,10 @@ export type CalendarEvent = {
   location_name: string | null;
   address: string | null;
   map_url: string | null;
+  ride_area: string | null;
+  rollout_time: string | null;
+  end_name: string | null;
+  end_address: string | null;
   virtual_platform: string | null;
   join_url: string | null;
   registration_url: string | null;
@@ -147,6 +151,14 @@ function details(e: CalendarEvent, units: Units, page: string) {
   const parts: string[] = [];
   if (e.canceled) parts.push("This event is canceled.");
   if (e.description.trim()) parts.push(e.description.trim());
+
+  const end = [e.end_name, e.end_address].filter(Boolean).join(", ");
+  const ride = [
+    e.ride_area && `Riding: ${e.ride_area}`,
+    e.rollout_time && `Meet ${formatTime(new Date(e.starts_at))}, roll out ${formatClock(e.rollout_time)}`,
+    end && `Ends at: ${end}`,
+  ].filter(Boolean);
+  if (ride.length > 0) parts.push(ride.join("\n"));
 
   if (e.options.length > 0) {
     const names = e.options.map((o) =>

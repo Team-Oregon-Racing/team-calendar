@@ -7,7 +7,7 @@ import { eventTypeLabels, type EventSummary, type EventType } from "@/lib/event-
 const typeFilterLabels: Record<EventType, string> = {
   ride: "Rides",
   race: "Races",
-  community: "Community",
+  community: "Clinics & community",
   off_bike: "Off-bike",
 };
 

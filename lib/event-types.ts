@@ -4,6 +4,7 @@
 export type EventType = "ride" | "race" | "community" | "off_bike";
 export type RideType = "no_drop" | "drop" | "spirited" | "cafe";
 export type CommunityType = "skills_clinic";
+export type Audience = "team" | "community";
 export type Response = "going" | "maybe" | "not_going" | "registered" | "considering";
 
 export const eventTypeLabels: Record<EventType, string> = {
@@ -24,10 +25,29 @@ export const communityTypeLabels: Record<CommunityType, string> = {
   skills_clinic: "Skills clinic",
 };
 
-/** The type tag on cards and event pages, such as "Race" or "Community · Skills clinic". */
+/** The kinds an admin picks from. */
+export const eventKinds: { label: string; type: EventType; communityType: CommunityType | "" }[] = [
+  { label: "Group ride", type: "ride", communityType: "" },
+  { label: "Race", type: "race", communityType: "" },
+  { label: "Skills clinic", type: "community", communityType: "skills_clinic" },
+  { label: "Community event", type: "community", communityType: "" },
+  { label: "Off-bike", type: "off_bike", communityType: "" },
+];
+
+/** The type tag on cards and event pages, such as "Race" or "Skills clinic". */
 export function typeLabel({ type, communityType }: { type: EventType; communityType: CommunityType | null }) {
-  const kind = type === "community" && communityType ? communityTypeLabels[communityType] : null;
-  return kind ? `${eventTypeLabels[type]} · ${kind}` : eventTypeLabels[type];
+  return type === "community" && communityType ? communityTypeLabels[communityType] : eventTypeLabels[type];
+}
+
+/** Races are open to anyone who registers, and a community event says so in its name. */
+export function hasAudience(type: EventType, communityType: CommunityType | "" | null) {
+  return type !== "race" && !(type === "community" && !communityType);
+}
+
+/** Who it's open to, for the tag beside the type. Null when it goes without saying, or nobody has said. */
+export function audienceLabel(e: { type: EventType; communityType: CommunityType | null; audience: Audience | null }) {
+  if (!e.audience || !hasAudience(e.type, e.communityType)) return null;
+  return e.audience === "team" ? "Team only" : "Open to community";
 }
 
 /** What the signed-in member is doing at an event, if anything. */
@@ -56,6 +76,8 @@ export type EventSummary = {
   virtualPlatform: string | null;
   rideType: RideType | null;
   communityType: CommunityType | null;
+  audience: Audience | null;
+  rideArea: string | null;
   discipline: { id: string; name: string } | null;
   subdiscipline: string | null;
   wtfnbOnly: boolean;

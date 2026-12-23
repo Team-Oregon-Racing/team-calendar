@@ -19,6 +19,7 @@ export {
   InfoIcon,
   ListIcon,
   PersonIcon,
+  ScreenIcon,
   ShieldIcon,
   SuccessIcon,
   WarningIcon,

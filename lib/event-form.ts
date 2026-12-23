@@ -2,8 +2,9 @@
 // action (server). Distances and speeds here are in the form's `units`;
 // the save action turns them into kilometres. No database access here.
 
-import type { CommunityType, EventType, RideType } from "@/lib/event-types";
+import type { Audience, CommunityType, EventType, RideType } from "@/lib/event-types";
 import type { Units } from "@/lib/format";
+import type { Repeat } from "@/lib/recurrence";
 
 export type LinkKind = "strava" | "ridewithgps" | "other";
 
@@ -54,10 +55,18 @@ export type EventForm = {
   startTime: string;
   endDate: string;
   endTime: string;
+  /** Rides: when it leaves, if later than the meeting time (startTime). */
+  rolloutTime: string;
   locationType: "in_person" | "virtual";
+  /** Rides: where the ride goes. */
+  rideArea: string;
+  /** The place, or where a ride meets and rolls out. */
   locationName: string;
   address: string;
   mapUrl: string;
+  /** Rides: where it ends, if somewhere else. */
+  endName: string;
+  endAddress: string;
   virtualPlatform: string;
   joinUrl: string;
   organizerId: string;
@@ -66,13 +75,21 @@ export type EventForm = {
   subdisciplineId: string;
   rideType: RideType | "";
   communityType: CommunityType | "";
+  audience: Audience | "";
   registrationUrl: string;
   websiteUrl: string;
   wtfnbOnly: boolean;
   options: FormOption[];
   paceGroups: FormPaceGroup[];
   links: FormLink[];
+  /** Set when the admin makes the event repeat. */
+  repeat?: Repeat;
+  /** For a date of a recurring event: which dates to change. */
+  scope?: "this" | "future";
 };
+
+/** What the edit page says about the recurring event this date belongs to. */
+export type SeriesInfo = { summary: string; laterDates: number };
 
 /** Lists the form's menus are built from. */
 export type FormChoices = {
@@ -100,10 +117,14 @@ export function emptyEventForm(): EventForm {
     startTime: "",
     endDate: "",
     endTime: "",
+    rolloutTime: "",
+    rideArea: "",
     locationType: "in_person",
     locationName: "",
     address: "",
     mapUrl: "",
+    endName: "",
+    endAddress: "",
     virtualPlatform: "",
     joinUrl: "",
     organizerId: "",
@@ -112,6 +133,7 @@ export function emptyEventForm(): EventForm {
     subdisciplineId: "",
     rideType: "",
     communityType: "",
+    audience: "team",
     registrationUrl: "",
     websiteUrl: "",
     wtfnbOnly: false,
