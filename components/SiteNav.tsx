@@ -31,18 +31,19 @@ export function SiteNavLinks({ admin, path }: { admin: boolean; path: string | n
 
   return (
     <>
-      <nav aria-label="Main" className="hidden md:block">
-        <ul className="flex items-center gap-1">
-          {all.map(({ href, label }) => (
+      <nav aria-label="Main" className="-mx-2 hidden md:block">
+        <ul className="flex items-center gap-2">
+          {all.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link
                 href={href}
                 aria-current={isCurrent(href) ? "page" : undefined}
                 className={cn(
-                  "state-layer flex h-10 items-center rounded-sm px-3 text-small whitespace-nowrap",
+                  "state-layer flex h-10 items-center gap-2 rounded-sm px-2 text-small whitespace-nowrap",
                   isCurrent(href) ? "bg-fill-brand-weak font-semibold text-brand" : "text-strong",
                 )}
               >
+                <Icon className="size-5 shrink-0" />
                 {label}
               </Link>
             </li>

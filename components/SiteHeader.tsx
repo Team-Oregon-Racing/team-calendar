@@ -7,7 +7,7 @@ import { isAdmin } from "@/lib/admin-events";
 export function SiteHeader() {
   return (
     <header className="border-b border-stroke-weak bg-base">
-      <div className="mx-auto flex min-h-16 w-full max-w-3xl items-center justify-between gap-4 px-4 py-2 sm:px-8">
+      <div className="mx-auto flex min-h-16 w-full max-w-3xl flex-col items-start justify-center gap-2 px-4 py-2 sm:px-8 md:pt-4">
         {/* The Team Oregon logo goes here once the club has the file. */}
         <Link href="/" className="text-h4 font-semibold whitespace-nowrap text-strong">
           Team Oregon Calendar
