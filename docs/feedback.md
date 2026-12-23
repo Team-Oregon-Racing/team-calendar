@@ -43,6 +43,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 
 - [ ] Racers who haven't registered see "Going · not registered yet" on cards and a reminder on the event
 - [ ] Event page order: your reply, details (with distances, leads and sweeps), who's going
+- [ ] Community events can be a skills clinic, and can use any discipline (first part of 12)
 - [ ] Profile sections are tabs
 - [ ] Icons beside the names in the computer navigation, as on phones
 

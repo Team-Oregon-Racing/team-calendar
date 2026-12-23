@@ -99,6 +99,8 @@ and Mossy Log XC.
       the distance. Save. Replies already made stay in place.
 - [ ] **New race over two days:** add a registration link and two categories,
       one on each day. The event page lists them by day.
+- [ ] **New skills clinic:** pick Community, then Skills clinic and any discipline.
+      The card says "Community · Skills clinic".
 - [ ] **Online event:** choose Online. Place fields swap for platform and join link.
 - [ ] **WTFNB+ only:** tick it. The lead and sweep menus only list WTFNB+ members.
 - [ ] **Speeds and distances in km:** set Alex to km on Profile. The form
