@@ -77,7 +77,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] Field hints sit below the field with an info icon
 - [ ] Arrows beside links aren't underlined
 - [ ] "Filters" is now "Filter by"
-- [ ] The phone navigation bar is brand blue with white
+- [ ] The phone navigation bar is brand blue with white, with 12 pixels of space above the icons
 - [ ] In a narrow window on a computer, the browser's link preview no longer covers the bottom navigation
 - [ ] Canceled events are red in the calendar
 - [ ] Filters use the same words as the event cards, only offer what's there, and now include ride type, who it's open to, WTFNB+ only and online

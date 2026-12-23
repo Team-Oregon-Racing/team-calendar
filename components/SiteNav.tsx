@@ -62,7 +62,7 @@ export function SiteNavLinks({ admin, path }: { admin: boolean; path: string | n
                 href={href}
                 aria-current={isCurrent(href) ? "page" : undefined}
                 className={cn(
-                  "state-layer flex h-16 flex-col items-center justify-center gap-1 text-tiny whitespace-nowrap text-on-nav",
+                  "state-layer flex h-18 flex-col items-center gap-1 pt-3 text-tiny whitespace-nowrap text-on-nav",
                   isCurrent(href) && "font-semibold",
                 )}
               >
