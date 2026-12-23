@@ -44,8 +44,8 @@ export function TesterWelcome() {
             <strong>As Riley:</strong> open Foxglove Omnium and change which categories you&apos;re racing.
           </li>
           <li>
-            <strong>As Alex:</strong> add an event, then switch to Morgan and reply to it. Look at OBRA races too, where
-            race listings come in from OBRA.
+            <strong>As Alex:</strong> open Admin and add an event, then switch to Morgan and reply to it. Look at OBRA
+            races in Admin too, where race listings come in from OBRA.
           </li>
         </ul>
       </section>
