@@ -622,3 +622,10 @@ begin
   return saved_id;
 end;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Websites of organizers already on the list, to match OBRA races to them
+-- ---------------------------------------------------------------------------
+
+update public.organizers set website_domain = 'mudslingerevents.com' where name = 'Mudslinger' and website_domain is null;
+update public.organizers set website_domain = 'teamoregon.cc' where name = 'Team Oregon' and website_domain is null;
