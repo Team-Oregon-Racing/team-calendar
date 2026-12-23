@@ -53,7 +53,7 @@ export function SiteNavLinks({ admin, path }: { admin: boolean; path: string | n
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 bg-nav pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 bg-nav pb-(--nav-gap) md:hidden"
       >
         <ul className="flex">
           {all.map(({ href, label, icon: Icon }) => (

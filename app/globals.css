@@ -342,6 +342,20 @@ body {
   Kit hover and press states: a light tint laid over the control's own
   colour, so one rule works for every button colour in light and dark.
 */
+/*
+  Space under the phone navigation bar's buttons: clear of the home bar on
+  phones and, with a mouse, of the link address browsers show in the bottom
+  corner while pointing at a link.
+*/
+:root {
+  --nav-gap: env(safe-area-inset-bottom, 0px);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --nav-gap: max(24px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @utility state-layer {
   &:hover:not(:disabled) {
     background-image: linear-gradient(var(--fill-hover), var(--fill-hover));

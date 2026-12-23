@@ -78,6 +78,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] Arrows beside links aren't underlined
 - [ ] "Filters" is now "Filter by"
 - [ ] The phone navigation bar is brand blue with white
+- [ ] In a narrow window on a computer, the browser's link preview no longer covers the bottom navigation
 
 ## Round 4: new features
 

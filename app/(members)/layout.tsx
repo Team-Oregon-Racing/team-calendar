@@ -12,7 +12,7 @@ export default function MembersLayout({ children }: LayoutProps<"/">) {
       </Suspense>
       <SiteHeader />
       {/* Room at the bottom for the phone navigation bar. */}
-      <div className="flex flex-1 flex-col pb-16 md:pb-0">{children}</div>
+      <div className="flex flex-1 flex-col pb-[calc(64px+var(--nav-gap))] md:pb-0">{children}</div>
     </>
   );
 }
