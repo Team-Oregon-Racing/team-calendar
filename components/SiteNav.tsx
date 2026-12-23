@@ -2,54 +2,76 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
-import { cn } from "@/components/ui";
+import type { ComponentType, SVGProps } from "react";
+import { BookmarkIcon, CalendarIcon, ListIcon, PersonIcon, ShieldIcon, cn } from "@/components/ui";
 
-const links = [
-  { href: "/", label: "Upcoming" },
-  { href: "/calendar", label: "Calendar" },
-  { href: "/me", label: "My events" },
+type Item = { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>> };
+
+const items: Item[] = [
+  { href: "/", label: "Upcoming", icon: ListIcon },
+  { href: "/calendar", label: "Calendar", icon: CalendarIcon },
+  { href: "/me", label: "My events", icon: BookmarkIcon },
+  { href: "/profile", label: "Profile", icon: PersonIcon },
 ];
+const adminItem: Item = { href: "/admin", label: "Admin", icon: ShieldIcon };
+
+/** The main navigation, with the current page marked. */
+export function SiteNav({ admin }: { admin: boolean }) {
+  return <SiteNavLinks admin={admin} path={usePathname()} />;
+}
 
 /**
- * Page links in the header; the current page is bold and not underlined.
- * The page address is only known on a real visit, so until then the links
- * show with none marked current.
+ * Tabs in the header on wider screens, and a bar at the bottom of the
+ * screen on phones, within reach of a thumb. `path` is null until the page
+ * address is known, and then no tab is marked.
  */
-export function SiteNav() {
-  return (
-    <Suspense fallback={<Links path={null} />}>
-      <CurrentLinks />
-    </Suspense>
-  );
-}
+export function SiteNavLinks({ admin, path }: { admin: boolean; path: string | null }) {
+  const all = admin ? [...items, adminItem] : items;
+  const isCurrent = (href: string) => path !== null && (href === "/" ? path === "/" : path.startsWith(href));
 
-function CurrentLinks() {
-  return <Links path={usePathname()} />;
-}
-
-function Links({ path }: { path: string | null }) {
   return (
-    <nav aria-label="Pages">
-      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        {links.map(({ href, label }) => {
-          const current = path !== null && (href === "/" ? path === "/" : path.startsWith(href));
-          return (
+    <>
+      <nav aria-label="Main" className="hidden md:block">
+        <ul className="flex items-center gap-1">
+          {all.map(({ href, label }) => (
             <li key={href}>
               <Link
                 href={href}
-                aria-current={current ? "page" : undefined}
+                aria-current={isCurrent(href) ? "page" : undefined}
                 className={cn(
-                  "text-small whitespace-nowrap",
-                  current ? "font-semibold text-strong" : "text-brand underline underline-offset-2 hover:decoration-2",
+                  "state-layer flex h-10 items-center rounded-sm px-3 text-small whitespace-nowrap",
+                  isCurrent(href) ? "bg-fill-brand-weak font-semibold text-brand" : "text-strong",
                 )}
               >
                 {label}
               </Link>
             </li>
-          );
-        })}
-      </ul>
-    </nav>
+          ))}
+        </ul>
+      </nav>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-stroke-weak bg-base pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <ul className="flex">
+          {all.map(({ href, label, icon: Icon }) => (
+            <li key={href} className="min-w-0 flex-1">
+              <Link
+                href={href}
+                aria-current={isCurrent(href) ? "page" : undefined}
+                className={cn(
+                  "state-layer flex h-16 flex-col items-center justify-center gap-1 text-tiny whitespace-nowrap",
+                  isCurrent(href) ? "font-semibold text-brand" : "text-weak",
+                )}
+              >
+                <Icon className="size-6" />
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
   );
 }

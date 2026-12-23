@@ -1,13 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
-import { saveDetails, type FormState } from "@/app/(members)/me/actions";
+import { saveDetails, type FormState } from "@/app/(members)/profile/actions";
 import { Alert, Button, Checkbox, ChoiceGroup, Radio, TextInput } from "@/components/ui";
 import type { MyProfile } from "@/lib/me";
 
 const idle: FormState = { status: "idle" };
 
-/** Name, miles or kilometres, and WTFNB+, saved together. */
+/** Name, miles or kilometers, and WTFNB+, saved together. */
 export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "units" | "wtfnb"> }) {
   const [state, save, saving] = useActionState(saveDetails, idle);
 
@@ -24,7 +24,7 @@ export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "
       />
       <ChoiceGroup legend="Distances and speeds">
         <Radio name="units" value="mph" label="Miles (mi, mph)" defaultChecked={profile.units === "mph"} />
-        <Radio name="units" value="km" label="Kilometres (km, km/h)" defaultChecked={profile.units === "km"} />
+        <Radio name="units" value="km" label="Kilometers (km, km/h)" defaultChecked={profile.units === "km"} />
       </ChoiceGroup>
       <ChoiceGroup legend="WTFNB+" optional>
         <Checkbox

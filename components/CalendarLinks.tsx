@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { resetCalendarLinks, type FormState } from "@/app/(members)/me/actions";
+import { resetCalendarLinks, type FormState } from "@/app/(members)/profile/actions";
 import { Alert, Button, Heading, TextLink } from "@/components/ui";
 import { googleSubscribeUrl, webcalUrl } from "@/lib/ical";
 import type { MyProfile } from "@/lib/me";

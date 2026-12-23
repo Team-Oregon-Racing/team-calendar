@@ -17,6 +17,9 @@ export const metadata: Metadata = {
 export default function ObraPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
+      <TextLink as={Link} href="/admin" className="self-start text-small">
+        ← Admin
+      </TextLink>
       <div className="flex flex-col gap-3">
         <Heading level={1}>OBRA races</Heading>
         <p className="text-weak">

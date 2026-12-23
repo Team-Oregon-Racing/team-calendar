@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { EventCard } from "@/components/EventCard";
 import { EmptyEvents, useEventFilters, type DisciplineOption } from "@/components/EventFilters";
-import { ButtonLink, Heading, TextLink, cn } from "@/components/ui";
+import { ButtonLink, Drawer, Heading, TextLink, cn } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import { addDays, dayKey, formatDayHeading, formatMonth, formatMonthName, formatShortDay } from "@/lib/format";
 
@@ -12,8 +12,8 @@ const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 
 /**
  * Month grid with the same filters as the home page. Each day shows dots
- * (phones) or short titles (wider screens); tapping a day lists its events
- * below the grid.
+ * (phones) or short titles (wider screens); tapping a day opens its events in
+ * a drawer.
  */
 export function MonthCalendar({
   month,
@@ -50,11 +50,9 @@ export function MonthCalendar({
     }
   }
 
-  const defaultDay = todayKey.startsWith(month) ? todayKey : (days.find((d) => byDay.has(d)) ?? first);
-  const [picked, setPicked] = useState<string | null>(initialDay ?? null);
-  // A picked day from another month (after moving months) falls back to the default.
-  const selected = picked && picked.startsWith(month) ? picked : defaultDay;
-  const selectedEvents = byDay.get(selected) ?? [];
+  // The day whose events are open in the drawer.
+  const [openDay, setOpenDay] = useState<string | null>(initialDay ?? null);
+  const dayEvents = (openDay && byDay.get(openDay)) || [];
 
   return (
     <div className="flex flex-col gap-8">
@@ -71,7 +69,7 @@ export function MonthCalendar({
           <Heading level={2} size={3} className="whitespace-nowrap">
             {formatMonth(month)}
           </Heading>
-          <ButtonLink as={Link} href="/calendar" size="sm" onClick={() => setPicked(todayKey)}>
+          <ButtonLink as={Link} href="/calendar" size="sm">
             Today
           </ButtonLink>
         </div>
@@ -106,32 +104,33 @@ export function MonthCalendar({
                 day={d}
                 events={byDay.get(d) ?? []}
                 isToday={d === todayKey}
-                isSelected={d === selected}
-                onSelect={() => setPicked(d)}
+                isSelected={d === openDay}
+                onSelect={() => setOpenDay(d)}
               />
             </li>
           ))}
         </ol>
       </div>
 
-      <section className="flex flex-col gap-3" aria-live="polite" aria-label="Events on the chosen day">
-        <Heading level={2} size={4}>
-          {formatDayHeading(selected, todayKey)}
-        </Heading>
-        {selectedEvents.length === 0 ? (
+      <Drawer
+        open={openDay !== null}
+        onClose={() => setOpenDay(null)}
+        title={openDay ? formatDayHeading(openDay, todayKey) : ""}
+      >
+        {dayEvents.length === 0 ? (
           <EmptyEvents filtered={filtered} onClear={clear}>
             {filtered ? "No events on this day match these filters." : "No events on this day."}
           </EmptyEvents>
         ) : (
           <ul className="flex flex-col gap-3">
-            {selectedEvents.map((e) => (
+            {dayEvents.map((e) => (
               <li key={e.id}>
-                <EventCard event={e} from={selected} />
+                <EventCard event={e} from={openDay!} />
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Drawer>
     </div>
   );
 }
@@ -172,7 +171,7 @@ function DayCell({
     <button
       type="button"
       onClick={onSelect}
-      aria-pressed={isSelected}
+      aria-haspopup="dialog"
       aria-label={label}
       className={cn(
         "state-layer flex h-16 w-full cursor-pointer flex-col items-center gap-1 overflow-hidden rounded-sm border p-1 sm:h-32 sm:items-stretch",

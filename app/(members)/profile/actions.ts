@@ -13,7 +13,7 @@ export async function saveDetails(_prev: FormState, form: FormData): Promise<For
   const units = form.get("units");
   if (!name) return { status: "error", message: "Enter your name, as other members will see it." };
   if (name.length > 80) return { status: "error", message: "That name is too long. Use 80 characters or fewer." };
-  if (units !== "mph" && units !== "km") return { status: "error", message: "Choose miles or kilometres." };
+  if (units !== "mph" && units !== "km") return { status: "error", message: "Choose miles or kilometers." };
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();

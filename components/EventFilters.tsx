@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Button, FilterTag } from "@/components/ui";
+import { useId, useState, type ReactNode } from "react";
+import { Button, ChevronDownIcon, FilterTag, cn } from "@/components/ui";
 import { eventTypeLabels, type EventSummary, type EventType } from "@/lib/event-types";
 
 const typeFilterLabels: Record<EventType, string> = {
@@ -17,6 +17,8 @@ export type DisciplineOption = { id: string; name: string };
  * Filter tags for event type, discipline and OBRA races, used by the upcoming list and
  * the month calendar. No tag selected in a row means "show all" for that row.
  *
+ * The tags stay hidden behind a Filters button, which says how many are on.
+ *
  * By default the tags offered are the ones the events have. The calendar
  * passes `allTypes` and `disciplineOptions` so the tags stay put from month
  * to month.
@@ -28,6 +30,8 @@ export function useEventFilters(
   const [types, setTypes] = useState<EventType[]>([]);
   const [disciplines, setDisciplines] = useState<string[]>([]);
   const [obraOnly, setObraOnly] = useState(false);
+  const [open, setOpen] = useState(false);
+  const rowsId = useId();
 
   const typeOptions = (Object.keys(eventTypeLabels) as EventType[]).filter(
     (t) => allTypes || events.some((e) => e.type === t),
@@ -44,6 +48,7 @@ export function useEventFilters(
     (disciplines.length === 0 || (e.discipline !== null && disciplines.includes(e.discipline.id)));
 
   const filtered = types.length > 0 || disciplines.length > 0 || obraOnly;
+  const count = types.length + disciplines.length + (obraOnly ? 1 : 0);
   const clear = () => {
     setTypes([]);
     setDisciplines([]);
@@ -51,7 +56,19 @@ export function useEventFilters(
   };
 
   const bar = (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={rowsId} onClick={() => setOpen(!open)}>
+          {count > 0 ? `Filters (${count})` : "Filters"}
+          <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
+        </Button>
+        {filtered && (
+          <Button variant="tertiary" size="sm" onClick={clear}>
+            Clear filters
+          </Button>
+        )}
+      </div>
+    <div id={rowsId} hidden={!open} className={cn("flex-col gap-3", open && "flex")}>
       <FilterRow label="Event type">
         {typeOptions.map((t) => (
           <FilterTag key={t} selected={types.includes(t)} onClick={() => setTypes(toggle(types, t))}>
@@ -75,6 +92,7 @@ export function useEventFilters(
           </FilterTag>
         </FilterRow>
       )}
+    </div>
     </div>
   );
 

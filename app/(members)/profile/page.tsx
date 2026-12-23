@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { AppearanceChoice } from "@/components/AppearanceChoice";
+import { CalendarLinks } from "@/components/CalendarLinks";
+import { MyDetailsForm } from "@/components/MyDetailsForm";
+import { SignOutButton } from "@/components/SignOutButton";
+import { Card, Heading, TextLink } from "@/components/ui";
+import { getMyProfile } from "@/lib/me";
+
+export const metadata: Metadata = {
+  title: "Profile · Team Oregon Calendar",
+};
+
+/** The member's own details, calendar links, appearance and sign out. */
+export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-8 sm:px-8">
+      <div className="flex flex-col gap-4">
+        <Suspense fallback={null}>
+          <BackToEvent searchParams={searchParams} />
+        </Suspense>
+        <Heading level={1}>Profile</Heading>
+      </div>
+      <Suspense fallback={<p className="text-weak">Loading…</p>}>
+        <Profile />
+      </Suspense>
+    </main>
+  );
+}
+
+/** For members sent here from an event, such as a WTFNB+ only one. */
+async function BackToEvent({ searchParams }: { searchParams: PageProps<"/profile">["searchParams"] }) {
+  const { event } = await searchParams;
+  if (typeof event !== "string" || !/^[0-9a-f-]{36}$/i.test(event)) return null;
+  return (
+    <TextLink as={Link} href={`/events/${event}`} className="self-start text-small">
+      ← Back to the event
+    </TextLink>
+  );
+}
+
+async function Profile() {
+  const profile = await getMyProfile();
+  return (
+    <>
+      <section aria-labelledby="your-details" className="flex flex-col gap-4">
+        <Heading level={2} size={3}>
+          <span id="your-details">Your details</span>
+        </Heading>
+        <Card>
+          <MyDetailsForm profile={{ name: profile.name, units: profile.units, wtfnb: profile.wtfnb }} />
+        </Card>
+      </section>
+
+      <section aria-labelledby="calendar-links" className="flex flex-col gap-4">
+        <Heading level={2} size={3}>
+          <span id="calendar-links">Calendar links</span>
+        </Heading>
+        <p className="text-small text-weak">
+          Add one of these to Google Calendar, Apple Calendar or Outlook, and club events appear there and stay up
+          to date. Each link is private to you: anyone who has it can see the calendar, so don&apos;t share it.
+        </p>
+        <p className="text-small text-weak">
+          Google Calendar checks for changes on its own schedule, often only every 12 to 24 hours, so a new or
+          changed event can take a day to appear there. This site is always up to date.
+        </p>
+        <Card>
+          <CalendarLinks feeds={profile.feeds} />
+        </Card>
+      </section>
+
+      <section aria-labelledby="appearance" className="flex flex-col gap-4">
+        <Heading level={2} size={3}>
+          <span id="appearance">On this device</span>
+        </Heading>
+        <Card>
+          <AppearanceChoice />
+        </Card>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          {profile.email && <p className="text-small text-weak">Signed in as {profile.email}</p>}
+          <SignOutButton />
+        </div>
+      </section>
+    </>
+  );
+}
