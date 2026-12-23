@@ -1,5 +1,5 @@
 // The admin event form's shape, shared by the form (browser) and its save
-// action (server). Distances and speeds here are in the admin's own unit;
+// action (server). Distances and speeds here are in the form's `units`;
 // the save action turns them into kilometres. No database access here.
 
 import type { EventType, RideType } from "@/lib/event-types";
@@ -45,6 +45,8 @@ export const NEW_ORGANIZER = "__new";
 
 export type EventForm = {
   id?: string;
+  /** What distances and speeds are typed in. Starts as the admin's own unit. */
+  units?: Units;
   type: EventType;
   title: string;
   description: string;

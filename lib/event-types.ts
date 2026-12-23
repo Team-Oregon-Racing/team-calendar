@@ -16,7 +16,7 @@ export const rideTypeLabels: Record<RideType, string> = {
   no_drop: "No-drop",
   drop: "Drop",
   spirited: "Spirited",
-  cafe: "Café",
+  cafe: "☕\u00a0 Café",
 };
 
 /** What the signed-in member is doing at an event, if anything. */
@@ -48,6 +48,8 @@ export type EventSummary = {
   subdiscipline: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
+  /** Imported from OBRA's schedule. */
+  fromObra: boolean;
   /** OBRA moved it to another date in the last 14 days. */
   dateChanged: boolean;
   counts: { going: number; maybe: number };

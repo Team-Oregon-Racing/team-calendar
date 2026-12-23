@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 /** Someone on a roster. Removed members show as "Former member". */
 export type Person = { id: string; name: string; isMe: boolean };
 
-export type Link = { label: string; url: string };
+/** `site` names the route service, when it is one we know. */
+export type Link = { label: string; url: string; site: string | null };
 
 export type PaceGroup = {
   id: string;
@@ -59,6 +60,8 @@ export type EventDetail = {
   websiteUrl: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
+  /** Imported from OBRA's schedule. */
+  fromObra: boolean;
   dateChanged: boolean;
   /** Over: replies close (check-ins take over in a later step). */
   ended: boolean;
@@ -115,6 +118,7 @@ type Row = {
   canceled_at: string | null;
   website_url: string | null;
   date_changed_at: string | null;
+  source: "manual" | "obra";
   organizer: { name: string } | null;
   discipline: { name: string } | null;
   subdiscipline: { name: string } | null;
@@ -165,7 +169,16 @@ function endOf(row: { starts_at: string; ends_at: string | null }) {
   return new Date(start.getTime() + 4 * 3600_000);
 }
 
-const linkKindLabels: Record<string, string> = { strava: "Strava route", ridewithgps: "Ride with GPS route" };
+/** The route service a link goes to: from its address, or how it was saved. */
+function linkSite(url: string, kind: string) {
+  let host = "";
+  try {
+    host = new URL(url).hostname;
+  } catch {}
+  if (/(^|\.)strava\.(com|app\.link)$/.test(host) || kind === "strava") return "Strava";
+  if (/(^|\.)ridewithgps\.com$/.test(host) || kind === "ridewithgps") return "Ride with GPS";
+  return null;
+}
 
 /**
  * One event with everything its page shows: details, distances or
@@ -186,7 +199,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
        virtual_platform, join_url, ride_type, registration_url, wtfnb_only, canceled_at,
-       website_url, date_changed_at,
+       website_url, date_changed_at, source,
        organizer:organizers (name),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
@@ -227,7 +240,10 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     row.event_links
       .filter((l) => l.option_id === optionId)
       .sort((a, b) => a.sort - b.sort)
-      .map((l) => ({ url: l.url, label: l.label || linkKindLabels[l.kind] || "Link" }));
+      .map((l) => {
+        const site = linkSite(l.url, l.kind);
+        return { url: l.url, label: l.label || (site ? "Route" : "Link"), site };
+      });
 
   const isRace = row.type === "race";
   const going = row.rsvps.filter((r) => r.response === "going" || r.response === "registered");
@@ -248,8 +264,12 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
   const groupOption = new Map(groups.map((g) => [g.id, g.option_id]));
 
   // A rider's distance comes from their pace group when they picked one.
+  // With only one distance, everyone is on it.
+  const onlyOption = !isRace && row.event_options.length === 1 ? row.event_options[0].id : null;
   const optionOf = (r: Row["rsvps"][number]) =>
-    (r.pace_group_id && groupIds.has(r.pace_group_id) ? groupOption.get(r.pace_group_id) : null) ?? r.option_id;
+    (r.pace_group_id && groupIds.has(r.pace_group_id) ? groupOption.get(r.pace_group_id) : null) ??
+    r.option_id ??
+    onlyOption;
   const racers = row.rsvps.filter((r) => r.racing);
   const racerHasCategory = (r: Row["rsvps"][number]) => r.rsvp_categories.length > 0;
 
@@ -308,6 +328,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     websiteUrl: row.website_url,
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
+    fromObra: row.source === "obra",
     dateChanged: dateChangedLately(row.date_changed_at),
     ended: endOf(row).getTime() < Date.now(),
     links: links(null),

@@ -28,7 +28,7 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
   const me = auth?.claims?.sub;
   if (!me) return { status: "error", message: SIGNED_OUT };
   const { data: member } = await supabase.from("members").select("units").eq("id", me).single<{ units: Units }>();
-  const units = member?.units ?? "mph";
+  const units = form.units === "mph" || form.units === "km" ? form.units : (member?.units ?? "mph");
 
   const checked = toPayload(form, units);
   if ("error" in checked) return { status: "error", message: checked.error };

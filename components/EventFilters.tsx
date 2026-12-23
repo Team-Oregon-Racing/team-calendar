@@ -14,7 +14,7 @@ const typeFilterLabels: Record<EventType, string> = {
 export type DisciplineOption = { id: string; name: string };
 
 /**
- * Filter tags for event type and discipline, used by the upcoming list and
+ * Filter tags for event type, discipline and OBRA races, used by the upcoming list and
  * the month calendar. No tag selected in a row means "show all" for that row.
  *
  * By default the tags offered are the ones the events have. The calendar
@@ -27,6 +27,7 @@ export function useEventFilters(
 ) {
   const [types, setTypes] = useState<EventType[]>([]);
   const [disciplines, setDisciplines] = useState<string[]>([]);
+  const [obraOnly, setObraOnly] = useState(false);
 
   const typeOptions = (Object.keys(eventTypeLabels) as EventType[]).filter(
     (t) => allTypes || events.some((e) => e.type === t),
@@ -38,13 +39,15 @@ export function useEventFilters(
     );
 
   const matches = (e: EventSummary) =>
+    (!obraOnly || e.fromObra) &&
     (types.length === 0 || types.includes(e.type)) &&
     (disciplines.length === 0 || (e.discipline !== null && disciplines.includes(e.discipline.id)));
 
-  const filtered = types.length > 0 || disciplines.length > 0;
+  const filtered = types.length > 0 || disciplines.length > 0 || obraOnly;
   const clear = () => {
     setTypes([]);
     setDisciplines([]);
+    setObraOnly(false);
   };
 
   const bar = (
@@ -63,6 +66,13 @@ export function useEventFilters(
               {name}
             </FilterTag>
           ))}
+        </FilterRow>
+      )}
+      {(allTypes || obraOnly || events.some((e) => e.fromObra)) && (
+        <FilterRow label="Source">
+          <FilterTag selected={obraOnly} onClick={() => setObraOnly(!obraOnly)}>
+            OBRA
+          </FilterTag>
         </FilterRow>
       )}
     </div>

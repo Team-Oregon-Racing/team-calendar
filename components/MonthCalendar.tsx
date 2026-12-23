@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { EventCard } from "@/components/EventCard";
 import { EmptyEvents, useEventFilters, type DisciplineOption } from "@/components/EventFilters";
-import { Heading, TextLink, cn } from "@/components/ui";
+import { ButtonLink, Heading, TextLink, cn } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import { addDays, dayKey, formatDayHeading, formatMonth, formatMonthName, formatShortDay } from "@/lib/format";
 
@@ -22,6 +22,7 @@ export function MonthCalendar({
   events,
   todayKey,
   disciplines,
+  initialDay,
 }: {
   month: string;
   prevMonth: string;
@@ -29,6 +30,8 @@ export function MonthCalendar({
   events: EventSummary[];
   todayKey: string;
   disciplines: DisciplineOption[];
+  /** The day to open on, when coming back from an event. */
+  initialDay?: string;
 }) {
   const { matches, filtered, clear, bar } = useEventFilters(events, { allTypes: true, disciplineOptions: disciplines });
 
@@ -48,14 +51,14 @@ export function MonthCalendar({
   }
 
   const defaultDay = todayKey.startsWith(month) ? todayKey : (days.find((d) => byDay.has(d)) ?? first);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(initialDay ?? null);
   // A picked day from another month (after moving months) falls back to the default.
   const selected = picked && picked.startsWith(month) ? picked : defaultDay;
   const selectedEvents = byDay.get(selected) ?? [];
 
   return (
     <div className="flex flex-col gap-8">
-      <nav aria-label="Months" className="flex items-center justify-between gap-4">
+      <nav aria-label="Months" className="flex items-start justify-between gap-4">
         <TextLink
           as={Link}
           href={`/calendar?month=${prevMonth}`}
@@ -64,9 +67,14 @@ export function MonthCalendar({
         >
           ← <MonthName month={prevMonth} />
         </TextLink>
-        <Heading level={2} size={3} className="whitespace-nowrap">
-          {formatMonth(month)}
-        </Heading>
+        <div className="flex flex-col items-center gap-1">
+          <Heading level={2} size={3} className="whitespace-nowrap">
+            {formatMonth(month)}
+          </Heading>
+          <ButtonLink as={Link} href="/calendar" size="sm" onClick={() => setPicked(todayKey)}>
+            Today
+          </ButtonLink>
+        </div>
         <TextLink
           as={Link}
           href={`/calendar?month=${nextMonth}`}
@@ -118,7 +126,7 @@ export function MonthCalendar({
           <ul className="flex flex-col gap-3">
             {selectedEvents.map((e) => (
               <li key={e.id}>
-                <EventCard event={e} />
+                <EventCard event={e} from={selected} />
               </li>
             ))}
           </ul>
@@ -198,6 +206,7 @@ function DayCell({
               e.canceled && "text-weak line-through",
             )}
           >
+            {e.rideType === "cafe" && "☕ "}
             {e.title}
           </span>
         ))}

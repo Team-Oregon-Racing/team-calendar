@@ -39,7 +39,7 @@ async function Me() {
             </p>
           </div>
         ) : (
-          <EventDayGroups events={events} todayKey={todayKey} />
+          <EventDayGroups events={events} todayKey={todayKey} from="me" />
         )}
       </section>
 

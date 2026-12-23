@@ -3,8 +3,12 @@ import { Badge, Card, Heading, Tag } from "@/components/ui";
 import { eventTypeLabels, rideTypeLabels, type EventSummary, type MyStatus } from "@/lib/event-types";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
-/** One event in a list. The whole card links to the event page. */
-export function EventCard({ event }: { event: EventSummary }) {
+/**
+ * One event in a list. The whole card links to the event page. `from` says
+ * where the member is, so the event page can offer the way back: "me", or a
+ * calendar day such as "2027-03-13".
+ */
+export function EventCard({ event, from }: { event: EventSummary; from?: string }) {
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
@@ -15,7 +19,7 @@ export function EventCard({ event }: { event: EventSummary }) {
       : event.locationName;
 
   return (
-    <Link href={`/events/${event.id}`} className="block rounded-lg">
+    <Link href={`/events/${event.id}${from ? `?from=${from}` : ""}`} className="block rounded-lg">
       <Card size="sm" interactive className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <p className="text-tiny font-semibold text-weak">{when}</p>
@@ -41,6 +45,11 @@ export function EventCard({ event }: { event: EventSummary }) {
               WTFNB+ only
             </Badge>
           )}
+          {event.fromObra && (
+            <Badge size="sm" tone="info">
+              OBRA
+            </Badge>
+          )}
           <Tag size="sm">{eventTypeLabels[event.type]}</Tag>
           {event.discipline && (
             <Tag size="sm">
@@ -51,18 +60,21 @@ export function EventCard({ event }: { event: EventSummary }) {
           {event.locationType === "virtual" && <Tag size="sm">Virtual</Tag>}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-tiny text-weak">{countText(event)}</p>
-          <MyStatusBadge status={event.my} />
+        {/* The status stays in the right corner; the count wraps beside it. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="flex-1 basis-24 text-tiny text-weak">{countText(event)}</p>
+          <span className="ml-auto">
+            <MyStatusBadge status={event.my} />
+          </span>
         </div>
       </Card>
     </Link>
   );
 }
 
-function countText({ type, counts }: EventSummary) {
+function countText({ counts }: EventSummary) {
   if (counts.going === 0 && counts.maybe === 0) return "No one has replied yet";
-  const going = type === "race" ? `${counts.going} signed up or going` : `${counts.going} going`;
+  const going = `${counts.going} going`;
   return counts.maybe > 0 ? `${going} · ${counts.maybe} maybe` : going;
 }
 

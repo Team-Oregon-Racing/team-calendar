@@ -134,7 +134,9 @@ function AnswerRadios({
 function RideFields({ event }: { event: RsvpEvent }) {
   const mine = event.myRsvp;
   const units = event.myUnits;
-  const [optionId, setOptionId] = useState(mine?.optionId ?? "");
+  // With only one distance there is nothing to choose.
+  const onlyOption = event.options.length === 1 ? event.options[0].id : null;
+  const [optionId, setOptionId] = useState(onlyOption ?? mine?.optionId ?? "");
   const [paceGroupId, setPaceGroupId] = useState(mine?.paceGroupId ?? "");
 
   // Pace groups under the chosen distance, plus any that belong to the whole ride.
@@ -146,7 +148,8 @@ function RideFields({ event }: { event: RsvpEvent }) {
     <>
       <AnswerRadios mine={mine} />
 
-      {event.options.length > 0 && (
+      {onlyOption && <input type="hidden" name="optionId" value={onlyOption} />}
+      {event.options.length > 1 && (
         <ChoiceGroup legend="Distance" optional>
           {event.options.map((o) => (
             <Radio

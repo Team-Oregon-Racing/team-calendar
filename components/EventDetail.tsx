@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { MyStatusBadge } from "@/components/EventCard";
 import { RsvpForm } from "@/components/RsvpForm";
-import { Alert, Avatar, Badge, Card, Heading, Tag, TextLink } from "@/components/ui";
+import { Alert, Avatar, Badge, Card, ExternalIcon, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
 import { eventTypeLabels, rideTypeLabels } from "@/lib/event-types";
 import {
@@ -38,6 +38,7 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
           {event.dateChanged && !event.canceled && <Badge tone="warning">Date changed</Badge>}
           {event.wtfnbOnly && <Badge tone="brand">WTFNB+ only</Badge>}
           <MyStatusBadge status={event.my} size="md" />
+          {event.fromObra && <Badge tone="info">OBRA</Badge>}
           <Tag>{eventTypeLabels[event.type]}</Tag>
           {event.discipline && (
             <Tag>{event.subdiscipline ? `${event.discipline} · ${event.subdiscipline}` : event.discipline}</Tag>
@@ -92,9 +93,8 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
       </>
     ) : event.locationName || event.address ? (
       <>
-        {event.locationName && <p>{event.locationName}</p>}
-        {event.address && <p className="text-weak">{event.address}</p>}
-        {event.mapUrl && <ExternalLink url={event.mapUrl}>Open map</ExternalLink>}
+        {event.locationName && event.address && <p>{event.locationName}</p>}
+        <ExternalLink url={mapLink(event)}>{event.address || event.locationName}</ExternalLink>
       </>
     ) : null;
 
@@ -138,6 +138,12 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
   );
 }
 
+/** The admin's own map link, or a map search for the place, which phones open in their maps app. */
+function mapLink({ mapUrl, locationName, address }: Detail) {
+  const place = [locationName, address].filter(Boolean).join(", ");
+  return mapUrl ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+}
+
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 sm:contents">
@@ -166,10 +172,9 @@ function RideRosters({ event }: { event: Detail }) {
             <PaceGroupCard key={g.id} group={g} units={units} />
           ))}
           {(o.noPaceGroup.length > 0 || o.paceGroups.length === 0) && (
-            <Roster
-              title={o.paceGroups.length > 0 ? "Pace group not chosen" : "Going"}
-              people={o.noPaceGroup}
-            />
+            <Card size="sm">
+              <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : "Riders going"} people={o.noPaceGroup} />
+            </Card>
           )}
         </OptionSection>
       ))}
@@ -188,14 +193,16 @@ function RideRosters({ event }: { event: Detail }) {
       )}
 
       {(event.goingOther.length > 0 || !hasPlan) && (
-        <Roster
-          title={
-            !hasPlan ? "Going" : event.options.length > 0 ? "Distance not chosen" : "Pace group not chosen"
-          }
-          people={event.goingOther}
-        />
+        <Card size="sm">
+          <Roster
+            title={!hasPlan ? "Going" : event.options.length > 0 ? "Distance not chosen" : "Pace group not chosen"}
+            people={event.goingOther}
+          />
+        </Card>
       )}
-      <Roster title="Maybe" people={event.maybe} />
+      <Card size="sm">
+        <Roster title="Maybe" people={event.maybe} />
+      </Card>
     </section>
   );
 }
@@ -217,17 +224,17 @@ function PaceGroupCard({ group, units }: { group: PaceGroup; units: Units }) {
         <LeadSweep label="Lead" person={group.lead} />
         <LeadSweep label="Sweep" person={group.sweep} />
       </dl>
-      <Roster title="Riders" people={group.riders} />
+      <Roster title="Riders going" people={group.riders} />
     </Card>
   );
 }
 
 function LeadSweep({ label, person }: { label: string; person: Person | null }) {
   return (
-    <div className="flex gap-2">
+    <div className="flex items-center gap-2">
       <dt className="text-weak">{label}</dt>
-      <dd className={person ? "font-semibold text-strong" : "text-weak"}>
-        {person ? (person.isMe ? `${person.name} (you)` : person.name) : "Not yet assigned"}
+      <dd className="font-semibold text-strong">
+        {person ? person.isMe ? `${person.name} (you)` : person.name : <Tag size="sm">Not yet assigned</Tag>}
       </dd>
     </div>
   );
@@ -267,9 +274,11 @@ function RaceRosters({ event }: { event: Detail }) {
         <Heading level={2} size={3}>
           <span id="helping">Volunteers and spectators</span>
         </Heading>
-        <Roster title="Volunteering" people={event.volunteers} notes />
-        <Roster title="Spectating" people={event.spectators} />
-        {event.maybe.length > 0 && <Roster title="Maybe" people={event.maybe} />}
+        <Card size="sm" className="grid gap-6 sm:grid-cols-2">
+          <Roster title="Volunteering" people={event.volunteers} notes />
+          <Roster title="Spectating" people={event.spectators} />
+          {event.maybe.length > 0 && <Roster title="Maybe" people={event.maybe} />}
+        </Card>
       </section>
     </>
   );
@@ -277,10 +286,10 @@ function RaceRosters({ event }: { event: Detail }) {
 
 function RacerRosters({ registered, considering }: { registered: Person[]; considering: Person[] }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <Card size="sm" className="grid gap-6 sm:grid-cols-2">
       <Roster title="Registered" people={registered} />
       <Roster title="Considering" people={considering} />
-    </div>
+    </Card>
   );
 }
 
@@ -354,18 +363,21 @@ function LinkList({ links }: { links: Link[] }) {
     <ul className="flex flex-wrap gap-x-4 gap-y-1">
       {links.map((l) => (
         <li key={l.url}>
-          <ExternalLink url={l.url}>{l.label}</ExternalLink>
+          <ExternalLink url={l.url}>
+            {l.site && !l.label.toLowerCase().includes(l.site.toLowerCase()) ? `${l.label} on ${l.site}` : l.label}
+          </ExternalLink>
         </li>
       ))}
     </ul>
   );
 }
 
-/** Opens in a new tab, since it leaves the calendar. */
+/** Opens in a new tab, since it leaves the calendar; the arrow says so. */
 function ExternalLink({ url, children }: { url: string; children: ReactNode }) {
   return (
     <TextLink href={url} target="_blank" rel="noopener noreferrer" className="text-small">
       {children}
+      <ExternalIcon className="ml-1 inline size-4 align-[-2px]" />
       <span className="sr-only"> (opens in a new tab)</span>
     </TextLink>
   );

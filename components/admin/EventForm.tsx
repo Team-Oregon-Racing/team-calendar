@@ -26,7 +26,7 @@ import {
   type FormPaceGroup,
 } from "@/lib/event-form";
 import { eventTypeLabels, rideTypeLabels, type EventType, type RideType } from "@/lib/event-types";
-import { addDays, formatShortDay } from "@/lib/format";
+import { addDays, formatShortDay, fromKm, toKm, type Units } from "@/lib/format";
 
 const idle: SaveState = { status: "idle" };
 
@@ -49,12 +49,35 @@ const blankLink = (optionKey: string): FormLink => ({ key: newKey(), optionKey, 
 
 /** The admin form for a new event or an existing one. Shows only the fields for the chosen type. */
 export function EventForm({ initial, choices, cancelHref }: { initial: Form; choices: FormChoices; cancelHref: string }) {
-  const [form, setForm] = useState(initial);
+  const [form, setForm] = useState<Form>({ ...initial, units: choices.units });
+  const [allDay, setAllDay] = useState(Boolean(initial.id) && !initial.startTime && !initial.endTime);
   const [state, save, saving] = useActionState(saveEvent, idle);
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
 
-  const speedUnit = choices.units === "mph" ? "mph" : "km/h";
-  const distanceUnit = choices.units === "mph" ? "miles" : "km";
+  const units = form.units ?? choices.units;
+  const speedUnit = units === "mph" ? "mph" : "km/h";
+  const distanceUnit = units === "mph" ? "miles" : "km";
+  /** Switches miles and km, converting what's already filled in so it still means the same. */
+  const switchUnits = (to: Units) => {
+    if (to === units) return;
+    const convert = (v: string) => {
+      const n = Number(v);
+      return v.trim() && Number.isFinite(n) ? String(Math.round(fromKm(toKm(n, units), to) * 10) / 10) : v;
+    };
+    set({
+      units: to,
+      options: form.options.map((o) => ({ ...o, distance: convert(o.distance) })),
+      paceGroups: form.paceGroups.map((g) => ({ ...g, speedMin: convert(g.speedMin), speedMax: convert(g.speedMax) })),
+    });
+  };
+  const unitChoice = (
+    <ChoiceGroup legend="Enter distances and speeds in" hint="Members see them in their own unit." marker={false}>
+      <div className="flex flex-wrap gap-6">
+        <Radio name="units" value="mph" label="Miles" checked={units === "mph"} onChange={() => switchUnits("mph")} />
+        <Radio name="units" value="km" label="Kilometers" checked={units === "km"} onChange={() => switchUnits("km")} />
+      </div>
+    </ChoiceGroup>
+  );
   const isRide = form.type === "ride";
   const isRace = form.type === "race";
 
@@ -86,7 +109,7 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
   const paceGroupFields = (g: FormPaceGroup) => (
     <Row key={g.key} title={g.name || "New pace group"} onRemove={() => set({ paceGroups: form.paceGroups.filter((x) => x.key !== g.key) })}>
       <TextInput label="Name" placeholder="A group" value={g.name} onChange={(e) => updateGroup(g.key, { name: e.target.value })} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
         <TextInput
           label={`Slowest speed (${speedUnit})`}
           optional
@@ -109,7 +132,7 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
         value={g.description}
         onChange={(e) => updateGroup(g.key, { description: e.target.value })}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
         <PersonSelect label="Lead" value={g.leadId} people={people} onChange={(leadId) => updateGroup(g.key, { leadId })} />
         <PersonSelect label="Sweep" value={g.sweepId} people={people} onChange={(sweepId) => updateGroup(g.key, { sweepId })} />
       </div>
@@ -118,7 +141,7 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
 
   const linkFields = (l: FormLink, labelHint: string) => (
     <Row key={l.key} title={l.label || "New link"} onRemove={() => set({ links: form.links.filter((x) => x.key !== l.key) })}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
         <TextInput label="Label" placeholder={labelHint} value={l.label} onChange={(e) => updateLink(l.key, { label: e.target.value })} />
         <TextInput
           label="Web address"
@@ -166,7 +189,7 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
           </Select>
         )}
         {form.type !== "off_bike" && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
             <Select
               label="Discipline"
               optional
@@ -225,16 +248,8 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
       </Section>
 
       <Section title="When" note="Oregon time.">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
           <TextInput label="Date" type="date" value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
-          <TextInput
-            label="Start time"
-            type="time"
-            optional
-            hint="Leave empty if not known yet."
-            value={form.startTime}
-            onChange={(e) => set({ startTime: e.target.value })}
-          />
           <TextInput
             label="End date"
             type="date"
@@ -243,9 +258,38 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
             min={form.startDate || undefined}
             value={form.endDate}
             onChange={(e) => set({ endDate: e.target.value })}
+            onClear={() => set({ endDate: "" })}
           />
-          <TextInput label="End time" type="time" optional value={form.endTime} onChange={(e) => set({ endTime: e.target.value })} />
         </div>
+        <Checkbox
+          label="All day"
+          hint="No start or end time, or not known yet."
+          checked={allDay}
+          onChange={(e) => {
+            setAllDay(e.target.checked);
+            if (e.target.checked) set({ startTime: "", endTime: "" });
+          }}
+        />
+        {!allDay && (
+          <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+            <TextInput
+              label="Start time"
+              type="time"
+              optional
+              value={form.startTime}
+              onChange={(e) => set({ startTime: e.target.value })}
+              onClear={() => set({ startTime: "" })}
+            />
+            <TextInput
+              label="End time"
+              type="time"
+              optional
+              value={form.endTime}
+              onChange={(e) => set({ endTime: e.target.value })}
+              onClear={() => set({ endTime: "" })}
+            />
+          </div>
+        )}
       </Section>
 
       <Section title="Where">
@@ -317,17 +361,18 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
       {isRide && (
         <Section
           title="Distances and pace groups"
-          note={`Optional. Add a distance for each route, with its pace groups and route links. Distances in ${distanceUnit}, speeds in ${speedUnit}.`}
+          note="Optional. Add a distance for each route, with its pace groups and route links."
         >
+          {unitChoice}
           {form.options.map((o) => (
             <Card key={o.key} size="sm" className="flex flex-col gap-5">
               <div className="flex items-start justify-between gap-3">
                 <Heading level={3} size={4}>
-                  {o.name || (o.distance ? `${o.distance} ${choices.units === "mph" ? "mi" : "km"}` : "New distance")}
+                  {o.name || (o.distance ? `${o.distance} ${units === "mph" ? "mi" : "km"}` : "New distance")}
                 </Heading>
                 <RemoveButton onClick={() => removeOption(o.key)}>Remove distance</RemoveButton>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
                 <TextInput
                   label={`Distance (${distanceUnit})`}
                   inputMode="decimal"
@@ -385,6 +430,7 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
             value={form.registrationUrl}
             onChange={(e) => set({ registrationUrl: e.target.value })}
           />
+          {unitChoice}
           <SubList
             title="Categories"
             note="Racers can enter several, such as both days of an omnium."
@@ -393,7 +439,7 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
           >
             {form.options.map((o) => (
               <Row key={o.key} title={o.name || "New category"} onRemove={() => removeOption(o.key)}>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
                   <TextInput label="Name" placeholder="Cat 3/4 men" value={o.name} onChange={(e) => updateOption(o.key, { name: e.target.value })} />
                   <TextInput
                     label={`Distance (${distanceUnit})`}
@@ -453,7 +499,7 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
             {saving ? "Saving…" : form.id ? "Save changes" : "Add event"}
           </Button>
           <TextLink as={Link} href={cancelHref} className="text-small">
-            Don&apos;t save
+            {form.id ? "Discard changes" : "Discard event"}
           </TextLink>
         </div>
       </div>
@@ -524,7 +570,7 @@ function Row({ title, onRemove, children }: { title: string; onRemove: () => voi
 
 function RemoveButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <Button variant="tertiary" tone="destructive" size="sm" onClick={onClick} className="px-0">
+    <Button variant="tertiary" tone="destructive" size="sm" onClick={onClick}>
       {children}
     </Button>
   );

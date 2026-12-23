@@ -27,8 +27,9 @@ export default function CalendarPage({ searchParams }: PageProps<"/calendar">) {
 async function Month({ searchParams }: { searchParams: PageProps<"/calendar">["searchParams"] }) {
   // Wait for a real visit before reading the clock or the database.
   await io();
+  const { month: askedMonth, day } = await searchParams;
   const [{ month, events, todayKey }, disciplines, admin] = await Promise.all([
-    getMonthEvents((await searchParams).month),
+    getMonthEvents(askedMonth),
     getDisciplineOptions(),
     isAdmin(),
   ]);
@@ -36,12 +37,13 @@ async function Month({ searchParams }: { searchParams: PageProps<"/calendar">["s
     <>
       {admin && <AdminLinks />}
       <MonthCalendar
-      month={month}
-      prevMonth={addMonths(month, -1)}
-      nextMonth={addMonths(month, 1)}
-      events={events}
-      todayKey={todayKey}
-      disciplines={disciplines}
+        month={month}
+        prevMonth={addMonths(month, -1)}
+        nextMonth={addMonths(month, 1)}
+        events={events}
+        todayKey={todayKey}
+        disciplines={disciplines}
+        initialDay={typeof day === "string" && day.startsWith(`${month}-`) ? day : undefined}
       />
     </>
   );

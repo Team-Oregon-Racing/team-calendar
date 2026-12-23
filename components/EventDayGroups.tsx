@@ -8,11 +8,14 @@ export function EventDayGroups({
   events,
   todayKey,
   level = 2,
+  from,
 }: {
   events: EventSummary[];
   todayKey: string;
   /** Heading level for the days: 3 when they sit under a section heading. */
   level?: 2 | 3;
+  /** Where the list is, for the event page's way back. */
+  from?: string;
 }) {
   const days = new Map<string, EventSummary[]>();
   for (const e of events) days.set(e.listDay, [...(days.get(e.listDay) ?? []), e]);
@@ -25,7 +28,7 @@ export function EventDayGroups({
       <ul className="flex flex-col gap-3">
         {dayEvents.map((e) => (
           <li key={e.id}>
-            <EventCard event={e} />
+            <EventCard event={e} from={from} />
           </li>
         ))}
       </ul>
