@@ -126,7 +126,7 @@ Mossy Log XC and Tuesday No-Drop.
       earlier ones don't, and a lead you set on one date stays there.
 - [ ] **Add another date** at the bottom of the edit page adds one more.
 - [ ] **Cancel** and **Delete** also offer one date, or that and the later ones.
-- [ ] **Online event:** choose Online. Place fields swap for platform and join link.
+- [ ] **Virtual event:** choose Virtual. Place fields swap for platform and join link.
 - [ ] **WTFNB+ only:** tick it. The lead and sweep menus only list WTFNB+ members.
 - [ ] **Speeds and distances in km:** set Alex to km on Profile. The form
       asks for km and km/h, and members in miles still see miles.

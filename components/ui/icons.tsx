@@ -98,7 +98,7 @@ export function ShieldIcon(props: IconProps) {
   );
 }
 
-/** Online events. Our own drawing: platforms' logos aren't ours to use. */
+/** Virtual events. Our own drawing: platforms' logos aren't ours to use. */
 export function ScreenIcon(props: IconProps) {
   return (
     <Icon {...props}>

@@ -14,7 +14,7 @@ type Group = {
   every?: boolean;
 };
 
-const EXTRAS = { wtfnb: "WTFNB+ only", online: "Online", obra: "OBRA" };
+const EXTRAS = { wtfnb: "WTFNB+ only", virtual: "Virtual", obra: "OBRA" };
 
 /** What the filters need to know: discipline names, and whether to offer "Admins only". */
 export type FilterChoices = { disciplines: string[]; admin: boolean };
@@ -32,7 +32,7 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
     label: "More",
     of: (e) => [
       e.wtfnbOnly && EXTRAS.wtfnb,
-      e.locationType === "virtual" && EXTRAS.online,
+      e.locationType === "virtual" && EXTRAS.virtual,
       e.fromObra && EXTRAS.obra,
     ],
     options: Object.values(EXTRAS),

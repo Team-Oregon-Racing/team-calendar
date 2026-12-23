@@ -23,7 +23,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
     : formatTimeRange(event.startsAt, event.endsAt, event.timesTbd);
   const where =
     event.locationType === "virtual"
-      ? "Online"
+      ? "Virtual"
       : event.rideArea && event.locationName
         ? `${event.rideArea} · Meet at ${event.locationName}`
         : (event.rideArea ?? event.locationName);
@@ -107,12 +107,12 @@ export function AudienceTag({
   );
 }
 
-/** Where an online event happens, such as "Zwift". */
+/** Where a virtual event happens, such as "Zwift". */
 export function PlatformTag({ name, size }: { name: string | null; size?: "sm" | "md" }) {
   return (
     <Tag size={size}>
       <ScreenIcon className="size-4 shrink-0" />
-      {name || "Online"}
+      {name || "Virtual"}
     </Tag>
   );
 }

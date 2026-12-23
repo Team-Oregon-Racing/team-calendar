@@ -93,7 +93,7 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
   const where =
     event.locationType === "virtual" ? (
       <>
-        <p>{event.virtualPlatform ?? "Online"}</p>
+        <p>{event.virtualPlatform ?? "Virtual"}</p>
         {event.joinUrl && <ExternalLink url={event.joinUrl}>{event.virtualPlatform ? `Join on ${event.virtualPlatform}` : "Join link"}</ExternalLink>}
       </>
     ) : event.locationName || event.address ? (
@@ -104,7 +104,7 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
 
   // A ride with a roll-out time, its own area or another end spot says where to meet, not just where.
   const meets = event.rolloutTime || event.rideArea || event.endName || event.endAddress;
-  const whereLabel = event.locationType === "virtual" ? "Where (online)" : meets ? "Meet and roll out" : "Where";
+  const whereLabel = event.locationType === "virtual" ? "Where (virtual)" : meets ? "Meet and roll out" : "Where";
 
   return (
     <Card size="sm" className="flex flex-col gap-5">

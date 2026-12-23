@@ -391,7 +391,7 @@ export function EventForm({
           <Radio
             name="locationType"
             value="virtual"
-            label="Online"
+            label="Virtual"
             checked={form.locationType === "virtual"}
             onChange={() => set({ locationType: "virtual" })}
           />
