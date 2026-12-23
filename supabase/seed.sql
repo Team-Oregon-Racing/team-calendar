@@ -64,6 +64,11 @@ as $$
          at time zone 'America/Los_Angeles';
 $$;
 
+-- Days from today to the next given weekday (0 = Sunday), 1 to 7, so a
+-- "Saturday" ride really is on a Saturday.
+create function pg_temp.next(dow int) returns int language sql as
+$$ select (dow - extract(dow from current_date)::int + 6) % 7 + 1 $$;
+
 create function pg_temp.org(n text) returns uuid language sql as
 $$ select id from public.organizers where name = n $$;
 
@@ -83,50 +88,50 @@ insert into public.events (
   -- Upcoming group rides
   ('e0000000-0000-0000-0000-000000000001', 'ride', 'Tuesday Night Worlds',
    'Fast-paced weeknight loop out to Sauvie Island. Lights required after October.',
-   pg_temp.at(2, '18:00'), pg_temp.at(2, '20:00'), 'Cyclepath', 'NE Alberta St, Portland',
+   pg_temp.at(pg_temp.next(2), '18:00'), pg_temp.at(pg_temp.next(2), '20:00'), 'Cyclepath', 'NE Alberta St, Portland',
    pg_temp.org('Cyclepath'), pg_temp.disc('Road'), null, 'spirited', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000002', 'ride', 'Saturday Coffee Ride',
    'Easy social pace with a café stop. Everyone welcome.',
-   pg_temp.at(5, '09:00'), pg_temp.at(5, '12:00'), 'River City Bicycles', 'SE Martin Luther King Jr Blvd, Portland',
+   pg_temp.at(pg_temp.next(6), '09:00'), pg_temp.at(pg_temp.next(6), '12:00'), 'River City Bicycles', 'SE Martin Luther King Jr Blvd, Portland',
    pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'cafe', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000003', 'ride', 'WTFNB+ Gravel Explorer',
    'No-drop gravel ride for WTFNB+ riders.',
-   pg_temp.at(8, '09:30'), pg_temp.at(8, '13:00'), 'Forest Park, Leif Erikson trailhead', 'NW Thurman St, Portland',
+   pg_temp.at(pg_temp.next(0) + 7, '09:30'), pg_temp.at(pg_temp.next(0) + 7, '13:00'), 'Forest Park, Leif Erikson trailhead', 'NW Thurman St, Portland',
    pg_temp.org('Team Oregon'), pg_temp.disc('Gravel'), null, 'no_drop', null, true,
    'a0000000-0000-0000-0000-000000000001'),
   -- Upcoming races
   ('e0000000-0000-0000-0000-000000000004', 'race', 'Foxglove Omnium',
    'Two days: road race Saturday, criterium Sunday.',
-   pg_temp.at(20, '08:00'), pg_temp.at(21, '16:00'), 'Foxglove Fairgrounds', 'Foxglove, OR',
+   pg_temp.at(pg_temp.next(6) + 14, '08:00'), pg_temp.at(pg_temp.next(6) + 15, '16:00'), 'Foxglove Fairgrounds', 'Foxglove, OR',
    pg_temp.org('Team Oregon'), pg_temp.disc('Road'), pg_temp.disc('Road', 'Stage race'), null,
    'https://example.com/register/foxglove-omnium', false, 'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000005', 'race', 'Mossy Log XC',
    'Cross-country race on forest singletrack.',
-   pg_temp.at(30, '09:00'), pg_temp.at(30, '15:00'), 'Mossy Log Trailhead', 'Foxglove, OR',
+   pg_temp.at(pg_temp.next(0) + 28, '09:00'), pg_temp.at(pg_temp.next(0) + 28, '15:00'), 'Mossy Log Trailhead', 'Foxglove, OR',
    pg_temp.org('Unknown'), pg_temp.disc('Mountain'), pg_temp.disc('Mountain', 'XC'), null,
    'https://example.com/register/mossy-log-xc', false, 'a0000000-0000-0000-0000-000000000001'),
   -- Community and off-bike
   ('e0000000-0000-0000-0000-000000000006', 'community', 'Cornering Skills Clinic',
    'Practice cornering and bike handling in a parking lot. Bring your road bike.',
-   pg_temp.at(12, '10:00'), pg_temp.at(12, '12:00'), 'PIR parking lot', 'N Victory Blvd, Portland',
+   pg_temp.at(pg_temp.next(6) + 7, '10:00'), pg_temp.at(pg_temp.next(6) + 7, '12:00'), 'PIR parking lot', 'N Victory Blvd, Portland',
    pg_temp.org('Team Oregon'), pg_temp.disc('Road'), null, null, null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000007', 'off_bike', 'Winter Social',
    'Food, drinks and season planning.',
-   pg_temp.at(15, '18:30'), pg_temp.at(15, '21:00'), 'Upstairs at the brewery', 'SE Division St, Portland',
+   pg_temp.at(pg_temp.next(5) + 7, '18:30'), pg_temp.at(pg_temp.next(5) + 7, '21:00'), 'Upstairs at the brewery', 'SE Division St, Portland',
    pg_temp.org('Team Oregon'), null, null, null, null, false,
    'a0000000-0000-0000-0000-000000000001'),
   -- Past events (for My events history and reports)
   ('e0000000-0000-0000-0000-000000000008', 'ride', 'Saturday Coffee Ride',
    'Easy social pace with a café stop.',
-   pg_temp.at(-9, '09:00'), pg_temp.at(-9, '12:00'), 'River City Bicycles', 'SE Martin Luther King Jr Blvd, Portland',
+   pg_temp.at(pg_temp.next(6) - 14, '09:00'), pg_temp.at(pg_temp.next(6) - 14, '12:00'), 'River City Bicycles', 'SE Martin Luther King Jr Blvd, Portland',
    pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'cafe', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000009', 'race', 'Pumpkin Patch CX #1',
    'Season opener.',
-   pg_temp.at(-30, '09:00'), pg_temp.at(-30, '16:00'), 'Pumpkin Patch Farm', 'Foxglove, OR',
+   pg_temp.at(pg_temp.next(0) - 35, '09:00'), pg_temp.at(pg_temp.next(0) - 35, '16:00'), 'Pumpkin Patch Farm', 'Foxglove, OR',
    pg_temp.org('Unknown'), pg_temp.disc('Cyclocross (CX)'), null, null,
    'https://example.com/register/pumpkin-patch-cx', false, 'a0000000-0000-0000-0000-000000000001');
 
@@ -134,7 +139,7 @@ insert into public.events (
 insert into public.events (id, type, title, description, starts_at, ends_at, location_type,
   virtual_platform, join_url, organizer_id, discipline_id, created_by)
 values ('e0000000-0000-0000-0000-000000000010', 'ride', 'Zwift Team Ride',
-  'Indoor ride on Zwift, about 1 hour.', pg_temp.at(4, '18:30'), pg_temp.at(4, '19:30'), 'virtual',
+  'Indoor ride on Zwift, about 1 hour.', pg_temp.at(pg_temp.next(4), '18:30'), pg_temp.at(pg_temp.next(4), '19:30'), 'virtual',
   'Zwift', 'https://example.com/zwift-team-ride', pg_temp.org('Team Oregon'), pg_temp.disc('Road'),
   'a0000000-0000-0000-0000-000000000001');
 
@@ -143,9 +148,9 @@ insert into public.event_options (id, event_id, name, distance_km, womens_specif
   ('f0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000001', '40 mi', 64.4, false, null, 1),
   ('f0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000002', '25 mi', 40.2, false, null, 1),
   ('f0000000-0000-0000-0000-000000000003', 'e0000000-0000-0000-0000-000000000002', '45 mi', 72.4, false, null, 2),
-  ('f0000000-0000-0000-0000-000000000004', 'e0000000-0000-0000-0000-000000000004', 'Road race, Cat 4/5', null, false, current_date + 20, 1),
-  ('f0000000-0000-0000-0000-000000000005', 'e0000000-0000-0000-0000-000000000004', 'Road race, Women 3/4/5', null, true, current_date + 20, 2),
-  ('f0000000-0000-0000-0000-000000000006', 'e0000000-0000-0000-0000-000000000004', 'Criterium, Cat 4/5', null, false, current_date + 21, 3),
+  ('f0000000-0000-0000-0000-000000000004', 'e0000000-0000-0000-0000-000000000004', 'Road race, Cat 4/5', null, false, current_date + pg_temp.next(6) + 14, 1),
+  ('f0000000-0000-0000-0000-000000000005', 'e0000000-0000-0000-0000-000000000004', 'Road race, Women 3/4/5', null, true, current_date + pg_temp.next(6) + 14, 2),
+  ('f0000000-0000-0000-0000-000000000006', 'e0000000-0000-0000-0000-000000000004', 'Criterium, Cat 4/5', null, false, current_date + pg_temp.next(6) + 15, 3),
   ('f0000000-0000-0000-0000-000000000007', 'e0000000-0000-0000-0000-000000000005', 'Cat 2', null, false, null, 1),
   ('f0000000-0000-0000-0000-000000000008', 'e0000000-0000-0000-0000-000000000005', 'Cat 3', null, false, null, 2),
   ('f0000000-0000-0000-0000-000000000009', 'e0000000-0000-0000-0000-000000000009', 'Cat C', null, false, null, 1);
