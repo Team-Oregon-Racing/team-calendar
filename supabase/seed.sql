@@ -146,6 +146,35 @@ values ('e0000000-0000-0000-0000-000000000010', 'ride', 'Zwift Team Ride',
   'Zwift', 'https://example.com/zwift-team-ride', pg_temp.org('Team Oregon'), pg_temp.disc('Road'),
   'a0000000-0000-0000-0000-000000000001');
 
+-- Who events are open to, and a ride that meets, rides and ends in different places
+update public.events set audience = 'team' where type in ('ride', 'off_bike');
+update public.events set audience = 'community'
+where id in ('e0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000006',
+             'e0000000-0000-0000-0000-000000000008');
+update public.events set
+  ride_area = 'Leif Erikson Drive, Forest Park', rollout_time = '10:00',
+  location_name = 'The bike shop on Thurman', address = 'NW Thurman St, Portland',
+  end_name = 'The food carts', end_address = 'NW 23rd Ave, Portland'
+where id = 'e0000000-0000-0000-0000-000000000003';
+
+-- A recurring event: a weekly ride with six dates, each with its own pace group
+insert into public.event_series (id, rrule, start_date, end_date, local_start_time, created_by)
+values ('d0000000-0000-0000-0000-000000000001', 'FREQ=WEEKLY;BYDAY=TU',
+  current_date + pg_temp.next(2), current_date + pg_temp.next(2) + 35, '17:45', 'a0000000-0000-0000-0000-000000000001');
+
+insert into public.events (id, type, title, description, starts_at, ends_at, location_name, address, rollout_time,
+  organizer_id, discipline_id, ride_type, audience, series_id, created_by)
+select ('e0000000-0000-0000-0000-0000000001' || lpad(n::text, 2, '0'))::uuid, 'ride', 'Tuesday No-Drop',
+  'Easy weeknight loop. Bring lights.', pg_temp.at(pg_temp.next(2) + 7 * n, '17:45'), pg_temp.at(pg_temp.next(2) + 7 * n, '19:30'),
+  'The fountain', 'SW Naito Pkwy, Portland', '18:00', pg_temp.org('Team Oregon'), pg_temp.disc('Road'), 'no_drop', 'team',
+  'd0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001'
+from generate_series(0, 5) n;
+
+insert into public.pace_groups (event_id, name, speed_min_kph, speed_max_kph, lead_id, sort)
+select id, 'Everyone', 22.5, 25.7,
+  case when id = 'e0000000-0000-0000-0000-000000000100' then 'a0000000-0000-0000-0000-000000000002'::uuid end, 1
+from public.events where series_id = 'd0000000-0000-0000-0000-000000000001';
+
 -- Distances, categories, pace groups and links
 insert into public.event_options (id, event_id, name, distance_km, womens_specific, event_day, sort) values
   ('f0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000001', '40 mi', 64.4, false, null, 1),
