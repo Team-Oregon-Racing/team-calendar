@@ -1,0 +1,57 @@
+# Feedback list, December 2026
+
+Numbers match the original list. Tick an item when it is on staging and checked.
+
+## Fixed in the first round
+
+- [ ] 3. Links that leave the calendar have an arrow; route links say "on Strava" or "on Ride with GPS"
+- [ ] 4, 8. Every list of people sits in a card, including distances without pace groups
+- [ ] 5. "Remove my reply" and "Sign out" line up with what's around them
+- [ ] 6. Sample rides fall on the weekday in their name
+- [ ] 9. Today button on the calendar
+- [ ] 11. Your status stays in the card's right corner
+- [ ] 13, 15. OBRA filter on Upcoming and Calendar; OBRA label on cards and event pages
+- [ ] 16. Events opened from the calendar lead back to the same month and day (also from My events)
+- [ ] 17. Admin buttons sit in their own labelled bar
+- [ ] 20. Form fields side by side line up when one label is taller
+- [ ] 21. No distance question when a ride has only one
+- [ ] 22. Clear buttons on start time, end time and end date; an "All day" box
+- [ ] 23. Distances and speeds can be typed in miles or kilometers
+- [ ] 24. "Don't save" is now "Discard changes" ("Discard event" on a new one)
+- [ ] 29. Addresses open in maps
+- [ ] 30. "Not yet assigned" is a label
+- [ ] 31. "Riders going"
+- [ ] 32, 33. Coffee cup on the Café label and on café rides in the month view
+
+## Already there
+
+- 25. OBRA syncs by itself once a day. It starts at launch; on staging use Sync now.
+- 36. Admins assign leads and sweeps in the event form, inside each pace group.
+
+## Round 2: getting around and replying
+
+- [ ] 7, 40. Proper navigation
+- [ ] 39. Team Oregon logo in the header (needs the logo file)
+- [ ] 14. Picking a calendar day opens a drawer
+- [ ] 26. Show and hide filters
+- [ ] 27, 41. Your reply is a short summary; choosing to reply or edit opens the form in a drawer
+- [ ] 34. Races ask "Are you going?" first, then only the questions that apply
+- [ ] 38. WTFNB+ is set in your profile, with a link there from WTFNB+ only events
+
+## Round 3: what an event can be (database changes)
+
+- [ ] 12. Event kinds and who hosts, such as "Community · Skills clinic"
+- [ ] 19. Separate meeting place and roll-out
+- [ ] 28. Zwift, Rouvy and other platforms shown by logo or name
+- [ ] 18. Recurring events (build step 20)
+
+## Round 4: new features
+
+- [ ] 1. Members suggest events; an admin approves them
+- [ ] 35. Ride leads email people going and maybe (with the email steps, 18 and 19)
+- [ ] 37. Profile page, with a link to Slack
+- [ ] 2. Strava and Ride with GPS events (needs looking into)
+
+## Needs an answer
+
+- 10. "Rule of 8?"
