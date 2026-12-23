@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventDangerZone } from "@/components/admin/EventDangerZone";
 import { EventForm } from "@/components/admin/EventForm";
+import { ObraPanel } from "@/components/admin/ObraPanel";
 import { Heading, TextLink } from "@/components/ui";
 import { getEventForm, getFormChoices } from "@/lib/admin-events";
 
@@ -37,8 +38,10 @@ async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edi
         </TextLink>
         <Heading level={1}>Edit {event.title}</Heading>
       </div>
-      <EventForm initial={event.form} choices={choices} cancelHref={`/events/${id}`} />
-      <EventDangerZone id={id} canceled={event.canceled} />
+      {event.obra && <ObraPanel id={id} obra={event.obra} />}
+      {/* The key starts the form afresh when a reset changes the event under it. */}
+      <EventForm key={event.version} initial={event.form} choices={choices} cancelHref={`/events/${id}`} />
+      <EventDangerZone id={id} canceled={event.canceled} fromObra={event.obra !== null} />
     </>
   );
 }

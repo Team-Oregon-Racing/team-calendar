@@ -432,6 +432,15 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
           value={form.description}
           onChange={(e) => set({ description: e.target.value })}
         />
+        <TextInput
+          label="Event website"
+          optional
+          type="url"
+          inputMode="url"
+          placeholder="https://…"
+          value={form.websiteUrl}
+          onChange={(e) => set({ websiteUrl: e.target.value })}
+        />
         <SubList title="Links" note="For the whole event, such as a flyer or a shop page." addLabel="Add link" onAdd={() => set({ links: [...form.links, blankLink("")] })}>
           {linksFor("").map((l) => linkFields(l, "Event flyer"))}
         </SubList>

@@ -1,0 +1,170 @@
+import { io } from "next/cache";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { isAdmin } from "@/lib/admin-events";
+import { dayKey, startOfDay } from "@/lib/format";
+import { buildSchedule, type ObraItem } from "@/lib/obra-schedule";
+import { createClient } from "@/lib/supabase/server";
+
+export type SyncResult =
+  | { ok: true; added: number; updated: number; flagged: number }
+  | { ok: false; error: string };
+
+/**
+ * Reads OBRA's schedule for this year and next, and updates our calendar.
+ * Runs once a day (app/api/cron/daily) and from "Sync now". If anything looks
+ * wrong it changes nothing and records why; the OBRA page shows it.
+ */
+export async function runObraSync(supabase: SupabaseClient, trigger: "daily" | "admin"): Promise<SyncResult> {
+  let message: string;
+  try {
+    const year = Number(dayKey(new Date()).slice(0, 4));
+    const years = [year, year + 1];
+    const items = (await Promise.all(years.map(readYear))).flat();
+    // Next year's list starts empty, but this year's never is.
+    if (!items.some((i) => i.start_date.startsWith(String(year)))) {
+      throw new Error(`OBRA's schedule for ${year} is empty.`);
+    }
+
+    const { data, error } = await supabase.rpc("obra_sync", { p_items: items, p_years: years, p_trigger: trigger });
+    if (!error) return { ok: true, ...(data as { added: number; updated: number; flagged: number }) };
+    console.error("OBRA sync refused", error.code, error.message);
+    // P0001 messages are written for people; others are database errors.
+    message = error.code === "P0001" ? error.message : "Saving the races didn't work. Nothing was changed.";
+  } catch (e) {
+    console.error("OBRA sync failed", e);
+    message = e instanceof Error ? e.message : "Something went wrong.";
+  }
+  const { error } = await supabase.rpc("obra_log_failure", { p_trigger: trigger, p_error: message });
+  if (error) console.error("Could not record the failed sync", error.code, error.message);
+  return { ok: false, error: message };
+}
+
+async function readYear(year: number): Promise<ObraItem[]> {
+  const [json, ics] = await Promise.all([read(`${year}.json`), read(`${year}.ics`)]);
+  return buildSchedule(json, ics);
+}
+
+async function read(file: string) {
+  let response: Response;
+  try {
+    response = await fetch(`https://obra.org/schedule/${file}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    throw new Error("OBRA's website didn't answer. Try again later.");
+  }
+  if (!response.ok) throw new Error(`OBRA's website answered with an error (${response.status} for ${file}).`);
+  return response.text();
+}
+
+// ---------------------------------------------------------------------------
+// The admin OBRA page
+// ---------------------------------------------------------------------------
+
+export type SyncRun = {
+  id: number;
+  ran_at: string;
+  triggered_by: "daily" | "admin";
+  ok: boolean;
+  listed: number;
+  added: number;
+  updated: number;
+  flagged: number;
+  error: string | null;
+};
+export type ObraEvent = { id: string; title: string; startsAt: Date; locationName: string | null };
+
+export type ObraOverview = {
+  runs: SyncRun[];
+  upcoming: number;
+  /** No longer on OBRA's schedule. */
+  dropped: ObraEvent[];
+  /** OBRA gave no discipline, or one that isn't on our list. */
+  noDiscipline: (ObraEvent & { obraDiscipline: string | null })[];
+  duplicates: { obra: ObraEvent; manual: ObraEvent }[];
+  skipped: { obra_id: number; title: string; start_date: string }[];
+};
+
+type Row = {
+  id: string;
+  type: string;
+  title: string;
+  starts_at: string;
+  ends_at: string | null;
+  location_name: string | null;
+  source: "manual" | "obra";
+  sync_flag: string | null;
+  discipline_id: string | null;
+  pinned_fields: string[];
+  obra_values: { discipline: string | null } | null;
+  not_duplicate_of: string[];
+};
+
+/** Everything on the admin OBRA page, or null when the visitor isn't an admin. */
+export async function getObraOverview(): Promise<ObraOverview | null> {
+  await io();
+  if (!(await isAdmin())) return null;
+  const supabase = await createClient();
+  const today = startOfDay(dayKey(new Date()));
+
+  const [runs, events, skipped] = await Promise.all([
+    supabase.from("obra_sync_runs").select("*").order("id", { ascending: false }).limit(7).returns<SyncRun[]>(),
+    supabase
+      .from("events")
+      .select(
+        `id, type, title, starts_at, ends_at, location_name, source, sync_flag, discipline_id, pinned_fields,
+         obra_values, not_duplicate_of`,
+      )
+      .gte("starts_at", today.toISOString())
+      .is("canceled_at", null)
+      .order("starts_at")
+      .returns<Row[]>(),
+    supabase.from("obra_skipped").select("obra_id, title, start_date").order("start_date"),
+  ]);
+  for (const r of [runs, events, skipped]) {
+    if (r.error) throw new Error(`Could not load the OBRA page: ${r.error.message}`);
+  }
+
+  const rows = events.data ?? [];
+  const obra = rows.filter((e) => e.source === "obra");
+  const manual = rows.filter((e) => e.source === "manual");
+  const brief = (e: Row): ObraEvent => ({
+    id: e.id,
+    title: e.title,
+    startsAt: new Date(e.starts_at),
+    locationName: e.location_name,
+  });
+
+  return {
+    runs: runs.data ?? [],
+    upcoming: obra.length,
+    dropped: obra.filter((e) => e.sync_flag === "dropped").map(brief),
+    noDiscipline: obra
+      .filter((e) => e.type === "race" && !e.discipline_id && !e.pinned_fields.includes("discipline"))
+      .map((e) => ({ ...brief(e), obraDiscipline: e.obra_values?.discipline ?? null })),
+    duplicates: obra.flatMap((o) =>
+      manual
+        .filter((m) => sameDays(o, m) && similar(o.title, m.title) && !o.not_duplicate_of.includes(m.id))
+        .map((m) => ({ obra: brief(o), manual: brief(m) })),
+    ),
+    skipped: skipped.data ?? [],
+  };
+}
+
+/** Whether two events share at least one day. */
+function sameDays(a: Row, b: Row) {
+  const first = (e: Row) => dayKey(new Date(e.starts_at));
+  const last = (e: Row) => dayKey(new Date(e.ends_at ?? e.starts_at));
+  return first(a) <= last(b) && first(b) <= last(a);
+}
+
+const FILLER = new Set(["the", "a", "of", "at", "and", "race", "races", "series", "event", "obra", "annual"]);
+
+/** Whether two names share most of their words ("Echo Red to Red XC" and "Echo Red 2 Red"). */
+function similar(a: string, b: string) {
+  const words = (s: string) => new Set((s.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((w) => !FILLER.has(w)));
+  const [x, y] = [words(a), words(b)];
+  const shared = [...x].filter((w) => y.has(w)).length;
+  return shared > 0 && shared / Math.min(x.size, y.size) >= 0.6;
+}

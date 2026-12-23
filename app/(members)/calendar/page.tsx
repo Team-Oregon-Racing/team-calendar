@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
-import { NewEventLink } from "@/components/admin/NewEventLink";
+import { AdminLinks } from "@/components/admin/AdminLinks";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import { Heading } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
@@ -34,7 +34,7 @@ async function Month({ searchParams }: { searchParams: PageProps<"/calendar">["s
   ]);
   return (
     <>
-      {admin && <NewEventLink />}
+      {admin && <AdminLinks />}
       <MonthCalendar
       month={month}
       prevMonth={addMonths(month, -1)}

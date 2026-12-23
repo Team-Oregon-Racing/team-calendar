@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { UpcomingList } from "@/components/UpcomingList";
-import { NewEventLink } from "@/components/admin/NewEventLink";
+import { AdminLinks } from "@/components/admin/AdminLinks";
 import { Heading } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
 import { getUpcomingEvents } from "@/lib/events";
@@ -27,7 +27,7 @@ async function Upcoming() {
   const [{ events, todayKey }, admin] = await Promise.all([getUpcomingEvents(), isAdmin()]);
   return (
     <>
-      {admin && <NewEventLink />}
+      {admin && <AdminLinks />}
       <UpcomingList events={events} todayKey={todayKey} />
     </>
   );

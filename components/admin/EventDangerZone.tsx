@@ -7,7 +7,7 @@ import { Alert, Button, Card, Heading } from "@/components/ui";
 const idle: SaveState = { status: "idle" };
 
 /** Cancel (or restore) and delete, each behind a confirm step. */
-export function EventDangerZone({ id, canceled }: { id: string; canceled: boolean }) {
+export function EventDangerZone({ id, canceled, fromObra }: { id: string; canceled: boolean; fromObra?: boolean }) {
   const [confirm, setConfirm] = useState<"cancel" | "delete" | null>(null);
   const [cancelState, cancel, canceling] = useActionState(() => cancelEvent(id), idle);
   const [restoreState, restore, restoring] = useActionState(() => restoreEvent(id), idle);
@@ -77,7 +77,10 @@ export function EventDangerZone({ id, canceled }: { id: string; canceled: boolea
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <p className="text-small text-weak">Deleting removes the event and all replies. Use it for mistakes.</p>
+            <p className="text-small text-weak">
+              Deleting removes the event and all replies. Use it for mistakes.
+              {fromObra && " The OBRA sync won't add it again unless you bring it back on the OBRA races page."}
+            </p>
             <div>
               <Button variant="tertiary" tone="destructive" disabled={busy} onClick={() => setConfirm("delete")} className="px-0">
                 Delete event…

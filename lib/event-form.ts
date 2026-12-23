@@ -64,6 +64,7 @@ export type EventForm = {
   subdisciplineId: string;
   rideType: RideType | "";
   registrationUrl: string;
+  websiteUrl: string;
   wtfnbOnly: boolean;
   options: FormOption[];
   paceGroups: FormPaceGroup[];
@@ -108,6 +109,7 @@ export function emptyEventForm(): EventForm {
     subdisciplineId: "",
     rideType: "",
     registrationUrl: "",
+    websiteUrl: "",
     wtfnbOnly: false,
     options: [],
     paceGroups: [],

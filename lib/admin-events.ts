@@ -53,6 +53,23 @@ export async function getFormChoices(): Promise<FormChoices | null> {
   };
 }
 
+/** Extra details on the edit page of a race imported from OBRA. */
+export type ObraInfo = {
+  /** Fields an admin changed, which the sync leaves alone. */
+  pinned: string[];
+  /** What OBRA says now. */
+  values: {
+    title: string;
+    start_date: string;
+    end_date: string;
+    location: string | null;
+    discipline: string | null;
+    website: string | null;
+  };
+  dropped: boolean;
+  lastSync: Date | null;
+};
+
 type EventRow = {
   id: string;
   type: EventType;
@@ -71,8 +88,14 @@ type EventRow = {
   subdiscipline_id: string | null;
   ride_type: RideType | null;
   registration_url: string | null;
+  website_url: string | null;
   wtfnb_only: boolean;
   canceled_at: string | null;
+  updated_at: string;
+  source: "manual" | "obra";
+  pinned_fields: string[];
+  sync_flag: string | null;
+  obra_values: ObraInfo["values"] | null;
   options: { id: string; name: string; distance_km: number | null; womens_specific: boolean; event_day: string | null; sort: number }[];
   pace_groups: {
     id: string;
@@ -92,7 +115,7 @@ type EventRow = {
 export async function getEventForm(
   id: string,
   units: Units,
-): Promise<{ form: EventForm; canceled: boolean; title: string } | null> {
+): Promise<{ form: EventForm; canceled: boolean; title: string; version: string; obra: ObraInfo | null } | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   await io();
   const supabase = await createClient();
@@ -101,7 +124,8 @@ export async function getEventForm(
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
        virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type,
-       registration_url, wtfnb_only, canceled_at,
+       registration_url, website_url, wtfnb_only, canceled_at, updated_at,
+       source, pinned_fields, sync_flag, obra_values,
        options:event_options (id, name, distance_km, womens_specific, event_day, sort),
        pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort),
        links:event_links (id, option_id, kind, label, url, sort)`,
@@ -110,6 +134,23 @@ export async function getEventForm(
     .maybeSingle<EventRow>();
   if (error) throw new Error(`Could not load the event: ${error.message}`);
   if (!data) return null;
+
+  let obra: ObraInfo | null = null;
+  if (data.source === "obra" && data.obra_values) {
+    const { data: run } = await supabase
+      .from("obra_sync_runs")
+      .select("ran_at")
+      .eq("ok", true)
+      .order("id", { ascending: false })
+      .limit(1)
+      .maybeSingle<{ ran_at: string }>();
+    obra = {
+      pinned: data.pinned_fields,
+      values: data.obra_values,
+      dropped: data.sync_flag === "dropped",
+      lastSync: run ? new Date(run.ran_at) : null,
+    };
+  }
 
   const bySort = <T extends { sort: number }>(rows: T[]) => [...rows].sort((a, b) => a.sort - b.sort);
   const num = (v: number | null) => (v == null ? "" : String(Math.round(fromKm(Number(v), units) * 10) / 10));
@@ -120,6 +161,8 @@ export async function getEventForm(
   return {
     title: data.title,
     canceled: data.canceled_at !== null,
+    version: data.updated_at,
+    obra,
     form: {
       id: data.id,
       type: data.type,
@@ -142,6 +185,7 @@ export async function getEventForm(
       subdisciplineId: data.subdiscipline_id ?? "",
       rideType: data.ride_type ?? "",
       registrationUrl: data.registration_url ?? "",
+      websiteUrl: data.website_url ?? "",
       wtfnbOnly: data.wtfnb_only,
       options: bySort(data.options).map((o) => ({
         key: o.id,

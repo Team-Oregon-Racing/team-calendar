@@ -15,7 +15,9 @@ export function isPublicPath(pathname: string) {
     pathname === "/test-as" ||
     pathname.startsWith("/auth/") ||
     // The calendar feed checks its own private token instead.
-    pathname.startsWith("/ical/")
+    pathname.startsWith("/ical/") ||
+    // The daily job checks its own secret instead.
+    pathname.startsWith("/api/cron/")
   );
 }
 

@@ -111,7 +111,8 @@ function toPayload(f: EventForm, units: Units): { payload: Record<string, unknow
   const mapUrl = url(virtual ? "" : f.mapUrl, "map link");
   const joinUrl = url(virtual ? f.joinUrl : "", "join link");
   const registrationUrl = url(isRace ? f.registrationUrl : "", "registration link");
-  for (const r of [mapUrl, joinUrl, registrationUrl]) if ("error" in r) return { error: r.error! };
+  const websiteUrl = url(f.websiteUrl ?? "", "website");
+  for (const r of [mapUrl, joinUrl, registrationUrl, websiteUrl]) if ("error" in r) return { error: r.error! };
 
   // Distances (rides) or categories (races); other types have none.
   const options = [];
@@ -189,6 +190,7 @@ function toPayload(f: EventForm, units: Units): { payload: Record<string, unknow
       subdiscipline_id: f.type === "off_bike" || !f.disciplineId ? "" : f.subdisciplineId,
       ride_type: isRide ? f.rideType : "",
       registration_url: registrationUrl.ok,
+      website_url: websiteUrl.ok,
       wtfnb_only: f.wtfnbOnly,
       options,
       pace_groups: paceGroups,
