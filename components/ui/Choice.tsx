@@ -18,7 +18,7 @@ const box =
 
 function Choice({ type, label, hint, className, ...props }: ChoiceProps & { type: "checkbox" | "radio" }) {
   return (
-    <label className={cn("group/choice flex cursor-pointer items-start gap-2 has-disabled:cursor-not-allowed", className)}>
+    <label className={cn("group/choice flex cursor-pointer items-start gap-3 has-disabled:cursor-not-allowed", className)}>
       <span className="relative grid shrink-0 place-items-center">
         <input type={type} className={cn(box, type === "checkbox" ? "rounded-[4px]" : "rounded-full")} {...props} />
         {type === "checkbox" ? (

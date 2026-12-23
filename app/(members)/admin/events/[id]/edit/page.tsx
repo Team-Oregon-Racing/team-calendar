@@ -32,7 +32,7 @@ async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edi
 
   return (
     <>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <TextLink as={Link} href={`/events/${id}`} className="self-start text-small">
           ← Back to the event
         </TextLink>

@@ -366,7 +366,7 @@ export function EventForm({ initial, choices, cancelHref }: { initial: Form; cho
           {unitChoice}
           {form.options.map((o) => (
             <Card key={o.key} size="sm" className="flex flex-col gap-5">
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start justify-between gap-3">
                 <Heading level={3} size={4}>
                   {o.name || (o.distance ? `${o.distance} ${units === "mph" ? "mi" : "km"}` : "New distance")}
                 </Heading>
@@ -538,7 +538,7 @@ function SubList({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <Heading level={3} size={4}>
           {title}
@@ -559,7 +559,7 @@ function SubList({
 function Row({ title, onRemove, children }: { title: string; onRemove: () => void; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-4 rounded-md border border-stroke-weak bg-sunken p-4">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-3">
         <p className="text-small font-semibold text-strong">{title}</p>
         <RemoveButton onClick={onRemove}>Remove</RemoveButton>
       </div>

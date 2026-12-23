@@ -28,7 +28,7 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
 
   return (
     <article className="flex flex-col gap-8">
-      <header className="flex flex-col gap-4">
+      <header className="flex flex-col gap-3">
         <p className="text-small font-semibold text-weak">{when}</p>
         <Heading level={1}>
           {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
@@ -180,7 +180,7 @@ function RideRosters({ event }: { event: Detail }) {
       ))}
 
       {event.paceGroups.length > 0 && (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           {event.options.length > 0 && (
             <Heading level={3} size={4}>
               Pace groups
@@ -212,7 +212,7 @@ function PaceGroupCard({ group, units }: { group: PaceGroup; units: Units }) {
   return (
     <Card size="sm" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <Heading level={4} size={4}>
             {group.name}
           </Heading>
@@ -259,7 +259,7 @@ function RaceRosters({ event }: { event: Detail }) {
           </OptionSection>
         ))}
         {(registered.length > 0 || considering.length > 0 || event.options.length === 0) && (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             {event.options.length > 0 && (
               <Heading level={3} size={4}>
                 Category not chosen
@@ -309,7 +309,7 @@ function OptionSection({ option, units, children }: { option: Option; units: Uni
   ].filter(Boolean);
 
   return (
-    <div className="flex flex-col gap-4 border-t border-stroke-weak pt-5">
+    <div className="flex flex-col gap-3 border-t border-stroke-weak pt-5">
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <Heading level={3} size={4}>
@@ -341,7 +341,7 @@ function Roster({ title, people, notes }: { title: string; people: (Person & { n
       ) : (
         <ul className="flex flex-col gap-2">
           {people.map((p) => (
-            <li key={p.id} className="flex items-center gap-2">
+            <li key={p.id} className="flex items-center gap-3">
               <Avatar name={p.name} size="sm" />
               <div className="flex flex-col">
                 <span className="text-small text-strong">

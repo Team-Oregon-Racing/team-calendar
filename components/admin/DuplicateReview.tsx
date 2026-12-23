@@ -32,7 +32,7 @@ export function DuplicateReview({ pair: { obra, manual } }: { pair: DuplicatePai
             The event you entered is deleted for good, with its description, categories, pace groups and links. Replies
             move to the OBRA race, without the category or pace group people picked.
           </Alert>
-          <form action={keepTheirs} className="flex flex-wrap gap-4">
+          <form action={keepTheirs} className="flex flex-wrap gap-3">
             <Button type="submit" tone="destructive" size="sm" disabled={busy}>
               {savingTheirs ? "Working…" : "Delete mine, keep OBRA's"}
             </Button>
@@ -42,7 +42,7 @@ export function DuplicateReview({ pair: { obra, manual } }: { pair: DuplicatePai
           </form>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap gap-3">
           <form action={keepMine}>
             <Button type="submit" size="sm" disabled={busy}>
               {savingMine ? "Working…" : "Keep mine"}
@@ -64,7 +64,7 @@ export function DuplicateReview({ pair: { obra, manual } }: { pair: DuplicatePai
 
 function Version({ label, event, other }: { label: string; event: ComparedEvent; other: ComparedEvent }) {
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-col gap-1">
         <p className="text-tiny font-semibold text-weak">{label}</p>
         <TextLink as={Link} href={`/events/${event.id}`} className="self-start">

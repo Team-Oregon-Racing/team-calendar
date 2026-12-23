@@ -18,7 +18,7 @@ export function TesterWelcome() {
         </p>
       </header>
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-3">
         <Heading level={2} size={4}>
           Pick someone to be
         </Heading>
@@ -31,7 +31,7 @@ export function TesterWelcome() {
         </Card>
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-3">
         <Heading level={2} size={4}>
           Things to try
         </Heading>

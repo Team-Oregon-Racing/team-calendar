@@ -9,7 +9,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] 5. "Remove my reply" and "Sign out" line up with what's around them
 - [ ] 6. Sample rides fall on the weekday in their name
 - [ ] 9. Today button on the calendar
-- [ ] 10. Spacing in multiples of 8 everywhere, with only 2, 4 and 20 as exceptions
+- [ ] 10. Spacing in multiples of 8 everywhere, with only 2, 4, 12 and 20 as exceptions
 - [ ] 11. Your status stays in the card's right corner
 - [ ] 13, 15. OBRA filter on Upcoming and Calendar; OBRA label on cards and event pages
 - [ ] 16. Events opened from the calendar lead back to the same month and day (also from My events)

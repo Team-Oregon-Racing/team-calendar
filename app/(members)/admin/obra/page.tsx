@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function ObraPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <Heading level={1}>OBRA races</Heading>
         <p className="text-weak">
           Races on OBRA&apos;s public schedule are added here and kept up to date once a day. Anything you edit on a
@@ -90,7 +90,7 @@ async function Overview() {
         {keptBoth.length > 0 && (
           <Group title="Kept both" note="You decided these are different events.">
             {keptBoth.map(({ obra, manual }) => (
-              <Card key={obra.id + manual.id} size="sm" className="flex flex-wrap items-center justify-between gap-4">
+              <Card key={obra.id + manual.id} size="sm" className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-col">
                   <span className="font-semibold text-strong">{manual.title}</span>
                   <span className="text-tiny text-weak">OBRA: {obra.title}</span>
@@ -145,7 +145,7 @@ async function Overview() {
             You deleted these, so the sync leaves them out. A race you bring back returns at the next sync.
           </p>
           {skipped.map((s) => (
-            <Card key={s.obra_id} size="sm" className="flex flex-wrap items-center justify-between gap-4">
+            <Card key={s.obra_id} size="sm" className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-col">
                 <span className="font-semibold text-strong">{s.title}</span>
                 <span className="text-tiny text-weak">{formatShortDay(s.start_date)}</span>
@@ -195,7 +195,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Group({ title, note, children }: { title: string; note: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <Heading level={3} size={4}>
           {title}
@@ -211,7 +211,7 @@ function Item({ event, note, children }: { event: ObraEvent; note?: string; chil
   return (
     <Card size="sm" className="flex flex-col gap-4">
       <EventSummary event={event} note={note} />
-      <div className="flex flex-wrap items-start gap-4">{children}</div>
+      <div className="flex flex-wrap items-start gap-3">{children}</div>
     </Card>
   );
 }

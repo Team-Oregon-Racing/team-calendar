@@ -13,7 +13,7 @@ export function ObraButton({
 }: { action: () => Promise<ObraState>; busyLabel?: string } & Pick<ButtonProps, "variant" | "tone" | "size" | "children">) {
   const [state, run, busy] = useActionState<ObraState>(() => action(), { status: "idle" });
   return (
-    <form action={run} className="flex flex-col items-start gap-4">
+    <form action={run} className="flex flex-col items-start gap-3">
       <Button type="submit" disabled={busy} {...button}>
         {busy ? busyLabel : children}
       </Button>

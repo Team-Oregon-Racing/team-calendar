@@ -14,7 +14,7 @@ const tones: Record<Tone, string> = {
 
 // Kit sizes: medium 32px, small 24px tall.
 const sizes = {
-  md: "h-8 px-4 text-small",
+  md: "h-8 px-3 text-small",
   sm: "h-6 px-2 text-tiny",
 };
 

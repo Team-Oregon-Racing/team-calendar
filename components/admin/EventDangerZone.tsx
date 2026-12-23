@@ -24,7 +24,7 @@ export function EventDangerZone({ id, canceled, fromObra }: { id: string; cancel
         {error?.status === "error" && <Alert tone="error" title={error.message} />}
 
         {canceled ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             <p className="text-small text-weak">This event is canceled. Restore it if it&apos;s happening after all.</p>
             <form action={restore}>
               <Button type="submit" variant="secondary" disabled={busy}>
@@ -38,7 +38,7 @@ export function EventDangerZone({ id, canceled, fromObra }: { id: string; cancel
               It stays on the calendar marked Canceled, so everyone who replied sees the change. No one can reply
               any more. You can restore it later. (Emails to attendees come in a later version.)
             </Alert>
-            <form action={cancel} className="flex flex-wrap gap-4">
+            <form action={cancel} className="flex flex-wrap gap-3">
               <Button type="submit" tone="destructive" disabled={busy}>
                 Cancel event
               </Button>
@@ -48,7 +48,7 @@ export function EventDangerZone({ id, canceled, fromObra }: { id: string; cancel
             </form>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             <p className="text-small text-weak">
               Canceling keeps the event on the calendar, marked Canceled. Best when people have replied.
             </p>
@@ -66,7 +66,7 @@ export function EventDangerZone({ id, canceled, fromObra }: { id: string; cancel
               The event and everyone&apos;s replies are removed and can&apos;t be brought back. To keep a record,
               cancel it instead.
             </Alert>
-            <form action={remove} className="flex flex-wrap gap-4">
+            <form action={remove} className="flex flex-wrap gap-3">
               <Button type="submit" tone="destructive" disabled={busy}>
                 Delete for good
               </Button>
@@ -76,7 +76,7 @@ export function EventDangerZone({ id, canceled, fromObra }: { id: string; cancel
             </form>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             <p className="text-small text-weak">
               Deleting removes the event and all replies. Use it for mistakes.
               {fromObra && " The OBRA sync won't add it again unless you bring it back on the OBRA races page."}
