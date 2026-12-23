@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
-import { removeRsvp, saveRsvp, type RsvpState } from "@/app/(members)/events/[id]/actions";
+import { markRegistered, removeRsvp, saveRsvp, type RsvpState } from "@/app/(members)/events/[id]/actions";
 import {
   Alert,
   Button,
@@ -11,6 +11,7 @@ import {
   Checkbox,
   ChoiceGroup,
   Drawer,
+  ExternalIcon,
   Heading,
   Radio,
   TextInput,
@@ -26,7 +27,6 @@ export type ReplyEvent = Pick<
   | "type"
   | "title"
   | "canceled"
-  | "registrationUrl"
   | "wtfnbOnly"
   | "options"
   | "paceGroups"
@@ -34,7 +34,10 @@ export type ReplyEvent = Pick<
   | "myWtfnb"
   | "myRoles"
   | "myUnits"
->;
+> & {
+  /** Where racers sign up. */
+  raceUrl: string | null;
+};
 
 const idle: RsvpState = { status: "idle" };
 
@@ -45,7 +48,7 @@ const idle: RsvpState = { status: "idle" };
 export function YourReply({ event }: { event: ReplyEvent }) {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<RsvpState>(idle);
-  const [busy, setBusy] = useState<"save" | "remove" | null>(null);
+  const [busy, setBusy] = useState<"save" | "remove" | "register" | null>(null);
   const [pending, start] = useTransition();
 
   const replied = event.myRsvp !== null;
@@ -53,11 +56,11 @@ export function YourReply({ event }: { event: ReplyEvent }) {
   const needsProfile = event.wtfnbOnly && !event.myWtfnb;
   const canAnswer = !event.canceled && !needsProfile;
 
-  function send(kind: "save" | "remove", form: FormData) {
+  function send(kind: "save" | "remove" | "register", form: FormData) {
     setBusy(kind);
     setResult(idle);
     start(async () => {
-      const answer = await (kind === "save" ? saveRsvp(form) : removeRsvp(form));
+      const answer = await { save: saveRsvp, remove: removeRsvp, register: markRegistered }[kind](form);
       setResult(answer);
       if (answer.status === "saved") setOpen(false);
     });
@@ -69,11 +72,13 @@ export function YourReply({ event }: { event: ReplyEvent }) {
     send("save", new FormData(e.currentTarget));
   }
 
-  function remove() {
+  function sendFor(kind: "remove" | "register") {
     const form = new FormData();
     form.set("eventId", event.id);
-    send("remove", form);
+    send(kind, form);
   }
+
+  const mustRegister = canAnswer && event.myRsvp?.racing && event.myRsvp.response === "going";
 
   const summary = summarize(event);
 
@@ -134,6 +139,28 @@ export function YourReply({ event }: { event: ReplyEvent }) {
 
       {result.status === "saved" && !open && <Alert tone="success" title={result.message} />}
 
+      {result.status === "error" && !open && <Alert tone="error" title={result.message} />}
+
+      {mustRegister && (
+        <Alert tone="warning" title="You haven't registered for this race yet">
+          <div className="flex flex-col items-start gap-4">
+            <p>Saying you&apos;re going here doesn&apos;t sign you up for the race. Do that on the race website.</p>
+            <div className="flex flex-wrap items-center gap-4">
+              {event.raceUrl && (
+                <ButtonLink href={event.raceUrl} target="_blank" rel="noopener noreferrer" variant="primary" size="sm">
+                  Race website
+                  <ExternalIcon className="size-4" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </ButtonLink>
+              )}
+              <Button variant="secondary" size="sm" onClick={() => sendFor("register")} disabled={pending}>
+                {pending && busy === "register" ? "Saving…" : "I've registered"}
+              </Button>
+            </div>
+          </div>
+        </Alert>
+      )}
+
       <Drawer open={open} onClose={() => setOpen(false)} title={replied ? "Edit your reply" : "Reply"}>
         <p className="text-weak">{event.title}</p>
         <form onSubmit={submit} className="flex flex-col gap-6">
@@ -157,7 +184,7 @@ export function YourReply({ event }: { event: ReplyEvent }) {
               </Button>
             )}
             {replied && (
-              <Button variant="tertiary" tone="destructive" onClick={remove} disabled={pending}>
+              <Button variant="tertiary" tone="destructive" onClick={() => sendFor("remove")} disabled={pending}>
                 {pending && busy === "remove" ? "Removing…" : "Remove my reply"}
               </Button>
             )}
@@ -173,7 +200,7 @@ function summarize(event: ReplyEvent) {
   const mine = event.myRsvp;
   if (!mine) return null;
   const answer = {
-    going: "Going",
+    going: mine.racing ? "Going, not registered yet" : "Going",
     registered: "Going, and registered",
     maybe: "Maybe",
     considering: "Maybe",
@@ -347,9 +374,9 @@ function RaceFields({ event, going }: { event: ReplyEvent; going: boolean }) {
               hint="Not yet? Leave this empty and come back later."
             />
           </ChoiceGroup>
-          {event.registrationUrl && (
+          {event.raceUrl && (
             <TextLink
-              href={event.registrationUrl}
+              href={event.raceUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="self-start text-small"

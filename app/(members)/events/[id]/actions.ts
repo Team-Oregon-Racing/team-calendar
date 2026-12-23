@@ -108,6 +108,25 @@ export async function saveRsvp(form: FormData): Promise<RsvpState> {
   return { status: "saved", message: "Your reply is saved." };
 }
 
+/** For racers who said they're going and have now signed up on the race website. */
+export async function markRegistered(form: FormData): Promise<RsvpState> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const me = auth?.claims?.sub;
+  if (!me) return { status: "error", message: "You've been signed out. Sign in again, then try once more." };
+
+  const { error } = await supabase
+    .from("rsvps")
+    .update({ response: "registered" })
+    .eq("event_id", String(form.get("eventId") ?? ""))
+    .eq("member_id", me)
+    .eq("racing", true);
+  if (error) return { status: "error", message: friendly(error) };
+
+  refresh();
+  return { status: "saved", message: "You're marked as registered." };
+}
+
 /** Takes back the signed-in member's reply to an event. */
 export async function removeRsvp(form: FormData): Promise<RsvpState> {
   const supabase = await createClient();

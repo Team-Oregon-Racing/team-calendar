@@ -71,8 +71,10 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
 
 /** Only what the reply needs, so the browser isn't sent every roster twice. */
 function rsvpPart(e: Detail) {
-  const { id, type, title, canceled, registrationUrl, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits } = e;
-  return { id, type, title, canceled, registrationUrl, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits };
+  const { id, type, title, canceled, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits } = e;
+  // OBRA often gives only a website, and that's where people sign up.
+  const raceUrl = e.registrationUrl ?? e.websiteUrl;
+  return { id, type, title, canceled, raceUrl, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits };
 }
 
 function countText({ type, counts }: Detail) {
@@ -118,6 +120,7 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
             <LinkList links={event.links} />
           </DetailRow>
         )}
+        <Plan event={event} />
         {calendar && (
           <DetailRow label="Add to calendar">
             <ul className="flex flex-col gap-1">
@@ -136,6 +139,87 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
       {event.description && <p className="whitespace-pre-line text-strong">{event.description}</p>}
     </Card>
   );
+}
+
+/** What's on offer: distances or categories, and pace groups with their lead and sweep. */
+function Plan({ event }: { event: Detail }) {
+  const units = event.myUnits;
+  const many = event.options.length > 1;
+  const label = event.type === "race" ? (many ? "Categories" : "Category") : many ? "Distances" : "Distance";
+  return (
+    <>
+      {event.options.length > 0 && (
+        <DetailRow label={label}>
+          <ul className="flex flex-col gap-4">
+            {event.options.map((o) => (
+              <li key={o.id} className="flex flex-col gap-3">
+                <OptionInfo option={o} units={units} />
+                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} units={units} />}
+              </li>
+            ))}
+          </ul>
+        </DetailRow>
+      )}
+      {event.paceGroups.length > 0 && (
+        <DetailRow label="Pace groups">
+          <PaceGroupList groups={event.paceGroups} units={units} />
+        </DetailRow>
+      )}
+    </>
+  );
+}
+
+/** One distance or category: its title, length, day and route links. */
+function OptionInfo({ option, units }: { option: Option; units: Units }) {
+  const meta = [
+    option.day && formatShortDay(option.day),
+    !isDistanceName(option.name, option.distanceKm) &&
+      option.distanceKm != null &&
+      formatDistance(option.distanceKm, units),
+    option.discipline,
+  ].filter(Boolean);
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="font-semibold">{optionTitle(option, units)}</p>
+        {option.womensSpecific && (
+          <Badge size="sm" tone="brand">
+            WTFNB+
+          </Badge>
+        )}
+      </div>
+      {meta.length > 0 && <p className="text-small text-weak">{meta.join(" · ")}</p>}
+      {option.links.length > 0 && <LinkList links={option.links} />}
+    </div>
+  );
+}
+
+function PaceGroupList({ groups, units }: { groups: PaceGroup[]; units: Units }) {
+  return (
+    <ul className="flex flex-col gap-4">
+      {groups.map((g) => {
+        const speed = formatSpeedRange(g.speedMinKph, g.speedMaxKph, units);
+        return (
+          <li key={g.id} className="flex flex-col gap-1 border-l-2 border-stroke-weak pl-4">
+            <p>
+              <span className="font-semibold">{g.name}</span>
+              {speed && <span className="text-small text-weak"> · {speed}</span>}
+            </p>
+            {g.description && <p className="text-small text-weak">{g.description}</p>}
+            <dl className="flex flex-wrap gap-x-8 gap-y-1 text-small">
+              <LeadSweep label="Lead" person={g.lead} />
+              <LeadSweep label="Sweep" person={g.sweep} />
+            </dl>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** A name that is only a distance ("40 mi") is shown in the member's own unit. */
+function optionTitle(option: Option, units: Units) {
+  return isDistanceName(option.name, option.distanceKm) ? formatDistance(option.distanceKm!, units) : option.name;
 }
 
 /** The admin's own map link, or a map search for the place, which phones open in their maps app. */
@@ -163,33 +247,29 @@ function RideRosters({ event }: { event: Detail }) {
   return (
     <section className="flex flex-col gap-6" aria-labelledby="whos-going">
       <Heading level={2} size={3}>
-        <span id="whos-going">{event.options.length > 0 ? "Distances and who's going" : "Who's going"}</span>
+        <span id="whos-going">Who&apos;s going</span>
       </Heading>
 
       {event.options.map((o) => (
-        <OptionSection key={o.id} option={o} units={units}>
+        // With only one distance, its name is already in the details above.
+        <RosterSection key={o.id} title={event.options.length > 1 ? optionTitle(o, units) : null}>
           {o.paceGroups.map((g) => (
-            <PaceGroupCard key={g.id} group={g} units={units} />
+            <PaceGroupRoster key={g.id} group={g} />
           ))}
           {(o.noPaceGroup.length > 0 || o.paceGroups.length === 0) && (
             <Card size="sm">
               <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : "Riders going"} people={o.noPaceGroup} />
             </Card>
           )}
-        </OptionSection>
+        </RosterSection>
       ))}
 
       {event.paceGroups.length > 0 && (
-        <div className="flex flex-col gap-3">
-          {event.options.length > 0 && (
-            <Heading level={3} size={4}>
-              Pace groups
-            </Heading>
-          )}
+        <RosterSection title={event.options.length > 0 ? "Pace groups" : null}>
           {event.paceGroups.map((g) => (
-            <PaceGroupCard key={g.id} group={g} units={units} />
+            <PaceGroupRoster key={g.id} group={g} />
           ))}
-        </div>
+        </RosterSection>
       )}
 
       {(event.goingOther.length > 0 || !hasPlan) && (
@@ -207,24 +287,11 @@ function RideRosters({ event }: { event: Detail }) {
   );
 }
 
-function PaceGroupCard({ group, units }: { group: PaceGroup; units: Units }) {
-  const speed = formatSpeedRange(group.speedMinKph, group.speedMaxKph, units);
+function PaceGroupRoster({ group }: { group: PaceGroup }) {
+  const role = (p: Person) => (p.id === group.lead?.id ? "Lead" : p.id === group.sweep?.id ? "Sweep" : null);
   return (
-    <Card size="sm" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <Heading level={4} size={4}>
-            {group.name}
-          </Heading>
-          {speed && <p className="text-small font-semibold text-strong">{speed}</p>}
-        </div>
-        {group.description && <p className="text-small text-weak">{group.description}</p>}
-      </div>
-      <dl className="flex flex-wrap gap-x-8 gap-y-2 text-small">
-        <LeadSweep label="Lead" person={group.lead} />
-        <LeadSweep label="Sweep" person={group.sweep} />
-      </dl>
-      <Roster title="Riders going" people={group.riders} />
+    <Card size="sm">
+      <Roster title={`${group.name}: riders going`} people={group.riders.map((p) => ({ ...p, note: role(p) }))} notes />
     </Card>
   );
 }
@@ -252,12 +319,12 @@ function RaceRosters({ event }: { event: Detail }) {
     <>
       <section className="flex flex-col gap-6" aria-labelledby="racing">
         <Heading level={2} size={3}>
-          <span id="racing">{event.options.length > 0 ? "Categories and who's racing" : "Who's racing"}</span>
+          <span id="racing">Who&apos;s racing</span>
         </Heading>
         {event.options.map((o) => (
-          <OptionSection key={o.id} option={o} units={units}>
+          <RosterSection key={o.id} title={optionTitle(o, units)}>
             <RacerRosters racers={o} />
-          </OptionSection>
+          </RosterSection>
         ))}
         {(anyWithout || event.options.length === 0) && (
           <div className="flex flex-col gap-3">
@@ -299,39 +366,21 @@ function RacerRosters({ racers }: { racers: Detail["racingNoCategory"] }) {
 // Shared pieces
 // ---------------------------------------------------------------------------
 
-/** A distance or category: its heading, details and links, then what's under it. */
-function OptionSection({ option, units, children }: { option: Option; units: Units; children: ReactNode }) {
-  // A name that is only a distance ("40 mi") is shown in the member's own unit.
-  const nameIsDistance = isDistanceName(option.name, option.distanceKm);
-  const title = nameIsDistance ? formatDistance(option.distanceKm!, units) : option.name;
-  const meta = [
-    option.day && formatShortDay(option.day),
-    !nameIsDistance && option.distanceKm != null && formatDistance(option.distanceKm, units),
-    option.discipline,
-  ].filter(Boolean);
-
+/** The lists of people for one distance or category, under its name. */
+function RosterSection({ title, children }: { title: string | null; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 border-t border-stroke-weak pt-5">
-      <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Heading level={3} size={4}>
-            {title}
-          </Heading>
-          {option.womensSpecific && (
-            <Badge size="sm" tone="brand">
-              WTFNB+
-            </Badge>
-          )}
-        </div>
-        {meta.length > 0 && <p className="text-small text-weak">{meta.join(" · ")}</p>}
-        {option.links.length > 0 && <LinkList links={option.links} />}
-      </div>
+    <div className="flex flex-col gap-3">
+      {title && (
+        <Heading level={3} size={4}>
+          {title}
+        </Heading>
+      )}
       {children}
     </div>
   );
 }
 
-/** A titled list of names, with a count. Volunteers can show their note. */
+/** A titled list of names, with a count. A note can say more, such as a volunteer's job. */
 function Roster({ title, people, notes }: { title: string; people: (Person & { note?: string | null })[]; notes?: boolean }) {
   return (
     <div className="flex flex-col gap-2">

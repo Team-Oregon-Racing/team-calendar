@@ -88,6 +88,8 @@ export function MyStatusBadge({ status, size = "sm" }: { status: MyStatus; size?
     .join(", ");
   switch (status.response) {
     case "going":
+      // Easy to forget, so it takes the place of the usual "Going".
+      if (status.racing) return <Badge size={size} tone="warning">Going · not registered yet</Badge>;
       return <Badge size={size} tone="success">{roles ? `Going · ${roles}` : "You're going"}</Badge>;
     case "registered":
       return <Badge size={size} tone="success">Registered</Badge>;
