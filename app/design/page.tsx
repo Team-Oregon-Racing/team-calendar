@@ -1,4 +1,5 @@
 import { DrawerExample } from "./DrawerExample";
+import { EmptyStateExample } from "./EmptyStateExample";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -205,6 +206,10 @@ export default function DesignPage() {
         <DrawerExample />
       </Section>
 
+      <Section title="Empty states">
+        <EmptyStateExample />
+      </Section>
+
       <Section title="Links, dividers and icons">
         <p>
           Read the <TextLink as={Link} href="/design">club ride guidelines</TextLink> before your first ride.
@@ -248,7 +253,7 @@ export default function DesignPage() {
           </ChoiceGroup>
           <ChoiceGroup legend="Ride type" error="Choose a ride type">
             <Radio label="No-drop" name="ride-type" />
-            <Radio label="Drop" name="ride-type" />
+            <Radio label="Spirited (competitive)" name="ride-type" />
             <Radio label="Café" name="ride-type" hint="Ends at a coffee shop" />
           </ChoiceGroup>
           <ChoiceGroup legend="Disabled choices" optional>

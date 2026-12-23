@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { EventCard } from "@/components/EventCard";
-import { EmptyEvents, useEventFilters } from "@/components/EventFilters";
-import { ButtonLink, Drawer, Heading, ArrowLink, cn } from "@/components/ui";
+import { NoMatches, useEventFilters } from "@/components/EventFilters";
+import { ButtonLink, CalendarIcon, Drawer, EmptyState, Heading, ArrowLink, cn } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import { addDays, dayKey, formatDayHeading, formatMonth, formatMonthName, formatShortDay } from "@/lib/format";
 
@@ -31,7 +31,7 @@ export function MonthCalendar({
   /** The day to open on, when coming back from an event. */
   initialDay?: string;
 }) {
-  const { matches, filtered, clear, bar } = useEventFilters(events);
+  const { matches, filtered, chosen, clear, bar } = useEventFilters(events);
 
   // Every day of the month, as "2027-01-09".
   const first = `${month}-01`;
@@ -84,7 +84,11 @@ export function MonthCalendar({
 
       {bar}
 
-      <div>
+      {filtered && byDay.size === 0 && (
+        <NoMatches title={`No events in ${formatMonth(month)} match`} chosen={chosen} onClear={clear} />
+      )}
+
+      <div hidden={filtered && byDay.size === 0}>
         <div aria-hidden className="grid grid-cols-7 border-b border-stroke-weak pb-2 text-center text-tiny font-semibold text-weak">
           {WEEKDAYS.map((w) => (
             <span key={w}>
@@ -117,9 +121,11 @@ export function MonthCalendar({
         title={openDay ? formatDayHeading(openDay, todayKey) : ""}
       >
         {dayEvents.length === 0 ? (
-          <EmptyEvents filtered={filtered} onClear={clear}>
-            {filtered ? "No events on this day match these filters." : "No events on this day."}
-          </EmptyEvents>
+          filtered ? (
+            <NoMatches title="No events on this day match" chosen={chosen} onClear={clear} />
+          ) : (
+            <EmptyState icon={CalendarIcon} title="No events on this day" />
+          )
         ) : (
           <ul className="flex flex-col gap-3">
             {dayEvents.map((e) => (

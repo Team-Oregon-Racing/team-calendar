@@ -196,6 +196,9 @@ staging, check the files instead:
       **Race**. Only races show, and the button says "Filter by (1)".
       **Clear filters** clears it. The choices use the same words as the labels
       on the event cards, and only list what the events on that page have.
+- [ ] **No matches:** pick **Race** and **No-drop** together, on the home page and
+      the calendar. A message says nothing matches and names both filters.
+      **Clear filters** brings the events back.
 - [ ] **Navigation:** at the bottom of the screen on a phone, at the top on a
       computer. The page you're on is marked.
 - [ ] **Dark mode:** text is readable everywhere, and nothing disappears.

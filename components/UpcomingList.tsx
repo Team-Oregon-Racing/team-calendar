@@ -1,12 +1,13 @@
 "use client";
 
 import { EventDayGroups } from "@/components/EventDayGroups";
-import { EmptyEvents, useEventFilters } from "@/components/EventFilters";
+import { NoMatches, useEventFilters } from "@/components/EventFilters";
+import { CalendarIcon, EmptyState } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 
 /** Upcoming events grouped by day, with filters. */
 export function UpcomingList({ events, todayKey }: { events: EventSummary[]; todayKey: string }) {
-  const { matches, filtered, clear, bar } = useEventFilters(events);
+  const { matches, filtered, chosen, clear, bar } = useEventFilters(events);
   const shown = events.filter(matches);
 
   return (
@@ -14,9 +15,13 @@ export function UpcomingList({ events, todayKey }: { events: EventSummary[]; tod
       {events.length > 0 && bar}
 
       {shown.length === 0 ? (
-        <EmptyEvents filtered={filtered} onClear={clear}>
-          {filtered ? "No upcoming events match these filters." : "No events in the next two months yet."}
-        </EmptyEvents>
+        filtered ? (
+          <NoMatches title="No upcoming events match" chosen={chosen} onClear={clear} />
+        ) : (
+          <EmptyState icon={CalendarIcon} title="No events in the next two months yet">
+            New rides and races show up here as soon as they&apos;re added.
+          </EmptyState>
+        )
       ) : (
         <EventDayGroups events={shown} todayKey={todayKey} />
       )}

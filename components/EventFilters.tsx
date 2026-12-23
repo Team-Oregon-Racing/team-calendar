@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { Button, ChevronDownIcon, FilterTag, cn } from "@/components/ui";
+import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, cn } from "@/components/ui";
 import { audienceLabel, audienceLabels, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
 
 type Group = {
@@ -66,7 +66,8 @@ export function useEventFilters(events: EventSummary[]) {
       return wanted.length === 0 || (g.every ? wanted.every(has) : wanted.some(has));
     });
 
-  const count = Object.values(selected).flat().length;
+  const allChosen = groups.flatMap(chosen);
+  const count = allChosen.length;
   const filtered = count > 0;
   const clear = () => setSelected({});
 
@@ -101,20 +102,24 @@ export function useEventFilters(events: EventSummary[]) {
     </div>
   );
 
-  return { matches, filtered, clear, bar };
+  return { matches, filtered, chosen: allChosen, clear, bar };
 }
 
-/** Grey box for "nothing to show", with a button to clear the filters when they are why. */
-export function EmptyEvents({ filtered, onClear, children }: { filtered: boolean; onClear: () => void; children: ReactNode }) {
+/** Shown when the filters leave nothing: names them, and offers to clear them. */
+export function NoMatches({ title, chosen, onClear }: { title: string; chosen: string[]; onClear: () => void }) {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-lg border border-stroke-weak bg-sunken p-6">
-      <p className="text-strong">{children}</p>
-      {filtered && (
+    <EmptyState
+      icon={FilterIcon}
+      title={title}
+      action={
         <Button variant="secondary" size="sm" onClick={onClear}>
-          Show all events
+          Clear filters
         </Button>
-      )}
-    </div>
+      }
+    >
+      You&apos;re filtering by <strong className="font-semibold text-strong">{chosen.join(", ")}</strong>.{" "}
+      {chosen.length > 1 ? "Try taking one off, or clear them all." : "Clear it to see everything."}
+    </EmptyState>
   );
 }
 

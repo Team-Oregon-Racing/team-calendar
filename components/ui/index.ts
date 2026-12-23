@@ -9,6 +9,7 @@ export { Checkbox, ChoiceGroup, Radio, Switch } from "./Choice";
 export { cn } from "./cn";
 export { ErrorMessage, Field, LabelText, Select, TextArea, TextInput } from "./Field";
 export { Drawer } from "./Drawer";
+export { EmptyState } from "./EmptyState";
 export {
   BookmarkIcon,
   CalendarIcon,
@@ -16,6 +17,7 @@ export {
   ChevronDownIcon,
   ErrorIcon,
   ExternalIcon,
+  FilterIcon,
   InfoIcon,
   ListIcon,
   PersonIcon,

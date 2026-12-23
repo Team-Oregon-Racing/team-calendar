@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
-import { Heading, TextLink } from "@/components/ui";
+import { BookmarkIcon, EmptyState, Heading, TextLink } from "@/components/ui";
 import { getMyEvents } from "@/lib/events";
 
 export const metadata: Metadata = {
@@ -28,13 +28,10 @@ async function Me() {
     <>
       <section aria-label="Coming up" className="flex flex-col gap-6">
         {events.length === 0 ? (
-          <div className="flex flex-col items-start gap-2 rounded-lg border border-stroke-weak bg-sunken p-6">
-            <p className="text-strong">You haven&apos;t replied to any upcoming events yet.</p>
-            <p className="text-small text-weak">
-              Find one on the <TextLink as={Link} href="/">upcoming list</TextLink> or the{" "}
-              <TextLink as={Link} href="/calendar">calendar</TextLink>, and reply from its page.
-            </p>
-          </div>
+          <EmptyState icon={BookmarkIcon} title="You haven't replied to any upcoming events yet">
+            Find one on the <TextLink as={Link} href="/">upcoming list</TextLink> or the{" "}
+            <TextLink as={Link} href="/calendar">calendar</TextLink>, and reply from its page.
+          </EmptyState>
         ) : (
           <EventDayGroups events={events} todayKey={todayKey} from="me" />
         )}
