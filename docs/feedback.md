@@ -31,12 +31,12 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 
 ## Round 2: getting around and replying
 
-- [ ] 7, 40. Proper navigation
+- [ ] 7, 40. Navigation bar at the bottom on phones and tabs at the top on computers. Settings moved to a Profile page, admin tools to an Admin page
 - [ ] 39. Team Oregon logo in the header (waiting for the logo file)
 - [ ] 14. Picking a calendar day opens a drawer
-- [ ] 26. Show and hide filters
+- [ ] 26. Filters sit behind a button that says how many are on
 - [ ] 27, 41. Your reply is a short summary; choosing to reply or edit opens the form in a drawer
-- [ ] 34. Races ask "Are you going?" first, then only the questions that apply
+- [ ] 34. Races ask "Are you going?" first, then only the questions that apply. Racers can be going before they've registered
 - [ ] 38. WTFNB+ is set in your profile, with a link there from WTFNB+ only events
 
 ## Round 3: what an event can be (database changes)
@@ -58,5 +58,5 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 
 - [ ] 1. Members suggest events; an admin approves them
 - [ ] 35. Ride leads email people going and maybe (with the email steps, 18 and 19)
-- [ ] 37. Profile page, with a link to Slack
+- [ ] 37. A Slack link on your profile (the Profile page itself came in round 2), and profiles other members can open
 - [ ] 2. Strava and Ride with GPS events (needs looking into)

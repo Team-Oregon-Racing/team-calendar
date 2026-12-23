@@ -35,8 +35,8 @@ and Mossy Log XC.
 - [ ] Open Tuesday Night Worlds. The A group card shows Lee as lead and
       Sam Sweep as sweep, and speeds in mph.
 - [ ] "Your reply" shows "Pace group lead: A group".
-- [ ] Change Lee's reply to Maybe, then back to Going in the A group. The
-      lists update each time.
+- [ ] Tap **Edit reply** and change Lee's reply to Maybe, then back to Going in
+      the A group. The drawer closes and the lists update each time.
 
 ### Sam Sweep
 
@@ -48,28 +48,33 @@ and Mossy Log XC.
 - [ ] Tuesday Night Worlds shows distances in km and speeds in km/h.
 - [ ] Open Foxglove Omnium. Riley shows as registered in two
       categories.
-- [ ] Untick one category and save. Riley moves out of that category.
+- [ ] Tap **Edit reply**, untick one category and save. Riley moves out of that category.
 - [ ] Tick Volunteering, add a note and save. Riley appears under
       Volunteering with the note.
+- [ ] Untick "I've signed up on the race website" and save. Riley moves from
+      Registered to "Going, not registered yet".
 - [ ] Untick Racing, Volunteering and Spectating and try to save. You're
       asked to pick at least one.
-- [ ] Still on Foxglove Omnium, tap **Remove my reply**. Riley is off
-      every list there.
+- [ ] Still in the drawer, tap **Remove my reply**. Riley is off every list
+      there, and the page says "You haven't replied yet".
 
 ### Morgan Member (everyday member)
 
-- [ ] Saturday Coffee Ride: pick Going and the 45 mi distance. The Café 45
+- [ ] Saturday Coffee Ride: tap **Reply** (or **Edit reply**). Pick Going and
+      the 45 mi distance. The Café 45
       pace group appears to choose. Save.
 - [ ] Switch to 25 mi. The pace group choice disappears. Save.
 - [ ] Winter Social: pick Not going and save. The counts change.
 - [ ] Zwift Team Ride shows "Virtual · Zwift" and a join link.
-- [ ] WTFNB+ Gravel Explorer: try to reply without ticking "I identify as
-      WTFNB+". The page won't let you save.
+- [ ] Foxglove Omnium: tap **Reply**. Only "Are you going?" shows at first. The
+      other questions appear as you answer.
+- [ ] WTFNB+ Gravel Explorer has no Reply button. **Go to my profile**, tick "I
+      identify as WTFNB+", save, then **Back to the event**. Now you can reply.
 
 ### Wren WTFNB
 
 - [ ] WTFNB+ Gravel Explorer shows the "WTFNB+ only" badge, and Wren can
-      reply without the extra tick box.
+      reply straight away.
 
 ### Nia New (brand-new member)
 
@@ -78,7 +83,8 @@ and Mossy Log XC.
 
 ### Alex Admin
 
-- [ ] Home page and calendar show a **New event** button. Other people don't see it.
+- [ ] **Admin** is in the navigation, with **New event** and **OBRA races**.
+      Other people don't see it.
 - [ ] **New group ride:** add a title, date, start and end time and a place.
       Add a distance with a pace group, pick a lead and sweep, add a route
       link. Save. The event page shows everything, in Oregon time, and the
@@ -91,17 +97,17 @@ and Mossy Log XC.
       one on each day. The event page lists them by day.
 - [ ] **Online event:** choose Online. Place fields swap for platform and join link.
 - [ ] **WTFNB+ only:** tick it. The lead and sweep menus only list WTFNB+ members.
-- [ ] **Speeds and distances in km:** set Alex to km on My events. The form
+- [ ] **Speeds and distances in km:** set Alex to km on Profile. The form
       asks for km and km/h, and members in miles still see miles.
 - [ ] **Cancel event…** then confirm. It stays on the calendar marked
       Canceled, and replies are closed. **Restore event** brings it back.
 - [ ] **Delete event…** then confirm on a test event. It's gone, with its replies.
-- [ ] Switch to Morgan. No **New event** or **Edit event** buttons, and
-      /admin/events/new says "not found".
+- [ ] Switch to Morgan. No **Admin** or **Edit event**, and /admin and
+      /admin/events/new say "not found".
 
 ### OBRA races (as Alex Admin)
 
-- [ ] Home page, **OBRA races**, **Sync now**. It says how many races were
+- [ ] **Admin**, **OBRA races**, **Sync now**. It says how many races were
       added. Press it again: 0 added.
 - [ ] On the calendar, open a month in next year's season. OBRA's races are
       there, marked "All day", with city and discipline.
@@ -119,13 +125,16 @@ and Mossy Log XC.
       **Kept both**. **Review again** brings the choice back.
 - [ ] Delete an OBRA race, then **Sync now**. It stays away. **Bring back**
       and **Sync now** returns it.
-- [ ] Switch to Morgan. No **OBRA races** button, and /admin/obra says "not found".
+- [ ] Switch to Morgan. /admin/obra says "not found".
 
 ### My events (any person)
 
-- [ ] Tap **My events** in the header. Only events this person replied to,
+- [ ] Tap **My events**. Only events this person replied to,
       leads or sweeps are listed. "Not going" replies are left out.
 - [ ] Reply Going to another event, then come back. It's on the list.
+
+### Profile (any person)
+
 - [ ] Tap **Copy** on a calendar link. It says "Copied", or highlights the
       link so you can copy it yourself.
 - [ ] Tap **Reset links…**, then **Keep my links**. Nothing changes.
@@ -146,18 +155,22 @@ staging, check the files instead:
       in. Don't save it if you don't want it.
 - [ ] Tap **Apple Calendar, Outlook or other (.ics file)**. Your phone
       offers to add the event to its calendar, at the right time.
-- [ ] On **My events**, open the "Only my events" link in the browser. It
+- [ ] On **Profile**, open the "Only my events" link in the browser. It
       downloads or shows a calendar file with only this person's events.
 - [ ] After **Reset links…**, the old link says "Calendar not found".
 
 ### Every person, on phone and computer
 
 - [ ] **Calendar:** today is circled. Moving to next month and back works.
-      Tapping a day lists its events below.
-- [ ] **Filters:** tapping **Races** on the home page and the calendar
-      shows only races. **Show all events** clears it.
+      Tapping a day opens its events in a drawer. The X, tapping outside it
+      and Escape on a computer all close it.
+- [ ] **Filters:** tap **Filters** on the home page and the calendar, then
+      **Races**. Only races show, and the button says "Filters (1)".
+      **Clear filters** clears it.
+- [ ] **Navigation:** at the bottom of the screen on a phone, at the top on a
+      computer. The page you're on is marked.
 - [ ] **Dark mode:** text is readable everywhere, and nothing disappears.
-- [ ] **Sign out** returns to the sign-in page.
+- [ ] **Sign out**, at the bottom of Profile, returns to the sign-in page.
 
 ### Notes
 
