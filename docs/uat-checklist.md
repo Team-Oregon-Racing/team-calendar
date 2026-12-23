@@ -97,6 +97,11 @@ Mossy Log XC and Tuesday No-Drop.
 
 ### Alex Admin
 
+- [ ] **Admins only:** Board Meeting shows with a shield and "Admins only", and
+      there's an "Admins only" filter under "Open to". Copy its address, then
+      switch to Morgan: it isn't on Upcoming or Calendar, the filter is gone, and
+      the address says "Event not found". (On staging, make a board meeting first:
+      **New event**, **Off-bike**, then **Admins only** under "Who it's open to".)
 - [ ] **Admin** is in the navigation, with **New event** and **OBRA races**.
       Other people don't see it.
 - [ ] **New group ride:** add a title, date, start and end time and a place.

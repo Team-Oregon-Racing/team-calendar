@@ -83,6 +83,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] Filters use the same words as the event cards, always show every choice (all disciplines too), and now include ride type, who it's open to, WTFNB+ only and online
 - [ ] When no events match the filters, a message says which filters are on and offers to clear them
 - [ ] The Race label has a checkered flag
+- [ ] Events can be "Admins only", such as board meetings. Nobody else can see them
 - [ ] Members can add a photo on their profile. It shows beside their name under "Who's going"
 
 ## Round 4: new features
