@@ -195,7 +195,7 @@ staging, check the files instead:
 - [ ] **Filters:** tap **Filter by** on the home page and the calendar, then
       **Race**. Only races show, and the button says "Filter by (1)".
       **Clear filters** clears it. The choices use the same words as the labels
-      on the event cards, and only list what the events on that page have.
+      on the event cards, and every discipline is listed.
 - [ ] **No matches:** pick **Race** and **No-drop** together, on the home page and
       the calendar. A message says nothing matches and names both filters.
       **Clear filters** brings the events back.

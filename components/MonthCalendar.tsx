@@ -21,6 +21,7 @@ export function MonthCalendar({
   nextMonth,
   events,
   todayKey,
+  disciplines,
   initialDay,
 }: {
   month: string;
@@ -28,10 +29,12 @@ export function MonthCalendar({
   nextMonth: string;
   events: EventSummary[];
   todayKey: string;
+  /** Discipline names, for the filters. */
+  disciplines: string[];
   /** The day to open on, when coming back from an event. */
   initialDay?: string;
 }) {
-  const { matches, filtered, chosen, clear, bar } = useEventFilters(events);
+  const { matches, filtered, chosen, clear, bar } = useEventFilters(disciplines);
 
   // Every day of the month, as "2027-01-09".
   const first = `${month}-01`;

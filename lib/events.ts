@@ -163,3 +163,17 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
     };
   });
 }
+
+/** Names of the main disciplines (Road, Gravel…), in order, for the filters. */
+export async function getDisciplineNames(): Promise<string[]> {
+  await io();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("disciplines")
+    .select("name")
+    .is("parent_id", null)
+    .order("sort")
+    .order("name");
+  if (error) throw new Error(`Could not load disciplines: ${error.message}`);
+  return (data ?? []).map((d) => d.name as string);
+}

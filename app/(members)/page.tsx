@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { UpcomingList } from "@/components/UpcomingList";
 import { Heading } from "@/components/ui";
-import { getUpcomingEvents } from "@/lib/events";
+import { getDisciplineNames, getUpcomingEvents } from "@/lib/events";
 
 export const metadata: Metadata = {
   title: "Upcoming · Team Oregon Calendar",
@@ -22,6 +22,6 @@ export default function Home() {
 
 // Loads fresh for every visit, since RSVPs change all the time.
 async function Upcoming() {
-  const { events, todayKey } = await getUpcomingEvents();
-  return <UpcomingList events={events} todayKey={todayKey} />;
+  const [{ events, todayKey }, disciplines] = await Promise.all([getUpcomingEvents(), getDisciplineNames()]);
+  return <UpcomingList events={events} todayKey={todayKey} disciplines={disciplines} />;
 }

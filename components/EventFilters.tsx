@@ -8,21 +8,19 @@ type Group = {
   label: string;
   /** What an event counts as here, worded as on its card. */
   of: (e: EventSummary) => (string | null | undefined | false)[];
-  /** The order to offer them in. Without one, they go A to Z. */
-  order?: string[];
-  /** Offer everything in `order`, even what no event has. */
-  all?: boolean;
+  /** Every choice, in order. */
+  options: string[];
   /** An event has to match every choice, not just one of them. */
   every?: boolean;
 };
 
 const EXTRAS = { wtfnb: "WTFNB+ only", online: "Online", obra: "OBRA" };
 
-const groups: Group[] = [
-  { label: "Kind of event", of: (e) => [eventTypeLabels[e.type]], order: Object.values(eventTypeLabels) },
-  { label: "Ride type", of: (e) => [e.rideType && rideTypeLabels[e.rideType]], order: Object.values(rideTypeLabels) },
-  { label: "Open to", of: (e) => [audienceLabel(e)], order: Object.values(audienceLabels), all: true },
-  { label: "Discipline", of: (e) => [e.discipline?.name] },
+const filterGroups = (disciplines: string[]): Group[] => [
+  { label: "Kind of event", of: (e) => [eventTypeLabels[e.type]], options: Object.values(eventTypeLabels) },
+  { label: "Ride type", of: (e) => [e.rideType && rideTypeLabels[e.rideType]], options: Object.values(rideTypeLabels) },
+  { label: "Open to", of: (e) => [audienceLabel(e)], options: Object.values(audienceLabels) },
+  { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines },
   {
     label: "More",
     of: (e) => [
@@ -30,7 +28,7 @@ const groups: Group[] = [
       e.locationType === "virtual" && EXTRAS.online,
       e.fromObra && EXTRAS.obra,
     ],
-    order: Object.values(EXTRAS),
+    options: Object.values(EXTRAS),
     every: true,
   },
 ];
@@ -39,25 +37,18 @@ const groups: Group[] = [
  * Filter tags used by the upcoming list and the month calendar. No tag
  * selected in a row means "show all" for that row.
  *
- * Tags are worded as on the event cards, and only offered when some event has
- * them ("Open to" always offers both). A selected tag stays, so it can be
- * switched off, even in a month with no such events.
+ * Tags are worded as on the event cards. Every one is always offered, even
+ * when no event on the page has it, so none seem to be missing.
  *
  * The tags stay hidden behind a "Filter by" button, which says how many are on.
  */
-export function useEventFilters(events: EventSummary[]) {
+export function useEventFilters(disciplines: string[]) {
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [open, setOpen] = useState(false);
   const rowsId = useId();
 
+  const groups = filterGroups(disciplines);
   const chosen = (g: Group) => selected[g.label] ?? [];
-  const rows = groups
-    .map((g) => {
-      const options = [...new Set([...(g.all ? g.order! : []), ...events.flatMap(g.of), ...chosen(g)])].filter((o) => typeof o === "string");
-      options.sort((a, b) => (g.order ? g.order.indexOf(a) - g.order.indexOf(b) : a.localeCompare(b)));
-      return { group: g, options };
-    })
-    .filter((r) => r.options.length > 0);
 
   const matches = (e: EventSummary) =>
     groups.every((g) => {
@@ -71,7 +62,7 @@ export function useEventFilters(events: EventSummary[]) {
   const filtered = count > 0;
   const clear = () => setSelected({});
 
-  const bar = (events.length > 0 || filtered) && (
+  const bar = (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
         <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={rowsId} onClick={() => setOpen(!open)}>
@@ -85,9 +76,9 @@ export function useEventFilters(events: EventSummary[]) {
         )}
       </div>
       <div id={rowsId} hidden={!open} className={cn("flex-col gap-3", open && "flex")}>
-        {rows.map(({ group, options }) => (
+        {groups.map((group) => (
           <FilterRow key={group.label} label={group.label}>
-            {options.map((o) => (
+            {group.options.map((o) => (
               <FilterTag
                 key={o}
                 selected={chosen(group).includes(o)}

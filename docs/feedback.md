@@ -80,8 +80,9 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] The phone navigation bar is brand blue with white, with 12 pixels of space above the icons
 - [ ] In a narrow window on a computer, the browser's link preview no longer covers the bottom navigation
 - [ ] Canceled events are red in the calendar
-- [ ] Filters use the same words as the event cards, only offer what's there, and now include ride type, who it's open to, WTFNB+ only and online
+- [ ] Filters use the same words as the event cards, always show every choice (all disciplines too), and now include ride type, who it's open to, WTFNB+ only and online
 - [ ] When no events match the filters, a message says which filters are on and offers to clear them
+- [ ] The Race label has a checkered flag
 - [ ] Members can add a photo on their profile. It shows beside their name under "Who's going"
 
 ## Round 4: new features

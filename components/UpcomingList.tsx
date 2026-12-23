@@ -6,8 +6,16 @@ import { CalendarIcon, EmptyState } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 
 /** Upcoming events grouped by day, with filters. */
-export function UpcomingList({ events, todayKey }: { events: EventSummary[]; todayKey: string }) {
-  const { matches, filtered, chosen, clear, bar } = useEventFilters(events);
+export function UpcomingList({
+  events,
+  todayKey,
+  disciplines,
+}: {
+  events: EventSummary[];
+  todayKey: string;
+  disciplines: string[];
+}) {
+  const { matches, filtered, chosen, clear, bar } = useEventFilters(disciplines);
   const shown = events.filter(matches);
 
   return (
