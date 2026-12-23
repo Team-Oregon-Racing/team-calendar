@@ -53,6 +53,22 @@ async function changeEvent(id: string, change: Record<string, unknown>): Promise
   return error || !data?.length ? ADMINS_ONLY : done();
 }
 
+/** The admin wants to look at a pair they kept both of again. */
+export async function reviewAgain(obraId: string, manualId: string): Promise<ObraState> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("events")
+    .select("not_duplicate_of")
+    .eq("id", obraId)
+    .maybeSingle<{ not_duplicate_of: string[] }>();
+  return changeEvent(obraId, { not_duplicate_of: (data?.not_duplicate_of ?? []).filter((id) => id !== manualId) });
+}
+
+/** Keeps the imported race, moves replies to it and deletes the hand-entered event. */
+export async function keepObraVersion(obraId: string, manualId: string): Promise<ObraState> {
+  return call("admin_keep_obra", { p_manual: manualId, p_obra: obraId });
+}
+
 /** Keeps the hand-entered event, connects it to OBRA and removes the imported copy. */
 export async function linkDuplicate(obraId: string, manualId: string): Promise<ObraState> {
   return call("admin_link_obra", { p_manual: manualId, p_obra: obraId });

@@ -1,7 +1,8 @@
 import { io } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isAdmin } from "@/lib/admin-events";
-import { dayKey, startOfDay } from "@/lib/format";
+import { dayKey, formatShortDate, formatTimeRange, startOfDay } from "@/lib/format";
+import { eventTypeLabels, type EventType } from "@/lib/event-types";
 import { buildSchedule, type ObraItem } from "@/lib/obra-schedule";
 import { createClient } from "@/lib/supabase/server";
 
@@ -75,6 +76,10 @@ export type SyncRun = {
 };
 export type ObraEvent = { id: string; title: string; startsAt: Date; locationName: string | null };
 
+/** One side of a possible duplicate. Both sides list the same facts in the same order. */
+export type ComparedEvent = { id: string; title: string; facts: { name: string; value: string }[] };
+export type DuplicatePair = { obra: ComparedEvent; manual: ComparedEvent };
+
 export type ObraOverview = {
   runs: SyncRun[];
   upcoming: number;
@@ -82,13 +87,15 @@ export type ObraOverview = {
   dropped: ObraEvent[];
   /** OBRA gave no discipline, or one that isn't on our list. */
   noDiscipline: (ObraEvent & { obraDiscipline: string | null })[];
-  duplicates: { obra: ObraEvent; manual: ObraEvent }[];
+  duplicates: DuplicatePair[];
+  /** Pairs an admin decided are different events. */
+  keptBoth: DuplicatePair[];
   skipped: { obra_id: number; title: string; start_date: string }[];
 };
 
 type Row = {
   id: string;
-  type: string;
+  type: EventType;
   title: string;
   starts_at: string;
   ends_at: string | null;
@@ -99,6 +106,14 @@ type Row = {
   pinned_fields: string[];
   obra_values: { discipline: string | null } | null;
   not_duplicate_of: string[];
+  description: string;
+  website_url: string | null;
+  organizer: { name: string } | null;
+  discipline: { name: string } | null;
+  subdiscipline: { name: string } | null;
+  event_options: { count: number }[];
+  pace_groups: { count: number }[];
+  rsvps: { count: number }[];
 };
 
 /** Everything on the admin OBRA page, or null when the visitor isn't an admin. */
@@ -114,7 +129,11 @@ export async function getObraOverview(): Promise<ObraOverview | null> {
       .from("events")
       .select(
         `id, type, title, starts_at, ends_at, location_name, source, sync_flag, discipline_id, pinned_fields,
-         obra_values, not_duplicate_of`,
+         obra_values, not_duplicate_of, description, website_url,
+         organizer:organizers (name),
+         discipline:disciplines!events_discipline_id_fkey (name),
+         subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
+         event_options (count), pace_groups (count), rsvps (count)`,
       )
       .gte("starts_at", today.toISOString())
       .is("canceled_at", null)
@@ -136,6 +155,12 @@ export async function getObraOverview(): Promise<ObraOverview | null> {
     locationName: e.location_name,
   });
 
+  const pairs = obra.flatMap((o) =>
+    manual
+      .filter((m) => sameDays(o, m) && similar(o.title, m.title))
+      .map((m) => ({ pair: { obra: compared(o), manual: compared(m) }, kept: o.not_duplicate_of.includes(m.id) })),
+  );
+
   return {
     runs: runs.data ?? [],
     upcoming: obra.length,
@@ -143,12 +168,33 @@ export async function getObraOverview(): Promise<ObraOverview | null> {
     noDiscipline: obra
       .filter((e) => e.type === "race" && !e.discipline_id && !e.pinned_fields.includes("discipline"))
       .map((e) => ({ ...brief(e), obraDiscipline: e.obra_values?.discipline ?? null })),
-    duplicates: obra.flatMap((o) =>
-      manual
-        .filter((m) => sameDays(o, m) && similar(o.title, m.title) && !o.not_duplicate_of.includes(m.id))
-        .map((m) => ({ obra: brief(o), manual: brief(m) })),
-    ),
+    duplicates: pairs.filter((p) => !p.kept).map((p) => p.pair),
+    keptBoth: pairs.filter((p) => p.kept).map((p) => p.pair),
     skipped: skipped.data ?? [],
+  };
+}
+
+function compared(e: Row): ComparedEvent {
+  const start = new Date(e.starts_at);
+  const end = e.ends_at ? new Date(e.ends_at) : null;
+  const days = [start, ...(end && dayKey(end) !== dayKey(start) ? [end] : [])].map(formatShortDate).join(" – ");
+  const count = (rows: { count: number }[]) => (rows[0]?.count ? String(rows[0].count) : "");
+  return {
+    id: e.id,
+    title: e.title,
+    facts: [
+      { name: "Kind", value: eventTypeLabels[e.type] },
+      { name: "Date", value: days },
+      { name: "Time", value: formatTimeRange(start, end) },
+      { name: "Place", value: e.location_name ?? "" },
+      { name: "Discipline", value: [e.discipline?.name, e.subdiscipline?.name].filter(Boolean).join(" · ") },
+      { name: "Organizer", value: e.organizer?.name ?? "" },
+      { name: "Website", value: e.website_url?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") ?? "" },
+      { name: "Notes", value: e.description.length > 140 ? `${e.description.slice(0, 140)}…` : e.description },
+      { name: e.type === "ride" ? "Distances" : "Categories", value: count(e.event_options) },
+      { name: "Groups", value: count(e.pace_groups) },
+      { name: "Replies", value: count(e.rsvps) },
+    ],
   };
 }
 

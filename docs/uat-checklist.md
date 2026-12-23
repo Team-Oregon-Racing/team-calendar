@@ -110,8 +110,13 @@ and Mossy Log XC.
 - [ ] **Edit event** again. The From OBRA box lists Title. **Reset to OBRA
       default** puts OBRA's title back, and keeps your time and description.
 - [ ] Add a race by hand on the same day as an OBRA race, with nearly the same
-      name. It shows under **Possible duplicates**. **Same race, link them**
-      leaves one event, with your details.
+      name. On **OBRA races** it shows under **Possible duplicates**, next to
+      OBRA's version, with the differences in bold.
+- [ ] **Keep mine** leaves one event, with your details.
+- [ ] Do it again with another race and reply to your event first. **Keep
+      OBRA's** asks you to confirm, then leaves OBRA's race with your reply.
+- [ ] Once more, with **Keep both**. Both events stay, and the pair moves to
+      **Kept both**. **Review again** brings the choice back.
 - [ ] Delete an OBRA race, then **Sync now**. It stays away. **Bring back**
       and **Sync now** returns it.
 - [ ] Switch to Morgan. No **OBRA races** button, and /admin/obra says "not found".

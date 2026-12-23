@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { bringBack, cancelDropped, keepDropped, linkDuplicate, notDuplicate, syncNow } from "./actions";
+import { bringBack, cancelDropped, keepDropped, reviewAgain, syncNow } from "./actions";
+import { DuplicateReview } from "@/components/admin/DuplicateReview";
 import { ObraButton } from "@/components/admin/ObraButton";
 import { Alert, Card, Heading, TextLink } from "@/components/ui";
 import { formatShortDate, formatShortDay, formatTime } from "@/lib/format";
@@ -33,9 +34,9 @@ export default function ObraPage() {
 async function Overview() {
   const data = await getObraOverview();
   if (!data) notFound();
-  const { runs, upcoming, dropped, noDiscipline, duplicates, skipped } = data;
+  const { runs, upcoming, dropped, noDiscipline, duplicates, keptBoth, skipped } = data;
   const last = runs[0];
-  const nothingToDo = dropped.length + noDiscipline.length + duplicates.length === 0;
+  const nothingToDo = dropped.length + noDiscipline.length === 0;
 
   return (
     <>
@@ -61,6 +62,48 @@ async function Overview() {
         </Card>
       </Section>
 
+      <Section title={duplicates.length > 0 ? `Possible duplicates (${duplicates.length})` : "Possible duplicates"}>
+        {duplicates.length === 0 ? (
+          <p className="text-weak">None to review. Events on the same day with similar names show up here.</p>
+        ) : (
+          <>
+            <div className="flex flex-col gap-2 text-small text-weak">
+              <p>These may be the same race, once entered by hand and once from OBRA. Differences are in bold.</p>
+              <ul className="flex list-disc flex-col gap-1 pl-5">
+                <li>
+                  <strong className="text-strong">Keep mine:</strong> your event stays, with its details and replies, and
+                  OBRA fills in what&apos;s missing. The imported copy goes.
+                </li>
+                <li>
+                  <strong className="text-strong">Keep OBRA&apos;s:</strong> the imported race stays and yours is deleted.
+                </li>
+                <li>
+                  <strong className="text-strong">Keep both:</strong> they&apos;re different events, so nothing changes.
+                </li>
+              </ul>
+            </div>
+            {duplicates.map((pair) => (
+              <DuplicateReview key={pair.obra.id + pair.manual.id} pair={pair} />
+            ))}
+          </>
+        )}
+        {keptBoth.length > 0 && (
+          <Group title="Kept both" note="You decided these are different events.">
+            {keptBoth.map(({ obra, manual }) => (
+              <Card key={obra.id + manual.id} size="sm" className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-col">
+                  <span className="font-semibold text-strong">{manual.title}</span>
+                  <span className="text-tiny text-weak">OBRA: {obra.title}</span>
+                </div>
+                <ObraButton action={reviewAgain.bind(null, obra.id, manual.id)} variant="secondary" size="sm">
+                  Review again
+                </ObraButton>
+              </Card>
+            ))}
+          </Group>
+        )}
+      </Section>
+
       <Section title="Needs a look">
         {nothingToDo && <p className="text-weak">Nothing right now.</p>}
 
@@ -75,30 +118,6 @@ async function Overview() {
                   Keep it
                 </ObraButton>
               </Item>
-            ))}
-          </Group>
-        )}
-
-        {duplicates.length > 0 && (
-          <Group
-            title="Possible duplicates"
-            note="Linking keeps the event you entered, with its details and replies, and removes the imported copy."
-          >
-            {duplicates.map(({ obra, manual }) => (
-              <Card key={obra.id + manual.id} size="sm" className="flex flex-col gap-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <EventSummary label="Entered by hand" event={manual} />
-                  <EventSummary label="From OBRA" event={obra} />
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <ObraButton action={linkDuplicate.bind(null, obra.id, manual.id)} size="sm">
-                    Same race, link them
-                  </ObraButton>
-                  <ObraButton action={notDuplicate.bind(null, obra.id, manual.id)} variant="secondary" size="sm">
-                    Different races
-                  </ObraButton>
-                </div>
-              </Card>
             ))}
           </Group>
         )}
@@ -197,10 +216,9 @@ function Item({ event, note, children }: { event: ObraEvent; note?: string; chil
   );
 }
 
-function EventSummary({ event, label, note }: { event: ObraEvent; label?: string; note?: string }) {
+function EventSummary({ event, note }: { event: ObraEvent; note?: string }) {
   return (
     <div className="flex flex-col gap-1">
-      {label && <p className="text-tiny font-semibold text-weak">{label}</p>}
       <TextLink as={Link} href={`/events/${event.id}`} className="self-start">
         {event.title}
       </TextLink>
