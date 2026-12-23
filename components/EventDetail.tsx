@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { MyStatusBadge } from "@/components/EventCard";
-import { RsvpForm } from "@/components/RsvpForm";
+import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalIcon, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
 import { eventTypeLabels, rideTypeLabels } from "@/lib/event-types";
@@ -59,7 +59,7 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
         <p className="text-small text-weak">This event is over, so replies are closed.</p>
       ) : (
         // A canceled event takes no new replies, but you can still remove yours.
-        (!event.canceled || event.myRsvp) && <RsvpForm event={rsvpPart(event)} />
+        (!event.canceled || event.myRsvp) && <YourReply event={rsvpPart(event)} />
       )}
 
       <Details event={event} calendar={event.canceled || event.ended ? undefined : calendar} />
@@ -69,10 +69,10 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
   );
 }
 
-/** Only what the reply form needs, so the browser isn't sent every roster twice. */
+/** Only what the reply needs, so the browser isn't sent every roster twice. */
 function rsvpPart(e: Detail) {
-  const { id, type, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits } = e;
-  return { id, type, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits };
+  const { id, type, title, canceled, registrationUrl, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits } = e;
+  return { id, type, title, canceled, registrationUrl, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits };
 }
 
 function countText({ type, counts }: Detail) {
@@ -246,7 +246,8 @@ function LeadSweep({ label, person }: { label: string; person: Person | null }) 
 
 function RaceRosters({ event }: { event: Detail }) {
   const units = event.myUnits;
-  const { registered, considering } = event.racingNoCategory;
+  const noCategory = event.racingNoCategory;
+  const anyWithout = Object.values(noCategory).some((people) => people.length > 0);
   return (
     <>
       <section className="flex flex-col gap-6" aria-labelledby="racing">
@@ -255,17 +256,17 @@ function RaceRosters({ event }: { event: Detail }) {
         </Heading>
         {event.options.map((o) => (
           <OptionSection key={o.id} option={o} units={units}>
-            <RacerRosters registered={o.registered} considering={o.considering} />
+            <RacerRosters racers={o} />
           </OptionSection>
         ))}
-        {(registered.length > 0 || considering.length > 0 || event.options.length === 0) && (
+        {(anyWithout || event.options.length === 0) && (
           <div className="flex flex-col gap-3">
             {event.options.length > 0 && (
               <Heading level={3} size={4}>
                 Category not chosen
               </Heading>
             )}
-            <RacerRosters registered={registered} considering={considering} />
+            <RacerRosters racers={noCategory} />
           </div>
         )}
       </section>
@@ -284,11 +285,12 @@ function RaceRosters({ event }: { event: Detail }) {
   );
 }
 
-function RacerRosters({ registered, considering }: { registered: Person[]; considering: Person[] }) {
+function RacerRosters({ racers }: { racers: Detail["racingNoCategory"] }) {
   return (
     <Card size="sm" className="grid gap-6 sm:grid-cols-2">
-      <Roster title="Registered" people={registered} />
-      <Roster title="Considering" people={considering} />
+      <Roster title="Registered" people={racers.registered} />
+      {racers.racersGoing.length > 0 && <Roster title="Going, not registered yet" people={racers.racersGoing} />}
+      <Roster title="Considering" people={racers.considering} />
     </Card>
   );
 }

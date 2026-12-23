@@ -16,7 +16,7 @@ const SOMETHING_WENT_WRONG = "Something went wrong saving your reply. Try again 
  * The database checks the rules for each event type (see the rsvps
  * migration); its messages are written for members, so they are shown as is.
  */
-export async function saveRsvp(_prev: RsvpState, form: FormData): Promise<RsvpState> {
+export async function saveRsvp(form: FormData): Promise<RsvpState> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;
@@ -25,9 +25,9 @@ export async function saveRsvp(_prev: RsvpState, form: FormData): Promise<RsvpSt
   const eventId = String(form.get("eventId") ?? "");
   const { data: event } = await supabase
     .from("events")
-    .select("type, wtfnb_only")
+    .select("type")
     .eq("id", eventId)
-    .maybeSingle<{ type: string; wtfnb_only: boolean }>();
+    .maybeSingle<{ type: string }>();
   if (!event) return { status: "error", message: "This event no longer exists." };
 
   const answer = String(form.get("answer") ?? "");
@@ -48,15 +48,17 @@ export async function saveRsvp(_prev: RsvpState, form: FormData): Promise<RsvpSt
     const racing = checked("racing");
     const volunteering = checked("volunteering");
     const spectating = checked("spectating");
+    if (answer !== "yes" && answer !== "maybe") {
+      return { status: "error", message: "Pick going or maybe." };
+    }
     if (!racing && !volunteering && !spectating) {
       return { status: "error", message: "Pick racing, volunteering or spectating (or any mix)." };
     }
-    if (answer !== "yes" && answer !== "maybe") {
-      return { status: "error", message: racing ? "Pick registered or considering." : "Pick going or maybe." };
-    }
-    const response: Response = racing
-      ? answer === "yes" ? "registered" : "considering"
-      : answer === "yes" ? "going" : "maybe";
+    // Racers are going until they've signed up on the race website, then registered.
+    const response: Response =
+      answer === "yes"
+        ? racing && checked("registered") ? "registered" : "going"
+        : racing ? "considering" : "maybe";
     row = {
       response,
       option_id: null,
@@ -80,15 +82,6 @@ export async function saveRsvp(_prev: RsvpState, form: FormData): Promise<RsvpSt
       spectating: false,
       volunteer_note: null,
     };
-  }
-
-  // A member can say they identify as WTFNB+ right here; it saves to their profile.
-  if (event.wtfnb_only && checked("wtfnb")) {
-    const { error } = await supabase.from("members").update({ wtfnb: true }).eq("id", me);
-    if (error) {
-      console.error("Saving WTFNB+ failed", error.code, error.message);
-      return { status: "error", message: SOMETHING_WENT_WRONG };
-    }
   }
 
   const { data: saved, error } = await supabase
@@ -116,7 +109,7 @@ export async function saveRsvp(_prev: RsvpState, form: FormData): Promise<RsvpSt
 }
 
 /** Takes back the signed-in member's reply to an event. */
-export async function removeRsvp(_prev: RsvpState, form: FormData): Promise<RsvpState> {
+export async function removeRsvp(form: FormData): Promise<RsvpState> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;

@@ -1,0 +1,391 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useTransition, type FormEvent } from "react";
+import { removeRsvp, saveRsvp, type RsvpState } from "@/app/(members)/events/[id]/actions";
+import {
+  Alert,
+  Button,
+  ButtonLink,
+  Card,
+  Checkbox,
+  ChoiceGroup,
+  Drawer,
+  Heading,
+  Radio,
+  TextInput,
+  TextLink,
+} from "@/components/ui";
+import type { EventDetail, Option, PaceGroup } from "@/lib/event-detail";
+import { formatDistance, formatShortDay, formatSpeedRange, isDistanceName, type Units } from "@/lib/format";
+
+/** What the reply needs from the event page's data. */
+export type ReplyEvent = Pick<
+  EventDetail,
+  | "id"
+  | "type"
+  | "title"
+  | "canceled"
+  | "registrationUrl"
+  | "wtfnbOnly"
+  | "options"
+  | "paceGroups"
+  | "myRsvp"
+  | "myWtfnb"
+  | "myRoles"
+  | "myUnits"
+>;
+
+const idle: RsvpState = { status: "idle" };
+
+/**
+ * "Your reply" on an event page: a short summary of what the member said.
+ * Replying and editing both open the form in a drawer, and saving closes it.
+ */
+export function YourReply({ event }: { event: ReplyEvent }) {
+  const [open, setOpen] = useState(false);
+  const [result, setResult] = useState<RsvpState>(idle);
+  const [busy, setBusy] = useState<"save" | "remove" | null>(null);
+  const [pending, start] = useTransition();
+
+  const replied = event.myRsvp !== null;
+  // WTFNB+ only events: members say so once, on their profile.
+  const needsProfile = event.wtfnbOnly && !event.myWtfnb;
+  const canAnswer = !event.canceled && !needsProfile;
+
+  function send(kind: "save" | "remove", form: FormData) {
+    setBusy(kind);
+    setResult(idle);
+    start(async () => {
+      const answer = await (kind === "save" ? saveRsvp(form) : removeRsvp(form));
+      setResult(answer);
+      if (answer.status === "saved") setOpen(false);
+    });
+  }
+
+  // Not a form action: React would clear the member's choices after an error.
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    send("save", new FormData(e.currentTarget));
+  }
+
+  function remove() {
+    const form = new FormData();
+    form.set("eventId", event.id);
+    send("remove", form);
+  }
+
+  const summary = summarize(event);
+
+  return (
+    <Card size="sm" className="flex flex-col gap-4">
+      {event.myRoles.map((r) => (
+        <Alert key={`${r.role}-${r.group}`} tone="brand" title={`Pace group ${r.role}: ${r.group}`}>
+          An admin assigned you to this. To hand it over, ask an admin.
+        </Alert>
+      ))}
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <Heading level={2} size={4}>
+            Your reply
+          </Heading>
+          {summary ? (
+            <>
+              <p className="font-semibold text-strong">{summary.answer}</p>
+              {summary.details.map((d) => (
+                <p key={d} className="text-small text-weak">
+                  {d}
+                </p>
+              ))}
+            </>
+          ) : (
+            <p className="text-small text-weak">
+              {needsProfile ? "This event is for WTFNB+ members." : "You haven't replied yet."}
+            </p>
+          )}
+        </div>
+        {(replied || canAnswer) && (
+          <Button
+            variant={replied ? "secondary" : "primary"}
+            onClick={() => {
+              setResult(idle);
+              setOpen(true);
+            }}
+          >
+            {!replied ? "Reply" : canAnswer ? "Edit reply" : "Remove reply"}
+          </Button>
+        )}
+      </div>
+
+      {needsProfile && !event.canceled && (
+        <Alert tone="info" title="Is that you?">
+          <div className="flex flex-col items-start gap-4">
+            <p>
+              It&apos;s for women, trans, femme, non-binary and gender-expansive riders. Tick &ldquo;I identify as
+              WTFNB+&rdquo; on your profile once, and you can reply to all of these events.
+            </p>
+            <ButtonLink as={Link} href={`/profile?event=${event.id}`} variant="secondary" size="sm">
+              Go to my profile
+            </ButtonLink>
+          </div>
+        </Alert>
+      )}
+
+      {result.status === "saved" && !open && <Alert tone="success" title={result.message} />}
+
+      <Drawer open={open} onClose={() => setOpen(false)} title={replied ? "Edit your reply" : "Reply"}>
+        <p className="text-weak">{event.title}</p>
+        <form onSubmit={submit} className="flex flex-col gap-6">
+          <input type="hidden" name="eventId" value={event.id} />
+          {canAnswer ? (
+            <Fields event={event} />
+          ) : (
+            <p className="text-strong">
+              {event.canceled
+                ? "This event is canceled, so you can only remove your reply."
+                : "This event is WTFNB+ only and your profile doesn't say that's you, so you can only remove your reply."}
+            </p>
+          )}
+
+          {result.status === "error" && <Alert tone="error" title={result.message} />}
+
+          <div className="flex flex-wrap items-center gap-4">
+            {canAnswer && (
+              <Button type="submit" disabled={pending}>
+                {pending && busy === "save" ? "Saving…" : "Save reply"}
+              </Button>
+            )}
+            {replied && (
+              <Button variant="tertiary" tone="destructive" onClick={remove} disabled={pending}>
+                {pending && busy === "remove" ? "Removing…" : "Remove my reply"}
+              </Button>
+            )}
+          </div>
+        </form>
+      </Drawer>
+    </Card>
+  );
+}
+
+/** The saved reply in a few words, or null before there is one. */
+function summarize(event: ReplyEvent) {
+  const mine = event.myRsvp;
+  if (!mine) return null;
+  const answer = {
+    going: "Going",
+    registered: "Going, and registered",
+    maybe: "Maybe",
+    considering: "Maybe",
+    not_going: "Not going",
+  }[mine.response];
+
+  const details: string[] = [];
+  if (event.type === "race") {
+    const roles = [mine.racing && "racing", mine.volunteering && "volunteering", mine.spectating && "spectating"]
+      .filter(Boolean)
+      .join(", ");
+    if (roles) details.push(roles[0].toUpperCase() + roles.slice(1));
+    const categories = event.options.filter((o) => mine.categoryIds.includes(o.id)).map((o) => o.name);
+    if (categories.length > 0) details.push(categories.join(" · "));
+    if (mine.volunteerNote) details.push(`Volunteer note: ${mine.volunteerNote}`);
+  } else {
+    const option = event.options.find((o) => o.id === mine.optionId);
+    const group = [...event.paceGroups, ...event.options.flatMap((o) => o.paceGroups)].find(
+      (g) => g.id === mine.paceGroupId,
+    );
+    const ride = [option && optionLabel(option, event.myUnits), group?.name].filter(Boolean).join(" · ");
+    if (ride) details.push(ride);
+  }
+  return { answer, details };
+}
+
+type Answer = "yes" | "maybe" | "no";
+
+/** The questions, one step at a time: the rest appear once the first is answered. */
+function Fields({ event }: { event: ReplyEvent }) {
+  const mine = event.myRsvp;
+  const [answer, setAnswer] = useState<Answer | null>(
+    mine ? ({ going: "yes", registered: "yes", maybe: "maybe", considering: "maybe", not_going: "no" } as const)[mine.response] : null,
+  );
+  const option = (value: Answer, label: string) => (
+    <Radio
+      name="answer"
+      value={value}
+      required
+      checked={answer === value}
+      onChange={() => setAnswer(value)}
+      label={label}
+    />
+  );
+
+  return (
+    <>
+      <ChoiceGroup legend="Are you going?">
+        {option("yes", "Going")}
+        {option("maybe", "Maybe")}
+        {event.type !== "ride" && event.type !== "race" && option("no", "Not going")}
+      </ChoiceGroup>
+      {answer && event.type === "ride" && <RideFields event={event} />}
+      {answer && event.type === "race" && <RaceFields event={event} going={answer === "yes"} />}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Rides: a distance and a pace group, if offered
+// ---------------------------------------------------------------------------
+
+function RideFields({ event }: { event: ReplyEvent }) {
+  const mine = event.myRsvp;
+  const units = event.myUnits;
+  // With only one distance there is nothing to choose.
+  const onlyOption = event.options.length === 1 ? event.options[0].id : null;
+  const [optionId, setOptionId] = useState(onlyOption ?? mine?.optionId ?? "");
+  const [paceGroupId, setPaceGroupId] = useState(mine?.paceGroupId ?? "");
+
+  // Pace groups under the chosen distance, plus any that belong to the whole ride.
+  const option = event.options.find((o) => o.id === optionId);
+  const groups = [...(option?.paceGroups ?? []), ...event.paceGroups];
+  const showGroups = event.options.length === 0 ? event.paceGroups.length > 0 : optionId !== "" && groups.length > 0;
+
+  return (
+    <>
+      {onlyOption && <input type="hidden" name="optionId" value={onlyOption} />}
+      {event.options.length > 1 && (
+        <ChoiceGroup legend="Distance" optional>
+          {event.options.map((o) => (
+            <Radio
+              key={o.id}
+              name="optionId"
+              value={o.id}
+              checked={optionId === o.id}
+              onChange={() => {
+                setOptionId(o.id);
+                setPaceGroupId("");
+              }}
+              label={optionLabel(o, units)}
+            />
+          ))}
+          <Radio
+            name="optionId"
+            value=""
+            checked={optionId === ""}
+            onChange={() => {
+              setOptionId("");
+              setPaceGroupId("");
+            }}
+            label="Not sure yet"
+          />
+        </ChoiceGroup>
+      )}
+
+      {showGroups && (
+        <ChoiceGroup legend="Pace group" optional>
+          {groups.map((g) => (
+            <Radio
+              key={g.id}
+              name="paceGroupId"
+              value={g.id}
+              checked={paceGroupId === g.id}
+              onChange={() => setPaceGroupId(g.id)}
+              label={g.name}
+              hint={groupHint(g, units)}
+            />
+          ))}
+          <Radio
+            name="paceGroupId"
+            value=""
+            checked={paceGroupId === ""}
+            onChange={() => setPaceGroupId("")}
+            label="Not sure yet"
+          />
+        </ChoiceGroup>
+      )}
+    </>
+  );
+}
+
+function optionLabel(o: Option, units: Units) {
+  if (isDistanceName(o.name, o.distanceKm)) return formatDistance(o.distanceKm!, units);
+  return o.distanceKm != null ? `${o.name} (${formatDistance(o.distanceKm, units)})` : o.name;
+}
+
+function groupHint(g: PaceGroup, units: Units) {
+  return [formatSpeedRange(g.speedMinKph, g.speedMaxKph, units), g.description].filter(Boolean).join(" · ") || undefined;
+}
+
+// ---------------------------------------------------------------------------
+// Races: any mix of racing, volunteering and spectating
+// ---------------------------------------------------------------------------
+
+function RaceFields({ event, going }: { event: ReplyEvent; going: boolean }) {
+  const mine = event.myRsvp;
+  const [racing, setRacing] = useState(mine?.racing ?? false);
+  const [volunteering, setVolunteering] = useState(mine?.volunteering ?? false);
+
+  return (
+    <>
+      <ChoiceGroup legend="How are you taking part?" hint="Pick any that apply.">
+        <Checkbox name="racing" checked={racing} onChange={(e) => setRacing(e.target.checked)} label="Racing" />
+        <Checkbox
+          name="volunteering"
+          checked={volunteering}
+          onChange={(e) => setVolunteering(e.target.checked)}
+          label="Volunteering"
+        />
+        <Checkbox name="spectating" defaultChecked={mine?.spectating} label="Spectating" />
+      </ChoiceGroup>
+
+      {racing && going && (
+        <div className="flex flex-col gap-3">
+          <ChoiceGroup legend="Have you registered?" optional>
+            <Checkbox
+              name="registered"
+              defaultChecked={mine?.response === "registered"}
+              label="I've signed up on the race website"
+              hint="Not yet? Leave this empty and come back later."
+            />
+          </ChoiceGroup>
+          {event.registrationUrl && (
+            <TextLink
+              href={event.registrationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="self-start text-small"
+            >
+              Open the race website
+              <span className="sr-only"> (opens in a new tab)</span>
+            </TextLink>
+          )}
+        </div>
+      )}
+
+      {racing && event.options.length > 0 && (
+        <ChoiceGroup legend="Categories" hint="Pick each one you're entering." optional>
+          {event.options.map((o) => (
+            <Checkbox
+              key={o.id}
+              name="categoryIds"
+              value={o.id}
+              defaultChecked={mine?.categoryIds.includes(o.id)}
+              label={o.womensSpecific ? `${o.name} (WTFNB+)` : o.name}
+              hint={o.day ? formatShortDay(o.day) : undefined}
+            />
+          ))}
+        </ChoiceGroup>
+      )}
+
+      {volunteering && (
+        <TextInput
+          name="volunteerNote"
+          label="Volunteer note"
+          hint="For example, “course marshal, morning”."
+          optional
+          maxLength={200}
+          defaultValue={mine?.volunteerNote ?? ""}
+        />
+      )}
+    </>
+  );
+}

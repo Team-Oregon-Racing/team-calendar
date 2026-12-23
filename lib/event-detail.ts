@@ -36,6 +36,8 @@ export type Option = {
   noPaceGroup: Person[];
   /** Races: racers who picked this category. */
   registered: Person[];
+  /** Racing, but not signed up on the race website yet. */
+  racersGoing: Person[];
   considering: Person[];
 };
 
@@ -74,7 +76,7 @@ export type EventDetail = {
   goingOther: Person[];
   maybe: Person[];
   /** Races: racing but no category picked yet. */
-  racingNoCategory: { registered: Person[]; considering: Person[] };
+  racingNoCategory: { registered: Person[]; racersGoing: Person[]; considering: Person[] };
   volunteers: (Person & { note: string | null })[];
   spectators: Person[];
   counts: { going: number; maybe: number; notGoing: number };
@@ -291,8 +293,11 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
         registered: people(
           racers.filter((r) => r.response === "registered" && r.rsvp_categories.some((c) => c.option_id === o.id)),
         ),
+        racersGoing: people(
+          racers.filter((r) => r.response === "going" && r.rsvp_categories.some((c) => c.option_id === o.id)),
+        ),
         considering: people(
-          racers.filter((r) => r.response !== "registered" && r.rsvp_categories.some((c) => c.option_id === o.id)),
+          racers.filter((r) => r.response === "considering" && r.rsvp_categories.some((c) => c.option_id === o.id)),
         ),
       }),
     );
@@ -344,7 +349,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     maybe: people(row.rsvps.filter((r) => r.response === "maybe" || (!isRace && r.response === "considering"))),
     racingNoCategory: {
       registered: people(racers.filter((r) => r.response === "registered" && !racerHasCategory(r))),
-      considering: people(racers.filter((r) => r.response !== "registered" && !racerHasCategory(r))),
+      racersGoing: people(racers.filter((r) => r.response === "going" && !racerHasCategory(r))),
+      considering: people(racers.filter((r) => r.response === "considering" && !racerHasCategory(r))),
     },
     volunteers: row.rsvps
       .filter((r) => r.volunteering)
