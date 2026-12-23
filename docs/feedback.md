@@ -59,8 +59,10 @@ Numbers match the original list. Tick an item when it is on staging and checked.
   - where to meet and roll out (one place), such as a shop on NW Thurman
   - meeting time and roll-out time
   - where it ends, if somewhere else, such as a café or food cart
-- [ ] 28. Zwift, Rouvy and other platforms shown by logo or name
-- [ ] 18. Recurring events (build step 20)
+- [ ] 28. Zwift, Rouvy and other platforms shown by name with a small screen icon. Not their
+  logos: Zwift doesn't allow teams to use its logo without permission
+- [ ] 18. Recurring events (build step 20): weekly, monthly or chosen dates; skip or add dates;
+  change, cancel or delete one date or that and all later ones
 
 ## Round 4: new features
 

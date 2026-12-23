@@ -12,7 +12,7 @@ yellow banner) and tap **Test as** next to a name.
 
 Sample events used below: Tuesday Night Worlds, Saturday Coffee Ride,
 WTFNB+ Gravel Explorer, Zwift Team Ride, Winter Social, Foxglove Omnium
-and Mossy Log XC.
+Mossy Log XC and Tuesday No-Drop.
 
 ---
 
@@ -69,7 +69,12 @@ and Mossy Log XC.
       pace group appears to choose. Save.
 - [ ] Switch to 25 mi. The pace group choice disappears. Save.
 - [ ] Winter Social: pick Not going and save. The counts change.
-- [ ] Zwift Team Ride shows "Virtual · Zwift" and a join link.
+- [ ] Zwift Team Ride shows a "Zwift" label with a screen icon, and a "Join on Zwift" link.
+- [ ] Tuesday No-Drop says "Repeats: Every Tuesday" with links to the next dates.
+      Reply to one date: the other dates stay unanswered.
+- [ ] WTFNB+ Gravel Explorer shows where it rides, when and where to meet and
+      roll out, and where it ends. Each address opens a map.
+- [ ] Cards say "Team only" or "Open to community".
 - [ ] Foxglove Omnium: tap **Reply**. Only "Are you going?" shows at first. The
       other questions appear as you answer.
 - [ ] WTFNB+ Gravel Explorer has no Reply button. **Go to my profile**, tick "I
@@ -99,8 +104,16 @@ and Mossy Log XC.
       the distance. Save. Replies already made stay in place.
 - [ ] **New race over two days:** add a registration link and two categories,
       one on each day. The event page lists them by day.
-- [ ] **New skills clinic:** pick Community, then Skills clinic and any discipline.
-      The card says "Community · Skills clinic".
+- [ ] **New skills clinic:** pick Skills clinic, any discipline and **Open to the
+      community**. The card says "Skills clinic" and "Open to community".
+- [ ] **New recurring ride:** add a date, set **Repeats** to Weekly and pick a last
+      date. The dates are listed; tap one to skip it. Save. Each date is its own
+      event on the calendar, without the skipped one.
+- [ ] **Edit one date** of it, with "Only this date". The others don't change.
+- [ ] **Edit with "This and the later dates":** change the time. Later dates change,
+      earlier ones don't, and a lead you set on one date stays there.
+- [ ] **Add another date** at the bottom of the edit page adds one more.
+- [ ] **Cancel** and **Delete** also offer one date, or that and the later ones.
 - [ ] **Online event:** choose Online. Place fields swap for platform and join link.
 - [ ] **WTFNB+ only:** tick it. The lead and sweep menus only list WTFNB+ members.
 - [ ] **Speeds and distances in km:** set Alex to km on Profile. The form
