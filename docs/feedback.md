@@ -80,6 +80,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] The phone navigation bar is brand blue with white
 - [ ] In a narrow window on a computer, the browser's link preview no longer covers the bottom navigation
 - [ ] Canceled events are red in the calendar
+- [ ] Members can add a photo on their profile. It shows beside their name under "Who's going"
 
 ## Round 4: new features
 

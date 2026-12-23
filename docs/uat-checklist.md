@@ -39,6 +39,11 @@ Mossy Log XC and Tuesday No-Drop.
 - [ ] Tap **Edit reply** and change Lee's reply to Maybe, then back to Going in
       the A group. The drawer closes and the lists update each time.
 
+- [ ] **Photo:** on Profile, tap **Add a photo** and pick any picture that isn't of
+      a real person. It shows on Profile and beside Lee's name under "Who's going"
+      on Tuesday Night Worlds. **Change photo** swaps it, and **Remove photo**
+      brings the initials back.
+
 ### Sam Sweep
 
 - [ ] Tuesday Night Worlds shows "You're sweeping" on the home page and
