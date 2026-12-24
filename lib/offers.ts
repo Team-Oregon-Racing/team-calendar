@@ -12,7 +12,7 @@ export type Offer = {
   role: LeadRole;
   note: string;
   status: OfferStatus;
-  /** What the admin wrote when dismissing it. */
+  /** What the admin wrote when declining it. */
   reply: string;
   groupId: string;
   /** The pace group's name, or null for the entire ride. */

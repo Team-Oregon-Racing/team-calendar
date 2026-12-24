@@ -44,7 +44,7 @@ to refresh them (see `docs/staging.md`).
 
 - [ ] **Can't make it:** edit Lee's reply again and pick Not going. It warns that Lee
       will be taken off as lead. Save: the A group's lead says "Not yet assigned".
-      As Alex, **Admin** lists it under "Leads and sweeps", saying Lee can't make it. Tap **Choose a lead**,
+      As Alex, **Admin** lists it under "Needs a lead or sweep", saying Lee can't make it. Tap **Choose a lead**,
       pick Lee again and save. It leaves the list, without opening the event form.
 - [ ] Saturday Coffee Ride is organized by River City Bicycles, so its pace group has no
       lead or sweep, and Alex sees no **Leads and sweeps** button there. In **Edit
@@ -283,10 +283,11 @@ Claude to refresh the sample events.
 
 - [ ] As Morgan on the coming 🚀 Rocket Ride, tap **Volunteer to lead or sweep** under the B
       group, choose Sweep and send. The page and My events say it's waiting. **Take it back** removes it.
-- [ ] As Alex, **Admin** has one "Leads and sweeps" list, by event. Everyone who volunteered for the
-      same spot is together, and the **Suggestions** tab shows how many are waiting. **Dismiss**
-      Riley with a message, and **Approve** Morgan. Morgan is now the sweep and signed up as
-      going. Riley sees the message on the event and in My events.
+- [ ] As Alex, **Admin** lists spots without volunteers under "Needs a lead or sweep", and the
+      rest under "Volunteers to approve", where everyone who wants the same spot is together.
+      The **Suggestions** tab shows how many are waiting. **Decline** Riley with a message, and
+      **Approve** Morgan. Morgan is now the sweep and signed up as going. Riley sees the
+      message on the event and in My events.
 - [ ] As Morgan, **My events > Past** has last week's 🚀 Rocket Ride. Open it: it says the event
       is over. Tap **Yes, rate it**, give stars and 🌶️, and rate Lee. The average includes yours.
 - [ ] Add a private note. As Alex, open the same event: the note isn't there. Alex sees the
