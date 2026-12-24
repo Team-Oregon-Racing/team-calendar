@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Badge, Card, Heading } from "@/components/ui";
 import { getObraOverview } from "@/lib/obra";
+import { countWaiting } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
   title: "Admin · Team Oregon Calendar",
@@ -25,11 +26,18 @@ async function Tools() {
   // Null for anyone who isn't an admin: they get the same "not found" as a missing page.
   const obra = await getObraOverview();
   if (!obra) notFound();
+  const waiting = await countWaiting();
   const toReview = obra.duplicates.length + obra.dropped.length + obra.noDiscipline.length;
   return (
     <>
       <ul className="grid gap-4 sm:grid-cols-2">
         <Tool href="/admin/events/new" title="New event" note="Add a ride, race, clinic or get-together." />
+        <Tool
+          href="/admin/suggestions"
+          title="Suggested events"
+          note="Review events members have suggested, then add or decline them."
+          badge={waiting > 0 ? `${waiting} to review` : undefined}
+        />
         <Tool
           href="/admin/obra"
           title="OBRA races"

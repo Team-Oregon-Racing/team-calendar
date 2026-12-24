@@ -4,7 +4,7 @@
 
 import type { Audience, EventType, RideType } from "@/lib/event-types";
 import type { Units } from "@/lib/format";
-import type { Repeat } from "@/lib/recurrence";
+import { noRepeat, type Repeat } from "@/lib/recurrence";
 
 export type LinkKind = "strava" | "ridewithgps" | "other";
 
@@ -143,3 +143,67 @@ export function emptyEventForm(): EventForm {
     links: [],
   };
 }
+
+/**
+ * A form from a browser or a stored suggestion, made safe to use: only the
+ * fields we know, each of the right kind, and always for a new event.
+ */
+export function cleanForm(raw: unknown): EventForm {
+  const from = record(raw);
+  const form = fill(emptyEventForm(), from);
+  if (!["ride", "race", "community", "off_bike"].includes(form.type)) form.type = "ride";
+  if (!["set", "all_day", "tbd"].includes(form.timing)) form.timing = "set";
+  if (!["in_person", "virtual"].includes(form.locationType)) form.locationType = "in_person";
+  // Members can't suggest admins only events.
+  if (form.audience !== "community") form.audience = "team";
+  for (const field of ["startDate", "endDate"] as const) if (!isDate(form[field])) form[field] = "";
+  form.units = from.units === "km" ? "km" : "mph";
+  form.options = rows(from.options, { key: "", name: "", distance: "", womensSpecific: false, eventDay: "" });
+  form.paceGroups = rows(from.paceGroups, {
+    key: "",
+    optionKey: "",
+    name: "",
+    speedMin: "",
+    speedMax: "",
+    description: "",
+    leadId: "",
+    sweepId: "",
+  });
+  form.links = rows(from.links, { key: "", optionKey: "", kind: "other" as LinkKind, label: "", url: "" }).map((l) => ({
+    ...l,
+    kind: ["strava", "ridewithgps"].includes(l.kind) ? l.kind : "other",
+  }));
+
+  const r = record(from.repeat);
+  const texts = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 400) : []);
+  const number = (v: unknown) => (typeof v === "number" ? v : null);
+  if (["weekly", "monthly_date", "monthly_weekday", "custom"].includes(String(r.pattern))) {
+    form.repeat = {
+      ...noRepeat,
+      pattern: r.pattern as Repeat["pattern"],
+      interval: number(r.interval) ?? 1,
+      weekdays: Array.isArray(r.weekdays) ? r.weekdays.filter((d) => [0, 1, 2, 3, 4, 5, 6].includes(d)) : [],
+      nth: number(r.nth),
+      weekday: number(r.weekday),
+      until: typeof r.until === "string" ? r.until : "",
+      skipped: texts(r.skipped),
+      extra: texts(r.extra),
+    };
+  }
+  return form;
+}
+
+const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T12:00:00Z`));
+const record = (v: unknown) => (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+
+/** `blank` with any text and yes/no values `from` has for the same fields. */
+function fill<T extends object>(blank: T, from: Record<string, unknown>): T {
+  const known = Object.entries(blank).map(([k, v]) => {
+    const given = from[k];
+    return [k, !Array.isArray(v) && typeof given === typeof v ? given : v];
+  });
+  return Object.fromEntries(known) as T;
+}
+
+const rows = <T extends object>(list: unknown, blank: T): T[] =>
+  Array.isArray(list) ? list.slice(0, 50).map((row) => fill(blank, record(row))) : [];

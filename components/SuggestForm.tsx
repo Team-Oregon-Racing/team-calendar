@@ -1,0 +1,46 @@
+"use client";
+
+import { useState } from "react";
+import { saveSuggestion } from "@/app/(members)/suggestions/actions";
+import { EventForm } from "@/components/admin/EventForm";
+import { Card, TextArea } from "@/components/ui";
+import type { EventForm as Form, FormChoices } from "@/lib/event-form";
+
+/** The event form for members: it goes to the admins instead of the calendar. */
+export function SuggestForm({
+  initial,
+  choices,
+  suggestion,
+}: {
+  initial: Form;
+  choices: FormChoices;
+  /** Set when changing one that's still waiting. */
+  suggestion?: { id: string; note: string };
+}) {
+  const [note, setNote] = useState(suggestion?.note ?? "");
+  return (
+    <EventForm
+      initial={initial}
+      choices={choices}
+      action={saveSuggestion}
+      suggesting
+      cancelHref={suggestion ? "/suggestions" : "/"}
+      submitLabel={suggestion ? "Save changes" : "Send to admins"}
+      cancelLabel={suggestion ? "Discard changes" : "Discard suggestion"}
+    >
+      <Card>
+        {suggestion && <input type="hidden" name="suggestion" value={suggestion.id} />}
+        <TextArea
+          label="Note for the admins"
+          optional
+          hint="Only admins see this. It isn't part of the event."
+          name="note"
+          rows={3}
+          maxLength={2000}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </Card>
+    </EventForm>
+  );
+}

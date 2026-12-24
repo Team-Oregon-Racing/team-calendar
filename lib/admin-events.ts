@@ -16,8 +16,8 @@ export async function isAdmin() {
   return data?.role === "admin";
 }
 
-/** The event form's menus, or null when the visitor isn't an admin. */
-export async function getFormChoices(): Promise<FormChoices | null> {
+/** The event form's menus, or null for anyone not allowed: non-admins, unless `forSuggesting`. */
+export async function getFormChoices(forSuggesting = false): Promise<FormChoices | null> {
   await io();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
@@ -34,7 +34,7 @@ export async function getFormChoices(): Promise<FormChoices | null> {
       .order("name"),
     supabase.from("members").select("id, full_name, wtfnb, role").is("removed_at", null).order("full_name"),
   ]);
-  if (member.data?.role !== "admin") return null;
+  if (!member.data || (member.data.role !== "admin" && !forSuggesting)) return null;
   for (const r of [organizers, disciplines, members]) {
     if (r.error) throw new Error(`Could not load the form: ${r.error.message}`);
   }

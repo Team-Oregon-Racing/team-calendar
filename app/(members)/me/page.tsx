@@ -44,6 +44,9 @@ async function Me() {
         </TextLink>
         .
       </p>
+      <p className="text-small text-weak">
+        Suggested an event? See <TextLink as={Link} href="/suggestions">your suggestions</TextLink>.
+      </p>
     </>
   );
 }

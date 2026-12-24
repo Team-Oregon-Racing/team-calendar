@@ -51,13 +51,21 @@ const blankGroup = (optionKey: string): FormPaceGroup => ({
 });
 const blankLink = (optionKey: string): FormLink => ({ key: newKey(), optionKey, kind: "other", label: "", url: "" });
 
-/** The admin form for a new event or an existing one. Shows only the fields for the chosen type. */
+/**
+ * The form for a new event or an existing one, or for a member's suggestion.
+ * Shows only the fields for the chosen type.
+ */
 export function EventForm({
   initial,
   choices,
   cancelHref,
   series,
   canRepeat = true,
+  action = saveEvent,
+  suggesting = false,
+  submitLabel,
+  cancelLabel,
+  children,
 }: {
   initial: Form;
   choices: FormChoices;
@@ -66,9 +74,17 @@ export function EventForm({
   series?: SeriesInfo | null;
   /** Races from OBRA can't repeat: OBRA lists each date itself. */
   canRepeat?: boolean;
+  /** What saves it. */
+  action?: (prev: SaveState, data: FormData) => Promise<SaveState>;
+  /** For members suggesting an event: leaves out what only admins can choose. */
+  suggesting?: boolean;
+  submitLabel?: string;
+  cancelLabel?: string;
+  /** Extra fields before the save button. */
+  children?: ReactNode;
 }) {
-  const [form, setForm] = useState<Form>({ ...initial, units: choices.units });
-  const [state, save, saving] = useActionState(saveEvent, idle);
+  const [form, setForm] = useState<Form>({ ...initial, units: initial.units ?? choices.units });
+  const [state, save, saving] = useActionState(action, idle);
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
 
   const units = form.units ?? choices.units;
@@ -283,14 +299,16 @@ export function EventForm({
               checked={form.audience === "community"}
               onChange={() => set({ audience: "community" })}
             />
-            <Radio
-              name="audience"
-              value="admins"
-              label="Admins only"
-              hint="Hidden from everyone else, such as for board meetings. Only admins can see it or reply."
-              checked={form.audience === "admins"}
-              onChange={makeAdminsOnly}
-            />
+            {!suggesting && (
+              <Radio
+                name="audience"
+                value="admins"
+                label="Admins only"
+                hint="Hidden from everyone else, such as for board meetings. Only admins can see it or reply."
+                checked={form.audience === "admins"}
+                onChange={makeAdminsOnly}
+              />
+            )}
           </ChoiceGroup>
         )}
         <ChoiceGroup legend="Who can reply" optional>
@@ -324,7 +342,7 @@ export function EventForm({
             name="timing"
             value="tbd"
             label="Time TBD"
-            hint="Not decided yet. Come back and set it later."
+            hint={suggesting ? "Not decided yet." : "Not decided yet. Come back and set it later."}
             checked={form.timing === "tbd"}
             onChange={() => set({ timing: "tbd" })}
           />
@@ -607,6 +625,8 @@ export function EventForm({
         </SubList>
       </Section>
 
+      {children}
+
       <div className="flex flex-col gap-4">
         {series && series.laterDates > 0 && (
           <Card>
@@ -634,10 +654,10 @@ export function EventForm({
         {state.status === "error" && <Alert tone="error" title={state.message} />}
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : form.id ? "Save changes" : "Add event"}
+            {saving ? "Saving…" : (submitLabel ?? (form.id ? "Save changes" : "Add event"))}
           </Button>
           <TextLink as={Link} href={cancelHref} className="text-small">
-            {form.id ? "Discard changes" : "Discard event"}
+            {cancelLabel ?? (form.id ? "Discard changes" : "Discard event")}
           </TextLink>
         </div>
       </div>

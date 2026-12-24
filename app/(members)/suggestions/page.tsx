@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { SuggestionCard } from "@/components/SuggestionCard";
+import { WithdrawSuggestion } from "@/components/WithdrawSuggestion";
+import { ArrowLink, ButtonLink, CalendarIcon, EmptyState, Heading, TextLink } from "@/components/ui";
+import { getMySuggestions } from "@/lib/suggestions";
+
+export const metadata: Metadata = {
+  title: "Your suggestions · Team Oregon Calendar",
+};
+
+/** Events this member has suggested, and what the admins decided. */
+export default function SuggestionsPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
+      <ArrowLink as={Link} href="/">
+        Upcoming
+      </ArrowLink>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <Heading level={1}>Your suggestions</Heading>
+        <ButtonLink as={Link} href="/suggestions/new" size="sm">
+          Suggest an event
+        </ButtonLink>
+      </div>
+      <Suspense fallback={<p className="text-weak">Loading…</p>}>
+        <Suggestions />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Suggestions() {
+  const suggestions = await getMySuggestions();
+  if (suggestions.length === 0) {
+    return (
+      <EmptyState icon={CalendarIcon} title="You haven't suggested any events yet">
+        Know a good ride, race or get-together? Suggest it, and an admin can add it to the calendar.
+      </EmptyState>
+    );
+  }
+  return (
+    <>
+      <p className="text-weak">An admin looks at each one before it goes on the calendar.</p>
+      <ul className="flex flex-col gap-3">
+        {suggestions.map((s) => (
+          <li key={s.id}>
+            <SuggestionCard suggestion={s}>
+              {s.status === "waiting" ? (
+                <>
+                  <TextLink as={Link} href={`/suggestions/${s.id}`} className="text-small">
+                    Change it
+                  </TextLink>
+                  <WithdrawSuggestion id={s.id} />
+                </>
+              ) : (
+                s.eventId && (
+                  <TextLink as={Link} href={`/events/${s.eventId}`} className="text-small">
+                    See the event
+                  </TextLink>
+                )
+              )}
+            </SuggestionCard>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
