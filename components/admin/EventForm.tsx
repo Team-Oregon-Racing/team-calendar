@@ -510,7 +510,10 @@ export function EventForm({
           />
         )}
         {hasAudience(form.type) && !isCamp && (
-          <ChoiceGroup legend="Who it's open to" hint="Only invited Team Oregon members will be able to RSVP on this app.">
+          <ChoiceGroup
+            legend="Who it's open to"
+            hint={form.audience === "community" ? "Only invited Team Oregon members will be able to RSVP on this app." : undefined}
+          >
             <Radio
               name="audience"
               value="community"
