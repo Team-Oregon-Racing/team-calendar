@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { DisciplineIcon } from "@/components/DisciplineIcon";
-import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
+import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, LogoMark, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
 import { CAFE_STOP, SOCIAL, audienceLabel, audienceLabels, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
 
 type Group = {
@@ -102,6 +102,7 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
                 selected={chosen(group).includes(o)}
                 onClick={() => setSelected((now) => ({ ...now, [group.label]: toggle(now[group.label] ?? [], o) }))}
               >
+                {o === audienceLabels.team && !chosen(group).includes(o) && <LogoMark className="h-2.5" />}
                 {o === audienceLabels.admins && <ShieldLockIcon className="size-4 shrink-0" />}
                 {group.icon?.(o)}
                 {o}

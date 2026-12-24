@@ -164,12 +164,12 @@ export function GravelIcon(props: IconProps) {
   );
 }
 
-/** Mountain: flat bars, in front of a peak. Wider than the others, so set its height only. */
+/** Mountain: flat bars, in front of two peaks. Wider than the others, so set its height only. */
 export function MountainIcon(props: IconProps) {
   return (
-    <BikeIcon bar={FLAT_BAR} viewBox="-8 0 32 24" {...props}>
+    <BikeIcon bar={FLAT_BAR} viewBox="-9 0 33 24" {...props}>
       {/* Stops short of the back wheel, so the bike looks nearer. */}
-      <path d="M-.4 20H-7L.5 5.5l3.2 4.4M-2.3 11l1.7 1.4L.7 11l1.4 1.3" />
+      <path d="M-8 14.5L-3 7l2.6 3.4 2-2 1.3 1.4" />
     </BikeIcon>
   );
 }
