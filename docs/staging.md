@@ -61,6 +61,27 @@ password from step 3. `db push` creates the tables, security rules and
 sample people. Without `--remote` it loads into the database on your
 laptop instead.
 
+### Refresh the sample events **(Claude can do this)**
+
+The sample events have dates set when they were loaded, so after a few weeks
+most are in the past. To get fresh dates and any new samples, ask Claude to
+"refresh the sample events on staging".
+
+This replaces the sample events and suggestions in `supabase/sample_events.sql`,
+**including any replies people made to them**. Events and suggestions that people
+added themselves, and imported OBRA races, stay as they are.
+
+For Claude: `db query` takes one statement, so wrap the file first. This also
+makes it all or nothing. Count events and replies before and after.
+
+```bash
+{ echo 'do $refresh$ begin'; cat supabase/sample_events.sql; echo 'end $refresh$;'; } > /tmp/refresh.sql
+```
+
+```bash
+npx supabase db query --remote --yes -f /tmp/refresh.sql
+```
+
 ### Sign-in settings
 
 In the Supabase dashboard for `team-calendar-staging`:

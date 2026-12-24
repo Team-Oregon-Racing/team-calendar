@@ -11,8 +11,12 @@ dark mode (phone Settings > Display).
 yellow banner) and tap **Test as** next to a name.
 
 Sample events used below: Tuesday Night Worlds, Saturday Coffee Ride,
-WTFNB+ Gravel Explorer, Zwift Team Ride, Winter Social, Foxglove Omnium
-Mossy Log XC and Tuesday No-Drop.
+WTFNB+ Gravel Explorer, Zwift Team Ride, Winter Social, Foxglove Omnium,
+Mossy Log XC, Tuesday No-Drop, Board Meeting, Thursday Hill Repeats, Sunday
+Mountain Ride, Trail Work Day, Track Intro Night and Bikepacking Overnighter.
+
+Dates are set when the sample events are loaded. If most have passed, ask Claude
+to refresh them (see `docs/staging.md`).
 
 ---
 
@@ -80,6 +84,11 @@ Mossy Log XC and Tuesday No-Drop.
 - [ ] WTFNB+ Gravel Explorer shows where it rides, when and where to meet and
       roll out, and where it ends. Each address opens a map.
 - [ ] Cards say "Team Oregon only" or "Open to community".
+- [ ] Thursday Hill Repeats is marked Canceled, and so is one Tuesday No-Drop. You
+      can't reply to them. On the calendar they have a red tint.
+- [ ] Trail Work Day says "All day". Track Intro Night says "Time TBD".
+      Bikepacking Overnighter shows both of its days.
+- [ ] Sunday Mountain Ride has two pace groups and no distances. Reply and pick one.
 - [ ] Foxglove Omnium: tap **Reply**. Only "Are you going?" shows at first. The
       other questions appear as you answer.
 - [ ] WTFNB+ Gravel Explorer has no Reply button. **Go to my profile**, tick "I
@@ -106,8 +115,7 @@ Mossy Log XC and Tuesday No-Drop.
 - [ ] **Admins only:** Board Meeting shows with a shield and lock and "Admins only", and
       there's an "Admins only" filter under "Open to". Copy its address, then
       switch to Morgan: it isn't on Upcoming or Calendar, the filter is gone, and
-      the address says "Event not found". (On staging, make a board meeting first:
-      **New event**, **Off-bike**, then **Admins only** under "Who it's open to".)
+      the address says "Event not found".
 - [ ] **Admin** is in the navigation, with **New event** and **OBRA races**.
       Other people don't see it.
 - [ ] **New group ride:** add a title, date, start and end time and a place.
@@ -142,8 +150,9 @@ Mossy Log XC and Tuesday No-Drop.
 - [ ] Switch to Morgan. No **Admin** or **Edit event**, and /admin and
       /admin/events/new say "not found".
 
-- [ ] **Suggested events:** after Morgan suggests one, **Admin** says "1 to review".
-      Open it, change something, then **Add to calendar**. Suggest another as
+- [ ] **Suggested events:** **Admin** says how many are waiting; the sample ones are
+      Bakery Loop and Stretch and Strength (a weekly one).
+      Open one, change something, then **Add to calendar**. Suggest another as
       Morgan and decline it with a message. Morgan sees both answers under
       **My events**, **your suggestions**.
 
