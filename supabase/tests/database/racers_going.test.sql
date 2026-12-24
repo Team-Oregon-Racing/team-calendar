@@ -24,8 +24,8 @@ select lives_ok($$ update public.rsvps set response = 'registered' where event_i
   'A racer can be registered');
 select lives_ok($$ update public.rsvps set response = 'considering' where event_id = '00000000-0000-0000-0000-00000000e101' $$,
   'A racer can be considering');
-select throws_ok($$ update public.rsvps set response = 'not_going' where event_id = '00000000-0000-0000-0000-00000000e101' $$,
-  'P0001', 'Racers are registered, going or considering.', 'A racer cannot be not going');
+select throws_ok($$ update public.rsvps set response = 'maybe' where event_id = '00000000-0000-0000-0000-00000000e101' $$,
+  'P0001', 'Racers are registered, going or considering.', 'A racer who might go is considering, not maybe');
 select throws_ok($$ update public.rsvps set racing = false, spectating = true, response = 'registered' where event_id = '00000000-0000-0000-0000-00000000e101' $$,
   'P0001', 'Volunteers and spectators are going or maybe.', 'Only racers can be registered');
 
