@@ -22,7 +22,7 @@ export function Highlights() {
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
           <div className="on-brand flex flex-col items-start gap-6">
             <Logo className="mb-6 h-6 sm:h-8" />
-            <Heading level={1}>Every team ride, race and run in one place</Heading>
+            <Heading level={1}>Every team ride, race and event in one place</Heading>
             <p className="text-h4">
               Our own members-only calendar. See what&apos;s coming up, say you&apos;re going, and know who&apos;s
               leading before you leave the house.
