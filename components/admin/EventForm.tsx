@@ -168,11 +168,6 @@ export function EventForm({
   const subtypes = choices.disciplines.filter((d) => d.parentId === form.disciplineId && d[flag]);
   // Rides and races say what they are. OBRA's own races may not, and a clinic can be about anything.
   const needsDiscipline = (form.type === "ride" || form.type === "race") && !form.fromObra;
-  const canHaveSecond =
-    form.type === "ride" &&
-    Boolean(form.subdisciplineId) &&
-    form.subdisciplineId !== NO_SUBTYPE &&
-    choices.disciplines.some((d) => d.id === form.disciplineId && d.twoSubtypes);
   const adminsOnly = hasAudience(form.type) && form.audience === "admins";
   const people = choices.members.filter((m) => (!form.wtfnbOnly || m.wtfnb) && (!adminsOnly || m.admin));
   /** Only admins can lead or sweep, so anyone else is taken off. */
@@ -277,7 +272,6 @@ export function EventForm({
                   type,
                   disciplineId: "",
                   subdisciplineId: "",
-                  secondSubdisciplineId: "",
                   ...(type === "camp"
                     ? { campId: "", audience: "team", repeat: undefined, organizerId: form.organizerId || (team?.id ?? "") }
                     : isCamp
@@ -311,7 +305,7 @@ export function EventForm({
               optional={!needsDiscipline}
               missing="Please choose a discipline"
               value={form.disciplineId}
-              onChange={(e) => set({ disciplineId: e.target.value, subdisciplineId: "", secondSubdisciplineId: "" })}
+              onChange={(e) => set({ disciplineId: e.target.value, subdisciplineId: "" })}
             >
               <option value="">{needsDiscipline ? "Choose a discipline" : "None"}</option>
               {disciplines.map((d) => (
@@ -326,11 +320,7 @@ export function EventForm({
                 optional={!needsDiscipline}
                 missing="Please choose a subtype, or None of these"
                 value={needsDiscipline || form.subdisciplineId !== NO_SUBTYPE ? form.subdisciplineId : ""}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  const second = form.secondSubdisciplineId;
-                  set({ subdisciplineId: id, secondSubdisciplineId: !id || id === NO_SUBTYPE || id === second ? "" : second });
-                }}
+                onChange={(e) => set({ subdisciplineId: e.target.value })}
               >
                 <option value="">{needsDiscipline ? "Choose a subtype" : "None"}</option>
                 {subtypes.map((d) => (
@@ -341,27 +331,15 @@ export function EventForm({
                 {needsDiscipline && <option value={NO_SUBTYPE}>None of these</option>}
               </Select>
             )}
-            {canHaveSecond && (
-              <div className="sm:col-start-2">
-                <Select
-                  label="Second subtype"
-                  optional
-                  hint="Such as Social ride and XC."
-                  value={form.secondSubdisciplineId}
-                  onChange={(e) => set({ secondSubdisciplineId: e.target.value })}
-                >
-                  <option value="">None</option>
-                  {subtypes
-                    .filter((d) => d.id !== form.subdisciplineId)
-                    .map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))}
-                </Select>
-              </div>
-            )}
           </div>
+        )}
+        {isRide && (
+          <Switch
+            label="Social ride"
+            hint="Easygoing, and more about the company than the workout."
+            checked={form.social}
+            onChange={(e) => set({ social: e.target.checked })}
+          />
         )}
         <Select
           label="Organizer"

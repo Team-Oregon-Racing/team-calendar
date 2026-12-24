@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
 import { addDays, dayKey, startOfDay } from "@/lib/format";
-import { dateChangedLately, subtypeNames, type Audience, type Camp, type EventSummary, type EventType, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, type Audience, type Camp, type EventSummary, type EventType, type Response, type RideType } from "@/lib/event-types";
 import { createClient } from "@/lib/supabase/server";
 
 export * from "@/lib/event-types";
@@ -16,6 +16,7 @@ type Row = {
   location_name: string | null;
   virtual_platform: string | null;
   ride_type: RideType | null;
+  social: boolean;
   cafe_stop: boolean;
   audience: Audience | null;
   ride_area: string | null;
@@ -26,7 +27,6 @@ type Row = {
   source: "manual" | "obra";
   discipline: { id: string; name: string } | null;
   subdiscipline: { name: string } | null;
-  second_subdiscipline: { name: string } | null;
   camp: Camp | null;
   rsvps: { member_id: string; response: Response; racing: boolean; volunteering: boolean; spectating: boolean }[];
   pace_groups: { lead_id: string | null; sweep_id: string | null }[];
@@ -107,10 +107,9 @@ export function addMonths(month: string, n: number) {
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-  ride_type, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, source,
+  ride_type, social, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, source,
   discipline:disciplines!events_discipline_id_fkey (id, name),
   subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
-  second_subdiscipline:disciplines!events_second_subdiscipline_id_fkey (name),
   camp:camp_id (id, title),
   rsvps (member_id, response, racing, volunteering, spectating),
   pace_groups (lead_id, sweep_id)`;
@@ -170,12 +169,13 @@ function toSummary(row: Row, me: string | undefined, earliestDay = ""): EventSum
     locationName: row.location_name,
     virtualPlatform: row.virtual_platform,
     rideType: row.ride_type,
+    social: row.social,
     cafeStop: row.cafe_stop,
     audience: row.audience,
     rideArea: row.ride_area,
     timesTbd: row.times_tbd,
     discipline: row.discipline,
-    subdiscipline: subtypeNames(row.subdiscipline, row.second_subdiscipline),
+    subdiscipline: row.subdiscipline?.name ?? null,
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
     fromObra: row.source === "obra",

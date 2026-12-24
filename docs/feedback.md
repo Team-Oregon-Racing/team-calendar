@@ -119,4 +119,4 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] A café stop is its own choice on any in-person ride, no-drop or spirited: "☕ w/Café stop".
   It needs a location, or TBD
 - [ ] Rides need a ride type, and rides and races need a discipline and subtype ("None of these" if none fits).
-  Road, gravel and mountain rides can be a Social ride, and mountain rides can have a second subtype, such as XC
+- [ ] "Social ride" is a switch on any group ride, so a ride can be both social and, say, XC. It has its own tag and filter

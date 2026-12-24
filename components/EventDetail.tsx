@@ -6,7 +6,7 @@ import { MemberLink } from "@/components/MemberLink";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
-import { CAFE_STOP, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
+import { CAFE_STOP, SOCIAL, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
 import {
   dayKey,
   formatCampDays,
@@ -62,6 +62,7 @@ export function EventDetail({
             <Tag>{event.subdiscipline ? `${event.discipline} · ${event.subdiscipline}` : event.discipline}</Tag>
           )}
           {event.rideType && <Tag>{rideTypeLabels[event.rideType]}</Tag>}
+          {event.social && <Tag>{SOCIAL}</Tag>}
           {event.cafeStop && <Tag>{CAFE_STOP}</Tag>}
           {event.locationType === "virtual" && <PlatformTag name={event.virtualPlatform} />}
         </div>

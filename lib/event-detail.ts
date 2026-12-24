@@ -1,6 +1,6 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
-import { dateChangedLately, subtypeNames, type Audience, type Camp, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, type Audience, type Camp, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
 import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
@@ -64,6 +64,7 @@ export type EventDetail = {
   discipline: string | null;
   subdiscipline: string | null;
   rideType: RideType | null;
+  social: boolean;
   cafeStop: boolean;
   /** Where the café stop is, or null while it's to be decided. */
   cafeName: string | null;
@@ -143,6 +144,7 @@ type Row = {
   virtual_platform: string | null;
   join_url: string | null;
   ride_type: RideType | null;
+  social: boolean;
   cafe_stop: boolean;
   cafe_name: string | null;
   cafe_address: string | null;
@@ -164,7 +166,6 @@ type Row = {
   organizer: { name: string; is_team: boolean } | null;
   discipline: { name: string } | null;
   subdiscipline: { name: string } | null;
-  second_subdiscipline: { name: string } | null;
   event_options: {
     id: string;
     name: string;
@@ -243,13 +244,12 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .from("events")
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, ride_type, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
+       virtual_platform, join_url, ride_type, social, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
        website_url, date_changed_at, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
-       second_subdiscipline:disciplines!events_second_subdiscipline_id_fkey (name),
        event_options (id, name, distance_km, womens_specific, event_day, sort, discipline:disciplines (name)),
        pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, sort),
        event_links (option_id, kind, label, url, sort),
@@ -408,8 +408,9 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
         }
       : null,
     discipline: row.discipline?.name ?? null,
-    subdiscipline: subtypeNames(row.subdiscipline, row.second_subdiscipline),
+    subdiscipline: row.subdiscipline?.name ?? null,
     rideType: row.ride_type,
+    social: row.social,
     cafeStop: row.cafe_stop,
     cafeName: row.cafe_name,
     cafeAddress: row.cafe_address,

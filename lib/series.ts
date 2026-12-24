@@ -44,7 +44,7 @@ const FIELDS = [
   "newOrganizer",
   "disciplineId",
   "subdisciplineId",
-  "secondSubdisciplineId",
+  "social",
   "rideType",
   "registrationUrl",
   "websiteUrl",
@@ -72,8 +72,8 @@ export function carryOver(before: EventForm, after: EventForm, later: EventForm)
   // The same goes for the ride type and discipline.
   if (!next.rideType) next.rideType = after.rideType;
   if (!next.disciplineId) {
-    const { disciplineId, subdisciplineId, secondSubdisciplineId } = after;
-    Object.assign(next, { disciplineId, subdisciplineId, secondSubdisciplineId });
+    const { disciplineId, subdisciplineId } = after;
+    Object.assign(next, { disciplineId, subdisciplineId });
   }
 
   // Moving Tuesday to Wednesday moves the later ones by a day too.

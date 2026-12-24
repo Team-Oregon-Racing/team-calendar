@@ -87,8 +87,8 @@ export type EventForm = {
   newOrganizer: string;
   disciplineId: string;
   subdisciplineId: string;
-  /** Mountain rides, such as one that's both social and XC. */
-  secondSubdisciplineId: string;
+  /** An easygoing group ride, whatever its type or subtype. */
+  social: boolean;
   rideType: RideType | "";
   audience: Audience | "";
   registrationUrl: string;
@@ -120,8 +120,6 @@ export type FormChoices = {
     forRides: boolean;
     forRaces: boolean;
     forCommunity: boolean;
-    /** Rides of this discipline can have a second subtype. */
-    twoSubtypes: boolean;
   }[];
   members: { id: string; name: string; wtfnb: boolean; admin: boolean }[];
   /** Team camps an event can be part of. */
@@ -161,7 +159,7 @@ export function emptyEventForm(): EventForm {
     newOrganizer: "",
     disciplineId: "",
     subdisciplineId: "",
-    secondSubdisciplineId: "",
+    social: false,
     rideType: "",
     audience: "community",
     registrationUrl: "",
