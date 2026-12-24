@@ -130,9 +130,11 @@ export function NoMatches({ title, chosen, onClear }: { title: string; chosen: s
 
 function FilterRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={`Filter by ${label.toLowerCase()}`} className="flex flex-wrap items-center gap-2">
-      <span className="w-full text-tiny text-weak sm:w-28">{label}</span>
-      {children}
+    <div role="group" aria-label={`Filter by ${label.toLowerCase()}`} className="flex flex-col gap-2 sm:flex-row">
+      {/* As tall as one line of tags, so it lines up with the first. */}
+      <span className="flex shrink-0 items-center text-tiny text-weak sm:h-8 sm:w-28">{label}</span>
+      {/* Their own column, so tags that wrap start under the tags above, not under the label. */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{children}</div>
     </div>
   );
 }
