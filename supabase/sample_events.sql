@@ -368,9 +368,9 @@ where id = 'a0000000-0000-0000-0000-000000000002' and slack_url is null;
 update public.members set slack_url = 'https://example.slack.com/team/U000MORGAN'
 where id = 'a0000000-0000-0000-0000-000000000005' and slack_url is null;
 
--- Rides without pace groups have a lead and sweep for the whole ride
+-- Rides without pace groups have a lead and sweep for the entire ride
 insert into public.pace_groups (event_id, name, whole_ride, lead_id)
-select e.id, 'Whole ride', true,
+select e.id, 'Entire ride', true,
   case when e.id = 'e0000000-0000-0000-0000-000000000013' then 'a0000000-0000-0000-0000-000000000004'::uuid end
 from public.events e
 where e.type = 'ride' and not exists (select 1 from public.pace_groups g where g.event_id = e.id);

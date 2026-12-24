@@ -24,7 +24,7 @@ create function pg_temp.save(organizer text, groups jsonb, id uuid default null)
   select public.admin_save_event(jsonb_build_object('id', id, 'type', 'ride', 'title', 'Together', 'audience', 'team',
     'start_date', '2027-03-02', 'new_organizer', organizer, 'pace_groups', groups)) $$;
 create temp table ride as select pg_temp.save('Team Oregon',
-  '[{"name":"Whole ride","whole_ride":true,"lead_id":"00000000-0000-0000-0000-0000000000f1"}]') as id;
+  '[{"name":"Entire ride","whole_ride":true,"lead_id":"00000000-0000-0000-0000-0000000000f1"}]') as id;
 create function pg_temp.grp(col text) returns text language sql as
 $$ select to_jsonb(g)->>col from public.pace_groups g where event_id = (select id from ride) $$;
 create function pg_temp.reply(col text) returns text language sql as
@@ -44,7 +44,7 @@ select is(pg_temp.grp('lead_out_id'), '00000000-0000-0000-0000-0000000000f1', 'a
 update public.pace_groups set lead_id = '00000000-0000-0000-0000-0000000000f1' where event_id = (select id from ride);
 select is(pg_temp.reply('response'), 'going', 'choosing them again signs them up again');
 
-select pg_temp.save('Team Oregon', jsonb_build_array(jsonb_build_object('id', pg_temp.grp('id'), 'name', 'Whole ride')), (select id from ride));
+select pg_temp.save('Team Oregon', jsonb_build_array(jsonb_build_object('id', pg_temp.grp('id'), 'name', 'Entire ride')), (select id from ride));
 select is(pg_temp.grp('whole_ride'), 'true', 'a form that does not mention it leaves it alone');
 
 select pg_temp.save('Team Oregon', '[{"name":"A","lead_id":"00000000-0000-0000-0000-0000000000f1"}]', (select id from ride));
@@ -52,7 +52,7 @@ select is(pg_temp.grp('whole_ride'), 'false', 'splitting the ride into pace grou
 select is(pg_temp.reply('pace_group_id'), pg_temp.grp('id'), 'and the lead is in the group they lead');
 
 update ride set id = pg_temp.save('Cyclepath',
-  '[{"name":"Whole ride","whole_ride":true,"lead_id":"00000000-0000-0000-0000-0000000000f1"}]');
+  '[{"name":"Entire ride","whole_ride":true,"lead_id":"00000000-0000-0000-0000-0000000000f1"}]');
 select is(pg_temp.grp('lead_id'), null, 'another club''s ride has no lead of ours');
 
 select * from finish();
