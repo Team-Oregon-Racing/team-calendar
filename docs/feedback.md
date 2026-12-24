@@ -98,3 +98,5 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 
 - [ ] Team camp: its own kind of event, with a schedule of rides, meals and clinics that each take
   replies. Members say which days they're there. Team Oregon only; lodging, sign-up forms and payment are links
+- [ ] "Not going" for every event, including rides and races. A lead or sweep who can't come is taken off,
+  and admins see the open spot on the Admin page

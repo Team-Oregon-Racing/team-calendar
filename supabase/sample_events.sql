@@ -318,6 +318,12 @@ insert into public.rsvps (event_id, member_id, response, camp_days) values
   ('e0000000-0000-0000-0000-000000000020', 'a0000000-0000-0000-0000-000000000006', 'maybe',
    array[current_date + pg_temp.next(5) + 36, current_date + pg_temp.next(5) + 37]);
 
+-- Riley can't lead after all, and Sam isn't coming on Saturday
+update public.rsvps set response = 'not_going'
+where event_id = 'e0000000-0000-0000-0000-000000000016' and member_id = 'a0000000-0000-0000-0000-000000000004';
+insert into public.rsvps (event_id, member_id, response) values
+  ('e0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000003', 'not_going');
+
 -- Canceled: a whole event, and one date of the weekly ride
 update public.events set canceled_at = now()
 where id in ('e0000000-0000-0000-0000-000000000012', 'e0000000-0000-0000-0000-000000000103');

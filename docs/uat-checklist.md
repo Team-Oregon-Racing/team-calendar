@@ -43,6 +43,10 @@ to refresh them (see `docs/staging.md`).
 - [ ] Tap **Edit reply** and change Lee's reply to Maybe, then back to Going in
       the A group. The drawer closes and the lists update each time.
 
+- [ ] **Can't make it:** edit Lee's reply again and pick Not going. It warns that Lee
+      will be taken off as lead. Save: the A group's lead says "Not yet assigned".
+      As Alex, **Admin** lists it under "Needs a lead or sweep". Assign Lee again under
+      **Edit event** and it leaves the list.
 - [ ] **Photo:** on Profile, tap **Add a photo** and pick any picture that isn't of
       a real person. It shows on Profile and beside Lee's name under "Who's going"
       on Tuesday Night Worlds. **Change photo** swaps it, and **Remove photo**
@@ -77,7 +81,8 @@ to refresh them (see `docs/staging.md`).
       the 45 mi distance. The Café 45
       pace group appears to choose. Save.
 - [ ] Switch to 25 mi. The pace group choice disappears. Save.
-- [ ] Winter Social: pick Not going and save. The counts change.
+- [ ] Winter Social: pick Not going and save. The counts change. Rides and races offer
+      Not going too.
 - [ ] Zwift Team Ride shows a "Zwift" label with a screen icon, and a "Join on Zwift" link.
 - [ ] Tuesday No-Drop says "Repeats: Every Tuesday" with links to the next dates.
       Reply to one date: the other dates stay unanswered.
