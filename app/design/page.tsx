@@ -192,6 +192,7 @@ export default function DesignPage() {
           <RolePlate as={Link} href="/design" role="sweep" name="Someone With A Long Name" title={"☕\u00a0 Café connoisseur"} />
           <RolePlate role="sweep" name={null} />
           <RolePlate as="button" type="button" role="lead" name={null} action="Choose" />
+          <RolePlate as="button" type="button" role="sweep" name={null} action="Review volunteers" longAction />
         </div>
         <p className="text-tiny text-weak">Ratings to give and to read:</p>
         <div className="flex flex-wrap items-start gap-8">

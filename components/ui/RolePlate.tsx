@@ -13,6 +13,7 @@ const roles = {
  * `as={Link}` and an `href` to make the whole plate lead to their profile.
  * `title` is one they've earned, in its own section at the end. With no `name`, it's a dashed,
  * empty spot; pass `as="button"` and an `action`, such as "Choose", when it can be filled from here.
+ * `longAction` leaves out "Not yet assigned" on phones, where both don't fit.
  */
 export function RolePlate<T extends ElementType = "span">({
   as,
@@ -22,6 +23,7 @@ export function RolePlate<T extends ElementType = "span">({
   isMe,
   title,
   action,
+  longAction,
   ...props
 }: {
   as?: T;
@@ -32,7 +34,8 @@ export function RolePlate<T extends ElementType = "span">({
   isMe?: boolean;
   title?: string | null;
   action?: string;
-} & Omit<ComponentPropsWithoutRef<T>, "as" | "role" | "name" | "title" | "action" | "className" | "children">) {
+  longAction?: boolean;
+} & Omit<ComponentPropsWithoutRef<T>, "as" | "role" | "name" | "title" | "action" | "longAction" | "className" | "children">) {
   const Component: ElementType = as ?? "span";
   const { label, tone } = roles[role];
   return (
@@ -45,7 +48,7 @@ export function RolePlate<T extends ElementType = "span">({
       {...props}
     >
       <span className={cn("flex shrink-0 items-center px-2 text-tiny font-semibold", name ? tone : "text-weak")}>{label}</span>{" "}
-      <span className="flex min-w-0 items-center gap-2 px-2">
+      <span className={cn("flex min-w-0 items-center gap-2 px-2", longAction && "max-sm:hidden")}>
         {name && <Avatar name={name} src={photo} size="xs" />}
         <span className="flex min-w-0 gap-1">
           <span className={cn("truncate", name ? "font-semibold text-strong" : "text-weak")}>{name ?? "Not yet assigned"}</span>

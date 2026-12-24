@@ -264,7 +264,7 @@ export function FillSpot({
   const [open, setOpen] = useState(false);
   const spot = manage.spots.find((s) => s.groupId === groupId && s.role === role);
   if (!spot) return children;
-  const waiting = spot.volunteers?.length ?? 0;
+  const waiting = Boolean(spot.volunteers?.length);
   return (
     <>
       {spot.current ? (
@@ -275,11 +275,10 @@ export function FillSpot({
           type="button"
           role={role}
           name={null}
-          action={waiting > 0 ? `Review ${waiting}` : "Choose"}
+          action={waiting ? "Review volunteers" : "Choose"}
+          longAction={waiting}
           aria-label={
-            waiting > 0
-              ? `Review ${waiting} ${waiting === 1 ? "volunteer" : "volunteers"} to ${role}, ${spot.group}`
-              : `Choose a ${role}, ${spot.group}`
+            waiting ? `Review volunteers to ${role}, ${spot.group}` : `Choose a ${role}, ${spot.group}`
           }
           onClick={() => setOpen(true)}
         />
