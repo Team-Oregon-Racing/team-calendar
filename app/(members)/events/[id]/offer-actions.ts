@@ -28,7 +28,7 @@ export async function withdrawOffer(id: string): Promise<OfferState> {
   return { status: "saved" };
 }
 
-/** An admin's answer. Saying yes assigns the member and signs them up as going. */
+/** An admin's answer. Approving assigns the member and signs them up as going. */
 export async function answerOffer(id: string, accept: boolean, message = ""): Promise<OfferState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_answer_offer", {

@@ -17,7 +17,7 @@ type Chosen = { event: EventNeeds; spot: NeededSpot };
 
 /**
  * Lead and sweep spots that need an admin, by event. Each shows who stepped
- * down and who volunteered: say yes, say no, or choose anyone else.
+ * down and who volunteered: approve, dismiss, or choose anyone else.
  */
 export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Record<string, LeadPerson[]> }) {
   const [declining, setDeclining] = useState<(Chosen & { volunteer: Volunteer }) | null>(null);
@@ -49,7 +49,7 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
     if (!declining) return;
     const { id, who } = declining.volunteer;
     const message = String(new FormData(e.currentTarget).get("message") ?? "");
-    send(() => answerOffer(id, false, message), `${who} will see that it's a no this time.`);
+    send(() => answerOffer(id, false, message), `Offer dismissed. ${who} will see that on the event and in My events.`);
   }
 
   return (
@@ -64,7 +64,7 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
             <Heading level={2} size={4}>
               Leads and sweeps
             </Heading>
-            <p className="text-small text-weak">Saying yes gives them the spot and signs them up as going.</p>
+            <p className="text-small text-weak">Approving a volunteer gives them the spot and signs them up as going.</p>
           </div>
           <ul className="flex flex-col gap-4">
             {shown.map((event) => (
@@ -107,7 +107,7 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
         </Card>
       )}
 
-      <Drawer open={declining !== null} onClose={() => setDeclining(null)} title="Say no this time">
+      <Drawer open={declining !== null} onClose={() => setDeclining(null)} title="Dismiss this offer">
         <form onSubmit={decline} className="flex flex-col gap-6">
           <p className="text-weak">
             {declining?.volunteer.who} offered to {declining?.spot.role} {declining?.event.title}. The spot stays open.
@@ -123,10 +123,10 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
           {error && <Alert tone="error" title={error} />}
           <div className="flex flex-wrap items-center gap-4">
             <Button type="submit" disabled={busy}>
-              {busy ? "Sending…" : "Say no"}
+              {busy ? "Dismissing…" : "Dismiss"}
             </Button>
             <Button variant="tertiary" onClick={() => setDeclining(null)}>
-              Close without answering
+              Close without dismissing
             </Button>
           </div>
         </form>
@@ -203,17 +203,17 @@ function Spot({
                 {v.note && <p className="whitespace-pre-line text-weak">&ldquo;{v.note}&rdquo;</p>}
               </div>
               <div className="flex items-center gap-2">
-                <Button size="sm" disabled={busy} aria-label={`Say yes to ${v.who}, ${spot.role}, ${about}`} onClick={() => onYes(v)}>
-                  Say yes
+                <Button size="sm" disabled={busy} aria-label={`Approve ${v.who}, ${spot.role}, ${about}`} onClick={() => onYes(v)}>
+                  Approve
                 </Button>
                 <Button
                   variant="secondary"
                   size="sm"
                   disabled={busy}
-                  aria-label={`Say no to ${v.who}, ${spot.role}, ${about}`}
+                  aria-label={`Dismiss ${v.who}, ${spot.role}, ${about}`}
                   onClick={() => onNo(v)}
                 >
-                  Say no
+                  Dismiss
                 </Button>
               </div>
             </li>

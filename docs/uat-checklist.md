@@ -284,8 +284,8 @@ Claude to refresh the sample events.
 - [ ] As Morgan on the coming 🚀 Rocket Ride, tap **Volunteer to lead or sweep** under the B
       group, choose Sweep and send. The page and My events say it's waiting. **Take it back** removes it.
 - [ ] As Alex, **Admin** has one "Leads and sweeps" list, by event. Everyone who volunteered for the
-      same spot is together, and the **Suggestions** tab shows how many are waiting. Say no to
-      Riley with a message, and yes to Morgan. Morgan is now the sweep and signed up as
+      same spot is together, and the **Suggestions** tab shows how many are waiting. **Dismiss**
+      Riley with a message, and **Approve** Morgan. Morgan is now the sweep and signed up as
       going. Riley sees the message on the event and in My events.
 - [ ] As Morgan, **My events > Past** has last week's 🚀 Rocket Ride. Open it: it says the event
       is over. Tap **Yes, rate it**, give stars and 🌶️, and rate Lee. The average includes yours.
