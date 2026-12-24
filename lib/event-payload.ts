@@ -1,7 +1,7 @@
 // Checks the event form and turns it into what the database saves. Used when
 // an admin saves an event and when a member suggests one. Server only.
 
-import { NEW_ORGANIZER, type EventForm } from "@/lib/event-form";
+import { NEW_ORGANIZER, WHOLE_RIDE, type EventForm } from "@/lib/event-form";
 import { hasAudience } from "@/lib/event-types";
 import { toKm, type Units } from "@/lib/format";
 import { repeatDates } from "@/lib/recurrence";
@@ -29,6 +29,7 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.startDate)) return { error: "Choose the date the event starts." };
   if (f.endDate && !/^\d{4}-\d{2}-\d{2}$/.test(f.endDate)) return { error: "Check the end date." };
   if (f.endDate && f.endDate < f.startDate) return { error: "The end date is before the start date." };
+  if (!f.organizerId && !f.fromObra) return { error: "Choose the organizer." };
   if (f.organizerId === NEW_ORGANIZER && !f.newOrganizer.trim()) return { error: "Type the new organizer's name." };
 
   const isRide = f.type === "ride";
@@ -91,6 +92,7 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
 
   const paceGroups = [];
   for (const g of isRide ? f.paceGroups : []) {
+    if (g.wholeRide) continue;
     const empty = !g.name.trim() && !g.speedMin.trim() && !g.speedMax.trim() && !g.leadId && !g.sweepId;
     if (empty) continue;
     // A pace group under a distance that was removed goes with it.
@@ -112,6 +114,18 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
       description: g.description.trim(),
       lead_id: g.leadId,
       sweep_id: g.sweepId,
+    });
+  }
+  // A ride that stays together still has a lead and sweep.
+  if (isRide && paceGroups.length === 0) {
+    const whole = f.paceGroups.find((g) => g.wholeRide);
+    paceGroups.push({
+      id: whole?.id ?? "",
+      option_key: "",
+      name: WHOLE_RIDE,
+      whole_ride: true,
+      lead_id: whole?.leadId ?? "",
+      sweep_id: whole?.sweepId ?? "",
     });
   }
 

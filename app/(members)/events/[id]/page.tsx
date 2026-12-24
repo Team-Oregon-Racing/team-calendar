@@ -56,7 +56,7 @@ async function Back({ searchParams }: { searchParams: PageProps<"/events/[id]">[
   return <BackLink href="/">Upcoming</BackLink>;
 }
 
-/** The lead and sweep of every pace group, with the distance in the name when there are several. */
+/** The lead and sweep of the whole ride or of every pace group, with the distance in the name when there are several. */
 function leadSpots(event: Detail): LeadSpot[] {
   const many = event.options.length > 1;
   const groups = [
@@ -65,6 +65,7 @@ function leadSpots(event: Detail): LeadSpot[] {
       return o.paceGroups.map((g) => ({ ...g, name: many ? `${distance} · ${g.name}` : g.name }));
     }),
     ...event.paceGroups,
+    ...(event.wholeRide ? [{ ...event.wholeRide, name: "Whole ride" }] : []),
   ];
   return groups.flatMap((g) =>
     (["lead", "sweep"] as const).map((role) => ({ groupId: g.id, group: g.name, role, current: g[role]?.id ?? "" })),

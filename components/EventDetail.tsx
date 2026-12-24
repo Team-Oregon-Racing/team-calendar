@@ -247,6 +247,11 @@ function Plan({ event }: { event: Detail }) {
           <PaceGroupList groups={event.paceGroups} units={units} leads={event.ledByTeam} />
         </DetailRow>
       )}
+      {event.wholeRide && event.ledByTeam && (
+        <DetailRow label="Lead and sweep">
+          <LeadAndSweep of={event.wholeRide} />
+        </DetailRow>
+      )}
     </>
   );
 }
@@ -289,12 +294,7 @@ function PaceGroupList({ groups, units, leads }: { groups: PaceGroup[]; units: U
             </p>
             {g.description && <p className="text-small text-weak">{g.description}</p>}
             {/* Other clubs pick their own. */}
-            {leads && (
-              <dl className="flex flex-wrap gap-x-8 gap-y-1 text-small">
-                <LeadSweep label="Lead" person={g.lead} />
-                <LeadSweep label="Sweep" person={g.sweep} />
-              </dl>
-            )}
+            {leads && <LeadAndSweep of={g} />}
           </li>
         );
       })}
@@ -348,7 +348,7 @@ function RideRosters({ event }: { event: Detail }) {
           ))}
           {(o.noPaceGroup.length > 0 || o.paceGroups.length === 0) && (
             <Card size="sm">
-              <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : "Riders going"} people={o.noPaceGroup} />
+              <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : "Riders going"} people={withRoles(o.noPaceGroup, event.wholeRide)} notes />
             </Card>
           )}
         </RosterSection>
@@ -366,7 +366,8 @@ function RideRosters({ event }: { event: Detail }) {
         <Card size="sm">
           <Roster
             title={!hasPlan ? "Going" : event.options.length > 0 ? "Distance not chosen" : "Pace group not chosen"}
-            people={event.goingOther}
+            people={withRoles(event.goingOther, event.wholeRide)}
+            notes
           />
         </Card>
       )}
@@ -378,12 +379,25 @@ function RideRosters({ event }: { event: Detail }) {
 }
 
 function PaceGroupRoster({ group }: { group: PaceGroup }) {
-  const role = (p: Person) => (p.id === group.lead?.id ? "Lead" : p.id === group.sweep?.id ? "Sweep" : null);
   return (
     <Card size="sm">
-      <Roster title={`${group.name}: riders going`} people={group.riders.map((p) => ({ ...p, note: role(p) }))} notes />
+      <Roster title={`${group.name}: riders going`} people={withRoles(group.riders, group)} notes />
     </Card>
   );
+}
+
+function LeadAndSweep({ of }: { of: { lead: Person | null; sweep: Person | null } }) {
+  return (
+    <dl className="flex flex-wrap gap-x-8 gap-y-1 text-small">
+      <LeadSweep label="Lead" person={of.lead} />
+      <LeadSweep label="Sweep" person={of.sweep} />
+    </dl>
+  );
+}
+
+/** Marks the lead and sweep in a list of riders. */
+function withRoles(people: Person[], of: { lead: Person | null; sweep: Person | null } | null) {
+  return people.map((p) => ({ ...p, note: p.id === of?.lead?.id ? "Lead" : p.id === of?.sweep?.id ? "Sweep" : null }));
 }
 
 function LeadSweep({ label, person }: { label: string; person: Person | null }) {

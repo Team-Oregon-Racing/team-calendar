@@ -92,7 +92,8 @@ to refresh them (see `docs/staging.md`).
       Reply to one date: the other dates stay unanswered.
 - [ ] WTFNB+ Gravel Explorer shows where it rides, when and where to meet and
       roll out, and where it ends. Each address opens a map.
-- [ ] Cards say "Team Oregon only" or "Open to community".
+- [ ] Cards say "Team Oregon only" when an event is just for the team. Events open to
+      the community, such as Saturday Coffee Ride, have no tag for it.
 - [ ] Thursday Hill Repeats is marked Canceled, and so is one Tuesday No-Drop. You
       can't reply to them. On the calendar they have a red tint.
 - [ ] Trail Work Day says "All day". Track Intro Night says "Time TBD".
@@ -132,17 +133,21 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Admin** is in the navigation, with **New event** and **OBRA races**.
       Other people don't see it.
 - [ ] **New group ride:** add a title, date, start and end time and a place.
+      **Organizer** is required: pick Team Oregon.
       Add a distance with a pace group, pick a lead and sweep, add a route
       link. Save. The event page shows everything, in Oregon time, and the
       lead and sweep are listed as riding.
+- [ ] **Ride without pace groups:** with Team Oregon as organizer, choose a **Lead** and
+      **Sweep** for the whole ride. Its page shows both, and **Leads and sweeps**
+      changes them. E-bike Social Ride is an example, led by Riley.
 - [ ] **Organizer "Add new…":** type a new organizer. It's in the menu next time.
       Typing an existing one with different capitals doesn't make a copy.
 - [ ] **Edit:** on the event page, **Edit event**. Change the time and rename
       the distance. Save. Replies already made stay in place.
 - [ ] **New race over two days:** add a registration link and two categories,
       one on each day. The event page lists them by day.
-- [ ] **New skills clinic:** pick Skills clinic, any discipline and **Open to the
-      community**. The card says "Skills clinic" and "Open to community".
+- [ ] **New skills clinic:** pick Skills clinic, any discipline and an organizer. It starts
+      on **Open to the community**. The card says "Skills clinic", with no "Open to" tag.
 - [ ] **New recurring ride:** add a date, turn on **Recurring?** and pick a last
       date. The dates are listed; tap one to skip it. Save. Each date is its own
       event on the calendar, without the skipped one.

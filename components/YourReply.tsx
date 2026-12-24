@@ -86,7 +86,7 @@ export function YourReply({ event }: { event: ReplyEvent }) {
   return (
     <Card size="sm" className="flex flex-col gap-4">
       {event.myRoles.map((r) => (
-        <Alert key={`${r.role}-${r.group}`} tone="brand" title={`Pace group ${r.role}: ${r.group}`}>
+        <Alert key={`${r.role}-${r.group}`} tone="brand" title={r.group ? `Pace group ${r.role}: ${r.group}` : `You're the ride's ${r.role}`}>
           {canAnswer
             ? "Can't make it? Change your reply to Not going, and admins will see the spot is open."
             : "An admin assigned you to this. To hand it over, ask an admin."}
@@ -238,9 +238,9 @@ function summarize(event: ReplyEvent) {
   return { answer, details };
 }
 
-/** "lead of A group and sweep of B group" */
+/** "lead of A group and sweep of B group", or just "lead" for the whole ride. */
 function rolesText(event: ReplyEvent) {
-  return event.myRoles.map((r) => `${r.role} of ${r.group}`).join(" and ");
+  return event.myRoles.map((r) => (r.group ? `${r.role} of ${r.group}` : r.role)).join(" and ");
 }
 
 type Answer = "yes" | "maybe" | "no";

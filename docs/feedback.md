@@ -106,3 +106,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] A plain "New" on Upcoming and Calendar in the navigation when any events were added since you
   last looked, however many there are
 - [ ] Only rides organized by Team Oregon have leads and sweeps; other clubs pick their own
+- [ ] Every event needs an organizer (races from OBRA can go without)
+- [ ] A ride without pace groups can have a lead and sweep too
+- [ ] Events are open to the community unless marked Team Oregon only or Admins only, so there's no
+  "Open to community" tag any more. The filter stays

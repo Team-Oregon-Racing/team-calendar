@@ -29,6 +29,8 @@ export type FormPaceGroup = {
   description: string;
   leadId: string;
   sweepId: string;
+  /** Not a pace group: holds the lead and sweep of a ride without any. */
+  wholeRide: boolean;
 };
 
 export type FormLink = {
@@ -72,6 +74,8 @@ export type EventForm = {
   virtualPlatform: string;
   joinUrl: string;
   organizerId: string;
+  /** Imported from OBRA, which often doesn't say who organizes a race, so it can be left empty. */
+  fromObra?: boolean;
   newOrganizer: string;
   disciplineId: string;
   subdisciplineId: string;
@@ -112,6 +116,9 @@ export type FormChoices = {
   camps: { id: string; title: string; startDate: string }[];
 };
 
+/** What the lead and sweep of a ride without pace groups are saved under. */
+export const WHOLE_RIDE = "Whole ride";
+
 export const VIRTUAL_PLATFORMS = ["Zwift", "Rouvy", "Slack Huddle", "Google Meet"];
 
 export function emptyEventForm(): EventForm {
@@ -139,7 +146,7 @@ export function emptyEventForm(): EventForm {
     disciplineId: "",
     subdisciplineId: "",
     rideType: "",
-    audience: "team",
+    audience: "community",
     registrationUrl: "",
     websiteUrl: "",
     wtfnbOnly: false,
@@ -162,7 +169,7 @@ export function cleanForm(raw: unknown): EventForm {
   if (!["in_person", "virtual"].includes(form.locationType)) form.locationType = "in_person";
   // Members can't suggest admins only events, or put one on a camp's schedule.
   form.campId = "";
-  if (form.audience !== "community") form.audience = "team";
+  if (form.audience !== "team") form.audience = "community";
   for (const field of ["startDate", "endDate"] as const) if (!isDate(form[field])) form[field] = "";
   form.units = from.units === "km" ? "km" : "mph";
   form.options = rows(from.options, { key: "", name: "", distance: "", womensSpecific: false, eventDay: "" });
@@ -175,6 +182,7 @@ export function cleanForm(raw: unknown): EventForm {
     description: "",
     leadId: "",
     sweepId: "",
+    wholeRide: false,
   });
   form.links = rows(from.links, { key: "", optionKey: "", kind: "other" as LinkKind, label: "", url: "" }).map((l) => ({
     ...l,

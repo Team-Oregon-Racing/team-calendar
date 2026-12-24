@@ -173,6 +173,7 @@ type EventRow = {
     description: string;
     lead_id: string | null;
     sweep_id: string | null;
+    whole_ride: boolean;
     sort: number;
   }[];
   links: { id: string; option_id: string | null; kind: LinkKind; label: string; url: string; sort: number }[];
@@ -184,7 +185,7 @@ const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, locatio
   registration_url, website_url, wtfnb_only, camp_id, canceled_at, updated_at,
   source, pinned_fields, sync_flag, obra_values,
   options:event_options (id, name, distance_km, womens_specific, event_day, sort),
-  pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort),
+  pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, sort),
   links:event_links (id, option_id, kind, label, url, sort)`;
 
 /** An existing event as the form shows it, in the admin's units. Null if it doesn't exist. */
@@ -296,6 +297,7 @@ function toForm(data: EventRow, units: Units): EventForm {
     joinUrl: data.join_url ?? "",
     organizerId: data.organizer_id ?? "",
     newOrganizer: "",
+    fromObra: data.source === "obra",
     disciplineId: data.discipline_id ?? "",
     subdisciplineId: data.subdiscipline_id ?? "",
     rideType: data.ride_type ?? "",
@@ -324,6 +326,7 @@ function toForm(data: EventRow, units: Units): EventForm {
       description: g.description,
       leadId: g.lead_id ?? "",
       sweepId: g.sweep_id ?? "",
+      wholeRide: g.whole_ride,
     })),
     links: bySort(data.links).map((l) => ({
       key: l.id,

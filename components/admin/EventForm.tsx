@@ -20,6 +20,7 @@ import {
 } from "@/components/ui";
 import {
   NEW_ORGANIZER,
+  WHOLE_RIDE,
   VIRTUAL_PLATFORMS,
   type EventForm as Form,
   type FormChoices,
@@ -48,6 +49,7 @@ const blankGroup = (optionKey: string): FormPaceGroup => ({
   description: "",
   leadId: "",
   sweepId: "",
+  wholeRide: false,
 });
 const blankLink = (optionKey: string): FormLink => ({ key: newKey(), optionKey, kind: "other", label: "", url: "" });
 
@@ -143,7 +145,20 @@ export function EventForm({
   const updateLink = (key: string, patch: Partial<FormLink>) =>
     set({ links: form.links.map((l) => (l.key === key ? { ...l, ...patch } : l)) });
 
-  const groupsFor = (optionKey: string) => form.paceGroups.filter((g) => g.optionKey === optionKey);
+  const realGroups = form.paceGroups.filter((g) => !g.wholeRide);
+  const groupsFor = (optionKey: string) => realGroups.filter((g) => g.optionKey === optionKey);
+  /** The lead and sweep of a ride without pace groups. */
+  const wholeRide = form.paceGroups.find((g) => g.wholeRide);
+  const updateWholeRide = (patch: Partial<FormPaceGroup>) =>
+    wholeRide
+      ? updateGroup(wholeRide.key, patch)
+      : set({ paceGroups: [...form.paceGroups, { ...blankGroup(""), name: WHOLE_RIDE, wholeRide: true, ...patch }] });
+  /** The first pace group takes over the lead and sweep already chosen for the ride. */
+  const addGroup = (optionKey: string) => {
+    const from = realGroups.length === 0 ? wholeRide : undefined;
+    const group = { ...blankGroup(optionKey), leadId: from?.leadId ?? "", sweepId: from?.sweepId ?? "" };
+    set({ paceGroups: [...form.paceGroups, group] });
+  };
   const linksFor = (optionKey: string) => form.links.filter((l) => l.optionKey === optionKey);
 
   // Menus
@@ -162,6 +177,18 @@ export function EventForm({
   };
   const raceDays =
     isRace && form.startDate && form.endDate > form.startDate ? daysBetween(form.startDate, form.endDate) : [];
+
+  const leadFields = (g: FormPaceGroup | undefined, update: (patch: Partial<FormPaceGroup>) => void) =>
+    ledByTeam ? (
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+        <PersonSelect label="Lead" value={g?.leadId ?? ""} people={people} onChange={(leadId) => update({ leadId })} />
+        <PersonSelect label="Sweep" value={g?.sweepId ?? ""} people={people} onChange={(sweepId) => update({ sweepId })} />
+      </div>
+    ) : (
+      <p className="text-small text-weak">
+        To choose a lead and sweep, set the organizer to {team?.name ?? "Team Oregon"}. Other clubs pick their own.
+      </p>
+    );
 
   const paceGroupFields = (g: FormPaceGroup) => (
     <Row key={g.key} title={g.name || "New pace group"} onRemove={() => set({ paceGroups: form.paceGroups.filter((x) => x.key !== g.key) })}>
@@ -189,16 +216,7 @@ export function EventForm({
         value={g.description}
         onChange={(e) => updateGroup(g.key, { description: e.target.value })}
       />
-      {ledByTeam ? (
-        <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-          <PersonSelect label="Lead" value={g.leadId} people={people} onChange={(leadId) => updateGroup(g.key, { leadId })} />
-          <PersonSelect label="Sweep" value={g.sweepId} people={people} onChange={(sweepId) => updateGroup(g.key, { sweepId })} />
-        </div>
-      ) : (
-        <p className="text-small text-weak">
-          To choose a lead and sweep, set the organizer to {team?.name ?? "Team Oregon"}. Other clubs pick their own.
-        </p>
-      )}
+      {leadFields(g, (patch) => updateGroup(g.key, patch))}
     </Row>
   );
 
@@ -240,7 +258,9 @@ export function EventForm({
                   subdisciplineId: "",
                   ...(type === "camp"
                     ? { campId: "", audience: "team", repeat: undefined, organizerId: form.organizerId || (team?.id ?? "") }
-                    : {}),
+                    : isCamp
+                      ? { audience: "community" }
+                      : {}),
                 });
               }}
             />
@@ -294,8 +314,13 @@ export function EventForm({
             )}
           </div>
         )}
-        <Select label="Organizer" optional value={form.organizerId} onChange={(e) => set({ organizerId: e.target.value })}>
-          <option value="">Not set</option>
+        <Select
+          label="Organizer"
+          optional={form.fromObra}
+          value={form.organizerId}
+          onChange={(e) => set({ organizerId: e.target.value })}
+        >
+          <option value="">{form.fromObra ? "Not set" : "Choose an organizer"}</option>
           {choices.organizers.map((o) => (
             <option key={o.id} value={o.id}>
               {o.name}
@@ -321,7 +346,9 @@ export function EventForm({
                 setInCamp(on);
                 // With only one camp there's nothing to choose.
                 const only = choices.camps.length === 1 ? choices.camps[0].id : "";
-                set({ campId: on ? only : "", ...(on ? { repeat: undefined } : {}) });
+                // Camps are for the team; an "Admins only" choice stays.
+                const audience = on && form.audience === "community" ? "team" : form.audience;
+                set({ campId: on ? only : "", audience, ...(on ? { repeat: undefined } : {}) });
               }}
             />
             {inCamp && (
@@ -345,17 +372,17 @@ export function EventForm({
           <ChoiceGroup legend="Who it's open to" hint="Only invited Team Oregon members will be able to RSVP on this app.">
             <Radio
               name="audience"
-              value="team"
-              label="Team Oregon only"
-              checked={form.audience === "team"}
-              onChange={() => set({ audience: "team" })}
-            />
-            <Radio
-              name="audience"
               value="community"
               label="Open to the community"
               checked={form.audience === "community"}
               onChange={() => set({ audience: "community" })}
+            />
+            <Radio
+              name="audience"
+              value="team"
+              label="Team Oregon only"
+              checked={form.audience === "team"}
+              onChange={() => set({ audience: "team" })}
             />
             {!suggesting && (
               <Radio
@@ -554,7 +581,7 @@ export function EventForm({
           title="Distances and pace groups"
           note="Optional. Add a distance for each route, with its pace groups and route links."
         >
-          {(form.options.length > 0 || form.paceGroups.length > 0) && unitChoice}
+          {(form.options.length > 0 || realGroups.length > 0) && unitChoice}
           {form.options.map((o) => (
             <Card key={o.key} size="sm" className="flex flex-col gap-5">
               <div className="flex items-start justify-between gap-3">
@@ -584,7 +611,7 @@ export function EventForm({
                 checked={o.womensSpecific}
                 onChange={(e) => updateOption(o.key, { womensSpecific: e.target.checked })}
               />
-              <SubList title="Pace groups" addLabel="Add pace group" onAdd={() => set({ paceGroups: [...form.paceGroups, blankGroup(o.key)] })}>
+              <SubList title="Pace groups" addLabel="Add pace group" onAdd={() => addGroup(o.key)}>
                 {groupsFor(o.key).map(paceGroupFields)}
               </SubList>
               <SubList title="Route links" addLabel="Add route link" onAdd={() => set({ links: [...form.links, blankLink(o.key)] })}>
@@ -602,11 +629,17 @@ export function EventForm({
               title="Pace groups"
               note="For a ride without set distances."
               addLabel="Add pace group"
-              onAdd={() => set({ paceGroups: [...form.paceGroups, blankGroup("")] })}
+              onAdd={() => addGroup("")}
             >
               {groupsFor("").map(paceGroupFields)}
             </SubList>
           )}
+        </Section>
+      )}
+
+      {isRide && realGroups.length === 0 && (
+        <Section title="Lead and sweep" note="For the whole ride. If you add pace groups, each one has its own.">
+          {leadFields(wholeRide, updateWholeRide)}
         </Section>
       )}
 
@@ -621,7 +654,7 @@ export function EventForm({
             value={form.registrationUrl}
             onChange={(e) => set({ registrationUrl: e.target.value })}
           />
-          {(form.options.length > 0 || form.paceGroups.length > 0) && unitChoice}
+          {(form.options.length > 0 || realGroups.length > 0) && unitChoice}
           <SubList
             title="Categories"
             note="Racers can enter several, such as both days of an omnium."

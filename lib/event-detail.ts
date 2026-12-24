@@ -59,6 +59,8 @@ export type EventDetail = {
   organizer: string | null;
   /** Team Oregon organizes it, so its pace groups have a lead and sweep. */
   ledByTeam: boolean;
+  /** Who leads and sweeps a ride without pace groups. */
+  wholeRide: { id: string; lead: Person | null; sweep: Person | null } | null;
   discipline: string | null;
   subdiscipline: string | null;
   rideType: RideType | null;
@@ -105,7 +107,8 @@ export type EventDetail = {
   /** Whether I have said I identify as WTFNB+ (needed for WTFNB+ only events). */
   myWtfnb: boolean;
   /** The pace groups I lead or sweep, by name. */
-  myRoles: { role: "lead" | "sweep"; group: string }[];
+  /** `group` is null for the whole ride. */
+  myRoles: { role: "lead" | "sweep"; group: string | null }[];
   myUnits: Units;
 };
 
@@ -172,6 +175,7 @@ type Row = {
     description: string;
     lead_id: string | null;
     sweep_id: string | null;
+    whole_ride: boolean;
     sort: number;
   }[];
   event_links: { option_id: string | null; kind: string; label: string; url: string; sort: number }[];
@@ -238,7 +242,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
        event_options (id, name, distance_km, womens_specific, event_day, sort, discipline:disciplines (name)),
-       pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort),
+       pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, sort),
        event_links (option_id, kind, label, url, sort),
        rsvps (id, member_id, response, option_id, pace_group_id, racing, volunteering, spectating,
               volunteer_note, camp_days, created_at, rsvp_categories (option_id))`,
@@ -308,7 +312,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     sweep: g.sweep_id ? person(g.sweep_id) : null,
     riders: people(goingRiders.filter((r) => r.pace_group_id === g.id)),
   });
-  const groups = [...row.pace_groups].sort((a, b) => a.sort - b.sort);
+  const wholeRide = row.pace_groups.find((g) => g.whole_ride);
+  const groups = row.pace_groups.filter((g) => !g.whole_ride).sort((a, b) => a.sort - b.sort);
   const groupIds = new Set(groups.map((g) => g.id));
   const groupOption = new Map(groups.map((g) => [g.id, g.option_id]));
 
@@ -363,9 +368,9 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
   }
 
   const mine = row.rsvps.find((r) => r.member_id === me);
-  const my: MyStatus = groups.some((g) => g.lead_id === me)
+  const my: MyStatus = row.pace_groups.some((g) => g.lead_id === me)
     ? { kind: "lead" }
-    : groups.some((g) => g.sweep_id === me)
+    : row.pace_groups.some((g) => g.sweep_id === me)
       ? { kind: "sweep" }
       : mine
         ? { kind: "rsvp", ...mine }
@@ -386,6 +391,13 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     joinUrl: row.join_url,
     organizer: row.organizer?.name ?? null,
     ledByTeam: row.organizer?.is_team ?? false,
+    wholeRide: wholeRide
+      ? {
+          id: wholeRide.id,
+          lead: wholeRide.lead_id ? person(wholeRide.lead_id) : null,
+          sweep: wholeRide.sweep_id ? person(wholeRide.sweep_id) : null,
+        }
+      : null,
     discipline: row.discipline?.name ?? null,
     subdiscipline: row.subdiscipline?.name ?? null,
     rideType: row.ride_type,
@@ -447,9 +459,9 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
         }
       : null,
     myWtfnb: Boolean(byId.get(me ?? "")?.wtfnb),
-    myRoles: groups.flatMap((g) => [
-      ...(g.lead_id === me ? [{ role: "lead" as const, group: g.name }] : []),
-      ...(g.sweep_id === me ? [{ role: "sweep" as const, group: g.name }] : []),
+    myRoles: [...groups, ...(wholeRide ? [wholeRide] : [])].flatMap((g) => [
+      ...(g.lead_id === me ? [{ role: "lead" as const, group: g.whole_ride ? null : g.name }] : []),
+      ...(g.sweep_id === me ? [{ role: "sweep" as const, group: g.whole_ride ? null : g.name }] : []),
     ]),
     myUnits: (byId.get(me ?? "")?.units as Units | undefined) ?? "mph",
   };

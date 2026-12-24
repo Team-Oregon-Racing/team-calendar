@@ -61,6 +61,9 @@ export function carryOver(before: EventForm, after: EventForm, later: EventForm)
     if (after[field] !== before[field]) Object.assign(next, { [field]: after[field] });
   }
 
+  // An organizer is required, and an older date may not have one yet.
+  if (!next.organizerId) Object.assign(next, { organizerId: after.organizerId, newOrganizer: after.newOrganizer });
+
   // Moving Tuesday to Wednesday moves the later ones by a day too.
   next.startDate = addDays(later.startDate, daysFrom(before.startDate, after.startDate));
   const length = (f: EventForm) => (f.endDate ? daysFrom(f.startDate, f.endDate) : 0);
