@@ -223,7 +223,7 @@ from (values
   ('e0000000-0000-0000-0000-000000000013', 'ride', 'E-bike Social Ride', 'Relaxed ride along the river. Any e-bike is welcome.',
    pg_temp.at(pg_temp.next(0), '11:00'), pg_temp.at(pg_temp.next(0), '13:00'), false, 'in_person',
    'The fountain', 'SW Naito Pkwy, Portland', 'Eastbank Esplanade', '11:15', 'The bakery', 'SE Division St, Portland', null, null,
-   'Team Oregon', pg_temp.disc('E-bike'), pg_temp.disc('E-bike', 'Social ride'), null, null, 'community'),
+   'Team Oregon', pg_temp.disc('E-bike'), pg_temp.disc('E-bike', 'Social ride'), 'no_drop', null, 'community'),
   -- Over two days
   ('e0000000-0000-0000-0000-000000000014', 'ride', 'Bikepacking Overnighter', 'One night out. Route and start time still being worked out.',
    pg_temp.at(pg_temp.next(6) + 42, '00:00'), pg_temp.at(pg_temp.next(6) + 43, '23:59'), true, 'in_person',
@@ -345,6 +345,18 @@ from (values
   ('e0000000-0000-0000-0000-000000000024', null, null)
 ) c(id, place, address) where c.id = e.id;
 
+-- Subtypes. A mountain ride can have two.
+update public.events set ride_type = 'no_drop' where id = 'e0000000-0000-0000-0000-000000000010';
+update public.events e set subdiscipline_id = pg_temp.disc(x.disc, x.sub), second_subdiscipline_id = pg_temp.disc(x.disc, x.second)
+from (values
+  ('e0000000-0000-0000-0000-000000000002'::uuid, 'Road', 'Social ride', 'None'),
+  ('e0000000-0000-0000-0000-000000000008', 'Road', 'Social ride', 'None'),
+  ('e0000000-0000-0000-0000-000000000003', 'Gravel', 'Social ride', 'None'),
+  ('e0000000-0000-0000-0000-000000000016', 'Mountain', 'XC', 'Social ride'),
+  ('e0000000-0000-0000-0000-000000000018', 'Road', 'Hill climb', 'None'),
+  ('e0000000-0000-0000-0000-000000000024', 'Road', 'Social ride', 'None')
+) x(id, disc, sub, second) where x.id = e.id;
+
 create or replace function pg_temp.day(days int) returns text language sql as
 $$ select to_char(current_date + days, 'YYYY-MM-DD') $$;
 
@@ -352,7 +364,8 @@ insert into public.event_suggestions (id, member_id, form, note, status, reply, 
   ('50000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000005',
    jsonb_build_object('type', 'ride', 'title', 'Bakery Loop', 'startDate', pg_temp.day(pg_temp.next(0) + 21), 'timing', 'set',
      'startTime', '09:30', 'endTime', '11:30', 'locationName', 'The bakery', 'address', 'SE Division St, Portland',
-     'cafeStop', true, 'cafeName', 'The pastry shop', 'cafeAddress', 'SE Clinton St, Portland', 'disciplineId', pg_temp.disc('Road'), 'audience', 'community', 'units', 'mph',
+     'cafeStop', true, 'cafeName', 'The pastry shop', 'cafeAddress', 'SE Clinton St, Portland', 'rideType', 'no_drop', 'disciplineId', pg_temp.disc('Road'), 'subdisciplineId', pg_temp.disc('Road', 'Social ride'),
+     'audience', 'community', 'units', 'mph',
      'description', 'A short loop that starts and ends with pastries.',
      'options', jsonb_build_array(jsonb_build_object('key', 'loop', 'distance', '18'))),
    'I can lead this one if someone else sweeps.', 'waiting', '', null, null, null, now() - interval '1 day'),

@@ -44,6 +44,7 @@ const FIELDS = [
   "newOrganizer",
   "disciplineId",
   "subdisciplineId",
+  "secondSubdisciplineId",
   "rideType",
   "registrationUrl",
   "websiteUrl",
@@ -67,6 +68,13 @@ export function carryOver(before: EventForm, after: EventForm, later: EventForm)
 
   // An organizer is required, and an older date may not have one yet.
   if (!next.organizerId) Object.assign(next, { organizerId: after.organizerId, newOrganizer: after.newOrganizer });
+
+  // The same goes for the ride type and discipline.
+  if (!next.rideType) next.rideType = after.rideType;
+  if (!next.disciplineId) {
+    const { disciplineId, subdisciplineId, secondSubdisciplineId } = after;
+    Object.assign(next, { disciplineId, subdisciplineId, secondSubdisciplineId });
+  }
 
   // Moving Tuesday to Wednesday moves the later ones by a day too.
   next.startDate = addDays(later.startDate, daysFrom(before.startDate, after.startDate));

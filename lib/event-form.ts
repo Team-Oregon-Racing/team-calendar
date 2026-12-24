@@ -46,6 +46,9 @@ export type FormLink = {
 /** "__new" in organizerId means the admin is typing a new organizer. */
 export const NEW_ORGANIZER = "__new";
 
+/** In subdisciplineId: none of the subtypes fits. Nothing is saved for it. */
+export const NO_SUBTYPE = "__none";
+
 export type EventForm = {
   id?: string;
   /** What distances and speeds are typed in. Starts as the admin's own unit. */
@@ -84,6 +87,8 @@ export type EventForm = {
   newOrganizer: string;
   disciplineId: string;
   subdisciplineId: string;
+  /** Mountain rides, such as one that's both social and XC. */
+  secondSubdisciplineId: string;
   rideType: RideType | "";
   audience: Audience | "";
   registrationUrl: string;
@@ -115,6 +120,8 @@ export type FormChoices = {
     forRides: boolean;
     forRaces: boolean;
     forCommunity: boolean;
+    /** Rides of this discipline can have a second subtype. */
+    twoSubtypes: boolean;
   }[];
   members: { id: string; name: string; wtfnb: boolean; admin: boolean }[];
   /** Team camps an event can be part of. */
@@ -154,6 +161,7 @@ export function emptyEventForm(): EventForm {
     newOrganizer: "",
     disciplineId: "",
     subdisciplineId: "",
+    secondSubdisciplineId: "",
     rideType: "",
     audience: "community",
     registrationUrl: "",

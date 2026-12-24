@@ -21,6 +21,11 @@ export const rideTypeLabels: Record<RideType, string> = {
   spirited: "Spirited (competitive)",
 };
 
+/** "XC", or "XC + Social ride" for a ride with two subtypes. */
+export function subtypeNames(...subtypes: ({ name: string } | null)[]) {
+  return subtypes.flatMap((s) => (s ? [s.name] : [])).join(" + ") || null;
+}
+
 /** On rides that stop at a café, whatever their type. */
 export const CAFE_STOP = "☕\u00a0 w/Café stop";
 

@@ -1,6 +1,6 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
-import { dateChangedLately, type Audience, type Camp, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, subtypeNames, type Audience, type Camp, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
 import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
@@ -164,6 +164,7 @@ type Row = {
   organizer: { name: string; is_team: boolean } | null;
   discipline: { name: string } | null;
   subdiscipline: { name: string } | null;
+  second_subdiscipline: { name: string } | null;
   event_options: {
     id: string;
     name: string;
@@ -248,6 +249,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
        organizer:organizers (name, is_team),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
+       second_subdiscipline:disciplines!events_second_subdiscipline_id_fkey (name),
        event_options (id, name, distance_km, womens_specific, event_day, sort, discipline:disciplines (name)),
        pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, sort),
        event_links (option_id, kind, label, url, sort),
@@ -406,7 +408,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
         }
       : null,
     discipline: row.discipline?.name ?? null,
-    subdiscipline: row.subdiscipline?.name ?? null,
+    subdiscipline: subtypeNames(row.subdiscipline, row.second_subdiscipline),
     rideType: row.ride_type,
     cafeStop: row.cafe_stop,
     cafeName: row.cafe_name,

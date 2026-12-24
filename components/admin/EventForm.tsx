@@ -20,6 +20,7 @@ import {
 } from "@/components/ui";
 import {
   NEW_ORGANIZER,
+  NO_SUBTYPE,
   WHOLE_RIDE,
   VIRTUAL_PLATFORMS,
   type EventForm as Form,
@@ -165,6 +166,13 @@ export function EventForm({
   const flag = form.type === "ride" ? "forRides" : form.type === "race" ? "forRaces" : "forCommunity";
   const disciplines = choices.disciplines.filter((d) => !d.parentId && d[flag]);
   const subtypes = choices.disciplines.filter((d) => d.parentId === form.disciplineId && d[flag]);
+  // Rides and races say what they are. OBRA's own races may not, and a clinic can be about anything.
+  const needsDiscipline = (form.type === "ride" || form.type === "race") && !form.fromObra;
+  const canHaveSecond =
+    form.type === "ride" &&
+    Boolean(form.subdisciplineId) &&
+    form.subdisciplineId !== NO_SUBTYPE &&
+    choices.disciplines.some((d) => d.id === form.disciplineId && d.twoSubtypes);
   const adminsOnly = hasAudience(form.type) && form.audience === "admins";
   const people = choices.members.filter((m) => (!form.wtfnbOnly || m.wtfnb) && (!adminsOnly || m.admin));
   /** Only admins can lead or sweep, so anyone else is taken off. */
@@ -269,6 +277,7 @@ export function EventForm({
                   type,
                   disciplineId: "",
                   subdisciplineId: "",
+                  secondSubdisciplineId: "",
                   ...(type === "camp"
                     ? { campId: "", audience: "team", repeat: undefined, organizerId: form.organizerId || (team?.id ?? "") }
                     : isCamp
@@ -283,11 +292,11 @@ export function EventForm({
         {isRide && (
           <Select
             label="Ride type"
-            optional
+            missing="Please choose a ride type"
             value={form.rideType}
             onChange={(e) => set({ rideType: e.target.value as RideType | "" })}
           >
-            <option value="">Not set</option>
+            <option value="">Choose a ride type</option>
             {(Object.keys(rideTypeLabels) as RideType[]).map((r) => (
               <option key={r} value={r}>
                 {rideTypeLabels[r]}
@@ -299,11 +308,12 @@ export function EventForm({
           <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
             <Select
               label="Discipline"
-              optional
+              optional={!needsDiscipline}
+              missing="Please choose a discipline"
               value={form.disciplineId}
-              onChange={(e) => set({ disciplineId: e.target.value, subdisciplineId: "" })}
+              onChange={(e) => set({ disciplineId: e.target.value, subdisciplineId: "", secondSubdisciplineId: "" })}
             >
-              <option value="">None</option>
+              <option value="">{needsDiscipline ? "Choose a discipline" : "None"}</option>
               {disciplines.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -313,17 +323,43 @@ export function EventForm({
             {subtypes.length > 0 && (
               <Select
                 label="Subtype"
-                optional
-                value={form.subdisciplineId}
-                onChange={(e) => set({ subdisciplineId: e.target.value })}
+                optional={!needsDiscipline}
+                missing="Please choose a subtype, or None of these"
+                value={needsDiscipline || form.subdisciplineId !== NO_SUBTYPE ? form.subdisciplineId : ""}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  const second = form.secondSubdisciplineId;
+                  set({ subdisciplineId: id, secondSubdisciplineId: !id || id === NO_SUBTYPE || id === second ? "" : second });
+                }}
               >
-                <option value="">None</option>
+                <option value="">{needsDiscipline ? "Choose a subtype" : "None"}</option>
                 {subtypes.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
                   </option>
                 ))}
+                {needsDiscipline && <option value={NO_SUBTYPE}>None of these</option>}
               </Select>
+            )}
+            {canHaveSecond && (
+              <div className="sm:col-start-2">
+                <Select
+                  label="Second subtype"
+                  optional
+                  hint="Such as Social ride and XC."
+                  value={form.secondSubdisciplineId}
+                  onChange={(e) => set({ secondSubdisciplineId: e.target.value })}
+                >
+                  <option value="">None</option>
+                  {subtypes
+                    .filter((d) => d.id !== form.subdisciplineId)
+                    .map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                </Select>
+              </div>
             )}
           </div>
         )}

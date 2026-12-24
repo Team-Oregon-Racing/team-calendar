@@ -1,5 +1,5 @@
 import { io } from "next/cache";
-import type { EventForm, FormChoices, LinkKind, SeriesInfo } from "@/lib/event-form";
+import { NO_SUBTYPE, type EventForm, type FormChoices, type LinkKind, type SeriesInfo } from "@/lib/event-form";
 import type { Audience, EventType, RideType } from "@/lib/event-types";
 import { clockTime, dayKey, fromKm, isDistanceName, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
@@ -84,7 +84,7 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
     supabase.from("organizers").select("id, name, is_team").order("name"),
     supabase
       .from("disciplines")
-      .select("id, name, parent_id, for_rides, for_races, for_community")
+      .select("id, name, parent_id, for_rides, for_races, for_community, two_subtypes")
       .order("sort")
       .order("name"),
     supabase.from("members").select("id, full_name, wtfnb, role").is("removed_at", null).order("full_name"),
@@ -105,6 +105,7 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
       forRides: d.for_rides,
       forRaces: d.for_races,
       forCommunity: d.for_community,
+      twoSubtypes: d.two_subtypes,
     })),
     members: (members.data ?? []).map((m) => ({ id: m.id, name: m.full_name, wtfnb: m.wtfnb, admin: m.role === "admin" })),
     camps: (camps.data ?? []).map((c) => ({ id: c.id, title: c.title, startDate: dayKey(new Date(c.starts_at)) })),
@@ -144,6 +145,7 @@ type EventRow = {
   organizer_id: string | null;
   discipline_id: string | null;
   subdiscipline_id: string | null;
+  second_subdiscipline_id: string | null;
   ride_type: RideType | null;
   cafe_stop: boolean;
   cafe_name: string | null;
@@ -183,7 +185,7 @@ type EventRow = {
 };
 
 const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type, cafe_stop, cafe_name, cafe_address,
+  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, second_subdiscipline_id, ride_type, cafe_stop, cafe_name, cafe_address,
   audience, ride_area, rollout_time, times_tbd, end_name, end_address, series_id, series:event_series (rrule),
   registration_url, website_url, wtfnb_only, camp_id, canceled_at, updated_at,
   source, pinned_fields, sync_flag, obra_values,
@@ -306,7 +308,8 @@ function toForm(data: EventRow, units: Units): EventForm {
     newOrganizer: "",
     fromObra: data.source === "obra",
     disciplineId: data.discipline_id ?? "",
-    subdisciplineId: data.subdiscipline_id ?? "",
+    subdisciplineId: data.subdiscipline_id ?? (data.discipline_id ? NO_SUBTYPE : ""),
+    secondSubdisciplineId: data.second_subdiscipline_id ?? "",
     rideType: data.ride_type ?? "",
     audience: data.audience ?? "",
     registrationUrl: data.registration_url ?? "",

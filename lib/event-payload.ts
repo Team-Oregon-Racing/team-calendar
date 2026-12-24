@@ -1,7 +1,7 @@
 // Checks the event form and turns it into what the database saves. Used when
 // an admin saves an event and when a member suggests one. Server only.
 
-import { NEW_ORGANIZER, WHOLE_RIDE, type EventForm } from "@/lib/event-form";
+import { NEW_ORGANIZER, NO_SUBTYPE, WHOLE_RIDE, type EventForm } from "@/lib/event-form";
 import { hasAudience } from "@/lib/event-types";
 import { toKm, type Units } from "@/lib/format";
 import { repeatDates } from "@/lib/recurrence";
@@ -38,6 +38,10 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
   const noDiscipline = isCamp || f.type === "off_bike";
   const virtual = f.locationType === "virtual";
   const outside = isRide && !virtual;
+  // Races from OBRA may not say, and a clinic can be about anything.
+  if (isRide && !f.rideType) return { error: "Please choose a ride type." };
+  if ((isRide || isRace) && !f.fromObra && !f.disciplineId) return { error: "Please choose a discipline." };
+  const subtype = noDiscipline || !f.disciplineId || f.subdisciplineId === NO_SUBTYPE ? "" : f.subdisciplineId;
   const cafe = outside && f.cafeStop;
   if (cafe && !f.cafeTbd && !f.cafeName.trim()) return { error: "Please enter the café location, or tick TBD." };
   const cafePlace = cafe && !f.cafeTbd;
@@ -163,7 +167,8 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
       organizer_id: f.organizerId === NEW_ORGANIZER ? "" : f.organizerId,
       new_organizer: f.organizerId === NEW_ORGANIZER ? f.newOrganizer.trim() : "",
       discipline_id: noDiscipline ? "" : f.disciplineId,
-      subdiscipline_id: noDiscipline || !f.disciplineId ? "" : f.subdisciplineId,
+      subdiscipline_id: subtype,
+      second_subdiscipline_id: isRide && subtype ? f.secondSubdisciplineId : "",
       ride_type: isRide ? f.rideType : "",
       community_type: f.type === "community" ? "skills_clinic" : "",
       // Camps are always for the team.
