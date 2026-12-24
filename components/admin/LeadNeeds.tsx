@@ -82,7 +82,7 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
       />
       <SpotList
         title="Volunteers to approve"
-        note="Approving a volunteer gives them the spot and signs them up as going."
+        note="Approving a volunteer gives them the spot and signs them up as going. To choose someone else, decline the volunteers first."
         events={offered}
         {...actions}
       />
@@ -185,19 +185,22 @@ function Spot({ event, spot, busy, onYes, onNo, onChoose }: Chosen & SpotActions
           {spot.was ? (
             <p className="text-tiny text-weak">{spot.was} can&apos;t make it any more</p>
           ) : (
-            !hasVolunteers && <p className="text-tiny text-weak">No lead yet</p>
+            !hasVolunteers && <p className="text-tiny text-weak">No {spot.role} yet</p>
           )}
         </div>
-        <Button
-          variant={hasVolunteers ? "tertiary" : "secondary"}
-          size="sm"
-          disabled={busy}
-          className="shrink-0"
-          aria-label={`Choose a ${spot.role} for ${about}`}
-          onClick={() => onChoose({ event, spot })}
-        >
-          Choose a {spot.role}
-        </Button>
+        {/* Volunteers get an answer first, so nobody is passed over without one. */}
+        {!hasVolunteers && (
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={busy}
+            className="shrink-0"
+            aria-label={`Choose a ${spot.role} for ${about}`}
+            onClick={() => onChoose({ event, spot })}
+          >
+            Choose a {spot.role}
+          </Button>
+        )}
       </div>
       {hasVolunteers && (
         <ul className="flex flex-col gap-3">

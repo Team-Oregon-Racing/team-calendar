@@ -288,7 +288,8 @@ Claude to refresh the sample events.
       closed; tap a title to open one. The first list also has Team Oregon rides and runs in the
       next two weeks that have no lead yet.
       The **Suggestions** tab shows how many are waiting. **Decline** Riley with a message, and
-      **Approve** Morgan. Morgan is now the sweep and signed up as going. Riley sees the
+      **Approve** Morgan. **Choose a lead** or **Choose a sweep** only shows once a spot has no
+      volunteers waiting. Morgan is now the sweep and signed up as going. Riley sees the
       message on the event and in My events.
 - [ ] As Morgan, **My events > Past** has last week's 🚀 Rocket Ride. Open it: it says the event
       is over. Tap **Yes, rate it**, give stars and 🌶️, and rate Lee. The average includes yours.

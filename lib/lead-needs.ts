@@ -1,5 +1,5 @@
 import { getOpenSpots } from "@/lib/admin-events";
-import { getWaitingOffers, type LeadRole } from "@/lib/offers";
+import { getDeclinedOffers, getWaitingOffers, type LeadRole } from "@/lib/offers";
 
 /** Someone who volunteered for a spot and is waiting for an answer. */
 export type Volunteer = { id: string; who: string; note: string };
@@ -21,7 +21,7 @@ export type EventNeeds = { eventId: string; title: string; startsAt: Date; spots
 
 /** For the Admin page: the spots that need an admin, by event, soonest first. */
 export async function getLeadNeeds(): Promise<EventNeeds[]> {
-  const [open, offers] = await Promise.all([getOpenSpots(), getWaitingOffers()]);
+  const [open, offers, declined] = await Promise.all([getOpenSpots(), getWaitingOffers(), getDeclinedOffers()]);
   const events = new Map<string, EventNeeds>();
 
   const spotFor = (s: { eventId: string; title: string; startsAt: Date; groupId: string; group: string | null; role: LeadRole }) => {
@@ -36,6 +36,8 @@ export async function getLeadNeeds(): Promise<EventNeeds[]> {
     return spot;
   };
   for (const s of open) spotFor(s).was = s.who;
+  // Listed even when nobody is waiting, so an admin can choose someone else.
+  for (const o of declined) spotFor(o);
   for (const o of offers) spotFor(o).volunteers.push({ id: o.id, who: o.who, note: o.note });
 
   for (const e of events.values()) {

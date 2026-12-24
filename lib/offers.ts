@@ -35,12 +35,14 @@ type Row = {
     id: string;
     name: string;
     whole_ride: boolean;
+    lead_id: string | null;
+    sweep_id: string | null;
     event: { id: string; title: string; type: EventType; starts_at: string };
   };
 };
 
 const COLUMNS = `id, role, note, status, reply, member:members!lead_offers_member_id_fkey (full_name),
-  spot:pace_groups!inner (id, name, whole_ride, event:events!inner (id, title, type, starts_at))`;
+  spot:pace_groups!inner (id, name, whole_ride, lead_id, sweep_id, event:events!inner (id, title, type, starts_at))`;
 
 const toOffer = (r: Row): Offer => ({
   id: r.id,
@@ -73,6 +75,24 @@ export async function getWaitingOffers(): Promise<Offer[]> {
     .returns<Row[]>();
   if (error) throw new Error(`Could not load offers to lead: ${error.message}`);
   return data.map(toOffer).sort(soonest);
+}
+
+/**
+ * For admins: offers that were declined for a spot that's still empty, on
+ * events still to come. The spot needs someone else.
+ */
+export async function getDeclinedOffers(): Promise<Offer[]> {
+  await io();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lead_offers")
+    .select(COLUMNS)
+    .eq("status", "declined")
+    .gte("spot.event.starts_at", new Date().toISOString())
+    .is("spot.event.canceled_at", null)
+    .returns<Row[]>();
+  if (error) throw new Error(`Could not load declined offers to lead: ${error.message}`);
+  return data.filter((r) => (r.role === "lead" ? r.spot.lead_id : r.spot.sweep_id) === null).map(toOffer);
 }
 
 /** The signed-in member's own offers for events still to come. Accepted ones show as "You're leading" instead. */
