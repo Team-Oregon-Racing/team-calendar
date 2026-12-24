@@ -91,8 +91,5 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] 1. Members suggest events; an admin approves them. "Suggest an event" is on Upcoming; admins review under Admin, Suggested events
 - [ ] 35. Ride leads email people going and maybe (with the email steps, 18 and 19)
 - [ ] 37. A Slack link on your profile, and profiles other members can open by picking a name on an event
-- [ ] 2. Strava and Ride with GPS events (looked into):
-  - Strava: can't be done. Its rules only let an app show a person's data to that same person.
-    Paste a link to the Strava event under Links instead
-  - Ride with GPS: possible, using its official connection. It needs an API key from the
-    account that owns the club's events
+- [ ] 2. Strava and Ride with GPS events: decided not to import them. Add a link to the event by hand
+  under Links in the event form; it shows as "on Strava" or "on Ride with GPS"
