@@ -558,16 +558,6 @@ export function EventForm({
                 />
               </div>
             )}
-            <TextInput
-              label="Map link"
-              optional
-              hint={outside ? "For where you meet. Leave empty to use the address." : "Leave empty to use the address."}
-              type="url"
-              inputMode="url"
-              placeholder="https://…"
-              value={form.mapUrl}
-              onChange={(e) => set({ mapUrl: e.target.value })}
-            />
             {outside && (
               // Its own box, so it isn't lost among the other places.
               <section aria-label="Café stop" className="flex flex-col gap-4 rounded-md border border-stroke-weak bg-sunken p-4">
@@ -608,6 +598,16 @@ export function EventForm({
                 )}
               </section>
             )}
+            <TextInput
+              label="Map link"
+              optional
+              hint={outside ? "For where you meet. Leave empty to use the address." : "Leave empty to use the address."}
+              type="url"
+              inputMode="url"
+              placeholder="https://…"
+              value={form.mapUrl}
+              onChange={(e) => set({ mapUrl: e.target.value })}
+            />
           </>
         ) : (
           <>
