@@ -542,41 +542,11 @@ export function EventForm({
             />
             <TextInput label="Address" optional value={form.address} onChange={(e) => set({ address: e.target.value })} />
             {outside && (
-              <Switch label="Café stop?" checked={form.cafeStop} onChange={(e) => set({ cafeStop: e.target.checked })} />
-            )}
-            {outside && form.cafeStop && (
-              <>
-                <Checkbox
-                  label="Café stop TBD"
-                  hint={suggesting ? "Not decided yet." : "Not decided yet. Come back and add it later."}
-                  checked={form.cafeTbd}
-                  onChange={(e) => set({ cafeTbd: e.target.checked })}
-                />
-                {!form.cafeTbd && (
-                  <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-                    <TextInput
-                      label="Where the café stop is"
-                      missing="Please enter the café stop, or tick TBD"
-                      hint="The café's name, and which one if it has several."
-                      value={form.cafeName}
-                      onChange={(e) => set({ cafeName: e.target.value })}
-                    />
-                    <TextInput
-                      label="Address of the café"
-                      optional
-                      value={form.cafeAddress}
-                      onChange={(e) => set({ cafeAddress: e.target.value })}
-                    />
-                  </div>
-                )}
-              </>
-            )}
-            {outside && (
               <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
                 <TextInput
                   label="Where it ends"
                   optional
-                  hint="If it's somewhere else, such as a café."
+                  hint="If it's somewhere else, such as a restaurant."
                   value={form.endName}
                   onChange={(e) => set({ endName: e.target.value })}
                 />
@@ -598,6 +568,46 @@ export function EventForm({
               value={form.mapUrl}
               onChange={(e) => set({ mapUrl: e.target.value })}
             />
+            {outside && (
+              // Its own box, so it isn't lost among the other places.
+              <section aria-label="Café stop" className="flex flex-col gap-4 rounded-md border border-stroke-weak bg-sunken p-4">
+                <Heading level={3} size={4}>
+                  ☕{"\u00a0"} Café stop
+                </Heading>
+                <Switch
+                  label="This ride stops at a café"
+                  checked={form.cafeStop}
+                  onChange={(e) => set({ cafeStop: e.target.checked })}
+                />
+                {form.cafeStop && (
+                  <>
+                    <Checkbox
+                      label="Location TBD"
+                      hint={suggesting ? "Not decided yet." : "Not decided yet. Come back and add it later."}
+                      checked={form.cafeTbd}
+                      onChange={(e) => set({ cafeTbd: e.target.checked })}
+                    />
+                    {!form.cafeTbd && (
+                      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+                        <TextInput
+                          label="Café location"
+                          missing="Please enter the café location, or tick TBD"
+                          hint="The café's name, and which one if it has several."
+                          value={form.cafeName}
+                          onChange={(e) => set({ cafeName: e.target.value })}
+                        />
+                        <TextInput
+                          label="Café address"
+                          optional
+                          value={form.cafeAddress}
+                          onChange={(e) => set({ cafeAddress: e.target.value })}
+                        />
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+            )}
           </>
         ) : (
           <>

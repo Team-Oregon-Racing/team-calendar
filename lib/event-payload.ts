@@ -39,7 +39,7 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
   const virtual = f.locationType === "virtual";
   const outside = isRide && !virtual;
   const cafe = outside && f.cafeStop;
-  if (cafe && !f.cafeTbd && !f.cafeName.trim()) return { error: "Please enter the café stop, or tick TBD." };
+  if (cafe && !f.cafeTbd && !f.cafeName.trim()) return { error: "Please enter the café location, or tick TBD." };
   const cafePlace = cafe && !f.cafeTbd;
   const times = f.timing === "set" ? f : { startTime: "", rolloutTime: "", endTime: "" };
   const rolloutTime = outside ? times.rolloutTime : "";
