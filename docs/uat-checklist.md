@@ -45,8 +45,10 @@ to refresh them (see `docs/staging.md`).
 
 - [ ] **Can't make it:** edit Lee's reply again and pick Not going. It warns that Lee
       will be taken off as lead. Save: the A group's lead says "Not yet assigned".
-      As Alex, **Admin** lists it under "Needs a lead or sweep". Assign Lee again under
-      **Edit event** and it leaves the list.
+      As Alex, **Admin** lists it under "Needs a lead or sweep". Tap **Choose a lead**,
+      pick Lee again and save. It leaves the list, without opening the event form.
+- [ ] As Alex on Tuesday Night Worlds, **Leads and sweeps** changes any group's lead or
+      sweep. **Edit event** beside it is for everything else.
 - [ ] **Photo:** on Profile, tap **Add a photo** and pick any picture that isn't of
       a real person. It shows on Profile and beside Lee's name under "Who's going"
       on Tuesday Night Worlds. **Change photo** swaps it, and **Remove photo**

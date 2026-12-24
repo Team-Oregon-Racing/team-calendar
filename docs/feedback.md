@@ -100,3 +100,5 @@ Numbers match the original list. Tick an item when it is on staging and checked.
   replies. Members say which days they're there. Team Oregon only; lodging, sign-up forms and payment are links
 - [ ] "Not going" for every event, including rides and races. A lead or sweep who can't come is taken off,
   and admins see the open spot on the Admin page
+- [ ] Choose a new lead or sweep in a drawer, from the Admin page or the event's page, instead of
+  going through the whole event form
