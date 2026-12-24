@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { saveDetails, type FormState } from "@/app/(members)/profile/actions";
 import { Alert, Button, Checkbox, ChoiceGroup, Radio, TextInput } from "@/components/ui";
 import type { MyProfile } from "@/lib/me";
 
 const idle: FormState = { status: "idle" };
 
-/** Name, miles or kilometers, and WTFNB+, saved together. */
-export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "units" | "wtfnb"> }) {
+/** Name, Slack link, miles or kilometers, and WTFNB+, saved together. */
+export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "units" | "wtfnb" | "slackUrl"> }) {
   const [state, save, saving] = useActionState(saveDetails, idle);
 
   return (
@@ -22,6 +22,7 @@ export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "
         autoComplete="name"
         maxLength={80}
       />
+      <SlackField saved={profile.slackUrl} />
       <ChoiceGroup legend="Distances and speeds">
         <Radio name="units" value="mph" label="Miles (mi, mph)" defaultChecked={profile.units === "mph"} />
         <Radio name="units" value="km" label="Kilometers (km, km/h)" defaultChecked={profile.units === "km"} />
@@ -43,5 +44,23 @@ export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "
         </Button>
       </div>
     </form>
+  );
+}
+
+/** Keeps what was typed, so a link with a mistake in it stays put to be fixed. */
+function SlackField({ saved }: { saved: string }) {
+  const [url, setUrl] = useState(saved);
+  return (
+    <TextInput
+      label="Slack profile link"
+      optional
+      hint="In Slack, open your profile, then the three dots, then Copy link to profile. Other members can see it."
+      name="slack_url"
+      inputMode="url"
+      placeholder="https://…slack.com/team/…"
+      value={url}
+      onChange={(e) => setUrl(e.target.value)}
+      maxLength={300}
+    />
   );
 }

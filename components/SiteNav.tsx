@@ -27,7 +27,7 @@ export function SiteNav({ admin }: { admin: boolean }) {
  */
 export function SiteNavLinks({ admin, path }: { admin: boolean; path: string | null }) {
   const all = admin ? [...items, adminItem] : items;
-  const isCurrent = (href: string) => path !== null && (href === "/" ? path === "/" : path.startsWith(href));
+  const isCurrent = (href: string) => path !== null && (path === href || (href !== "/" && path.startsWith(`${href}/`)));
 
   return (
     <>

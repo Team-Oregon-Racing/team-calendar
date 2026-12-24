@@ -6,7 +6,7 @@ import { describeRule } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
 
 /** Someone on a roster. Removed members show as "Former member". */
-export type Person = { id: string; name: string; photo: string | null; isMe: boolean };
+export type Person = { id: string; name: string; photo: string | null; isMe: boolean; former?: boolean };
 
 /** `site` names the route service, when it is one we know. */
 export type Link = { label: string; url: string; site: string | null };
@@ -269,7 +269,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
   const byId = new Map((members ?? []).map((m) => [m.id as string, m]));
   const person = (memberId: string): Person => {
     const m = byId.get(memberId);
-    if (!m || m.removed_at) return { id: memberId, name: "Former member", photo: null, isMe: false };
+    if (!m || m.removed_at) return { id: memberId, name: "Former member", photo: null, isMe: false, former: true };
     return { id: memberId, name: m.full_name || "Member", photo: avatarUrl(m.avatar_path), isMe: memberId === me };
   };
   const byName = (a: Person, b: Person) => Number(b.isMe) - Number(a.isMe) || a.name.localeCompare(b.name);

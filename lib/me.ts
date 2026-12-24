@@ -5,11 +5,14 @@ import { siteOrigin } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export type MyProfile = {
+  id: string;
   name: string;
   email: string;
   role: "admin" | "member";
   units: Units;
   wtfnb: boolean;
+  /** Link to their Slack profile, or "". */
+  slackUrl: string;
   /** Address of their photo, or null for initials. */
   photo: string | null;
   /** Private calendar-feed addresses. Anyone with one can read the feed. */
@@ -27,14 +30,16 @@ export async function getMyProfile(): Promise<MyProfile> {
   const [member, secret, origin] = await Promise.all([
     supabase
       .from("members")
-      .select("full_name, role, units, wtfnb, avatar_path")
+      .select("id, full_name, role, units, wtfnb, avatar_path, slack_url")
       .eq("id", me)
       .single<{
+        id: string;
         full_name: string;
         role: MyProfile["role"];
         units: Units;
         wtfnb: boolean;
         avatar_path: string | null;
+        slack_url: string | null;
       }>(),
     // Row-level security lets each member read only their own token.
     supabase.from("member_secrets").select("ical_token").eq("member_id", me).single<{ ical_token: string }>(),
@@ -45,11 +50,13 @@ export async function getMyProfile(): Promise<MyProfile> {
 
   const base = `${origin}/ical/${secret.data.ical_token}`;
   return {
+    id: member.data.id,
     name: member.data.full_name,
     email: typeof auth.claims.email === "string" ? auth.claims.email : "",
     role: member.data.role,
     units: member.data.units,
     wtfnb: member.data.wtfnb,
+    slackUrl: member.data.slack_url ?? "",
     photo: avatarUrl(member.data.avatar_path),
     feeds: { all: `${base}/all.ics`, mine: `${base}/mine.ics` },
   };

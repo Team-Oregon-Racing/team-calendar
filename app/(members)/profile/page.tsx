@@ -6,7 +6,7 @@ import { CalendarLinks } from "@/components/CalendarLinks";
 import { MyDetailsForm } from "@/components/MyDetailsForm";
 import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { SignOutButton } from "@/components/SignOutButton";
-import { Card, Heading, Tabs, ArrowLink } from "@/components/ui";
+import { Card, Heading, Tabs, ArrowLink, TextLink } from "@/components/ui";
 import { getMyProfile } from "@/lib/me";
 
 export const metadata: Metadata = {
@@ -55,7 +55,13 @@ async function Profile() {
               <Card>
                 <div className="flex flex-col gap-8">
                   <ProfilePhoto name={profile.name} photo={profile.photo} />
-                  <MyDetailsForm profile={{ name: profile.name, units: profile.units, wtfnb: profile.wtfnb }} />
+                  <MyDetailsForm profile={{ name: profile.name, units: profile.units, wtfnb: profile.wtfnb, slackUrl: profile.slackUrl }} />
+                  <p className="text-small text-weak">
+                    <TextLink as={Link} href={`/members/${profile.id}`}>
+                      See your profile
+                    </TextLink>{" "}
+                    the way other members do.
+                  </p>
                 </div>
               </Card>
             ),

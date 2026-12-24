@@ -1,6 +1,7 @@
 import NextLink from "next/link";
 import type { ReactNode } from "react";
 import { AudienceTag, MyStatusBadge, PlatformTag } from "@/components/EventCard";
+import { MemberLink } from "@/components/MemberLink";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
@@ -343,7 +344,14 @@ function LeadSweep({ label, person }: { label: string; person: Person | null }) 
     <div className="flex items-center gap-2">
       <dt className="text-weak">{label}</dt>
       <dd className="font-semibold text-strong">
-        {person ? person.isMe ? `${person.name} (you)` : person.name : <Tag size="sm">Not yet assigned</Tag>}
+        {person ? (
+          <>
+            <MemberLink person={person} />
+            {person.isMe && " (you)"}
+          </>
+        ) : (
+          <Tag size="sm">Not yet assigned</Tag>
+        )}
       </dd>
     </div>
   );
@@ -438,7 +446,7 @@ function Roster({ title, people, notes }: { title: string; people: (Person & { n
               <Avatar name={p.name} src={p.photo} size="sm" />
               <div className="flex flex-col">
                 <span className="text-small text-strong">
-                  {p.name}
+                  <MemberLink person={p} />
                   {p.isMe && <span className="text-weak"> (you)</span>}
                 </span>
                 {notes && p.note && <span className="text-tiny text-weak">{p.note}</span>}

@@ -5,15 +5,24 @@ import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { status: "idle" } | { status: "saved"; message: string } | { status: "error"; message: string };
 
+/** The database checks the same pattern (see the event_suggestions migration). */
+const SLACK_LINK = /^https:\/\/([a-z0-9-]+\.)+slack\.com\/\S+$/;
+
 const SIGNED_OUT = "You've been signed out. Sign in again, then try once more.";
 
-/** Saves the member's own name, units and WTFNB+ setting. */
+/** Saves the member's own name, Slack link, units and WTFNB+ setting. */
 export async function saveDetails(_prev: FormState, form: FormData): Promise<FormState> {
   const name = String(form.get("name") ?? "").trim();
   const units = form.get("units");
   if (!name) return { status: "error", message: "Enter your name, as other members will see it." };
   if (name.length > 80) return { status: "error", message: "That name is too long. Use 80 characters or fewer." };
   if (units !== "mph" && units !== "km") return { status: "error", message: "Choose miles or kilometers." };
+
+  let slack = String(form.get("slack_url") ?? "").trim();
+  if (slack && !/^https?:\/\//i.test(slack)) slack = `https://${slack}`;
+  if (slack && !SLACK_LINK.test(slack)) {
+    return { status: "error", message: "Check the Slack link. It should look like https://yourteam.slack.com/team/…" };
+  }
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
@@ -22,7 +31,7 @@ export async function saveDetails(_prev: FormState, form: FormData): Promise<For
 
   const { error } = await supabase
     .from("members")
-    .update({ full_name: name, units, wtfnb: form.get("wtfnb") === "on" })
+    .update({ full_name: name, units, wtfnb: form.get("wtfnb") === "on", slack_url: slack || null })
     .eq("id", me);
   if (error) {
     console.error("Saving details failed", error.code, error.message);
