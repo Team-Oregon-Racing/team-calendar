@@ -146,6 +146,11 @@ Vercel can make a link that opens staging without a Vercel account.
 3. Open it in a private browser window to check it works. Check again after
    each staging update, in case it still shows the older build.
 
+Testers land on a highlights page: what the calendar does, where it stands, and
+the sample people to try it as. **About this test**, in the strip at the top of
+every page, leads back to it. Its words are in `app/highlights/Highlights.tsx`;
+keep "Where it stands" up to date. The live site doesn't have this page.
+
 To switch it off, choose **Only people with access** in the same place.
 
 Anyone with the link can act as any sample person, including the admin, so

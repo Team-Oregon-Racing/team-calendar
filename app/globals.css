@@ -387,6 +387,21 @@ body {
   display: var(--dark-only);
 }
 
+/*
+  For words, logo and buttons placed straight on the brand blue (bg-nav): they
+  turn white, and a main button turns white with blue words. Don't put cards inside.
+*/
+@utility on-brand {
+  --text-strong: var(--on-nav);
+  --text-weak: var(--on-nav);
+  --text-brand: var(--on-nav);
+  --logo: var(--on-nav);
+  --fill-brand: var(--on-nav);
+  --on-fill: var(--bg-nav);
+  --stroke-focus: var(--on-nav);
+  color: var(--on-nav);
+}
+
 @utility state-layer {
   &:hover:not(:disabled) {
     background-image: linear-gradient(var(--fill-hover), var(--fill-hover));

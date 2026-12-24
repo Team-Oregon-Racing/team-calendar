@@ -21,9 +21,14 @@ export async function TestBanner() {
         <p className="text-strong">
           Testing as <strong>{persona.name}</strong> <span className="text-weak">· {persona.role}</span>
         </p>
-        <Link href="/test-as" className="font-semibold text-strong underline underline-offset-2 hover:decoration-2">
-          Switch person
-        </Link>
+        <p className="flex gap-4">
+          <Link href="/highlights" className="font-semibold text-strong underline underline-offset-2 hover:decoration-2">
+            About this test
+          </Link>
+          <Link href="/test-as" className="font-semibold text-strong underline underline-offset-2 hover:decoration-2">
+            Switch person
+          </Link>
+        </p>
       </div>
     </div>
   );

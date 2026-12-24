@@ -157,6 +157,9 @@ to refresh them (see `docs/staging.md`).
       next seven days and the rides that need a lead or sweep. Add an event: it's posted.
       Change its time or place: posted, with what it was before. Change only its
       description: nothing is posted. Cancel, restore and delete it: each is posted.
+- [ ] **Highlights:** in the strip at the top, tap **About this test**. The page says what the
+      calendar does and what to try, and **Test as** there switches person. On staging, it's
+      also the first page someone new sees.
 - [ ] **Missing answers:** edit an event, clear the title and date, and save. They
       turn red with a message beneath each, and the page goes to the first one. Each
       message goes away once you answer. Where a field has help text, the message takes its

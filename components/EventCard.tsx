@@ -14,7 +14,19 @@ import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
  * calendar day such as "2027-03-13", or the id of the team camp whose schedule
  * this is in. `past` is what they said about an event that's over.
  */
-export function EventCard({ event, from, past }: { event: EventSummary; from?: string; past?: PastInfo }) {
+export function EventCard(props: CardProps) {
+  const { event, from } = props;
+  return (
+    <Link href={`/events/${event.id}${from ? `?from=${from}` : ""}`} className="block rounded-lg">
+      <EventCardFace {...props} interactive />
+    </Link>
+  );
+}
+
+type CardProps = { event: EventSummary; from?: string; past?: PastInfo };
+
+/** What an event's card looks like, without the link. The highlights page shows sample ones. */
+export function EventCardFace({ event, from, past, interactive }: CardProps & { interactive?: boolean }) {
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
@@ -27,52 +39,50 @@ export function EventCard({ event, from, past }: { event: EventSummary; from?: s
         : (event.rideArea ?? event.locationName);
 
   return (
-    <Link href={`/events/${event.id}${from ? `?from=${from}` : ""}`} className="block rounded-lg">
-      <Card size="sm" interactive strip={stripFor(event)} className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          {/* The member's own status keeps the right corner; a long date wraps beside it. */}
-          <div className="flex items-start justify-between gap-2">
-            <p className="pt-0.5 text-tiny font-semibold text-weak">{when}</p>
-            <div className="flex shrink-0 items-center gap-2">
-              {event.isNew && (
-                <Badge size="sm" tone="brand">
-                  New
-                </Badge>
-              )}
-              {past ? <PastBadge event={event} past={past} /> : !event.ended && <MyStatusBadge status={event.my} />}
-            </div>
-          </div>
-          <Heading level={3} size={4}>
-            {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
-          </Heading>
-          {where && <p className="text-tiny text-weak">{where}</p>}
-          <EventMeta event={event} />
-        </div>
-
-        <EventTags
-          event={event}
-          discipline={event.discipline?.name}
-          subdiscipline={event.subdiscipline}
-          // Goes without saying on the camp's own schedule.
-          inCamp={!!event.camp && event.camp.id !== from}
-          size="sm"
-        />
-
-        {/* The badge already says they couldn't make it. */}
-        {(past?.attended !== false || past.hasNote) && (
-          <p className="text-tiny text-weak">
-            {past ? (
-              <PastText past={past} led={event.my?.kind === "lead" || event.my?.kind === "sweep"} />
-            ) : (
-              <>
-                {countText(event)}
-                <TeamOnly audience={event.audience} />
-              </>
+    <Card size="sm" interactive={interactive} strip={stripFor(event)} className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        {/* The member's own status keeps the right corner; a long date wraps beside it. */}
+        <div className="flex items-start justify-between gap-2">
+          <p className="pt-0.5 text-tiny font-semibold text-weak">{when}</p>
+          <div className="flex shrink-0 items-center gap-2">
+            {event.isNew && (
+              <Badge size="sm" tone="brand">
+                New
+              </Badge>
             )}
-          </p>
-        )}
-      </Card>
-    </Link>
+            {past ? <PastBadge event={event} past={past} /> : !event.ended && <MyStatusBadge status={event.my} />}
+          </div>
+        </div>
+        <Heading level={3} size={4}>
+          {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
+        </Heading>
+        {where && <p className="text-tiny text-weak">{where}</p>}
+        <EventMeta event={event} />
+      </div>
+
+      <EventTags
+        event={event}
+        discipline={event.discipline?.name}
+        subdiscipline={event.subdiscipline}
+        // Goes without saying on the camp's own schedule.
+        inCamp={!!event.camp && event.camp.id !== from}
+        size="sm"
+      />
+
+      {/* The badge already says they couldn't make it. */}
+      {(past?.attended !== false || past.hasNote) && (
+        <p className="text-tiny text-weak">
+          {past ? (
+            <PastText past={past} led={event.my?.kind === "lead" || event.my?.kind === "sweep"} />
+          ) : (
+            <>
+              {countText(event)}
+              <TeamOnly audience={event.audience} />
+            </>
+          )}
+        </p>
+      )}
+    </Card>
   );
 }
 
