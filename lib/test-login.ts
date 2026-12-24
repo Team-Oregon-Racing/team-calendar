@@ -38,7 +38,12 @@ export const PERSONAS: Persona[] = [
     role: "Admin",
     checks: "Creating, editing and canceling events; leads and sweeps; OBRA races",
   },
-  { email: "lee.lead@example.com", name: "Lee Lead", role: "Member", checks: "Seeing “You're leading”" },
+  {
+    email: "lee.lead@example.com",
+    name: "Lee Lead",
+    role: "Admin",
+    checks: "Seeing “You're leading”; being a second admin, such as two admins editing one event",
+  },
   { email: "sam.sweep@example.com", name: "Sam Sweep", role: "Member", checks: "Seeing “You're sweeping”" },
   {
     email: "riley.racer@example.com",

@@ -32,7 +32,7 @@ to refresh them (see `docs/staging.md`).
 - [ ] *Later:* open the link from the email a second time. You're told it
       didn't work and can ask for a new one.
 
-### Lee Lead (leads a pace group)
+### Lee Lead (leads a pace group, and is an admin too)
 
 - [ ] Home page: 🚀 Rocket Ride shows "You're leading".
 - [ ] Open 🚀 Rocket Ride. Your reply comes first, then the details, then
@@ -294,7 +294,8 @@ Claude to refresh the sample events.
       going, and no rating is asked for. **I was there after all** changes it back.
 - [ ] **My events > Past** has a link to the calendar, to find events you never replied to.
 - [ ] As someone who never replied, say you were there or rate it: you show under "Also there".
-- [ ] Two admins, on two devices: one opens an event with **Edit event**, then the other does too.
+- [ ] Two admins at once: use two devices, or a normal and a private browser window, one as Alex and
+      one as Lee. Open the same event with **Edit event** in one, then in the other.
       The second sees who is editing and can't get in. When the first leaves, the second is told
       within 15 seconds and can edit.
 - [ ] As Alex, open a past event and tap **Edit event**: only the title, description and links can

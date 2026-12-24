@@ -11,7 +11,7 @@
 
 insert into public.invites (email, full_name, role) values
   ('alex.admin@example.com', 'Alex Admin', 'admin'),
-  ('lee.lead@example.com', 'Lee Lead', 'member'),
+  ('lee.lead@example.com', 'Lee Lead', 'admin'),
   ('sam.sweep@example.com', 'Sam Sweep', 'member'),
   ('riley.racer@example.com', 'Riley Racer', 'member'),
   ('morgan.member@example.com', 'Morgan Member', 'member'),
