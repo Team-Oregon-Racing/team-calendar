@@ -39,24 +39,24 @@ $$ select d.id from public.disciplines d
 -- says which one it is, such as "Cyclepath on NW Thurman".
 insert into public.events (
   id, type, title, description, starts_at, ends_at, location_name, address,
-  organizer_id, discipline_id, subdiscipline_id, ride_type, registration_url,
+  organizer_id, discipline_id, subdiscipline_id, vibe, registration_url,
   wtfnb_only, created_by
 ) values
   -- Upcoming group rides
   ('e0000000-0000-0000-0000-000000000001', 'ride', 'Tuesday Night Worlds',
    'Fast-paced weeknight loop out to Sauvie Island. Lights required after October.',
    pg_temp.at(pg_temp.next(2), '18:00'), pg_temp.at(pg_temp.next(2), '20:00'), 'Cyclepath on NE MLK', '2436 NE Martin Luther King Jr Blvd, Portland',
-   pg_temp.org('Team Oregon'), pg_temp.disc('Road'), null, 'spirited', null, false,
+   pg_temp.org('Team Oregon'), pg_temp.disc('Road'), null, 'spicy', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000002', 'ride', 'Saturday Coffee Ride',
    'Easy social pace with a café stop. Everyone welcome.',
    pg_temp.at(pg_temp.next(6), '09:00'), pg_temp.at(pg_temp.next(6), '12:00'), 'River City Bicycles on SE MLK', '706 SE Martin Luther King Jr Blvd, Portland',
-   pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'no_drop', null, false,
+   pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'social', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000003', 'ride', 'WTFNB+ Gravel Explorer',
    'No-drop gravel ride for WTFNB+ riders.',
    pg_temp.at(pg_temp.next(0) + 7, '09:30'), pg_temp.at(pg_temp.next(0) + 7, '13:00'), 'Forest Park, Leif Erikson trailhead', 'NW Thurman St, Portland',
-   pg_temp.org('Team Oregon'), pg_temp.disc('Gravel'), null, 'no_drop', null, true,
+   pg_temp.org('Team Oregon'), pg_temp.disc('Gravel'), null, 'social', null, true,
    'a0000000-0000-0000-0000-000000000001'),
   -- Upcoming races
   ('e0000000-0000-0000-0000-000000000004', 'race', 'Foxglove Omnium',
@@ -84,7 +84,7 @@ insert into public.events (
   ('e0000000-0000-0000-0000-000000000008', 'ride', 'Saturday Coffee Ride',
    'Easy social pace with a café stop.',
    pg_temp.at(pg_temp.next(6) - 14, '09:00'), pg_temp.at(pg_temp.next(6) - 14, '12:00'), 'River City Bicycles on SE MLK', '706 SE Martin Luther King Jr Blvd, Portland',
-   pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'no_drop', null, false,
+   pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'social', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000009', 'race', 'Pumpkin Patch CX #1',
    'Season opener.',
@@ -120,10 +120,10 @@ values ('d0000000-0000-0000-0000-000000000001', 'FREQ=WEEKLY;BYDAY=TU',
   current_date + pg_temp.next(2), current_date + pg_temp.next(2) + 35, '17:45', 'a0000000-0000-0000-0000-000000000001');
 
 insert into public.events (id, type, title, description, starts_at, ends_at, location_name, address, rollout_time,
-  organizer_id, discipline_id, ride_type, audience, series_id, created_by)
+  organizer_id, discipline_id, vibe, audience, series_id, created_by)
 select ('e0000000-0000-0000-0000-0000000001' || lpad(n::text, 2, '0'))::uuid, 'ride', 'Tuesday No-Drop',
   'Easy weeknight loop. Bring lights.', pg_temp.at(pg_temp.next(2) + 7 * n, '17:45'), pg_temp.at(pg_temp.next(2) + 7 * n, '19:30'),
-  'The fountain', 'SW Naito Pkwy, Portland', '18:00', pg_temp.org('Team Oregon'), pg_temp.disc('Road'), 'no_drop', 'team',
+  'The fountain', 'SW Naito Pkwy, Portland', '18:00', pg_temp.org('Team Oregon'), pg_temp.disc('Road'), 'social', 'team',
   'd0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001'
 from generate_series(0, 5) n;
 
@@ -209,26 +209,26 @@ insert into public.events (id, type, title, description, starts_at, ends_at, loc
 
 insert into public.events (id, type, title, description, starts_at, ends_at, times_tbd, location_type,
   location_name, address, ride_area, rollout_time, end_name, end_address, virtual_platform, join_url,
-  organizer_id, discipline_id, subdiscipline_id, ride_type, community_type, audience, created_by)
+  organizer_id, discipline_id, subdiscipline_id, vibe, community_type, audience, created_by)
 select x.id::uuid, x.type, x.title, x.description, x.starts_at, x.ends_at, x.tbd, x.place_type,
   x.place, x.address, x.area, x.rollout::time, x.end_name, x.end_address, x.platform, x.join_url,
-  pg_temp.org(x.org), x.disc, x.sub, x.ride_type, x.clinic, x.audience, 'a0000000-0000-0000-0000-000000000001'
+  pg_temp.org(x.org), x.disc, x.sub, x.vibe, x.clinic, x.audience, 'a0000000-0000-0000-0000-000000000001'
 from (values
   -- Canceled further down, once people have replied
   ('e0000000-0000-0000-0000-000000000012', 'ride', 'Thursday Hill Repeats', 'Six times up the hill, then home.',
    pg_temp.at(pg_temp.next(4) + 7, '18:00'), pg_temp.at(pg_temp.next(4) + 7, '19:30'), false, 'in_person',
    'The park gate', 'SW Park Pl, Portland', null, null, null, null, null, null,
-   'Team Oregon', pg_temp.disc('Road'), pg_temp.disc('Road', 'Hill climb'), 'spirited', null, 'team'),
+   'Team Oregon', pg_temp.disc('Road'), pg_temp.disc('Road', 'Hill climb'), 'spicy', null, 'team'),
   -- Suggested by a member; meets and ends in different places
   ('e0000000-0000-0000-0000-000000000013', 'ride', 'E-bike Social Ride', 'Relaxed ride along the river. Any e-bike is welcome.',
    pg_temp.at(pg_temp.next(0), '11:00'), pg_temp.at(pg_temp.next(0), '13:00'), false, 'in_person',
    'The fountain', 'SW Naito Pkwy, Portland', 'Eastbank Esplanade', '11:15', 'The bakery', 'SE Division St, Portland', null, null,
-   'Team Oregon', pg_temp.disc('E-bike'), null, 'no_drop', null, 'community'),
+   'Team Oregon', pg_temp.disc('E-bike'), null, 'social', null, 'community'),
   -- Over two days
   ('e0000000-0000-0000-0000-000000000014', 'ride', 'Bikepacking Overnighter', 'One night out. Route and start time still being worked out.',
    pg_temp.at(pg_temp.next(6) + 42, '00:00'), pg_temp.at(pg_temp.next(6) + 43, '23:59'), true, 'in_person',
    null, null, 'Tillamook State Forest', null, null, null, null, null,
-   'Team Oregon', pg_temp.disc('Bikepacking'), pg_temp.disc('Bikepacking', 'Overnight'), 'no_drop', null, 'team'),
+   'Team Oregon', pg_temp.disc('Bikepacking'), pg_temp.disc('Bikepacking', 'Overnight'), 'social', null, 'team'),
   -- All day
   ('e0000000-0000-0000-0000-000000000015', 'off_bike', 'Trail Work Day', 'Come for an hour or stay all day. Tools and gloves provided.',
    pg_temp.at(pg_temp.next(6) + 21, '00:00'), null, false, 'in_person',
@@ -238,7 +238,7 @@ from (values
   ('e0000000-0000-0000-0000-000000000016', 'ride', 'Sunday Mountain Ride', 'Flowy singletrack. Knobby tires recommended.',
    pg_temp.at(pg_temp.next(0) + 14, '09:30'), pg_temp.at(pg_temp.next(0) + 14, '12:30'), false, 'in_person',
    'Mossy Log Trailhead', 'Foxglove, OR', null, '09:30', null, null, null, null,
-   'Team Oregon', pg_temp.disc('Mountain'), null, 'no_drop', null, 'team'),
+   'Team Oregon', pg_temp.disc('Mountain'), null, 'social', null, 'team'),
   -- Virtual, on and off the bike
   ('e0000000-0000-0000-0000-000000000017', 'off_bike', 'Training Talk', 'How to plan your season, with time for questions.',
    pg_temp.at(pg_temp.next(1) + 7, '19:00'), pg_temp.at(pg_temp.next(1) + 7, '20:00'), false, 'virtual',
@@ -247,14 +247,14 @@ from (values
   ('e0000000-0000-0000-0000-000000000018', 'ride', 'Rouvy Climb Challenge', 'One long indoor climb at your own pace.',
    pg_temp.at(pg_temp.next(3), '18:30'), pg_temp.at(pg_temp.next(3), '19:45'), false, 'virtual',
    null, null, null, null, null, null, 'Rouvy', 'https://example.com/rouvy-climb',
-   'Team Oregon', pg_temp.disc('Road'), null, 'spirited', null, 'team'),
+   'Team Oregon', pg_temp.disc('Road'), null, 'spicy', null, 'team'),
   -- Time not decided
   ('e0000000-0000-0000-0000-000000000019', 'community', 'Track Intro Night', 'Learn to ride the velodrome. Loaner bikes available.',
    pg_temp.at(pg_temp.next(4) + 21, '00:00'), null, true, 'in_person',
    'The velodrome', 'N Interstate Ave, Portland', null, null, null, null, null, null,
    'Team Oregon', pg_temp.disc('Track'), null, null, 'skills_clinic', 'community')
 ) as x (id, type, title, description, starts_at, ends_at, tbd, place_type, place, address, area, rollout,
-  end_name, end_address, platform, join_url, org, disc, sub, ride_type, clinic, audience);
+  end_name, end_address, platform, join_url, org, disc, sub, vibe, clinic, audience);
 
 insert into public.pace_groups (id, event_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort) values
   ('b0000000-0000-0000-0000-000000000005', 'e0000000-0000-0000-0000-000000000016', 'Climbers', 12.9, 16.1, 'Few stops.',
@@ -292,20 +292,20 @@ values ('e0000000-0000-0000-0000-000000000020', 'camp', 'Team Camp',
   pg_temp.org('Team Oregon'), 'team', 'a0000000-0000-0000-0000-000000000001');
 
 insert into public.events (id, type, title, description, starts_at, ends_at, location_name, address, rollout_time,
-  organizer_id, discipline_id, ride_type, community_type, audience, camp_id, created_by)
+  organizer_id, discipline_id, vibe, community_type, audience, camp_id, created_by)
 select x.id::uuid, x.type, x.title, x.description, x.starts_at, x.ends_at, 'Foxglove Lodge', 'Foxglove, OR', x.rollout::time,
-  pg_temp.org('Team Oregon'), x.disc, x.ride_type, x.clinic, 'team', 'e0000000-0000-0000-0000-000000000020',
+  pg_temp.org('Team Oregon'), x.disc, x.vibe, x.clinic, 'team', 'e0000000-0000-0000-0000-000000000020',
   'a0000000-0000-0000-0000-000000000001'
 from (values
   ('e0000000-0000-0000-0000-000000000021', 'off_bike', 'Welcome Dinner', 'Tacos, and a look at the weekend''s routes.',
    pg_temp.at(pg_temp.next(5) + 35, '18:30'), pg_temp.at(pg_temp.next(5) + 35, '20:30'), null, null::uuid, null, null),
   ('e0000000-0000-0000-0000-000000000022', 'ride', 'Camp Long Ride', 'The big one. Lunch stop halfway.',
-   pg_temp.at(pg_temp.next(5) + 36, '09:00'), pg_temp.at(pg_temp.next(5) + 36, '14:00'), '09:30', pg_temp.disc('Road'), 'no_drop', null),
+   pg_temp.at(pg_temp.next(5) + 36, '09:00'), pg_temp.at(pg_temp.next(5) + 36, '14:00'), '09:30', pg_temp.disc('Road'), 'social', null),
   ('e0000000-0000-0000-0000-000000000023', 'community', 'Paceline Practice', 'Ride close, rotate smoothly.',
    pg_temp.at(pg_temp.next(5) + 36, '15:30'), pg_temp.at(pg_temp.next(5) + 36, '16:30'), null, pg_temp.disc('Road'), null, 'skills_clinic'),
   ('e0000000-0000-0000-0000-000000000024', 'ride', 'Sunday Recovery Spin', 'Easy, flat and short.',
-   pg_temp.at(pg_temp.next(5) + 37, '10:00'), pg_temp.at(pg_temp.next(5) + 37, '11:30'), '10:00', pg_temp.disc('Road'), 'no_drop', null)
-) as x (id, type, title, description, starts_at, ends_at, rollout, disc, ride_type, clinic);
+   pg_temp.at(pg_temp.next(5) + 37, '10:00'), pg_temp.at(pg_temp.next(5) + 37, '11:30'), '10:00', pg_temp.disc('Road'), 'social', null)
+) as x (id, type, title, description, starts_at, ends_at, rollout, disc, vibe, clinic);
 
 insert into public.pace_groups (event_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort) values
   ('e0000000-0000-0000-0000-000000000022', 'Fast', 29.0, 33.8, 'Steady effort.', 'a0000000-0000-0000-0000-000000000004', null, 1),
@@ -345,14 +345,48 @@ from (values
   ('e0000000-0000-0000-0000-000000000024', null, null)
 ) c(id, place, address) where c.id = e.id;
 
--- Ride types, subtypes and social rides
-update public.events set ride_type = 'no_drop' where id = 'e0000000-0000-0000-0000-000000000010';
+-- Subtypes
 update public.events set subdiscipline_id = pg_temp.disc('Mountain', 'XC') where id = 'e0000000-0000-0000-0000-000000000016';
 update public.events set subdiscipline_id = pg_temp.disc('Road', 'Hill climb') where id = 'e0000000-0000-0000-0000-000000000018';
 update public.events set subdiscipline_id = pg_temp.disc('Road', 'Workout') where id = 'e0000000-0000-0000-0000-000000000010';
-update public.events set social = true where id in (
-  'e0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000008', 'e0000000-0000-0000-0000-000000000003',
-  'e0000000-0000-0000-0000-000000000013', 'e0000000-0000-0000-0000-000000000016', 'e0000000-0000-0000-0000-000000000024');
+
+-- Vibes: one spicy ride that's still no-drop, one extra spicy, and two mixed
+update public.events set vibe = 'spicy' where id = 'e0000000-0000-0000-0000-000000000010';
+update public.events set vibe = 'extra_spicy' where id = 'e0000000-0000-0000-0000-000000000001';
+update public.events set vibe = 'mixed'
+where id in ('e0000000-0000-0000-0000-000000000016', 'e0000000-0000-0000-0000-000000000022');
+update public.pace_groups set vibe = case when name in ('Climbers', 'Fast') then 'spicy' else 'social' end
+where event_id in ('e0000000-0000-0000-0000-000000000016', 'e0000000-0000-0000-0000-000000000022');
+update public.events set no_drop = true
+where id::text like 'e0000000-0000-0000-0000-%' and type = 'ride'
+  and (vibe in ('social', 'mixed') or id = 'e0000000-0000-0000-0000-000000000010');
+
+-- The running club: a weekly run with a different lead on each date
+insert into public.event_series (id, rrule, start_date, end_date, local_start_time, created_by)
+values ('d0000000-0000-0000-0000-000000000002', 'FREQ=WEEKLY;BYDAY=WE',
+  current_date + pg_temp.next(3), current_date + pg_temp.next(3) + 21, '18:00', 'a0000000-0000-0000-0000-000000000001');
+insert into public.events (id, type, title, description, starts_at, ends_at, location_name, address, ride_area,
+  organizer_id, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, series_id, created_by)
+select ('e0000000-0000-0000-0000-0000000002' || lpad(n::text, 2, '0'))::uuid, 'run', 'Not-So-Secret Run Club',
+  'Easy miles along the river, then something warm. Runners of every speed are welcome.',
+  pg_temp.at(pg_temp.next(3) + 7 * n, '18:00'), pg_temp.at(pg_temp.next(3) + 7 * n, '19:15'),
+  'The fountain', 'SW Naito Pkwy, Portland', 'Eastbank Esplanade', pg_temp.org('Team Oregon'), 'social', true,
+  true, 'The roastery', 'SE Division St, Portland', 'team',
+  'd0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001'
+from generate_series(0, 3) n;
+insert into public.event_options (event_id, name, distance_km, sort)
+select id, '4 mi', 6.4, 1 from public.events where series_id = 'd0000000-0000-0000-0000-000000000002';
+insert into public.pace_groups (event_id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sort)
+select o.event_id, o.id, g.name, g.slow, g.fast, g.description,
+  case o.event_id || g.name
+    when 'e0000000-0000-0000-0000-000000000200Easy' then 'a0000000-0000-0000-0000-000000000005'::uuid
+    when 'e0000000-0000-0000-0000-000000000201Easy' then 'a0000000-0000-0000-0000-000000000002'::uuid
+  end, g.sort
+from public.event_options o
+join public.events e on e.id = o.event_id and e.series_id = 'd0000000-0000-0000-0000-000000000002'
+-- 10:30 to 12:00 per mile, and 8:00 to 9:00
+cross join (values ('Easy', 8.047, 9.196, 'Chatty the whole way.', 1), ('Steady', 10.729, 12.070, 'Conversation gets shorter.', 2))
+  as g (name, slow, fast, description, sort);
 
 create or replace function pg_temp.day(days int) returns text language sql as
 $$ select to_char(current_date + days, 'YYYY-MM-DD') $$;
@@ -361,7 +395,7 @@ insert into public.event_suggestions (id, member_id, form, note, status, reply, 
   ('50000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000005',
    jsonb_build_object('type', 'ride', 'title', 'Bakery Loop', 'startDate', pg_temp.day(pg_temp.next(0) + 21), 'timing', 'set',
      'startTime', '09:30', 'endTime', '11:30', 'locationName', 'The bakery', 'address', 'SE Division St, Portland',
-     'cafeStop', true, 'cafeName', 'The pastry shop', 'cafeAddress', 'SE Clinton St, Portland', 'rideType', 'no_drop', 'disciplineId', pg_temp.disc('Road'), 'subdisciplineId', '__none', 'social', true,
+     'cafeStop', true, 'cafeName', 'The pastry shop', 'cafeAddress', 'SE Clinton St, Portland', 'vibe', 'social', 'noDrop', true, 'disciplineId', pg_temp.disc('Road'), 'subdisciplineId', '__none',
      'audience', 'community', 'units', 'mph',
      'description', 'A short loop that starts and ends with pastries.',
      'options', jsonb_build_array(jsonb_build_object('key', 'loop', 'distance', '18'))),

@@ -38,7 +38,7 @@ insert into saved (id) select public.admin_save_event($json$
   "type": "ride", "title": "  Spring Ride  ", "description": "Bring lights.",
   "start_date": "2027-03-02", "start_time": "18:00", "end_time": "20:00",
   "location_type": "in_person", "location_name": "Shop",
-  "ride_type": "no_drop", "new_organizer": "team oregon",
+  "vibe": "social", "no_drop": true, "new_organizer": "team oregon",
   "options": [{ "key": "new-1", "name": "40 mi", "distance_km": 64.4 }],
   "pace_groups": [{ "option_key": "new-1", "name": "B group", "speed_min_kph": 25, "speed_max_kph": 28,
                     "lead_id": "00000000-0000-0000-0000-0000000000b9" }],

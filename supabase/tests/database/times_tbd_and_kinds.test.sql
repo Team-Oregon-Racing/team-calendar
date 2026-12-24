@@ -27,8 +27,8 @@ select is((select times_tbd from public.events where id = (select id from saved)
 select is((select to_char(starts_at at time zone 'America/Los_Angeles', 'HH24:MI') || ' ' || rollout_time from public.events where id = (select id from saved)),
   '18:00 18:00:00', 'A ride can have only a roll-out time');
 
-select throws_ok($$ select public.admin_save_event('{"type":"ride","title":"X","start_date":"2027-03-02","ride_type":"drop"}') $$,
-  '23514', null, 'Drop is no longer a ride type');
+select throws_ok($$ select public.admin_save_event('{"type":"ride","title":"X","start_date":"2027-03-02","vibe":"drop"}') $$,
+  '23514', null, 'Drop is not a vibe');
 
 reset role;
 select is((select (public.calendar_feed((select ical_token from public.member_secrets where member_id = '00000000-0000-0000-0000-0000000000e9'), false)
