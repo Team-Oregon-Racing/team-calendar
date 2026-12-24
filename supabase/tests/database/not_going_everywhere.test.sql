@@ -21,6 +21,7 @@ insert into auth.users (id, email, aud, role) values
 insert into public.events (id, type, title, starts_at, audience) values
   ('00000000-0000-0000-0000-00000000e001', 'ride', 'Test ride', now() + interval '1 day', 'team'),
   ('00000000-0000-0000-0000-00000000e002', 'race', 'Test race', now() + interval '2 days', null);
+update public.events set organizer_id = (select id from public.organizers where is_team);
 insert into public.pace_groups (id, event_id, name, lead_id, sweep_id) values
   ('00000000-0000-0000-0000-00000000b001', '00000000-0000-0000-0000-00000000e001', 'A',
    '00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f2');
@@ -74,6 +75,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select lives_ok($$ delete from public.events where id = '00000000-0000-0000-0000-00000000e001' $$, 'an event with a lead can be deleted');
 reset role;
 insert into public.events (id, type, title, starts_at) values ('00000000-0000-0000-0000-00000000e003', 'ride', 'Another', now() + interval '1 day');
+update public.events set organizer_id = (select id from public.organizers where is_team);
 insert into public.pace_groups (event_id, name, lead_id) values ('00000000-0000-0000-0000-00000000e003', 'A', '00000000-0000-0000-0000-0000000000f2');
 select lives_ok($$ delete from auth.users where id = '00000000-0000-0000-0000-0000000000f2' $$, 'and so can a member who leads');
 

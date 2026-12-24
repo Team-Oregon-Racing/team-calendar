@@ -29,6 +29,7 @@ insert into public.event_series (id, start_date, end_date, local_start_time) val
 insert into public.events (id, type, title, starts_at, audience, series_id) values
   ('00000000-0000-0000-0000-00000000e001', 'ride', 'Open ride', now() + interval '1 day', 'team', '00000000-0000-0000-0000-00000000c001'),
   ('00000000-0000-0000-0000-00000000e002', 'ride', 'Board ride', now() + interval '2 days', 'team', '00000000-0000-0000-0000-00000000c002');
+update public.events set organizer_id = (select id from public.organizers where is_team);
 insert into public.event_options (id, event_id, name) values
   ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-00000000e001', 'Short'),
   ('00000000-0000-0000-0000-00000000a002', '00000000-0000-0000-0000-00000000e002', 'Short');

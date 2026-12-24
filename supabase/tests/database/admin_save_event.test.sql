@@ -38,7 +38,7 @@ insert into saved (id) select public.admin_save_event($json$
   "type": "ride", "title": "  Spring Ride  ", "description": "Bring lights.",
   "start_date": "2027-03-02", "start_time": "18:00", "end_time": "20:00",
   "location_type": "in_person", "location_name": "Shop",
-  "ride_type": "no_drop", "new_organizer": "cyclepath",
+  "ride_type": "no_drop", "new_organizer": "team oregon",
   "options": [{ "key": "new-1", "name": "40 mi", "distance_km": 64.4 }],
   "pace_groups": [{ "option_key": "new-1", "name": "B group", "speed_min_kph": 25, "speed_max_kph": 28,
                     "lead_id": "00000000-0000-0000-0000-0000000000b9" }],
@@ -69,7 +69,7 @@ select is(
 
 select is(
   (select o.name from public.events e join public.organizers o on o.id = e.organizer_id where e.id = (select id from saved)),
-  'Cyclepath',
+  'Team Oregon',
   'A new organizer that matches an existing one, ignoring capitals, uses the existing one'
 );
 
@@ -95,7 +95,7 @@ select is(
 -- drops the link left off the form, and adds a new distance.
 select lives_ok(
   format($f$ select public.admin_save_event(%L) $f$, jsonb_build_object(
-    'id', (select id from saved), 'type', 'ride', 'title', 'Spring Ride',
+    'id', (select id from saved), 'type', 'ride', 'new_organizer', 'Team Oregon', 'title', 'Spring Ride',
     'start_date', '2027-03-02', 'start_time', '18:30',
     'options', jsonb_build_array(
       jsonb_build_object('id', (select option_id from saved), 'key', (select option_id from saved), 'name', '45 mi', 'distance_km', 72.4),
@@ -122,7 +122,7 @@ select is((select ends_at from public.events where id = (select id from saved)),
 
 select throws_ok(
   format($f$ select public.admin_save_event(%L) $f$, jsonb_build_object(
-    'id', (select id from saved), 'type', 'ride', 'title', 'Spring Ride',
+    'id', (select id from saved), 'type', 'ride', 'new_organizer', 'Team Oregon', 'title', 'Spring Ride',
     'start_date', '2027-03-02', 'start_time', '18:30', 'end_date', '2027-03-02', 'end_time', '17:00'
   )),
   'P0001', 'The end must be after the start.',
@@ -131,7 +131,7 @@ select throws_ok(
 
 select throws_ok(
   format($f$ select public.admin_save_event(%L) $f$, jsonb_build_object(
-    'id', (select id from saved), 'type', 'ride', 'title', 'Spring Ride', 'start_date', '2027-03-02',
+    'id', (select id from saved), 'type', 'ride', 'new_organizer', 'Team Oregon', 'title', 'Spring Ride', 'start_date', '2027-03-02',
     'wtfnb_only', true,
     'options', jsonb_build_array(jsonb_build_object('id', (select option_id from saved), 'key', (select option_id from saved), 'name', '45 mi')),
     'pace_groups', jsonb_build_array(

@@ -43,6 +43,7 @@ insert into public.events (id, type, title, starts_at) values
   ('10000000-0000-0000-0000-000000000003', 'off_bike', 'Pub night', now() + interval '5 days'),
   ('10000000-0000-0000-0000-000000000004', 'ride', 'WTFNB+ ride', now() + interval '3 days');
 update public.events set wtfnb_only = true where id = '10000000-0000-0000-0000-000000000004';
+update public.events set organizer_id = (select id from public.organizers where is_team);
 update public.events set canceled_at = now() where id = '10000000-0000-0000-0000-000000000003';
 
 insert into public.event_options (id, event_id, name, distance_km) values

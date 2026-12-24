@@ -45,7 +45,7 @@ insert into public.events (
   ('e0000000-0000-0000-0000-000000000001', 'ride', 'Tuesday Night Worlds',
    'Fast-paced weeknight loop out to Sauvie Island. Lights required after October.',
    pg_temp.at(pg_temp.next(2), '18:00'), pg_temp.at(pg_temp.next(2), '20:00'), 'Cyclepath', 'NE Alberta St, Portland',
-   pg_temp.org('Cyclepath'), pg_temp.disc('Road'), null, 'spirited', null, false,
+   pg_temp.org('Team Oregon'), pg_temp.disc('Road'), null, 'spirited', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000002', 'ride', 'Saturday Coffee Ride',
    'Easy social pace with a café stop. Everyone welcome.',
@@ -154,7 +154,7 @@ insert into public.pace_groups (id, event_id, option_id, name, speed_min_kph, sp
   ('b0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000001',
    'B group', 29.0, 33.8, 'Steady and social.', null, null, 2),
   ('b0000000-0000-0000-0000-000000000003', 'e0000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000003',
-   'Café 45', 24.1, 27.4, 'Chatty pace.', 'a0000000-0000-0000-0000-000000000002', null, 1),
+   'Café 45', 24.1, 27.4, 'Chatty pace.', null, null, 1),
   ('b0000000-0000-0000-0000-000000000004', 'e0000000-0000-0000-0000-000000000003', null,
    'Explorers', 16.1, 20.9, 'Everyone together, regroups at every turn.', 'a0000000-0000-0000-0000-000000000006', null, 1);
 
@@ -169,6 +169,8 @@ insert into public.event_links (event_id, option_id, kind, label, url, sort) val
 -- ---------------------------------------------------------------------------
 
 insert into public.rsvps (event_id, member_id, response, option_id, pace_group_id) values
+  -- Another club's ride, so it has no lead or sweep of ours
+  ('e0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000002', 'going', 'f0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000003'),
   ('e0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000005', 'going', null, 'b0000000-0000-0000-0000-000000000002'),
   ('e0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'maybe', null, null),
   ('e0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000005', 'going', 'f0000000-0000-0000-0000-000000000002', null),
@@ -235,7 +237,7 @@ from (values
   ('e0000000-0000-0000-0000-000000000016', 'ride', 'Sunday Mountain Ride', 'Flowy singletrack. Knobby tires recommended.',
    pg_temp.at(pg_temp.next(0) + 14, '09:30'), pg_temp.at(pg_temp.next(0) + 14, '12:30'), false, 'in_person',
    'Mossy Log Trailhead', 'Foxglove, OR', null, '09:30', null, null, null, null,
-   'Mudslinger', pg_temp.disc('Mountain'), null, 'no_drop', null, 'team'),
+   'Team Oregon', pg_temp.disc('Mountain'), null, 'no_drop', null, 'team'),
   -- Virtual, on and off the bike
   ('e0000000-0000-0000-0000-000000000017', 'off_bike', 'Training Talk', 'How to plan your season, with time for questions.',
    pg_temp.at(pg_temp.next(1) + 7, '19:00'), pg_temp.at(pg_temp.next(1) + 7, '20:00'), false, 'virtual',

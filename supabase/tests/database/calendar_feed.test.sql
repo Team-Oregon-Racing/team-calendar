@@ -35,6 +35,7 @@ insert into public.rsvps (event_id, member_id, response) values
   ('00000000-0000-0000-0000-00000000e001', '00000000-0000-0000-0000-0000000000f1', 'going'),
   ('00000000-0000-0000-0000-00000000e002', '00000000-0000-0000-0000-0000000000f1', 'not_going');
 
+update public.events set organizer_id = (select id from public.organizers where is_team);
 insert into public.pace_groups (event_id, name, lead_id) values
   ('00000000-0000-0000-0000-00000000e003', 'A', '00000000-0000-0000-0000-0000000000f1');
 

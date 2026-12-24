@@ -26,7 +26,7 @@ select throws_ok(
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e9","role":"authenticated"}', true);
 
 insert into saved select public.admin_save_events($j$[
-  {"type":"ride","title":"Test Weekly","start_date":"2027-03-02","start_time":"17:30","audience":"community",
+  {"type":"ride","title":"Test Weekly","new_organizer":"Team Oregon","start_date":"2027-03-02","start_time":"17:30","audience":"community",
    "ride_area":"Forest Park","rollout_time":"18:00","end_name":"Food carts","end_address":"SE 1st Ave",
    "options":[{"key":"a","name":"20 mi","distance_km":32.2}],
    "pace_groups":[{"option_key":"a","name":"A group","lead_id":"00000000-0000-0000-0000-0000000000f9"}]},
