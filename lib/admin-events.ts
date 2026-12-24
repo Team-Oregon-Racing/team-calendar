@@ -3,6 +3,7 @@ import { NO_SUBTYPE, type EventForm, type FormChoices, type LinkKind, type Serie
 import type { Audience, EventType, RideType } from "@/lib/event-types";
 import { clockTime, dayKey, fromKm, isDistanceName, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
+import { getWtfnbIds } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
 
 /** Whether the signed-in member is an admin. */
@@ -79,7 +80,7 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
   const me = auth?.claims?.sub;
   if (!me) return null;
 
-  const [member, organizers, disciplines, members, camps] = await Promise.all([
+  const [member, organizers, disciplines, members, camps, wtfnb] = await Promise.all([
     supabase.from("members").select("role, units").eq("id", me).single<{ role: string; units: Units }>(),
     supabase.from("organizers").select("id, name, is_team").order("name"),
     supabase
@@ -87,8 +88,9 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
       .select("id, name, parent_id, for_rides, for_races, for_community")
       .order("sort")
       .order("name"),
-    supabase.from("members").select("id, full_name, wtfnb, role").is("removed_at", null).order("full_name"),
+    supabase.from("members").select("id, full_name, role").is("removed_at", null).order("full_name"),
     supabase.from("events").select("id, title, starts_at").eq("type", "camp").order("starts_at", { ascending: false }).limit(20),
+    getWtfnbIds(supabase),
   ]);
   if (!member.data || (member.data.role !== "admin" && !forSuggesting)) return null;
   for (const r of [organizers, disciplines, members, camps]) {
@@ -106,7 +108,7 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
       forRaces: d.for_races,
       forCommunity: d.for_community,
     })),
-    members: (members.data ?? []).map((m) => ({ id: m.id, name: m.full_name, wtfnb: m.wtfnb, admin: m.role === "admin" })),
+    members: (members.data ?? []).map((m) => ({ id: m.id, name: m.full_name, wtfnb: wtfnb.has(m.id), admin: m.role === "admin" })),
     camps: (camps.data ?? []).map((c) => ({ id: c.id, title: c.title, startDate: dayKey(new Date(c.starts_at)) })),
   };
 }

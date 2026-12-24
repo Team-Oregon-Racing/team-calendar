@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLink, Avatar, Badge, ButtonLink, Card, ExternalLink, Heading } from "@/components/ui";
+import { ArrowLink, Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon } from "@/components/ui";
 import { getMember } from "@/lib/members";
 
 export const metadata: Metadata = {
@@ -51,7 +51,8 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
                 {member.admin && <Badge size="sm">Admin</Badge>}
                 {member.wtfnb && (
                   <Badge size="sm" tone="brand">
-                    WTFNB+
+                    {member.wtfnb === "admins" && <ShieldLockIcon className="size-4 shrink-0" />}
+                    {member.wtfnb === "admins" ? "WTFNB+ · only admins see this" : "WTFNB+"}
                   </Badge>
                 )}
               </div>

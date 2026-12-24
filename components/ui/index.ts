@@ -24,6 +24,7 @@ export {
   ScreenIcon,
   ShieldIcon,
   ShieldLockIcon,
+  SignOutIcon,
   SuccessIcon,
   WarningIcon,
   XIcon,

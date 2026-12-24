@@ -58,7 +58,7 @@ async function Profile() {
               <Card>
                 <div className="flex flex-col gap-8">
                   <ProfilePhoto name={profile.name} photo={profile.photo} />
-                  <MyDetailsForm profile={{ name: profile.name, units: profile.units, wtfnb: profile.wtfnb, slackUrl: profile.slackUrl }} />
+                  <MyDetailsForm profile={{ name: profile.name, units: profile.units, wtfnb: profile.wtfnb, wtfnbShown: profile.wtfnbShown, slackUrl: profile.slackUrl }} />
                   <p className="text-small text-weak">
                     <TextLink as={Link} href={`/members/${profile.id}`}>
                       See your profile

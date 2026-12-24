@@ -36,9 +36,6 @@ export function ProfilePhoto({ name, photo }: { name: string; photo: string | nu
       <div className="flex flex-wrap items-center gap-4">
         <Avatar name={name} src={photo} size="lg" />
         <div className="flex flex-col gap-2">
-          <p className="text-small text-weak">
-            {photo ? "Shown to other members on event lists." : "Optional. Shown to other members on event lists."}
-          </p>
           <div className="flex flex-wrap items-center gap-4">
             <input
               ref={input}
@@ -52,7 +49,7 @@ export function ProfilePhoto({ name, photo }: { name: string; photo: string | nu
                 if (file) choose(file);
               }}
             />
-            <Button variant="secondary" size="sm" disabled={busy} onClick={() => input.current?.click()}>
+            <Button variant="secondary" size="sm" aria-describedby="photo-hint" disabled={busy} onClick={() => input.current?.click()}>
               {busy ? "Saving…" : photo ? "Change photo" : "Add a photo"}
             </Button>
             {photo && (
@@ -61,6 +58,9 @@ export function ProfilePhoto({ name, photo }: { name: string; photo: string | nu
               </Button>
             )}
           </div>
+          <p id="photo-hint" className="text-tiny text-weak">
+            {photo ? "Shown to other members on event lists." : "Optional. Shown to other members on event lists."}
+          </p>
         </div>
       </div>
       {state.status !== "idle" && (

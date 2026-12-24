@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import { dateChangedLately, type Audience, type Camp, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
 import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
+import { getWtfnbIds } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
 
 /** Someone on a roster. Removed members show as "Former member". */
@@ -284,10 +285,10 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     if (g.sweep_id) memberIds.add(g.sweep_id);
   }
   if (me) memberIds.add(me);
-  const { data: members, error: membersError } = await supabase
-    .from("members")
-    .select("id, full_name, units, wtfnb, removed_at, avatar_path")
-    .in("id", [...memberIds]);
+  const [{ data: members, error: membersError }, wtfnb] = await Promise.all([
+    supabase.from("members").select("id, full_name, units, removed_at, avatar_path").in("id", [...memberIds]),
+    getWtfnbIds(supabase),
+  ]);
   if (membersError) throw new Error(`Could not load member names: ${membersError.message}`);
 
   const byId = new Map((members ?? []).map((m) => [m.id as string, m]));
@@ -471,7 +472,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
           campDays: daysOf[mine.member_id] ?? null,
         }
       : null,
-    myWtfnb: Boolean(byId.get(me ?? "")?.wtfnb),
+    myWtfnb: wtfnb.has(me ?? ""),
     myRoles: [...groups, ...(wholeRide ? [wholeRide] : [])].flatMap((g) => [
       ...(g.lead_id === me ? [{ role: "lead" as const, group: g.whole_ride ? null : g.name }] : []),
       ...(g.sweep_id === me ? [{ role: "sweep" as const, group: g.whole_ride ? null : g.name }] : []),
