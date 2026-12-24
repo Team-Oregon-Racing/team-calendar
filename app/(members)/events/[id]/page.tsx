@@ -5,13 +5,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventDetail } from "@/components/EventDetail";
 import { AdminBar } from "@/components/admin/AdminBar";
+import { LeadsButton, type LeadSpot } from "@/components/admin/LeadsDrawer";
 import { ButtonLink, ArrowLink } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
-import { getEventDetail } from "@/lib/event-detail";
+import { getEventDetail, type EventDetail as Detail } from "@/lib/event-detail";
 import { getCampSchedule } from "@/lib/events";
-import { formatMonth } from "@/lib/format";
+import { formatDistance, formatMonth, formatShortDate, isDistanceName } from "@/lib/format";
 import { googleEventUrl } from "@/lib/ical";
+import { getLeadPeople } from "@/lib/leads";
 import { siteOrigin } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
@@ -54,6 +56,21 @@ async function Back({ searchParams }: { searchParams: PageProps<"/events/[id]">[
   return <BackLink href="/">Upcoming</BackLink>;
 }
 
+/** The lead and sweep of every pace group, with the distance in the name when there are several. */
+function leadSpots(event: Detail): LeadSpot[] {
+  const many = event.options.length > 1;
+  const groups = [
+    ...event.options.flatMap((o) => {
+      const distance = isDistanceName(o.name, o.distanceKm) ? formatDistance(o.distanceKm!, event.myUnits) : o.name;
+      return o.paceGroups.map((g) => ({ ...g, name: many ? `${distance} · ${g.name}` : g.name }));
+    }),
+    ...event.paceGroups,
+  ];
+  return groups.flatMap((g) =>
+    (["lead", "sweep"] as const).map((role) => ({ groupId: g.id, group: g.name, role, current: g[role]?.id ?? "" })),
+  );
+}
+
 // Loads fresh for every visit, since RSVPs change all the time.
 async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }) {
   const { id } = await params;
@@ -67,6 +84,8 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   ]);
   if (!event) notFound();
   const schedule = event.type === "camp" ? await getCampSchedule(id) : undefined;
+  const spots = admin && !event.canceled && !event.ended ? leadSpots(event) : [];
+  const leadPeople = spots.length > 0 ? await getLeadPeople([id]) : {};
   const calendar = calendarEvent && {
     google: googleEventUrl(calendarEvent.event, calendarEvent.units, origin),
     download: `/events/${id}/event.ics`,
@@ -79,6 +98,13 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
             <ButtonLink as={Link} href={`/admin/events/new?camp=${id}`} size="sm">
               Add to the schedule
             </ButtonLink>
+          )}
+          {spots.length > 0 && (
+            <LeadsButton
+              event={`${event.title} · ${formatShortDate(event.startsAt)}`}
+              spots={spots}
+              people={leadPeople[id] ?? []}
+            />
           )}
           <ButtonLink as={Link} href={`/admin/events/${id}/edit`} size="sm">
             Edit event

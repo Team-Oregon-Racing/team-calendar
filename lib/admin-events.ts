@@ -17,7 +17,16 @@ export async function isAdmin() {
 }
 
 /** A lead or sweep who stepped down from an event that's still to come, with no one in their place yet. */
-export type OpenSpot = { key: string; role: "lead" | "sweep"; group: string; who: string; eventId: string; title: string; startsAt: Date };
+export type OpenSpot = {
+  key: string;
+  role: "lead" | "sweep";
+  groupId: string;
+  group: string;
+  who: string;
+  eventId: string;
+  title: string;
+  startsAt: Date;
+};
 
 /** For the Admin page: the spots that need someone, soonest first. */
 export async function getOpenSpots(): Promise<OpenSpot[]> {
@@ -50,6 +59,7 @@ export async function getOpenSpots(): Promise<OpenSpot[]> {
         return {
           key: `${g.id}-${role}`,
           role,
+          groupId: g.id,
           group: g.name,
           who: out.full_name || "A member",
           eventId: g.event.id,
@@ -223,7 +233,9 @@ export async function getEventForm(
   return {
     title: data.title,
     canceled: data.canceled_at !== null,
-    version: data.updated_at,
+    // Leads can change without the event form (on the Admin page, or by stepping
+    // down), and a form left open must not put the old ones back.
+    version: [data.updated_at, ...data.pace_groups.map((g) => `${g.id}:${g.lead_id}:${g.sweep_id}`).sort()].join(" "),
     obra,
     series,
     form: toForm(data, units),
