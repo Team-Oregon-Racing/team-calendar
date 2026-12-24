@@ -80,6 +80,8 @@ export type EventForm = {
   registrationUrl: string;
   websiteUrl: string;
   wtfnbOnly: boolean;
+  /** The team camp it's part of, or "". */
+  campId: string;
   options: FormOption[];
   paceGroups: FormPaceGroup[];
   links: FormLink[];
@@ -105,6 +107,8 @@ export type FormChoices = {
     forCommunity: boolean;
   }[];
   members: { id: string; name: string; wtfnb: boolean; admin: boolean }[];
+  /** Team camps an event can be part of. */
+  camps: { id: string; title: string; startDate: string }[];
 };
 
 export const VIRTUAL_PLATFORMS = ["Zwift", "Rouvy", "Slack Huddle", "Google Meet"];
@@ -138,6 +142,7 @@ export function emptyEventForm(): EventForm {
     registrationUrl: "",
     websiteUrl: "",
     wtfnbOnly: false,
+    campId: "",
     options: [],
     paceGroups: [],
     links: [],
@@ -154,7 +159,8 @@ export function cleanForm(raw: unknown): EventForm {
   if (!["ride", "race", "community", "off_bike"].includes(form.type)) form.type = "ride";
   if (!["set", "all_day", "tbd"].includes(form.timing)) form.timing = "set";
   if (!["in_person", "virtual"].includes(form.locationType)) form.locationType = "in_person";
-  // Members can't suggest admins only events.
+  // Members can't suggest admins only events, or put one on a camp's schedule.
+  form.campId = "";
   if (form.audience !== "community") form.audience = "team";
   for (const field of ["startDate", "endDate"] as const) if (!isDate(form[field])) form[field] = "";
   form.units = from.units === "km" ? "km" : "mph";

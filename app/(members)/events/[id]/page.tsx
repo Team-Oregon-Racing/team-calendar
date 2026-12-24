@@ -9,6 +9,7 @@ import { ButtonLink, ArrowLink } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
 import { getEventDetail } from "@/lib/event-detail";
+import { getCampSchedule } from "@/lib/events";
 import { formatMonth } from "@/lib/format";
 import { googleEventUrl } from "@/lib/ical";
 import { siteOrigin } from "@/lib/site";
@@ -48,6 +49,8 @@ async function Back({ searchParams }: { searchParams: PageProps<"/events/[id]">[
     const month = from.slice(0, 7);
     return <BackLink href={`/calendar?month=${month}&day=${from}`}>{`Calendar, ${formatMonth(month)}`}</BackLink>;
   }
+  // From the schedule of a team camp, by its id.
+  if (typeof from === "string" && /^[0-9a-f-]{36}$/i.test(from)) return <BackLink href={`/events/${from}`}>Team camp</BackLink>;
   return <BackLink href="/">Upcoming</BackLink>;
 }
 
@@ -63,6 +66,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
     isAdmin(),
   ]);
   if (!event) notFound();
+  const schedule = event.type === "camp" ? await getCampSchedule(id) : undefined;
   const calendar = calendarEvent && {
     google: googleEventUrl(calendarEvent.event, calendarEvent.units, origin),
     download: `/events/${id}/event.ics`,
@@ -71,12 +75,17 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
     <>
       {admin && (
         <AdminBar>
+          {event.type === "camp" && !event.canceled && (
+            <ButtonLink as={Link} href={`/admin/events/new?camp=${id}`} size="sm">
+              Add to the schedule
+            </ButtonLink>
+          )}
           <ButtonLink as={Link} href={`/admin/events/${id}/edit`} size="sm">
             Edit event
           </ButtonLink>
         </AdminBar>
       )}
-      <EventDetail event={event} calendar={calendar ?? undefined} />
+      <EventDetail event={event} calendar={calendar ?? undefined} schedule={schedule} />
     </>
   );
 }

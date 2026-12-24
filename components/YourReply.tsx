@@ -18,7 +18,7 @@ import {
   TextLink,
 } from "@/components/ui";
 import type { EventDetail, Option, PaceGroup } from "@/lib/event-detail";
-import { formatDistance, formatShortDay, formatSpeedRange, isDistanceName, type Units } from "@/lib/format";
+import { formatCampDays, formatDistance, formatShortDay, formatSpeedRange, isDistanceName, type Units } from "@/lib/format";
 
 /** What the reply needs from the event page's data. */
 export type ReplyEvent = Pick<
@@ -34,6 +34,7 @@ export type ReplyEvent = Pick<
   | "myWtfnb"
   | "myRoles"
   | "myUnits"
+  | "campDays"
 > & {
   /** Where racers sign up. */
   raceUrl: string | null;
@@ -216,6 +217,10 @@ function summarize(event: ReplyEvent) {
     const categories = event.options.filter((o) => mine.categoryIds.includes(o.id)).map((o) => o.name);
     if (categories.length > 0) details.push(categories.join(" · "));
     if (mine.volunteerNote) details.push(`Volunteer note: ${mine.volunteerNote}`);
+  } else if (event.type === "camp") {
+    if (mine.response !== "not_going" && event.campDays.length > 1) {
+      details.push(mine.campDays ? formatCampDays(mine.campDays, event.campDays) : "The whole camp");
+    }
   } else {
     const option = event.options.find((o) => o.id === mine.optionId);
     const group = [...event.paceGroups, ...event.options.flatMap((o) => o.paceGroups)].find(
@@ -255,7 +260,26 @@ function Fields({ event }: { event: ReplyEvent }) {
       </ChoiceGroup>
       {answer && event.type === "ride" && <RideFields event={event} />}
       {answer && event.type === "race" && <RaceFields event={event} going={answer === "yes"} />}
+      {answer && answer !== "no" && event.type === "camp" && event.campDays.length > 1 && <CampFields event={event} />}
     </>
+  );
+}
+
+/** Team camps: people stay for different days. Starts with all of them ticked. */
+function CampFields({ event }: { event: ReplyEvent }) {
+  const mine = event.myRsvp?.campDays;
+  return (
+    <ChoiceGroup legend="Which days will you be there?" hint="Reply to each ride or meal on the schedule separately.">
+      {event.campDays.map((d) => (
+        <Checkbox
+          key={d}
+          name="campDays"
+          value={d}
+          defaultChecked={!mine || mine.includes(d)}
+          label={formatShortDay(d)}
+        />
+      ))}
+    </ChoiceGroup>
   );
 }
 

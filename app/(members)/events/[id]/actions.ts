@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import type { Response } from "@/lib/event-types";
+import { dayKey } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export type RsvpState =
@@ -25,9 +26,9 @@ export async function saveRsvp(form: FormData): Promise<RsvpState> {
   const eventId = String(form.get("eventId") ?? "");
   const { data: event } = await supabase
     .from("events")
-    .select("type")
+    .select("type, starts_at, ends_at")
     .eq("id", eventId)
-    .maybeSingle<{ type: string }>();
+    .maybeSingle<{ type: string; starts_at: string; ends_at: string | null }>();
   if (!event) return { status: "error", message: "This event no longer exists." };
 
   const answer = String(form.get("answer") ?? "");
@@ -42,6 +43,8 @@ export async function saveRsvp(form: FormData): Promise<RsvpState> {
     volunteering: boolean;
     spectating: boolean;
     volunteer_note: string | null;
+    /** Only sent for team camps. */
+    camp_days?: string[] | null;
   };
 
   if (event.type === "race") {
@@ -82,6 +85,15 @@ export async function saveRsvp(form: FormData): Promise<RsvpState> {
       spectating: false,
       volunteer_note: null,
     };
+    if (event.type === "camp") {
+      const days = form.getAll("campDays").map(String);
+      const severalDays = event.ends_at && dayKey(new Date(event.ends_at)) !== dayKey(new Date(event.starts_at));
+      if (answer !== "no" && severalDays && days.length === 0) {
+        return { status: "error", message: "Pick at least one day, or choose Not going." };
+      }
+      // The database checks the days, and saves all of them as "the whole camp".
+      row.camp_days = answer === "no" || days.length === 0 ? null : days;
+    }
   }
 
   const { data: saved, error } = await supabase

@@ -14,7 +14,8 @@ import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 /**
  * One event in a list. The whole card links to the event page. `from` says
  * where the member is, so the event page can offer the way back: "me", or a
- * calendar day such as "2027-03-13".
+ * calendar day such as "2027-03-13", or the id of the team camp whose schedule
+ * this is in.
  */
 export function EventCard({ event, from }: { event: EventSummary; from?: string }) {
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
@@ -69,6 +70,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
           )}
           {event.rideType && <Tag size="sm">{rideTypeLabels[event.rideType]}</Tag>}
           {event.locationType === "virtual" && <PlatformTag name={event.virtualPlatform} size="sm" />}
+          {event.camp && event.camp.id !== from && <Tag size="sm">Part of {event.camp.title}</Tag>}
         </div>
 
         {/* The status stays in the right corner; the count wraps beside it. */}

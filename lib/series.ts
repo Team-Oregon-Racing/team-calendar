@@ -13,6 +13,7 @@ export function copyToDate(form: EventForm, date: string): EventForm {
     ...form,
     id: undefined,
     startDate: date,
+    campId: "",
     endDate: shift(form.endDate),
     options: form.options.map((o) => ({ ...fresh(o), eventDay: shift(o.eventDay) })),
     paceGroups: form.paceGroups.map(fresh),

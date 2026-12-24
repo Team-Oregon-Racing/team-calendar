@@ -1,6 +1,6 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
-import { dateChangedLately, type Audience, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, type Audience, type Camp, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
 import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
@@ -70,6 +70,11 @@ export type EventDetail = {
   endAddress: string | null;
   /** For a recurring event: the pattern in words, and its next other dates. */
   series: { summary: string; next: { id: string; startsAt: Date }[] } | null;
+  /** The team camp it's part of. */
+  camp: Camp | null;
+  /** For a team camp: every day of it, and who is there for only some. */
+  campDays: string[];
+  daysOf: Record<string, string[]>;
   registrationUrl: string | null;
   websiteUrl: string | null;
   wtfnbOnly: boolean;
@@ -111,6 +116,8 @@ export type MyRsvp = {
   spectating: boolean;
   volunteerNote: string | null;
   categoryIds: string[];
+  /** Team camps: the days I'm there. Null means all of it. */
+  campDays: string[] | null;
 };
 
 type Row = {
@@ -135,6 +142,7 @@ type Row = {
   end_address: string | null;
   series_id: string | null;
   series: { rrule: string | null } | null;
+  camp: Camp | null;
   registration_url: string | null;
   wtfnb_only: boolean;
   canceled_at: string | null;
@@ -175,6 +183,7 @@ type Row = {
     volunteering: boolean;
     spectating: boolean;
     volunteer_note: string | null;
+    camp_days: string[] | null;
     created_at: string;
     rsvp_categories: { option_id: string }[];
   }[];
@@ -222,7 +231,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
        virtual_platform, join_url, ride_type, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
-       website_url, date_changed_at, source,
+       website_url, date_changed_at, source, camp:camp_id (id, title),
        organizer:organizers (name),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
@@ -230,7 +239,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
        pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort),
        event_links (option_id, kind, label, url, sort),
        rsvps (id, member_id, response, option_id, pace_group_id, racing, volunteering, spectating,
-              volunteer_note, created_at, rsvp_categories (option_id))`,
+              volunteer_note, camp_days, created_at, rsvp_categories (option_id))`,
     )
     .eq("id", id)
     .maybeSingle<Row>();
@@ -339,6 +348,18 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     );
   const optionIds = new Set(options.map((o) => o.id));
 
+  // A team camp's days. If it moved since someone replied, days it no longer covers are left out.
+  const campDays: string[] = [];
+  if (row.type === "camp") {
+    const last = dayKey(new Date(row.ends_at ?? row.starts_at));
+    for (let d = dayKey(new Date(row.starts_at)); d <= last && campDays.length < 31; d = addDays(d, 1)) campDays.push(d);
+  }
+  const daysOf: Record<string, string[]> = {};
+  for (const r of row.rsvps) {
+    const days = r.camp_days?.filter((d) => campDays.includes(d)) ?? [];
+    if (days.length > 0) daysOf[r.member_id] = days;
+  }
+
   const mine = row.rsvps.find((r) => r.member_id === me);
   const my: MyStatus = groups.some((g) => g.lead_id === me)
     ? { kind: "lead" }
@@ -372,6 +393,9 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     endName: row.end_name,
     endAddress: row.end_address,
     series: row.series_id ? { summary: describeRule(row.series?.rrule ?? null), next: nextDates } : null,
+    camp: row.camp,
+    campDays,
+    daysOf,
     registrationUrl: row.registration_url,
     websiteUrl: row.website_url,
     wtfnbOnly: row.wtfnb_only,
@@ -416,6 +440,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
           spectating: mine.spectating,
           volunteerNote: mine.volunteer_note,
           categoryIds: mine.rsvp_categories.map((c) => c.option_id),
+          campDays: daysOf[mine.member_id] ?? null,
         }
       : null,
     myWtfnb: Boolean(byId.get(me ?? "")?.wtfnb),

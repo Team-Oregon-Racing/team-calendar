@@ -61,7 +61,7 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
         start_time: checked.payload.start_time as string,
       };
     }
-  } else if (form.repeat && form.repeat.pattern !== "none") {
+  } else if (form.repeat && form.repeat.pattern !== "none" && form.type !== "camp" && !form.campId) {
     const repeat = datesOf(form);
     if ("error" in repeat) return { status: "error", message: repeat.error };
     const { dates } = repeat;
@@ -165,6 +165,23 @@ async function idsFor(id: string, scope: Scope): Promise<string[]> {
 
 async function setCanceled(id: string, scope: Scope, canceledAt: string | null): Promise<SaveState> {
   const supabase = await createClient();
+  const { data: before } = await supabase
+    .from("events")
+    .select("type, canceled_at")
+    .eq("id", id)
+    .maybeSingle<{ type: string; canceled_at: string | null }>();
+  // A team camp takes its schedule with it. Restoring brings back only what
+  // was canceled along with the camp, which has the same time on it.
+  if (before?.type === "camp") {
+    const schedule = supabase.from("events").update({ canceled_at: canceledAt }).eq("camp_id", id);
+    const { error: scheduleError } = await (canceledAt
+      ? schedule.is("canceled_at", null)
+      : schedule.eq("canceled_at", before.canceled_at ?? ""));
+    if (scheduleError) {
+      console.error("Cancel or restore of a camp's schedule failed", scheduleError.code, scheduleError.message);
+      return { status: "error", message: "Couldn't change the camp's schedule. Try again in a minute." };
+    }
+  }
   const { data, error } = await supabase
     .from("events")
     .update({ canceled_at: canceledAt })

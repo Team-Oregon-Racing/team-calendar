@@ -129,6 +129,11 @@ export function formatShortDay(key: string) {
   return shortDateFormat.format(new Date(`${key}T12:00:00Z`));
 }
 
+/** Some of a camp's days: "Fri, Sat". With the date when the camp is longer than a week. */
+export function formatCampDays(days: string[], allDays: string[]) {
+  return days.map((d) => (allDays.length > 7 ? formatShortDay(d) : formatShortDay(d).split(",")[0])).join(allDays.length > 7 ? " · " : ", ");
+}
+
 // Distances and speeds are stored in kilometres and shown in each member's unit.
 export type Units = "mph" | "km";
 const KM_PER_MILE = 1.609344;

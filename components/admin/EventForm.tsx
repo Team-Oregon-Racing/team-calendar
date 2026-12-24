@@ -115,8 +115,14 @@ export function EventForm({
   const recurring = repeat.pattern !== "none";
   const isRide = form.type === "ride";
   const isRace = form.type === "race";
+  const isCamp = form.type === "camp";
   /** Rides on real roads can meet in one place, ride in another and end somewhere else. */
   const outside = isRide && form.locationType === "in_person";
+
+  /** Members can't suggest a camp, and a camp can't be inside another. */
+  const types = (Object.keys(eventTypeLabels) as EventType[]).filter(
+    (type) => type !== "camp" || isCamp || (!suggesting && !initial.campId),
+  );
 
   // Lists of rows
   const updateOption = (key: string, patch: Partial<FormOption>) =>
@@ -207,14 +213,22 @@ export function EventForm({
 
       <Section title="What">
         <ChoiceGroup legend="Kind of event">
-          {(Object.keys(eventTypeLabels) as EventType[]).map((type) => (
+          {types.map((type) => (
             <Radio
               key={type}
               name="kind"
               value={type}
               label={eventTypeLabels[type]}
               checked={form.type === type}
-              onChange={() => set({ type, disciplineId: "", subdisciplineId: "" })}
+              hint={type === "camp" ? "Several days away, with its own schedule. Add its rides and meals after saving." : undefined}
+              onChange={() =>
+                set({
+                  type,
+                  disciplineId: "",
+                  subdisciplineId: "",
+                  ...(type === "camp" ? { campId: "", audience: "team", repeat: undefined } : {}),
+                })
+              }
             />
           ))}
         </ChoiceGroup>
@@ -234,7 +248,7 @@ export function EventForm({
             ))}
           </Select>
         )}
-        {form.type !== "off_bike" && (
+        {form.type !== "off_bike" && !isCamp && (
           <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
             <Select
               label="Discipline"
@@ -283,7 +297,23 @@ export function EventForm({
             onChange={(e) => set({ newOrganizer: e.target.value })}
           />
         )}
-        {hasAudience(form.type) && (
+        {!suggesting && !isCamp && choices.camps.length > 0 && (
+          <Select
+            label="Part of a team camp"
+            optional
+            hint="Puts it on that camp's schedule."
+            value={form.campId}
+            onChange={(e) => set({ campId: e.target.value, ...(e.target.value ? { repeat: undefined } : {}) })}
+          >
+            <option value="">No</option>
+            {choices.camps.map((c) => (
+              <option key={c.id} value={c.id}>
+                {`${c.title}, ${formatShortDay(c.startDate)}, ${c.startDate.slice(0, 4)}`}
+              </option>
+            ))}
+          </Select>
+        )}
+        {hasAudience(form.type) && !isCamp && (
           <ChoiceGroup legend="Who it's open to" hint="Only invited Team Oregon members will be able to RSVP on this app.">
             <Radio
               name="audience"
@@ -328,7 +358,7 @@ export function EventForm({
             label="End date"
             type="date"
             optional
-            hint="Only for events over several days."
+            hint={isCamp ? "The last day of camp." : "Only for events over several days."}
             min={form.startDate || undefined}
             value={form.endDate}
             onChange={(e) => set({ endDate: e.target.value })}
@@ -377,7 +407,7 @@ export function EventForm({
             />
           </div>
         )}
-        {canRepeat && !series && (
+        {canRepeat && !series && !isCamp && !form.campId && (
           <>
             <Switch
               label="Recurring?"
@@ -620,8 +650,12 @@ export function EventForm({
           value={form.websiteUrl}
           onChange={(e) => set({ websiteUrl: e.target.value })}
         />
-        <SubList title="Links" note="For the whole event, such as a flyer, or its page on Strava or Ride with GPS." addLabel="Add link" onAdd={() => set({ links: [...form.links, blankLink("")] })}>
-          {linksFor("").map((l) => linkFields(l, "Event flyer"))}
+        <SubList title="Links" note={
+            isCamp
+              ? "Such as lodging, a sign-up form, a packing list or payment."
+              : "For the whole event, such as a flyer, or its page on Strava or Ride with GPS."
+          } addLabel="Add link" onAdd={() => set({ links: [...form.links, blankLink("")] })}>
+          {linksFor("").map((l) => linkFields(l, isCamp ? "Lodging" : "Event flyer"))}
         </SubList>
       </Section>
 

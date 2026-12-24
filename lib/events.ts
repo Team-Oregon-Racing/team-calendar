@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
 import { addDays, dayKey, startOfDay } from "@/lib/format";
-import { dateChangedLately, type Audience, type EventSummary, type EventType, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, type Audience, type Camp, type EventSummary, type EventType, type Response, type RideType } from "@/lib/event-types";
 import { createClient } from "@/lib/supabase/server";
 
 export * from "@/lib/event-types";
@@ -25,6 +25,7 @@ type Row = {
   source: "manual" | "obra";
   discipline: { id: string; name: string } | null;
   subdiscipline: { name: string } | null;
+  camp: Camp | null;
   rsvps: { member_id: string; response: Response; racing: boolean; volunteering: boolean; spectating: boolean }[];
   pace_groups: { lead_id: string | null; sweep_id: string | null }[];
 };
@@ -98,6 +99,29 @@ export function addMonths(month: string, n: number) {
   return d.toISOString().slice(0, 7);
 }
 
+const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
+  ride_type, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, source,
+  discipline:disciplines!events_discipline_id_fkey (id, name),
+  subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
+  camp:camp_id (id, title),
+  rsvps (member_id, response, racing, volunteering, spectating),
+  pace_groups (lead_id, sweep_id)`;
+
+/** Everything on a team camp's schedule, in order. */
+export async function getCampSchedule(campId: string): Promise<{ events: EventSummary[]; todayKey: string }> {
+  await io();
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const { data, error } = await supabase
+    .from("events")
+    .select(COLUMNS)
+    .eq("camp_id", campId)
+    .order("starts_at")
+    .returns<Row[]>();
+  if (error) throw new Error(`Could not load the camp's schedule: ${error.message}`);
+  return { events: (data ?? []).map((row) => toSummary(row, auth?.claims?.sub)), todayKey: dayKey(new Date()) };
+}
+
 /**
  * Events starting in [from, until), plus earlier ones still going at
  * `ongoingAt`. An earlier one is listed under `earliestDay`.
@@ -109,14 +133,7 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
 
   const { data, error } = await supabase
     .from("events")
-    .select(
-      `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-       ride_type, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, source,
-       discipline:disciplines!events_discipline_id_fkey (id, name),
-       subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
-       rsvps (member_id, response, racing, volunteering, spectating),
-       pace_groups (lead_id, sweep_id)`,
-    )
+    .select(COLUMNS)
     .or(`starts_at.gte."${from.toISOString()}",ends_at.gte."${ongoingAt.toISOString()}"`)
     .lt("starts_at", until.toISOString())
     .order("starts_at")
@@ -124,45 +141,49 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
 
   if (error) throw new Error(`Could not load events: ${error.message}`);
 
-  return (data ?? []).map((row): EventSummary => {
-    const startsAt = new Date(row.starts_at);
-    const startKey = dayKey(startsAt);
-    const mine = row.rsvps.find((r) => r.member_id === me);
-    const leads = row.pace_groups.some((g) => g.lead_id === me);
-    const sweeps = row.pace_groups.some((g) => g.sweep_id === me);
-    return {
-      id: row.id,
-      type: row.type,
-      title: row.title,
-      startsAt,
-      endsAt: row.ends_at ? new Date(row.ends_at) : null,
-      listDay: startKey < earliestDay ? earliestDay : startKey,
-      locationType: row.location_type,
-      locationName: row.location_name,
-      virtualPlatform: row.virtual_platform,
-      rideType: row.ride_type,
-      audience: row.audience,
-      rideArea: row.ride_area,
-      timesTbd: row.times_tbd,
-      discipline: row.discipline,
-      subdiscipline: row.subdiscipline?.name ?? null,
-      wtfnbOnly: row.wtfnb_only,
-      canceled: row.canceled_at !== null,
-      fromObra: row.source === "obra",
-      dateChanged: dateChangedLately(row.date_changed_at),
-      counts: {
-        going: row.rsvps.filter((r) => r.response === "going" || r.response === "registered").length,
-        maybe: row.rsvps.filter((r) => r.response === "maybe" || r.response === "considering").length,
-      },
-      my: leads
-        ? { kind: "lead" }
-        : sweeps
-          ? { kind: "sweep" }
-          : mine
-            ? { kind: "rsvp", ...mine }
-            : null,
-    };
-  });
+  return (data ?? []).map((row) => toSummary(row, me, earliestDay));
+}
+
+/** One event as lists show it, for the signed-in member. */
+function toSummary(row: Row, me: string | undefined, earliestDay = ""): EventSummary {
+  const startsAt = new Date(row.starts_at);
+  const startKey = dayKey(startsAt);
+  const mine = row.rsvps.find((r) => r.member_id === me);
+  const leads = row.pace_groups.some((g) => g.lead_id === me);
+  const sweeps = row.pace_groups.some((g) => g.sweep_id === me);
+  return {
+    id: row.id,
+    type: row.type,
+    title: row.title,
+    startsAt,
+    endsAt: row.ends_at ? new Date(row.ends_at) : null,
+    listDay: startKey < earliestDay ? earliestDay : startKey,
+    locationType: row.location_type,
+    locationName: row.location_name,
+    virtualPlatform: row.virtual_platform,
+    rideType: row.ride_type,
+    audience: row.audience,
+    rideArea: row.ride_area,
+    timesTbd: row.times_tbd,
+    discipline: row.discipline,
+    subdiscipline: row.subdiscipline?.name ?? null,
+    wtfnbOnly: row.wtfnb_only,
+    canceled: row.canceled_at !== null,
+    fromObra: row.source === "obra",
+    dateChanged: dateChangedLately(row.date_changed_at),
+    camp: row.camp,
+    counts: {
+      going: row.rsvps.filter((r) => r.response === "going" || r.response === "registered").length,
+      maybe: row.rsvps.filter((r) => r.response === "maybe" || r.response === "considering").length,
+    },
+    my: leads
+      ? { kind: "lead" }
+      : sweeps
+        ? { kind: "sweep" }
+        : mine
+          ? { kind: "rsvp", ...mine }
+          : null,
+  };
 }
 
 /** What the filters offer: the main disciplines, in order, and "Admins only" for admins. */

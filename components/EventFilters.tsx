@@ -19,8 +19,9 @@ const EXTRAS = { wtfnb: "WTFNB+ only", virtual: "Virtual", obra: "OBRA" };
 /** What the filters need to know: discipline names, and whether to offer "Admins only". */
 export type FilterChoices = { disciplines: string[]; admin: boolean };
 
+// Everything on a camp's schedule counts as Team camp too.
 const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
-  { label: "Kind of event", of: (e) => [eventTypeLabels[e.type]], options: Object.values(eventTypeLabels) },
+  { label: "Kind of event", of: (e) => [eventTypeLabels[e.type], e.camp && eventTypeLabels.camp], options: Object.values(eventTypeLabels) },
   { label: "Ride type", of: (e) => [e.rideType && rideTypeLabels[e.rideType]], options: Object.values(rideTypeLabels) },
   {
     label: "Open to",

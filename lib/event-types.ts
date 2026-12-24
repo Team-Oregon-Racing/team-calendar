@@ -1,7 +1,7 @@
 // Event types, labels and the shape of an event in a list. Safe to use in
 // browser code (no database access here; that is in lib/events.ts).
 
-export type EventType = "ride" | "race" | "community" | "off_bike";
+export type EventType = "ride" | "race" | "community" | "off_bike" | "camp";
 export type RideType = "no_drop" | "spirited" | "cafe";
 /** "admins" events are hidden from everyone else by the database. */
 export type Audience = "team" | "community" | "admins";
@@ -13,6 +13,7 @@ export const eventTypeLabels: Record<EventType, string> = {
   race: "🏁\u00a0 Race",
   community: "Skills clinic",
   off_bike: "Off-bike",
+  camp: "⛺\u00a0 Team camp",
 };
 
 export const rideTypeLabels: Record<RideType, string> = {
@@ -52,6 +53,9 @@ export function dateChangedLately(changedAt: string | null) {
   return changedAt !== null && Date.now() - Date.parse(changedAt) < DATE_CHANGED_MS;
 }
 
+/** A team camp, as named on the events in its schedule. */
+export type Camp = { id: string; title: string };
+
 export type EventSummary = {
   id: string;
   type: EventType;
@@ -76,6 +80,8 @@ export type EventSummary = {
   fromObra: boolean;
   /** OBRA moved it to another date in the last 14 days. */
   dateChanged: boolean;
+  /** The team camp it's part of. */
+  camp: Camp | null;
   counts: { going: number; maybe: number };
   my: MyStatus;
 };

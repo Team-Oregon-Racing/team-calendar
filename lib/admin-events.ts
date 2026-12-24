@@ -24,7 +24,7 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
   const me = auth?.claims?.sub;
   if (!me) return null;
 
-  const [member, organizers, disciplines, members] = await Promise.all([
+  const [member, organizers, disciplines, members, camps] = await Promise.all([
     supabase.from("members").select("role, units").eq("id", me).single<{ role: string; units: Units }>(),
     supabase.from("organizers").select("id, name").order("name"),
     supabase
@@ -33,9 +33,10 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
       .order("sort")
       .order("name"),
     supabase.from("members").select("id, full_name, wtfnb, role").is("removed_at", null).order("full_name"),
+    supabase.from("events").select("id, title, starts_at").eq("type", "camp").order("starts_at", { ascending: false }).limit(20),
   ]);
   if (!member.data || (member.data.role !== "admin" && !forSuggesting)) return null;
-  for (const r of [organizers, disciplines, members]) {
+  for (const r of [organizers, disciplines, members, camps]) {
     if (r.error) throw new Error(`Could not load the form: ${r.error.message}`);
   }
 
@@ -51,6 +52,7 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
       forCommunity: d.for_community,
     })),
     members: (members.data ?? []).map((m) => ({ id: m.id, name: m.full_name, wtfnb: m.wtfnb, admin: m.role === "admin" })),
+    camps: (camps.data ?? []).map((c) => ({ id: c.id, title: c.title, startDate: dayKey(new Date(c.starts_at)) })),
   };
 }
 
@@ -99,6 +101,7 @@ type EventRow = {
   registration_url: string | null;
   website_url: string | null;
   wtfnb_only: boolean;
+  camp_id: string | null;
   canceled_at: string | null;
   updated_at: string;
   source: "manual" | "obra";
@@ -123,7 +126,7 @@ type EventRow = {
 const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
   virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type,
   audience, ride_area, rollout_time, times_tbd, end_name, end_address, series_id, series:event_series (rrule),
-  registration_url, website_url, wtfnb_only, canceled_at, updated_at,
+  registration_url, website_url, wtfnb_only, camp_id, canceled_at, updated_at,
   source, pinned_fields, sync_flag, obra_values,
   options:event_options (id, name, distance_km, womens_specific, event_day, sort),
   pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort),
@@ -243,6 +246,7 @@ function toForm(data: EventRow, units: Units): EventForm {
     registrationUrl: data.registration_url ?? "",
     websiteUrl: data.website_url ?? "",
     wtfnbOnly: data.wtfnb_only,
+    campId: data.camp_id ?? "",
     options: bySort(data.options).map((o) => ({
       key: o.id,
       id: o.id,

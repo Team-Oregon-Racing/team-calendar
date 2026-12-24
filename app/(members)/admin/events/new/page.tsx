@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventForm } from "@/components/admin/EventForm";
 import { Heading, ArrowLink } from "@/components/ui";
-import { getFormChoices } from "@/lib/admin-events";
+import { getEventForm, getFormChoices } from "@/lib/admin-events";
 import { emptyEventForm } from "@/lib/event-form";
 
 export const metadata: Metadata = {
@@ -23,9 +23,29 @@ export default function NewEventPage({ searchParams }: PageProps<"/admin/events/
 }
 
 async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "searchParams">) {
-  const [choices, { from }] = await Promise.all([getFormChoices(), searchParams]);
+  const [choices, { from, camp: campId }] = await Promise.all([getFormChoices(), searchParams]);
   // Members who aren't admins get the same "not found" as a missing page.
   if (!choices) notFound();
+
+  // Adding to a team camp's schedule: starts with the camp's first day and place.
+  const camp = typeof campId === "string" ? await getEventForm(campId, choices.units) : null;
+  if (camp?.form.type === "camp") {
+    const { id = "", startDate, locationName, address, mapUrl, organizerId } = camp.form;
+    return (
+      <>
+        <ArrowLink as={Link} href={`/events/${id}`}>
+          {camp.title}
+        </ArrowLink>
+        <Heading level={1}>Add to {camp.title}</Heading>
+        <EventForm
+          initial={{ ...emptyEventForm(), campId: id, startDate, locationName, address, mapUrl, organizerId }}
+          choices={choices}
+          cancelHref={`/events/${id}`}
+        />
+      </>
+    );
+  }
+
   // Back to wherever the admin came from.
   const back = from === "upcoming" ? { href: "/", label: "Upcoming" } : { href: "/admin", label: "Admin" };
   return (

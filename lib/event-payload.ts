@@ -6,7 +6,7 @@ import { hasAudience } from "@/lib/event-types";
 import { toKm, type Units } from "@/lib/format";
 import { repeatDates } from "@/lib/recurrence";
 
-const TYPES = ["ride", "race", "community", "off_bike"];
+const TYPES = ["ride", "race", "community", "off_bike", "camp"];
 
 /** Every date of a recurring event, or what's wrong with its pattern. */
 export function datesOf(form: EventForm): { dates: string[] } | { error: string } {
@@ -33,6 +33,8 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
 
   const isRide = f.type === "ride";
   const isRace = f.type === "race";
+  const isCamp = f.type === "camp";
+  const noDiscipline = isCamp || f.type === "off_bike";
   const virtual = f.locationType === "virtual";
   const outside = isRide && !virtual;
   const times = f.timing === "set" ? f : { startTime: "", rolloutTime: "", endTime: "" };
@@ -143,11 +145,12 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
       join_url: joinUrl.ok,
       organizer_id: f.organizerId === NEW_ORGANIZER ? "" : f.organizerId,
       new_organizer: f.organizerId === NEW_ORGANIZER ? f.newOrganizer.trim() : "",
-      discipline_id: f.type === "off_bike" ? "" : f.disciplineId,
-      subdiscipline_id: f.type === "off_bike" || !f.disciplineId ? "" : f.subdisciplineId,
+      discipline_id: noDiscipline ? "" : f.disciplineId,
+      subdiscipline_id: noDiscipline || !f.disciplineId ? "" : f.subdisciplineId,
       ride_type: isRide ? f.rideType : "",
       community_type: f.type === "community" ? "skills_clinic" : "",
-      audience: hasAudience(f.type) ? f.audience : "",
+      // Camps are always for the team.
+      audience: isCamp ? "team" : hasAudience(f.type) ? f.audience : "",
       ride_area: outside ? f.rideArea : "",
       rollout_time: rolloutTime,
       end_name: outside ? f.endName : "",
@@ -155,6 +158,7 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
       registration_url: registrationUrl.ok,
       website_url: websiteUrl.ok,
       wtfnb_only: f.wtfnbOnly,
+      camp_id: isCamp ? "" : (f.campId ?? ""),
       options,
       pace_groups: paceGroups,
       links,

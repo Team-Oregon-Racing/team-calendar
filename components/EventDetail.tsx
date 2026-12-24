@@ -1,13 +1,15 @@
 import NextLink from "next/link";
 import type { ReactNode } from "react";
+import { EventDayGroups } from "@/components/EventDayGroups";
 import { AudienceTag, MyStatusBadge, PlatformTag } from "@/components/EventCard";
 import { MemberLink } from "@/components/MemberLink";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
-import { eventTypeLabels, rideTypeLabels } from "@/lib/event-types";
+import { eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
 import {
   dayKey,
+  formatCampDays,
   formatMeeting,
   formatDistance,
   isDistanceName,
@@ -22,8 +24,19 @@ import {
 /** "Add to calendar" links for one event. */
 export type CalendarLinks = { google: string; download: string };
 
+/** What's on a team camp's schedule. */
+export type Schedule = { events: EventSummary[]; todayKey: string };
+
 /** Everything on an event's page below the site header. */
-export function EventDetail({ event, calendar }: { event: Detail; calendar?: CalendarLinks }) {
+export function EventDetail({
+  event,
+  calendar,
+  schedule,
+}: {
+  event: Detail;
+  calendar?: CalendarLinks;
+  schedule?: Schedule;
+}) {
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
@@ -68,17 +81,39 @@ export function EventDetail({ event, calendar }: { event: Detail; calendar?: Cal
 
       <Details event={event} calendar={event.canceled || event.ended ? undefined : calendar} />
 
-      {event.type === "race" ? <RaceRosters event={event} /> : <RideRosters event={event} />}
+      {event.type === "camp" && schedule && <CampSchedule camp={event.id} schedule={schedule} />}
+
+      {event.type === "race" ? (
+        <RaceRosters event={event} />
+      ) : event.type === "camp" ? (
+        <CampRosters event={event} />
+      ) : (
+        <RideRosters event={event} />
+      )}
     </article>
   );
 }
 
 /** Only what the reply needs, so the browser isn't sent every roster twice. */
 function rsvpPart(e: Detail) {
-  const { id, type, title, canceled, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits } = e;
+  const { id, type, title, canceled, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits, campDays } = e;
   // OBRA often gives only a website, and that's where people sign up.
   const raceUrl = e.registrationUrl ?? e.websiteUrl;
-  return { id, type, title, canceled, raceUrl, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits };
+  return {
+    id,
+    type,
+    title,
+    canceled,
+    raceUrl,
+    wtfnbOnly,
+    options,
+    paceGroups,
+    myRsvp,
+    myWtfnb,
+    myRoles,
+    myUnits,
+    campDays,
+  };
 }
 
 function countText({ type, counts }: Detail) {
@@ -110,6 +145,15 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
   return (
     <Card size="sm" className="flex flex-col gap-5">
       <dl className="grid gap-4 sm:grid-cols-[8rem_1fr] sm:gap-x-6">
+        {event.camp && (
+          <DetailRow label="Part of">
+            <p>
+              <TextLink as={NextLink} href={`/events/${event.camp.id}`}>
+                {event.camp.title}
+              </TextLink>
+            </p>
+          </DetailRow>
+        )}
         {event.rideArea && <DetailRow label="Riding">{event.rideArea}</DetailRow>}
         {(where || event.rolloutTime) && (
           <DetailRow label={whereLabel}>
@@ -354,6 +398,73 @@ function LeadSweep({ label, person }: { label: string; person: Person | null }) 
         )}
       </dd>
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Team camps
+// ---------------------------------------------------------------------------
+
+/** The camp's rides, meals and clinics by day. Each has its own page and replies. */
+function CampSchedule({ camp, schedule }: { camp: string; schedule: Schedule }) {
+  return (
+    <section className="flex flex-col gap-6" aria-labelledby="schedule">
+      <div className="flex flex-col gap-1">
+        <Heading level={2} size={3}>
+          <span id="schedule">Schedule</span>
+        </Heading>
+        {schedule.events.length > 0 && (
+          <p className="text-small text-weak">Open one to see the details and reply to it.</p>
+        )}
+      </div>
+      {schedule.events.length === 0 ? (
+        <Card size="sm">
+          <p className="text-small text-weak">Nothing on the schedule yet.</p>
+        </Card>
+      ) : (
+        <EventDayGroups events={schedule.events} todayKey={schedule.todayKey} level={3} from={camp} />
+      )}
+    </section>
+  );
+}
+
+/** Who's coming, and which days if not all of them. */
+function CampRosters({ event }: { event: Detail }) {
+  const { campDays, daysOf, goingOther } = event;
+  const withDays = (people: Person[]) =>
+    people.map((p) => ({
+      ...p,
+      note: campDays.length > 1 ? (daysOf[p.id] ? formatCampDays(daysOf[p.id], campDays) : "The whole camp") : null,
+    }));
+  const perDay = campDays.map((d) => ({
+    day: d,
+    going: goingOther.filter((p) => !daysOf[p.id] || daysOf[p.id].includes(d)).length,
+  }));
+  return (
+    <section className="flex flex-col gap-6" aria-labelledby="whos-going">
+      <Heading level={2} size={3}>
+        <span id="whos-going">Who&apos;s going</span>
+      </Heading>
+      <Card size="sm" className="flex flex-col gap-4">
+        <Roster title="Going" people={withDays(goingOther)} notes />
+        {campDays.length > 1 && goingOther.length > 0 && (
+          <div className="flex flex-col gap-2 border-t border-stroke-weak pt-4">
+            <h4 className="text-tiny font-semibold text-weak">Going each day</h4>
+            <dl className="flex flex-wrap gap-x-6 gap-y-1 text-small">
+              {perDay.map(({ day, going }) => (
+                <div key={day} className="flex gap-2">
+                  <dt className="text-weak">{formatShortDay(day)}</dt>
+                  <dd className="font-semibold text-strong">{going}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </Card>
+      <Card size="sm">
+        <Roster title="Maybe" people={withDays(event.maybe)} notes />
+      </Card>
+    </section>
   );
 }
 

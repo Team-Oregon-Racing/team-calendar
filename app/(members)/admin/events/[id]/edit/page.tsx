@@ -54,6 +54,7 @@ async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edi
         id={id}
         canceled={event.canceled}
         fromObra={event.obra !== null}
+        isCamp={event.form.type === "camp"}
         laterDates={event.series?.laterDates ?? 0}
       />
     </>

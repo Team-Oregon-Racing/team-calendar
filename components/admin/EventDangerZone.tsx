@@ -11,11 +11,14 @@ export function EventDangerZone({
   id,
   canceled,
   fromObra,
+  isCamp,
   laterDates = 0,
 }: {
   id: string;
   canceled: boolean;
   fromObra?: boolean;
+  /** A team camp, which has other events on its schedule. */
+  isCamp?: boolean;
   /** How many later dates a recurring event has. */
   laterDates?: number;
 }) {
@@ -75,7 +78,7 @@ export function EventDangerZone({
           <div className="flex flex-col gap-4">
             <Alert tone="warning" title={many ? `Cancel ${total} dates?` : "Cancel this event?"}>
               It stays on the calendar marked Canceled, so everyone who replied sees the change. No one can reply
-              any more. You can restore it later. (Emails to attendees come in a later version.)
+              any more. {isCamp && "Everything on the camp's schedule is canceled too. "}You can restore it later. (Emails to attendees come in a later version.)
             </Alert>
             <form action={cancel} className="flex flex-wrap gap-3">
               <Button type="submit" tone="destructive" disabled={busy}>
@@ -104,6 +107,7 @@ export function EventDangerZone({
             <Alert tone="error" title={many ? `Delete ${total} dates for good?` : "Delete this event for good?"}>
               The event and everyone&apos;s replies are removed and can&apos;t be brought back. To keep a record,
               cancel it instead.
+              {isCamp && " What's on the camp's schedule stays on the calendar as separate events."}
             </Alert>
             <form action={remove} className="flex flex-wrap gap-3">
               <Button type="submit" tone="destructive" disabled={busy}>
