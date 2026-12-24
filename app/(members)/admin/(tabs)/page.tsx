@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { LeadOffers } from "@/components/admin/LeadOffers";
-import { OpenSpots } from "@/components/admin/OpenSpots";
+import { LeadNeeds } from "@/components/admin/LeadNeeds";
 import { ButtonLink, Card, CheckIcon, EmptyState, Heading } from "@/components/ui";
-import { getOpenSpots } from "@/lib/admin-events";
+import { getLeadNeeds } from "@/lib/lead-needs";
 import { getLeadPeople } from "@/lib/leads";
 import { getObraOverview, obraToReview } from "@/lib/obra";
-import { getWaitingOffers } from "@/lib/offers";
 import { countWaiting } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
@@ -28,13 +26,11 @@ async function ToDo() {
   // Null for anyone who isn't an admin.
   const obra = await getObraOverview();
   if (!obra) notFound();
-  const [waiting, openSpots, offers] = await Promise.all([countWaiting(), getOpenSpots(), getWaitingOffers()]);
-  const leadPeople = await getLeadPeople([...new Set([...openSpots, ...offers].map((s) => s.eventId))]);
+  const [waiting, needs] = await Promise.all([countWaiting(), getLeadNeeds()]);
+  const leadPeople = await getLeadPeople(needs.map((e) => e.eventId));
   const toReview = obraToReview(obra);
   return (
     <>
-      <LeadOffers offers={offers} people={leadPeople} />
-      <OpenSpots spots={openSpots} people={leadPeople} />
       {waiting > 0 && (
         <Task
           title={waiting === 1 ? "1 suggested event" : `${waiting} suggested events`}
@@ -49,7 +45,8 @@ async function ToDo() {
           href="/admin/obra"
         />
       )}
-      {offers.length + openSpots.length + waiting + toReview === 0 && (
+      <LeadNeeds events={needs} people={leadPeople} />
+      {needs.length + waiting + toReview === 0 && (
         <EmptyState icon={CheckIcon} title="Nothing needs you right now">
           Volunteers, suggested events, open lead and sweep spots, and OBRA races to check show up here.
         </EmptyState>
@@ -61,14 +58,14 @@ async function ToDo() {
 
 function Task({ title, note, href }: { title: string; note: string; href: string }) {
   return (
-    <Card size="sm" className="flex flex-wrap items-center justify-between gap-4">
+    <Card size="sm" className="flex items-center justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-1">
         <Heading level={2} size={4}>
           {title}
         </Heading>
         <p className="text-small text-weak">{note}</p>
       </div>
-      <ButtonLink as={Link} href={href} variant="secondary" size="sm" aria-label={`Review ${title}`}>
+      <ButtonLink as={Link} href={href} variant="secondary" size="sm" className="shrink-0" aria-label={`Review ${title}`}>
         Review
       </ButtonLink>
     </Card>

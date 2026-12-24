@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { ButtonLink, Heading, TabLinks } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
+import { countSpots, getLeadNeeds } from "@/lib/lead-needs";
+import { getObraOverview, obraToReview } from "@/lib/obra";
+import { countWaiting } from "@/lib/suggestions";
 
 /** Admins only: the Admin pages, as tabs. */
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -18,6 +21,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 async function AdminTabs({ children }: { children: ReactNode }) {
   // Members who aren't admins get the same "not found" as a missing page.
   if (!(await isAdmin())) notFound();
+  // Each thing counts on one tab only, so together they make the number on Admin in the navigation.
+  const [needs, waiting, obra] = await Promise.all([getLeadNeeds(), countWaiting(), getObraOverview()]);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -29,9 +34,9 @@ async function AdminTabs({ children }: { children: ReactNode }) {
       <TabLinks
         label="Admin"
         tabs={[
-          { href: "/admin", label: "To do" },
-          { href: "/admin/suggestions", label: "Suggestions" },
-          { href: "/admin/obra", label: "OBRA" },
+          { href: "/admin", label: "To do", count: countSpots(needs) },
+          { href: "/admin/suggestions", label: "Suggestions", count: waiting },
+          { href: "/admin/obra", label: "OBRA", count: obra ? obraToReview(obra) : 0 },
           { href: "/admin/organizers", label: "Organizers" },
         ]}
       />

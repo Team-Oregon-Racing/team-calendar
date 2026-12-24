@@ -22,7 +22,8 @@ export type OpenSpot = {
   key: string;
   role: "lead" | "sweep";
   groupId: string;
-  group: string;
+  /** The pace group's name, or null for the entire ride. */
+  group: string | null;
   who: string;
   eventId: string;
   title: string;
@@ -36,7 +37,7 @@ export async function getOpenSpots(): Promise<OpenSpot[]> {
   const { data, error } = await supabase
     .from("pace_groups")
     .select(
-      `id, name, event:events!inner (id, title, starts_at),
+      `id, name, whole_ride, event:events!inner (id, title, starts_at),
        lead_out:members!pace_groups_lead_out_id_fkey (full_name), sweep_out:members!pace_groups_sweep_out_id_fkey (full_name)`,
     )
     .or("lead_out_id.not.is.null,sweep_out_id.not.is.null")
@@ -46,6 +47,7 @@ export async function getOpenSpots(): Promise<OpenSpot[]> {
       {
         id: string;
         name: string;
+        whole_ride: boolean;
         event: { id: string; title: string; starts_at: string };
         lead_out: { full_name: string } | null;
         sweep_out: { full_name: string } | null;
@@ -61,7 +63,7 @@ export async function getOpenSpots(): Promise<OpenSpot[]> {
           key: `${g.id}-${role}`,
           role,
           groupId: g.id,
-          group: g.name,
+          group: g.whole_ride ? null : g.name,
           who: out.full_name || "A member",
           eventId: g.event.id,
           title: g.event.title,

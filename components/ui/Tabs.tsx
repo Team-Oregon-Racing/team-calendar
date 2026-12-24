@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useId, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { NavBadge } from "./Badge";
 import { cn } from "./cn";
 
 const tabClass = (on: boolean) =>
@@ -11,16 +12,39 @@ const tabClass = (on: boolean) =>
     on ? "border-stroke-selected font-semibold text-brand" : "border-transparent text-weak",
   );
 
-/** Pages that belong together, looking like tabs. Each is a page of its own. */
-export function TabLinks({ label, tabs }: { label: string; tabs: { href: string; label: string }[] }) {
+/**
+ * Pages that belong together, looking like tabs. Each is a page of its own.
+ * `count` is how many things on it wait for an answer.
+ */
+export function TabLinks({ label, tabs }: { label: string; tabs: { href: string; label: string; count?: number }[] }) {
   const path = usePathname();
+  const row = useRef<HTMLElement>(null);
+
+  // On a phone the row can be wider than the screen, so bring the open tab into view.
+  useEffect(() => {
+    const nav = row.current;
+    const open = nav?.querySelector<HTMLElement>("[aria-current]");
+    if (!nav || !open) return;
+    const right = open.getBoundingClientRect().right - nav.getBoundingClientRect().right;
+    if (right > 0) nav.scrollLeft += right;
+  }, [path]);
+
   return (
-    <nav aria-label={label} className="flex border-b border-stroke-weak">
-      {tabs.map((t) => (
-        <Link key={t.href} href={t.href} aria-current={t.href === path ? "page" : undefined} className={tabClass(t.href === path)}>
-          {t.label}
-        </Link>
-      ))}
+    // The padding leaves room for the focus ring, which scrolling would cut off.
+    <nav ref={row} aria-label={label} className="-m-1 overflow-x-auto p-1 [scrollbar-width:none]">
+      <div className="flex w-max min-w-full border-b border-stroke-weak">
+        {tabs.map((t) => (
+          <Link key={t.href} href={t.href} aria-current={t.href === path ? "page" : undefined} className={tabClass(t.href === path)}>
+            {t.label}
+            {Boolean(t.count) && (
+              <span className="ml-1 sm:ml-2">
+                <NavBadge tone="neutral">{t.count!}</NavBadge>
+                <span className="sr-only">, {t.count} waiting</span>
+              </span>
+            )}
+          </Link>
+        ))}
+      </div>
     </nav>
   );
 }

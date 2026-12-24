@@ -18,15 +18,16 @@ const sizes = {
   sm: "h-6 px-2 text-tiny",
 };
 
-// red = something to do; brand = good to know; onNav = the same on the phone navigation bar.
+// red = something to do; brand = good to know; neutral = a plain count, on tabs; onNav = on the phone navigation bar.
 const navTones = {
   red: "bg-fill-error text-on-fill",
   brand: "bg-fill-brand text-on-fill",
+  neutral: "border border-stroke-weak bg-fill-weak text-strong",
   onNav: "bg-on-nav text-nav",
 };
 
 /**
- * Tiny badge beside or on an icon in the navigation: a count, or "New".
+ * Tiny badge in the navigation or on a tab: a count, or "New".
  * Decoration only: also say it in the link's text for screen readers.
  */
 export function NavBadge({ tone, children }: { tone: keyof typeof navTones; children: number | string }) {

@@ -166,6 +166,7 @@ export default function DesignPage() {
           <NavBadge tone="red">{3}</NavBadge>
           <NavBadge tone="red">{120}</NavBadge>
           <NavBadge tone="brand">New</NavBadge>
+          <NavBadge tone="neutral">{7}</NavBadge>
           <span className="rounded-sm bg-nav p-2">
             <NavBadge tone="onNav">New</NavBadge>
           </span>
