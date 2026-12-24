@@ -4,6 +4,7 @@ import { EmptyStateExample } from "./EmptyStateExample";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Accordion,
   Alert,
   Avatar,
   Badge,
@@ -249,6 +250,12 @@ export default function DesignPage() {
         <Card size="sm" strip={{ tone: "warning", content: "Rescheduled · was Sat, Jan 9" }}>
           <p className="text-small">A yellow strip, when something changed.</p>
         </Card>
+      </Section>
+
+      <Section title="Accordion">
+        <Accordion title="Needs a lead or sweep" count={2}>
+          <p className="text-small text-weak">What&apos;s inside shows when it&apos;s open.</p>
+        </Accordion>
       </Section>
 
       <Section title="Drawer">

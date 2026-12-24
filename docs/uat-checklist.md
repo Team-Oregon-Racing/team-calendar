@@ -284,7 +284,8 @@ Claude to refresh the sample events.
 - [ ] As Morgan on the coming 🚀 Rocket Ride, tap **Volunteer to lead or sweep** under the B
       group, choose Sweep and send. The page and My events say it's waiting. **Take it back** removes it.
 - [ ] As Alex, **Admin** lists spots without volunteers under "Needs a lead or sweep", and the
-      rest under "Volunteers to approve", where everyone who wants the same spot is together.
+      rest under "Volunteers to approve", where everyone who wants the same spot is together. Both start
+      closed; tap a title to open one.
       The **Suggestions** tab shows how many are waiting. **Decline** Riley with a message, and
       **Approve** Morgan. Morgan is now the sweep and signed up as going. Riley sees the
       message on the event and in My events.

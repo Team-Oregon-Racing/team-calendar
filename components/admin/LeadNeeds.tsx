@@ -4,13 +4,10 @@ import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { answerOffer, type OfferState } from "@/app/(members)/events/[id]/offer-actions";
 import { LeadsDrawer } from "@/components/admin/LeadsDrawer";
-import { Alert, Button, Card, Drawer, Heading, NavBadge, TextArea, TextLink, cn } from "@/components/ui";
+import { Accordion, Alert, Button, Drawer, TextArea, TextLink, cn } from "@/components/ui";
 import { formatShortDate } from "@/lib/format";
 import type { EventNeeds, NeededSpot, Volunteer } from "@/lib/lead-needs";
 import type { LeadPerson } from "@/lib/leads";
-
-/** How many events each list shows at first, soonest first, so a busy one doesn't fill the page. */
-const AT_FIRST = 4;
 
 /** The same events with only the spots that pass, leaving out events with none. */
 const withSpots = (events: EventNeeds[], test: (s: NeededSpot) => boolean) =>
@@ -55,6 +52,8 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
     send(() => answerOffer(id, false, message), `Offer declined. ${who} will see that on the event and in My events.`);
   }
 
+  const open = withSpots(events, (spot) => spot.volunteers.length === 0);
+  const offered = withSpots(events, (spot) => spot.volunteers.length > 0);
   const actions: SpotActions = {
     busy,
     onYes: ({ event, spot }, v) =>
@@ -78,13 +77,13 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
       <SpotList
         title="Needs a lead or sweep"
         note="No one has volunteered for these yet."
-        events={withSpots(events, (spot) => spot.volunteers.length === 0)}
+        events={open}
         {...actions}
       />
       <SpotList
         title="Volunteers to approve"
         note="Approving a volunteer gives them the spot and signs them up as going."
-        events={withSpots(events, (spot) => spot.volunteers.length > 0)}
+        events={offered}
         {...actions}
       />
 
@@ -144,26 +143,14 @@ type SpotActions = {
   onChoose: (chosen: Chosen) => void;
 };
 
-/** One of the two lists. It isn't there when it has nothing in it. */
+/** One of the two lists, to open and close. It isn't there when it has nothing in it. */
 function SpotList({ title, note, events, ...actions }: { title: string; note: string; events: EventNeeds[] } & SpotActions) {
-  const [all, setAll] = useState(false);
   if (events.length === 0) return null;
-  // Hiding a single event wouldn't save any room.
-  const shown = all || events.length <= AT_FIRST + 1 ? events : events.slice(0, AT_FIRST);
-  const count = events.reduce((n, e) => n + e.spots.length, 0);
   return (
-    <Card size="sm" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <Heading level={2} size={4}>
-            {title}
-          </Heading>
-          <NavBadge tone="neutral">{count}</NavBadge>
-        </div>
-        <p className="text-small text-weak">{note}</p>
-      </div>
+    <Accordion title={title} count={events.reduce((n, e) => n + e.spots.length, 0)}>
+      <p className="pb-4 text-small text-weak">{note}</p>
       <ul className="flex flex-col gap-4">
-        {shown.map((event) => (
+        {events.map((event) => (
           <li key={event.eventId} className="flex flex-col gap-3 border-t border-stroke-weak pt-4">
             <p className="text-small text-weak">
               <TextLink as={Link} href={`/events/${event.eventId}`} className="font-semibold">
@@ -179,18 +166,7 @@ function SpotList({ title, note, events, ...actions }: { title: string; note: st
           </li>
         ))}
       </ul>
-      {shown.length < events.length && (
-        <Button
-          variant="secondary"
-          size="sm"
-          className="self-start"
-          aria-label={`Show ${events.length - shown.length} more events: ${title}`}
-          onClick={() => setAll(true)}
-        >
-          Show {events.length - shown.length} more events
-        </Button>
-      )}
-    </Card>
+    </Accordion>
   );
 }
 

@@ -1,5 +1,6 @@
 // The app's component library, rebuilt from the Practical UI kit.
 // Pages import from "@/components/ui" and never restyle these locally.
+export { Accordion } from "./Accordion";
 export { Alert } from "./Alert";
 export { Avatar } from "./Avatar";
 export { Badge, NavBadge, type Tone } from "./Badge";
