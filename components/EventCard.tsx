@@ -28,13 +28,17 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
     <Link href={`/events/${event.id}${from ? `?from=${from}` : ""}`} className="block rounded-lg">
       <Card size="sm" interactive strip={stripFor(event)} className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-tiny font-semibold text-weak">{when}</p>
-            {event.isNew && (
-              <Badge size="sm" tone="brand">
-                New
-              </Badge>
-            )}
+          {/* The member's own status keeps the right corner; a long date wraps beside it. */}
+          <div className="flex items-start justify-between gap-2">
+            <p className="pt-0.5 text-tiny font-semibold text-weak">{when}</p>
+            <div className="flex shrink-0 items-center gap-2">
+              {event.isNew && (
+                <Badge size="sm" tone="brand">
+                  New
+                </Badge>
+              )}
+              <MyStatusBadge status={event.my} />
+            </div>
           </div>
           <Heading level={3} size={4}>
             {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
@@ -52,13 +56,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
           size="sm"
         />
 
-        {/* The status stays in the right corner; the count wraps beside it. */}
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="flex-1 basis-24 text-tiny text-weak">{countText(event)}</p>
-          <span className="ml-auto">
-            <MyStatusBadge status={event.my} />
-          </span>
-        </div>
+        <p className="text-tiny text-weak">{countText(event)}</p>
       </Card>
     </Link>
   );
