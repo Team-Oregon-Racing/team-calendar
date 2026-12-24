@@ -14,7 +14,7 @@ export default function PastPage() {
   return (
     <>
       <p className="text-small text-weak">
-        Went to something that already happened?{" "}
+        Went to something that already happened that you don&apos;t see here?{" "}
         <TextLink as={Link} href="/calendar">
           Find it in the calendar
         </TextLink>
