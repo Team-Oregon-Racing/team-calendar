@@ -2,7 +2,7 @@
 // browser code (no database access here; that is in lib/events.ts).
 
 export type EventType = "ride" | "race" | "community" | "off_bike" | "camp";
-export type RideType = "no_drop" | "spirited" | "cafe";
+export type RideType = "no_drop" | "spirited";
 /** "admins" events are hidden from everyone else by the database. */
 export type Audience = "team" | "community" | "admins";
 export type Response = "going" | "maybe" | "not_going" | "registered" | "considering";
@@ -19,8 +19,10 @@ export const eventTypeLabels: Record<EventType, string> = {
 export const rideTypeLabels: Record<RideType, string> = {
   no_drop: "No-drop",
   spirited: "Spirited (competitive)",
-  cafe: "☕\u00a0 w/Café stop",
 };
+
+/** On rides that stop at a café, whatever their type. */
+export const CAFE_STOP = "☕\u00a0 w/Café stop";
 
 /** Who an event is open to. */
 export const audienceLabels: Record<Audience, string> = {
@@ -70,6 +72,7 @@ export type EventSummary = {
   locationName: string | null;
   virtualPlatform: string | null;
   rideType: RideType | null;
+  cafeStop: boolean;
   audience: Audience | null;
   rideArea: string | null;
   discipline: { id: string; name: string } | null;

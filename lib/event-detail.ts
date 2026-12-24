@@ -64,6 +64,10 @@ export type EventDetail = {
   discipline: string | null;
   subdiscipline: string | null;
   rideType: RideType | null;
+  cafeStop: boolean;
+  /** Where the café stop is, or null while it's to be decided. */
+  cafeName: string | null;
+  cafeAddress: string | null;
   audience: Audience | null;
   /** Rides: where it goes, when it leaves ("18:00") and where it ends, if given. */
   rideArea: string | null;
@@ -139,6 +143,9 @@ type Row = {
   virtual_platform: string | null;
   join_url: string | null;
   ride_type: RideType | null;
+  cafe_stop: boolean;
+  cafe_name: string | null;
+  cafe_address: string | null;
   audience: Audience | null;
   ride_area: string | null;
   rollout_time: string | null;
@@ -235,7 +242,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .from("events")
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, ride_type, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
+       virtual_platform, join_url, ride_type, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
        website_url, date_changed_at, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team),
@@ -401,6 +408,9 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     discipline: row.discipline?.name ?? null,
     subdiscipline: row.subdiscipline?.name ?? null,
     rideType: row.ride_type,
+    cafeStop: row.cafe_stop,
+    cafeName: row.cafe_name,
+    cafeAddress: row.cafe_address,
     audience: row.audience,
     rideArea: row.ride_area,
     rolloutTime: row.rollout_time?.slice(0, 5) ?? null,

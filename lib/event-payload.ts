@@ -38,6 +38,9 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
   const noDiscipline = isCamp || f.type === "off_bike";
   const virtual = f.locationType === "virtual";
   const outside = isRide && !virtual;
+  const cafe = outside && f.cafeStop;
+  if (cafe && !f.cafeTbd && !f.cafeName.trim()) return { error: "Please enter the café stop, or tick TBD." };
+  const cafePlace = cafe && !f.cafeTbd;
   const times = f.timing === "set" ? f : { startTime: "", rolloutTime: "", endTime: "" };
   const rolloutTime = outside ? times.rolloutTime : "";
   if (rolloutTime && times.startTime && rolloutTime < times.startTime) {
@@ -167,6 +170,9 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
       audience: isCamp ? "team" : hasAudience(f.type) ? f.audience : "",
       ride_area: outside ? f.rideArea : "",
       rollout_time: rolloutTime,
+      cafe_stop: cafe,
+      cafe_name: cafePlace ? f.cafeName : "",
+      cafe_address: cafePlace ? f.cafeAddress : "",
       end_name: outside ? f.endName : "",
       end_address: outside ? f.endAddress : "",
       registration_url: registrationUrl.ok,

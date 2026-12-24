@@ -147,6 +147,9 @@ to refresh them (see `docs/staging.md`).
       date turn red with a message beneath each, and the page goes to the first one. Each
       message goes away once you answer. Where a field has help text, the message takes its
       place until then. Every form in the app does the same.
+- [ ] **Café stop:** on an in-person ride, switch on "Café stop?". Saving asks where it is,
+      unless you tick "Café stop TBD". The ride shows "☕ w/Café stop" beside No-drop or
+      Spirited, and its page says where the stop is, or TBD.
 - [ ] **Organizer "Add new…":** type a new organizer. It's in the menu next time.
       Typing an existing one with different capitals doesn't make a copy.
 - [ ] **Edit:** on the event page, **Edit event**. Change the time and rename

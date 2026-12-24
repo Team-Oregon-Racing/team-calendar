@@ -22,6 +22,9 @@ export type CalendarEvent = {
   times_tbd: boolean;
   end_name: string | null;
   end_address: string | null;
+  cafe_stop: boolean;
+  cafe_name: string | null;
+  cafe_address: string | null;
   virtual_platform: string | null;
   join_url: string | null;
   registration_url: string | null;
@@ -159,6 +162,7 @@ function details(e: CalendarEvent, units: Units, page: string) {
   const ride = [
     e.ride_area && `Riding: ${e.ride_area}`,
     e.rollout_time && formatMeeting(new Date(e.starts_at), e.rollout_time),
+    e.cafe_stop && `Café stop: ${[e.cafe_name, e.cafe_address].filter(Boolean).join(", ") || "TBD"}`,
     end && `Ends at: ${end}`,
   ].filter(Boolean);
   if (ride.length > 0) parts.push(ride.join("\n"));

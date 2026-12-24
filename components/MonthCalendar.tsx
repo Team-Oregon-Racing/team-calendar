@@ -213,7 +213,7 @@ function DayCell({
               e.canceled ? "bg-fill-error-weak text-error line-through" : "bg-fill-brand-weak text-brand",
             )}
           >
-            {e.rideType === "cafe" && "☕ "}
+            {e.cafeStop && "☕ "}
             {e.title}
           </span>
         ))}

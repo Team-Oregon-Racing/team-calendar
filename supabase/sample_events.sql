@@ -51,7 +51,7 @@ insert into public.events (
   ('e0000000-0000-0000-0000-000000000002', 'ride', 'Saturday Coffee Ride',
    'Easy social pace with a café stop. Everyone welcome.',
    pg_temp.at(pg_temp.next(6), '09:00'), pg_temp.at(pg_temp.next(6), '12:00'), 'River City Bicycles on SE MLK', '706 SE Martin Luther King Jr Blvd, Portland',
-   pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'cafe', null, false,
+   pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'no_drop', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000003', 'ride', 'WTFNB+ Gravel Explorer',
    'No-drop gravel ride for WTFNB+ riders.',
@@ -84,7 +84,7 @@ insert into public.events (
   ('e0000000-0000-0000-0000-000000000008', 'ride', 'Saturday Coffee Ride',
    'Easy social pace with a café stop.',
    pg_temp.at(pg_temp.next(6) - 14, '09:00'), pg_temp.at(pg_temp.next(6) - 14, '12:00'), 'River City Bicycles on SE MLK', '706 SE Martin Luther King Jr Blvd, Portland',
-   pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'cafe', null, false,
+   pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'no_drop', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000009', 'race', 'Pumpkin Patch CX #1',
    'Season opener.',
@@ -223,7 +223,7 @@ from (values
   ('e0000000-0000-0000-0000-000000000013', 'ride', 'E-bike Social Ride', 'Relaxed ride along the river. Any e-bike is welcome.',
    pg_temp.at(pg_temp.next(0), '11:00'), pg_temp.at(pg_temp.next(0), '13:00'), false, 'in_person',
    'The fountain', 'SW Naito Pkwy, Portland', 'Eastbank Esplanade', '11:15', 'The bakery', 'SE Division St, Portland', null, null,
-   'Team Oregon', pg_temp.disc('E-bike'), pg_temp.disc('E-bike', 'Social ride'), 'cafe', null, 'community'),
+   'Team Oregon', pg_temp.disc('E-bike'), pg_temp.disc('E-bike', 'Social ride'), null, null, 'community'),
   -- Over two days
   ('e0000000-0000-0000-0000-000000000014', 'ride', 'Bikepacking Overnighter', 'One night out. Route and start time still being worked out.',
    pg_temp.at(pg_temp.next(6) + 42, '00:00'), pg_temp.at(pg_temp.next(6) + 43, '23:59'), true, 'in_person',
@@ -304,7 +304,7 @@ from (values
   ('e0000000-0000-0000-0000-000000000023', 'community', 'Paceline Practice', 'Ride close, rotate smoothly.',
    pg_temp.at(pg_temp.next(5) + 36, '15:30'), pg_temp.at(pg_temp.next(5) + 36, '16:30'), null, pg_temp.disc('Road'), null, 'skills_clinic'),
   ('e0000000-0000-0000-0000-000000000024', 'ride', 'Sunday Recovery Spin', 'Easy, flat and short.',
-   pg_temp.at(pg_temp.next(5) + 37, '10:00'), pg_temp.at(pg_temp.next(5) + 37, '11:30'), '10:00', pg_temp.disc('Road'), 'cafe', null)
+   pg_temp.at(pg_temp.next(5) + 37, '10:00'), pg_temp.at(pg_temp.next(5) + 37, '11:30'), '10:00', pg_temp.disc('Road'), 'no_drop', null)
 ) as x (id, type, title, description, starts_at, ends_at, rollout, disc, ride_type, clinic);
 
 insert into public.pace_groups (event_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort) values
@@ -335,6 +335,16 @@ where id in ('e0000000-0000-0000-0000-000000000012', 'e0000000-0000-0000-0000-00
 -- Suggestions from members: two waiting, one added, one declined
 -- ---------------------------------------------------------------------------
 
+-- Café stops, on rides of any type. Two are still to be decided.
+update public.events e set cafe_stop = true, cafe_name = c.place, cafe_address = c.address
+from (values
+  ('e0000000-0000-0000-0000-000000000001'::uuid, null, null),
+  ('e0000000-0000-0000-0000-000000000002', 'The roastery', 'SE Division St, Portland'),
+  ('e0000000-0000-0000-0000-000000000008', 'The roastery', 'SE Division St, Portland'),
+  ('e0000000-0000-0000-0000-000000000013', 'The coffee cart', 'SE Water Ave, Portland'),
+  ('e0000000-0000-0000-0000-000000000024', null, null)
+) c(id, place, address) where c.id = e.id;
+
 create or replace function pg_temp.day(days int) returns text language sql as
 $$ select to_char(current_date + days, 'YYYY-MM-DD') $$;
 
@@ -342,7 +352,7 @@ insert into public.event_suggestions (id, member_id, form, note, status, reply, 
   ('50000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000005',
    jsonb_build_object('type', 'ride', 'title', 'Bakery Loop', 'startDate', pg_temp.day(pg_temp.next(0) + 21), 'timing', 'set',
      'startTime', '09:30', 'endTime', '11:30', 'locationName', 'The bakery', 'address', 'SE Division St, Portland',
-     'rideType', 'cafe', 'disciplineId', pg_temp.disc('Road'), 'audience', 'community', 'units', 'mph',
+     'cafeStop', true, 'cafeName', 'The pastry shop', 'cafeAddress', 'SE Clinton St, Portland', 'disciplineId', pg_temp.disc('Road'), 'audience', 'community', 'units', 'mph',
      'description', 'A short loop that starts and ends with pastries.',
      'options', jsonb_build_array(jsonb_build_object('key', 'loop', 'distance', '18'))),
    'I can lead this one if someone else sweeps.', 'waiting', '', null, null, null, now() - interval '1 day'),

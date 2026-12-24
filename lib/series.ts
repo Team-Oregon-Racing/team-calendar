@@ -61,6 +61,10 @@ export function carryOver(before: EventForm, after: EventForm, later: EventForm)
     if (after[field] !== before[field]) Object.assign(next, { [field]: after[field] });
   }
 
+  // The parts of a café stop belong together, so a change to any brings the rest.
+  const cafe = ["cafeStop", "cafeTbd", "cafeName", "cafeAddress"] as const;
+  if (cafe.some((f) => after[f] !== before[f])) for (const f of cafe) Object.assign(next, { [f]: after[f] });
+
   // An organizer is required, and an older date may not have one yet.
   if (!next.organizerId) Object.assign(next, { organizerId: after.organizerId, newOrganizer: after.newOrganizer });
 

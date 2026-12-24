@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, ShieldLockIcon, cn } from "@/components/ui";
-import { audienceLabel, audienceLabels, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
+import { CAFE_STOP, audienceLabel, audienceLabels, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
 
 type Group = {
   label: string;
@@ -14,7 +14,7 @@ type Group = {
   every?: boolean;
 };
 
-const EXTRAS = { wtfnb: "WTFNB+ only", virtual: "Virtual", obra: "OBRA" };
+const EXTRAS = { cafe: CAFE_STOP, wtfnb: "WTFNB+ only", virtual: "Virtual", obra: "OBRA" };
 
 /** What the filters need to know: discipline names, and whether to offer "Admins only". */
 export type FilterChoices = { disciplines: string[]; admin: boolean };
@@ -33,6 +33,7 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
   {
     label: "More",
     of: (e) => [
+      e.cafeStop && EXTRAS.cafe,
       e.wtfnbOnly && EXTRAS.wtfnb,
       e.locationType === "virtual" && EXTRAS.virtual,
       e.fromObra && EXTRAS.obra,

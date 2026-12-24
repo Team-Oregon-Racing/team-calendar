@@ -145,6 +145,9 @@ type EventRow = {
   discipline_id: string | null;
   subdiscipline_id: string | null;
   ride_type: RideType | null;
+  cafe_stop: boolean;
+  cafe_name: string | null;
+  cafe_address: string | null;
   audience: Audience | null;
   ride_area: string | null;
   rollout_time: string | null;
@@ -180,7 +183,7 @@ type EventRow = {
 };
 
 const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type,
+  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, ride_type, cafe_stop, cafe_name, cafe_address,
   audience, ride_area, rollout_time, times_tbd, end_name, end_address, series_id, series:event_series (rrule),
   registration_url, website_url, wtfnb_only, camp_id, canceled_at, updated_at,
   source, pinned_fields, sync_flag, obra_values,
@@ -291,6 +294,10 @@ function toForm(data: EventRow, units: Units): EventForm {
     locationName: data.location_name ?? "",
     address: data.address ?? "",
     mapUrl: data.map_url ?? "",
+    cafeStop: data.cafe_stop,
+    cafeTbd: data.cafe_stop && !data.cafe_name,
+    cafeName: data.cafe_name ?? "",
+    cafeAddress: data.cafe_address ?? "",
     endName: data.end_name ?? "",
     endAddress: data.end_address ?? "",
     virtualPlatform: data.virtual_platform ?? "",

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge, Card, Heading, ScreenIcon, ShieldLockIcon, Tag } from "@/components/ui";
 import {
+  CAFE_STOP,
   audienceLabel,
   eventTypeLabels,
   rideTypeLabels,
@@ -71,6 +72,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
             </Tag>
           )}
           {event.rideType && <Tag size="sm">{rideTypeLabels[event.rideType]}</Tag>}
+          {event.cafeStop && <Tag size="sm">{CAFE_STOP}</Tag>}
           {event.locationType === "virtual" && <PlatformTag name={event.virtualPlatform} size="sm" />}
         </div>
 

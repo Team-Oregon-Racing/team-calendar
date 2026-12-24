@@ -542,6 +542,36 @@ export function EventForm({
             />
             <TextInput label="Address" optional value={form.address} onChange={(e) => set({ address: e.target.value })} />
             {outside && (
+              <Switch label="Café stop?" checked={form.cafeStop} onChange={(e) => set({ cafeStop: e.target.checked })} />
+            )}
+            {outside && form.cafeStop && (
+              <>
+                <Checkbox
+                  label="Café stop TBD"
+                  hint={suggesting ? "Not decided yet." : "Not decided yet. Come back and add it later."}
+                  checked={form.cafeTbd}
+                  onChange={(e) => set({ cafeTbd: e.target.checked })}
+                />
+                {!form.cafeTbd && (
+                  <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+                    <TextInput
+                      label="Where the café stop is"
+                      missing="Please enter the café stop, or tick TBD"
+                      hint="The café's name, and which one if it has several."
+                      value={form.cafeName}
+                      onChange={(e) => set({ cafeName: e.target.value })}
+                    />
+                    <TextInput
+                      label="Address of the café"
+                      optional
+                      value={form.cafeAddress}
+                      onChange={(e) => set({ cafeAddress: e.target.value })}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+            {outside && (
               <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
                 <TextInput
                   label="Where it ends"

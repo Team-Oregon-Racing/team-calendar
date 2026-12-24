@@ -68,6 +68,11 @@ export type EventForm = {
   locationName: string;
   address: string;
   mapUrl: string;
+  /** Rides: a café stop, and where. The place is needed unless it's to be decided. */
+  cafeStop: boolean;
+  cafeTbd: boolean;
+  cafeName: string;
+  cafeAddress: string;
   /** Rides: where it ends, if somewhere else. */
   endName: string;
   endAddress: string;
@@ -137,6 +142,10 @@ export function emptyEventForm(): EventForm {
     locationName: "",
     address: "",
     mapUrl: "",
+    cafeStop: false,
+    cafeTbd: false,
+    cafeName: "",
+    cafeAddress: "",
     endName: "",
     endAddress: "",
     virtualPlatform: "",
@@ -167,6 +176,8 @@ export function cleanForm(raw: unknown): EventForm {
   if (!["ride", "race", "community", "off_bike"].includes(form.type)) form.type = "ride";
   if (!["set", "all_day", "tbd"].includes(form.timing)) form.timing = "set";
   if (!["in_person", "virtual"].includes(form.locationType)) form.locationType = "in_person";
+  // Suggestions sent when "Café" was still a type of ride.
+  if (from.rideType === "cafe") Object.assign(form, { rideType: "", cafeStop: true });
   // Members can't suggest admins only events, or put one on a camp's schedule.
   form.campId = "";
   if (form.audience !== "team") form.audience = "community";

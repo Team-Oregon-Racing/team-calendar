@@ -116,4 +116,5 @@ Numbers match the original list. Tick an item when it is on staging and checked.
   instead of the browser's pop-up
 - [ ] Error messages sit beneath the field, in place of any help text, so the field stays put
 - [ ] Events in a team camp have the "⛺ Team camp" tag instead of "Part of Team Camp"
-- [ ] Café rides say "☕ w/Café stop"
+- [ ] A café stop is its own choice on any in-person ride, no-drop or spirited: "☕ w/Café stop".
+  It needs a location, or TBD

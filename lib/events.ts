@@ -16,6 +16,7 @@ type Row = {
   location_name: string | null;
   virtual_platform: string | null;
   ride_type: RideType | null;
+  cafe_stop: boolean;
   audience: Audience | null;
   ride_area: string | null;
   times_tbd: boolean;
@@ -105,7 +106,7 @@ export function addMonths(month: string, n: number) {
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-  ride_type, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, source,
+  ride_type, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, source,
   discipline:disciplines!events_discipline_id_fkey (id, name),
   subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
   camp:camp_id (id, title),
@@ -167,6 +168,7 @@ function toSummary(row: Row, me: string | undefined, earliestDay = ""): EventSum
     locationName: row.location_name,
     virtualPlatform: row.virtual_platform,
     rideType: row.ride_type,
+    cafeStop: row.cafe_stop,
     audience: row.audience,
     rideArea: row.ride_area,
     timesTbd: row.times_tbd,
