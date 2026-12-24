@@ -17,7 +17,7 @@ export default function Home() {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Heading level={1}>Upcoming</Heading>
         <Suspense fallback={null}>
-          <SuggestButton />
+          <AddButton />
         </Suspense>
       </div>
       <Suspense fallback={<p className="text-weak">Loading events…</p>}>
@@ -27,12 +27,12 @@ export default function Home() {
   );
 }
 
-/** Not for admins: they add events themselves. */
-async function SuggestButton() {
-  if (await isAdmin()) return null;
+/** Admins add events themselves; everyone else suggests them. */
+async function AddButton() {
+  const admin = await isAdmin();
   return (
-    <ButtonLink as={Link} href="/suggestions/new" size="sm">
-      Suggest an event
+    <ButtonLink as={Link} href={admin ? "/admin/events/new?from=upcoming" : "/suggestions/new"} size="sm">
+      {admin ? "Add event" : "Suggest an event"}
     </ButtonLink>
   );
 }

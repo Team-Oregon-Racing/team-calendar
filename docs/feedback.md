@@ -88,7 +88,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 
 ## Round 4: new features
 
-- [ ] 1. Members suggest events; an admin approves them. "Suggest an event" is on Upcoming (not for admins, who add events themselves); admins review under Admin, Suggested events
+- [ ] 1. Members suggest events; an admin approves them. "Suggest an event" is on Upcoming, where admins get "Add event" instead; admins review under Admin, Suggested events
 - [ ] 35. Ride leads email people going and maybe (with the email steps, 18 and 19)
 - [ ] 37. A Slack link on your profile, and profiles other members can open by picking a name on an event
 - [ ] 2. Strava and Ride with GPS events: decided not to import them. Add a link to the event by hand
