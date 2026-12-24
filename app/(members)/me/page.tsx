@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
 import { BookmarkIcon, EmptyState, Heading, TextLink } from "@/components/ui";
+import { isAdmin } from "@/lib/admin-events";
 import { getMyEvents } from "@/lib/events";
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default function MePage() {
 }
 
 async function Me() {
-  const { events, todayKey } = await getMyEvents();
+  const [{ events, todayKey }, admin] = await Promise.all([getMyEvents(), isAdmin()]);
 
   return (
     <>
@@ -44,9 +45,11 @@ async function Me() {
         </TextLink>
         .
       </p>
-      <p className="text-small text-weak">
-        Suggested an event? See <TextLink as={Link} href="/suggestions">your suggestions</TextLink>.
-      </p>
+      {!admin && (
+        <p className="text-small text-weak">
+          Suggested an event? See <TextLink as={Link} href="/suggestions">your suggestions</TextLink>.
+        </p>
+      )}
     </>
   );
 }
