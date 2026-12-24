@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
-import { EventWhen } from "@/components/EventWhen";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
+import { TeamOnly } from "@/components/TeamOnly";
 import { Badge, CalendarIcon, Card, ErrorIcon, Heading } from "@/components/ui";
 import { rescheduledText, type EventSummary } from "@/lib/event-types";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
@@ -31,9 +31,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
         <div className="flex flex-col gap-1">
           {/* The member's own status keeps the right corner; a long date wraps beside it. */}
           <div className="flex items-start justify-between gap-2">
-            <div className="pt-0.5">
-              <EventWhen when={when} audience={event.audience} />
-            </div>
+            <p className="pt-0.5 text-tiny font-semibold text-weak">{when}</p>
             <div className="flex shrink-0 items-center gap-2">
               {event.isNew && (
                 <Badge size="sm" tone="brand">
@@ -59,7 +57,10 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
           size="sm"
         />
 
-        <p className="text-tiny text-weak">{countText(event)}</p>
+        <div className="flex flex-col gap-1">
+          <p className="text-tiny text-weak">{countText(event)}</p>
+          <TeamOnly audience={event.audience} />
+        </div>
       </Card>
     </Link>
   );

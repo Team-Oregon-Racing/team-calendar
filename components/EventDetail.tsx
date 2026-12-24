@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
-import { EventWhen } from "@/components/EventWhen";
 import { MemberLink } from "@/components/MemberLink";
+import { TeamOnly } from "@/components/TeamOnly";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
@@ -47,7 +47,7 @@ export function EventDetail({
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
-        <EventWhen when={when} audience={event.audience} size="md" />
+        <p className="text-small font-semibold text-weak">{when}</p>
         <Heading level={1}>
           {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
         </Heading>
@@ -60,7 +60,10 @@ export function EventDetail({
           size="md"
         />
         <EventMeta event={event} size="md" />
-        <p className="text-small text-weak">{countText(event)}</p>
+        <div className="flex flex-col gap-1">
+          <p className="text-small text-weak">{countText(event)}</p>
+          <TeamOnly audience={event.audience} size="md" />
+        </div>
       </header>
 
       {event.canceled && (
