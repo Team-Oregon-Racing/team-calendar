@@ -47,12 +47,12 @@ export async function saveRsvp(form: FormData): Promise<RsvpState> {
     camp_days?: string[] | null;
   };
 
-  if (event.type === "race") {
+  if (event.type === "race" && answer !== "no") {
     const racing = checked("racing");
     const volunteering = checked("volunteering");
     const spectating = checked("spectating");
     if (answer !== "yes" && answer !== "maybe") {
-      return { status: "error", message: "Pick going or maybe." };
+      return { status: "error", message: "Pick going, maybe or not going." };
     }
     if (!racing && !volunteering && !spectating) {
       return { status: "error", message: "Pick racing, volunteering or spectating (or any mix)." };
@@ -72,14 +72,14 @@ export async function saveRsvp(form: FormData): Promise<RsvpState> {
       volunteer_note: volunteering ? text("volunteerNote")?.slice(0, 200) ?? null : null,
     };
   } else {
-    const allowed = event.type === "ride" ? ["yes", "maybe"] : ["yes", "maybe", "no"];
-    if (!allowed.includes(answer)) {
-      return { status: "error", message: event.type === "ride" ? "Pick going or maybe." : "Pick going, maybe or not going." };
+    if (!["yes", "maybe", "no"].includes(answer)) {
+      return { status: "error", message: "Pick going, maybe or not going." };
     }
+    const riding = event.type === "ride" && answer !== "no";
     row = {
       response: answer === "yes" ? "going" : answer === "maybe" ? "maybe" : "not_going",
-      option_id: event.type === "ride" ? text("optionId") : null,
-      pace_group_id: event.type === "ride" ? text("paceGroupId") : null,
+      option_id: riding ? text("optionId") : null,
+      pace_group_id: riding ? text("paceGroupId") : null,
       racing: false,
       volunteering: false,
       spectating: false,

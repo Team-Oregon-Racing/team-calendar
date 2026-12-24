@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Badge, Card, Heading } from "@/components/ui";
+import { Badge, ButtonLink, Card, Heading } from "@/components/ui";
+import { getOpenSpots, type OpenSpot } from "@/lib/admin-events";
+import { formatShortDate } from "@/lib/format";
 import { getObraOverview } from "@/lib/obra";
 import { countWaiting } from "@/lib/suggestions";
 
@@ -26,10 +28,11 @@ async function Tools() {
   // Null for anyone who isn't an admin: they get the same "not found" as a missing page.
   const obra = await getObraOverview();
   if (!obra) notFound();
-  const waiting = await countWaiting();
+  const [waiting, openSpots] = await Promise.all([countWaiting(), getOpenSpots()]);
   const toReview = obra.duplicates.length + obra.dropped.length + obra.noDiscipline.length;
   return (
     <>
+      {openSpots.length > 0 && <OpenSpots spots={openSpots} />}
       <ul className="grid gap-4 sm:grid-cols-2">
         <Tool href="/admin/events/new" title="New event" note="Add a ride, race, clinic or get-together." />
         <Tool
@@ -47,6 +50,40 @@ async function Tools() {
       </ul>
       <p className="text-small text-weak">To change an event, open it and choose Edit event.</p>
     </>
+  );
+}
+
+/** Leads and sweeps who said they can't come after all. */
+function OpenSpots({ spots }: { spots: OpenSpot[] }) {
+  return (
+    <Card size="sm" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <Heading level={2} size={4}>
+          Needs a lead or sweep
+        </Heading>
+        <p className="text-small text-weak">These people can&apos;t make it any more. Pick someone else under Edit event.</p>
+      </div>
+      <ul className="flex flex-col gap-4">
+        {spots.map((s) => (
+          <li key={s.key} className="flex flex-wrap items-center justify-between gap-3 border-t border-stroke-weak pt-4">
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="font-semibold text-strong">{s.title}</p>
+              <p className="text-small text-weak">
+                {formatShortDate(s.startsAt)} · {s.group} needs a {s.role} (was {s.who})
+              </p>
+            </div>
+            <ButtonLink
+              as={Link}
+              href={`/admin/events/${s.eventId}/edit`}
+              size="sm"
+              aria-label={`Edit ${s.title} on ${formatShortDate(s.startsAt)}`}
+            >
+              Edit event
+            </ButtonLink>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 

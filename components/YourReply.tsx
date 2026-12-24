@@ -87,7 +87,9 @@ export function YourReply({ event }: { event: ReplyEvent }) {
     <Card size="sm" className="flex flex-col gap-4">
       {event.myRoles.map((r) => (
         <Alert key={`${r.role}-${r.group}`} tone="brand" title={`Pace group ${r.role}: ${r.group}`}>
-          An admin assigned you to this. To hand it over, ask an admin.
+          {canAnswer
+            ? "Can't make it? Change your reply to Not going, and admins will see the spot is open."
+            : "An admin assigned you to this. To hand it over, ask an admin."}
         </Alert>
       ))}
 
@@ -178,6 +180,10 @@ export function YourReply({ event }: { event: ReplyEvent }) {
 
           {result.status === "error" && <Alert tone="error" title={result.message} />}
 
+          {replied && event.myRoles.length > 0 && (
+            <p className="text-small text-weak">Removing your reply also takes you off as {rolesText(event)}.</p>
+          )}
+
           <div className="flex flex-wrap items-center gap-4">
             {canAnswer && (
               <Button type="submit" disabled={pending}>
@@ -232,6 +238,11 @@ function summarize(event: ReplyEvent) {
   return { answer, details };
 }
 
+/** "lead of A group and sweep of B group" */
+function rolesText(event: ReplyEvent) {
+  return event.myRoles.map((r) => `${r.role} of ${r.group}`).join(" and ");
+}
+
 type Answer = "yes" | "maybe" | "no";
 
 /** The questions, one step at a time: the rest appear once the first is answered. */
@@ -256,10 +267,15 @@ function Fields({ event }: { event: ReplyEvent }) {
       <ChoiceGroup legend="Are you going?">
         {option("yes", "Going")}
         {option("maybe", "Maybe")}
-        {event.type !== "ride" && event.type !== "race" && option("no", "Not going")}
+        {option("no", "Not going")}
       </ChoiceGroup>
-      {answer && event.type === "ride" && <RideFields event={event} />}
-      {answer && event.type === "race" && <RaceFields event={event} going={answer === "yes"} />}
+      {answer === "no" && event.myRoles.length > 0 && (
+        <Alert tone="warning" title={`You'll be taken off as ${rolesText(event)}`}>
+          Admins will see that the spot is open. If it&apos;s soon, let one of them know as well.
+        </Alert>
+      )}
+      {answer && answer !== "no" && event.type === "ride" && <RideFields event={event} />}
+      {answer && answer !== "no" && event.type === "race" && <RaceFields event={event} going={answer === "yes"} />}
       {answer && answer !== "no" && event.type === "camp" && event.campDays.length > 1 && <CampFields event={event} />}
     </>
   );

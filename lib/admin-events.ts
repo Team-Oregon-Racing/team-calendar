@@ -16,6 +16,51 @@ export async function isAdmin() {
   return data?.role === "admin";
 }
 
+/** A lead or sweep who stepped down from an event that's still to come, with no one in their place yet. */
+export type OpenSpot = { key: string; role: "lead" | "sweep"; group: string; who: string; eventId: string; title: string; startsAt: Date };
+
+/** For the Admin page: the spots that need someone, soonest first. */
+export async function getOpenSpots(): Promise<OpenSpot[]> {
+  await io();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("pace_groups")
+    .select(
+      `id, name, event:events!inner (id, title, starts_at),
+       lead_out:members!pace_groups_lead_out_id_fkey (full_name), sweep_out:members!pace_groups_sweep_out_id_fkey (full_name)`,
+    )
+    .or("lead_out_id.not.is.null,sweep_out_id.not.is.null")
+    .gte("event.starts_at", new Date().toISOString())
+    .is("event.canceled_at", null)
+    .returns<
+      {
+        id: string;
+        name: string;
+        event: { id: string; title: string; starts_at: string };
+        lead_out: { full_name: string } | null;
+        sweep_out: { full_name: string } | null;
+      }[]
+    >();
+  if (error) throw new Error(`Could not load open lead and sweep spots: ${error.message}`);
+  return (data ?? [])
+    .flatMap((g) =>
+      (["lead", "sweep"] as const).flatMap((role) => {
+        const out = role === "lead" ? g.lead_out : g.sweep_out;
+        if (!out) return [];
+        return {
+          key: `${g.id}-${role}`,
+          role,
+          group: g.name,
+          who: out.full_name || "A member",
+          eventId: g.event.id,
+          title: g.event.title,
+          startsAt: new Date(g.event.starts_at),
+        };
+      }),
+    )
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+}
+
 /** The event form's menus, or null for anyone not allowed: non-admins, unless `forSuggesting`. */
 export async function getFormChoices(forSuggesting = false): Promise<FormChoices | null> {
   await io();
