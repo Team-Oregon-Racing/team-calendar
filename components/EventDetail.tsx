@@ -238,7 +238,7 @@ function Details({ event, calendar, manage }: { event: Detail; calendar?: Calend
         {event.organizer && (
           <DetailRow label="Organizer">
             <p>{event.organizer}</p>
-            {event.clubUrl && <ExternalLink url={event.clubUrl}>Club page on Ride with GPS</ExternalLink>}
+            {event.clubUrl && <ExternalLink url={event.clubUrl} logo="ridewithgps">Club page on Ride with GPS</ExternalLink>}
           </DetailRow>
         )}
         {event.websiteUrl && (
@@ -698,7 +698,7 @@ function LinkList({ links }: { links: Link[] }) {
     <ul className="flex flex-wrap gap-x-4 gap-y-1">
       {links.map((l) => (
         <li key={l.url}>
-          <ExternalLink url={l.url}>
+          <ExternalLink url={l.url} logo={l.site === "Ride with GPS" ? "ridewithgps" : undefined}>
             {l.site && !l.label.toLowerCase().includes(l.site.toLowerCase()) ? `${l.label} on ${l.site}` : l.label}
           </ExternalLink>
         </li>
