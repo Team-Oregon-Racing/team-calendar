@@ -15,7 +15,7 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-4 py-10">
       <header className="flex flex-col gap-2">
-        <Logo layout="stacked" className="mb-6 h-16 self-start" />
+        <Logo layout="stacked" className="mb-8 h-20 self-center sm:h-24" />
         <Heading level={1}>Sign in</Heading>
         <p className="text-weak">Rides, runs, races and events for Team Oregon members.</p>
       </header>
