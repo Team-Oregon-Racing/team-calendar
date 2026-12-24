@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { EventDayGroups } from "@/components/EventDayGroups";
 import { NoMatches, useEventFilters, type FilterChoices } from "@/components/EventFilters";
-import { CalendarIcon, EmptyState } from "@/components/ui";
+import { ButtonLink, CalendarIcon, EmptyState } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 
-/** Upcoming events grouped by day, with filters. */
+/** Upcoming events grouped by day, with filters and a button to add one. */
 export function UpcomingList({
   events,
   todayKey,
@@ -15,7 +16,14 @@ export function UpcomingList({
   todayKey: string;
   filterChoices: FilterChoices;
 }) {
-  const { matches, filtered, chosen, clear, bar } = useEventFilters(filterChoices);
+  // Admins add events themselves; everyone else suggests them.
+  const { admin } = filterChoices;
+  const addButton = (
+    <ButtonLink as={Link} href={admin ? "/admin/events/new?from=upcoming" : "/suggestions/new"} size="sm">
+      {admin ? "Add event" : "Suggest an event"}
+    </ButtonLink>
+  );
+  const { matches, filtered, chosen, clear, bar } = useEventFilters(filterChoices, addButton);
   const shown = events.filter(matches);
 
   return (
@@ -26,7 +34,7 @@ export function UpcomingList({
         filtered ? (
           <NoMatches title="No upcoming events match" chosen={chosen} onClear={clear} />
         ) : (
-          <EmptyState icon={CalendarIcon} title="No events in the next two months yet">
+          <EmptyState icon={CalendarIcon} title="No events in the next two months yet" action={addButton}>
             New rides and races show up here as soon as they&apos;re added.
           </EmptyState>
         )
