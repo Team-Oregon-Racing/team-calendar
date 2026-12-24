@@ -21,6 +21,7 @@ import {
 import {
   NEW_ORGANIZER,
   NO_SUBTYPE,
+  WORKOUT,
   WHOLE_RIDE,
   VIRTUAL_PLATFORMS,
   type EventForm as Form,
@@ -165,7 +166,9 @@ export function EventForm({
   // Menus
   const flag = form.type === "ride" ? "forRides" : form.type === "race" ? "forRaces" : "forCommunity";
   const disciplines = choices.disciplines.filter((d) => !d.parentId && d[flag]);
-  const subtypes = choices.disciplines.filter((d) => d.parentId === form.disciplineId && d[flag]);
+  const subtypes = choices.disciplines.filter(
+    (d) => d.parentId === form.disciplineId && d[flag] && !(isRide && form.social && d.name === WORKOUT),
+  );
   // Rides and races say what they are. OBRA's own races may not, and a clinic can be about anything.
   const needsDiscipline = (form.type === "ride" || form.type === "race") && !form.fromObra;
   const adminsOnly = hasAudience(form.type) && form.audience === "admins";
@@ -340,7 +343,11 @@ export function EventForm({
             label="Social ride"
             hint="Easygoing, and more about the company than the workout."
             checked={form.social}
-            onChange={(e) => set({ social: e.target.checked })}
+            onChange={(e) => {
+              const social = e.target.checked;
+              const workout = subtypes.some((d) => d.id === form.subdisciplineId && d.name === WORKOUT);
+              set({ social, subdisciplineId: social && workout ? "" : form.subdisciplineId });
+            }}
           />
         )}
         {form.type !== "off_bike" && !isCamp && (

@@ -49,6 +49,9 @@ export const NEW_ORGANIZER = "__new";
 /** In subdisciplineId: none of the subtypes fits. Nothing is saved for it. */
 export const NO_SUBTYPE = "__none";
 
+/** The subtype a social ride can't have: it's about the company, not the workout. */
+export const WORKOUT = "Workout";
+
 export type EventForm = {
   id?: string;
   /** What distances and speeds are typed in. Starts as the admin's own unit. */

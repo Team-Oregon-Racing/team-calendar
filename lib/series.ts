@@ -66,6 +66,10 @@ export function carryOver(before: EventForm, after: EventForm, later: EventForm)
   const cafe = ["cafeStop", "cafeTbd", "cafeName", "cafeAddress"] as const;
   if (cafe.some((f) => after[f] !== before[f])) for (const f of cafe) Object.assign(next, { [f]: after[f] });
 
+  // Ride type, Social ride and subtype rule each other out, so they go together too.
+  const kind = ["rideType", "social", "disciplineId", "subdisciplineId"] as const;
+  if (kind.some((f) => after[f] !== before[f])) for (const f of kind) Object.assign(next, { [f]: after[f] });
+
   // An organizer is required, and an older date may not have one yet.
   if (!next.organizerId) Object.assign(next, { organizerId: after.organizerId, newOrganizer: after.newOrganizer });
 
