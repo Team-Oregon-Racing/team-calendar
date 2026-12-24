@@ -166,6 +166,9 @@ to refresh them (see `docs/staging.md`).
       **Edit event**, "Part of a team camp".
 - [ ] **Cancel** Team Camp: everything on its schedule is canceled too. **Restore event**
       brings it all back.
+- [ ] **Badge:** the red number on **Admin** in the navigation is how many things need an
+      admin: open lead and sweep spots, suggested events and OBRA races to review. Deal
+      with one and the number goes down. Morgan has no Admin and no number.
 - [ ] **Suggested events:** **Admin** says how many are waiting; the sample ones are
       Bakery Loop and Stretch and Strength (a weekly one).
       Open one, change something, then **Add to calendar**. Suggest another as

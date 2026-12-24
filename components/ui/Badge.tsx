@@ -18,6 +18,21 @@ const sizes = {
   sm: "h-6 px-2 text-tiny",
 };
 
+/**
+ * How many things need attention, on an icon in the navigation. Decoration
+ * only: also say the number in the link's text for screen readers.
+ */
+export function CountBadge({ count }: { count: number }) {
+  return (
+    <span
+      aria-hidden
+      className="grid h-5 min-w-5 place-items-center rounded-full bg-fill-error px-1 text-tiny leading-none font-semibold text-on-fill"
+    >
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
 /** Status label, such as "Canceled" or "WTFNB+ only". Not clickable. */
 export function Badge({
   tone = "neutral",

@@ -6,7 +6,7 @@ import { OpenSpots } from "@/components/admin/OpenSpots";
 import { Badge, Card, Heading } from "@/components/ui";
 import { getOpenSpots } from "@/lib/admin-events";
 import { getLeadPeople } from "@/lib/leads";
-import { getObraOverview } from "@/lib/obra";
+import { getObraOverview, obraToReview } from "@/lib/obra";
 import { countWaiting } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ async function Tools() {
   if (!obra) notFound();
   const [waiting, openSpots] = await Promise.all([countWaiting(), getOpenSpots()]);
   const leadPeople = await getLeadPeople([...new Set(openSpots.map((s) => s.eventId))]);
-  const toReview = obra.duplicates.length + obra.dropped.length + obra.noDiscipline.length;
+  const toReview = obraToReview(obra);
   return (
     <>
       <OpenSpots spots={openSpots} people={leadPeople} />

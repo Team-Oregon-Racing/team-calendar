@@ -10,6 +10,7 @@ import {
   Card,
   CheckIcon,
   Checkbox,
+  CountBadge,
   ChevronDownIcon,
   ChoiceGroup,
   Divider,
@@ -150,6 +151,8 @@ export default function DesignPage() {
           <Badge size="sm" tone="error">
             Canceled
           </Badge>
+          <CountBadge count={3} />
+          <CountBadge count={120} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Tag>Gravel</Tag>

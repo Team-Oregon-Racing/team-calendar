@@ -117,6 +117,11 @@ type Row = {
   rsvps: { count: number }[];
 };
 
+/** How many races on the OBRA page need a decision. */
+export function obraToReview({ duplicates, dropped, noDiscipline }: ObraOverview) {
+  return duplicates.length + dropped.length + noDiscipline.length;
+}
+
 /** Everything on the admin OBRA page, or null when the visitor isn't an admin. */
 export async function getObraOverview(): Promise<ObraOverview | null> {
   await io();

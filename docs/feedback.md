@@ -102,3 +102,4 @@ Numbers match the original list. Tick an item when it is on staging and checked.
   and admins see the open spot on the Admin page
 - [ ] Choose a new lead or sweep in a drawer, from the Admin page or the event's page, instead of
   going through the whole event form
+- [ ] A badge on Admin in the navigation with how many things need an admin
