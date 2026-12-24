@@ -68,6 +68,7 @@
   --bg-nav-hover: #2c3d96;
   --bg-nav-press: #22307a;
   --on-nav: #ffffff;
+  --on-yellow: #12131a; /* words on fill-yellow, which stays bright in dark mode */
 
   /* The Team Oregon logo: only ever black or white */
   --logo: #000000;
@@ -388,7 +389,7 @@ body {
 }
 
 /*
-  For words, logo and buttons placed straight on the brand blue (bg-nav): they
+  For words, logo and buttons placed straight on brand blue (bg-nav) or navy (bg-nav-press): they
   turn white, and a main button turns white with blue words. Don't put cards inside.
 */
 @utility on-brand {
@@ -400,6 +401,13 @@ body {
   --on-fill: var(--bg-nav);
   --stroke-focus: var(--on-nav);
   color: var(--on-nav);
+}
+
+/* The same for words placed straight on bright yellow (bg-fill-yellow). */
+@utility on-yellow {
+  --text-strong: var(--on-yellow);
+  --text-weak: var(--on-yellow);
+  color: var(--on-yellow);
 }
 
 @utility state-layer {

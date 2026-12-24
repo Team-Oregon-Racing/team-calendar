@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { PersonaButtons } from "@/app/test-as/PersonaButtons";
 import { EventCardFace } from "@/components/EventCard";
-import { ButtonLink, Card, Heading, Logo, NavBadge, RolePlate, Tag, cn } from "@/components/ui";
+import { ButtonLink, Card, Heading, Logo, NavBadge, RolePlate, Tag } from "@/components/ui";
 import { vibeLabels, type EventSummary } from "@/lib/event-types";
 import { PERSONAS } from "@/lib/test-login";
 
@@ -13,19 +13,21 @@ import { PERSONAS } from "@/lib/test-login";
 export function Highlights() {
   return (
     <main className="flex flex-col">
-      <Band brand>
+      <Band color="bg-nav">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
           <div className="on-brand flex flex-col items-start gap-6">
-            <Logo className="mb-2 h-6 sm:h-8" />
+            <Logo className="mb-6 h-6 sm:h-8" />
             <Heading level={1}>Every team ride, race and run in one place</Heading>
-            <p>
+            <p className="text-h4">
               Our own members-only calendar. See what&apos;s coming up, say you&apos;re going, and know who&apos;s
               leading before you leave the house.
             </p>
             <ButtonLink href="#try" variant="primary">
               Try it now
             </ButtonLink>
-            <p className="text-tiny">This is a test version. All the people and most of the events are made up.</p>
+            <p className="w-full border-t border-current pt-4 text-tiny">
+              This is a test version. All the people and most of the events are made up.
+            </p>
           </div>
           <Sample>
             <EventCardFace event={rocketRide} />
@@ -36,16 +38,6 @@ export function Highlights() {
 
       <Band>
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-          <Points
-            title="Members know what they’re signing up for"
-            points={[
-              ["Find the right ride", "Filter by road, gravel, mountain and more. Tags show whether a ride is social, spicy or no-drop, and whether there’s a café stop."],
-              ["Pick a pace group", "Each group shows its speed and who’s leading and sweeping, in miles or kilometers."],
-              ["Reply in a few taps", "Going, maybe or not going. For races, say whether you’re racing or spectating."],
-              ["Step up to help", "Anyone can volunteer to lead or sweep, or suggest an event. An admin gives the final yes."],
-              ["Keep a history", "Past events hold private notes and ratings. Well-rated leads and sweeps earn a fun title beside their name."],
-            ]}
-          />
           <Sample>
             <Card size="sm" className="flex flex-col gap-6">
               <PaceGroup name="Climbers" speed="8–10 mph" vibe={vibeLabels.spicy}>
@@ -58,20 +50,35 @@ export function Highlights() {
               </PaceGroup>
             </Card>
           </Sample>
+          {/* Words before the sample on phones, as in the other sections. */}
+          <div className="max-md:order-first">
+            <Points
+              title="Members know what they’re signing up for"
+              points={[
+                ["Find the right ride", "Filter by road, gravel, mountain and more. Tags show whether a ride is social, spicy or no-drop, and whether there’s a café stop."],
+                ["Pick a pace group", "Each group shows its speed and who’s leading and sweeping. Members choose miles or kilometers."],
+                ["Reply in a few taps", "Going, maybe or not going. For races, say whether you’re racing or spectating."],
+                ["Step up to help", "Anyone can volunteer to lead or sweep, or suggest an event. An admin gives the final yes."],
+                ["Keep a history", "Past events hold private notes and ratings. Well-rated leads and sweeps earn a fun title beside their name, such as “Best shepherd”."],
+              ]}
+            />
+          </div>
         </div>
       </Band>
 
-      <Band sunken>
+      <Band color="bg-nav-press">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-          <Points
-            title="Admins see what needs attention"
-            points={[
-              ["One to-do list", "Rides without a lead, volunteers to approve and suggestions to review are together, with a count."],
-              ["Less retyping", "Set up a weekly ride once, copy a past event, or build a team camp with its own schedule."],
-              ["OBRA races come to us", "Races from OBRA’s schedule are brought in, so nobody has to copy them over by hand."],
-              ["Changes are clear", "Canceled and rescheduled events are marked for everyone. Only one admin can edit an event at a time."],
-            ]}
-          />
+          <div className="on-brand">
+            <Points
+              title="Admins see what needs attention"
+              points={[
+                ["One to-do list", "Rides without a lead, volunteers to approve and suggestions to review are together, with a count."],
+                ["Less retyping", "Set up a weekly ride once, copy a past event, or build a team camp with its own schedule."],
+                ["OBRA races come to us", "Races from OBRA’s schedule are brought in, so nobody has to copy them over by hand."],
+                ["Changes are clear", "Canceled and rescheduled events are marked for everyone. Only one admin can edit an event at a time, so no one’s work is overwritten."],
+              ]}
+            />
+          </div>
           <Sample>
             {[
               ["Suggested events", 3, "Members are waiting for an answer."],
@@ -107,58 +114,82 @@ export function Highlights() {
         </Columns>
       </Band>
 
-      <Band sunken>
-        <Heading>Where it stands</Heading>
-        <Columns>
-          <Column title="Ready to try now">
-            <List items={["Everything above, on a phone or computer", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
-          </Column>
-          <Column title="Being tested">
-            <List items={["Slack posts for new, changed and canceled events", "A weekly Slack roundup, including rides that need a lead or sweep"]} />
-          </Column>
-          <Column title="Still to come">
-            <List items={["Email reminders and notices", "Seeing events in your own calendar app", "Inviting and managing real members", "Reports for the board"]} />
-          </Column>
-        </Columns>
+      <Band color="bg-nav">
+        <div className="on-brand flex flex-col gap-8">
+          <Heading>Where it stands</Heading>
+          <Columns>
+            <Column title="Ready to try now">
+              <List items={["Everything above, on a phone or computer", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
+            </Column>
+            <Column title="Being tested">
+              <List items={["Slack posts for new, changed and canceled events", "A weekly Slack roundup, including rides that need a lead or sweep"]} />
+            </Column>
+            <Column title="Still to come">
+              <List items={["Email reminders and notices", "Inviting and managing real members", "Generating participation reports for the board", "Opening it to the whole team"]} />
+            </Column>
+          </Columns>
+        </div>
       </Band>
 
-      <Band id="try" brand>
+      <Band id="try" color="bg-fill-yellow">
         <div className="grid items-start gap-10 md:grid-cols-2 md:gap-16">
-          <div className="on-brand flex flex-col gap-6">
-            <Heading>Pick someone to be</Heading>
-            <p>
-              Start with Morgan to see what most members will see, then try Alex to run things as an admin. To change
-              person or come back to this page, use the strip at the top of any page.
-            </p>
-            <ol className="flex list-decimal flex-col gap-3 pl-5">
-              <li><strong>As Morgan, join a ride.</strong> Find one you&apos;d really do and say you&apos;re going.</li>
-              <li><strong>Volunteer or suggest.</strong> Offer to lead a ride, or suggest an event of your own.</li>
-              <li><strong>As Riley, look at a race.</strong> Open Foxglove Omnium and change your categories.</li>
-              <li><strong>As Alex, open Admin.</strong> Approve a volunteer or a suggestion.</li>
-              <li><strong>Add an event.</strong> Create a ride, change its time, then cancel it.</li>
+          <div className="on-yellow flex flex-col gap-8">
+            <Heading>Five things to try</Heading>
+            <ol className="flex flex-col">
+              {tasks.map(([name, text], i) => (
+                <li key={name} className="flex gap-4 border-t border-current py-4">
+                  <span aria-hidden className="w-8 shrink-0 text-h2 font-semibold">
+                    {i + 1}
+                  </span>
+                  <span>
+                    <strong className="block text-h4 font-semibold">{name}</strong>
+                    {text}
+                  </span>
+                </li>
+              ))}
             </ol>
-            <p className="font-semibold">
-              Then tell us what confused you, what&apos;s missing, and whether you&apos;d use this every week. Rough notes
-              are great.
-            </p>
-            <p className="text-tiny">
-              Everyone testing shares the same sample events, so you may see other people&apos;s changes. Please keep the
-              link to yourself, and don&apos;t enter real members&apos; names, emails or private details.
-            </p>
           </div>
-          <Card size="sm">
-            <PersonaButtons personas={PERSONAS} />
-          </Card>
+          <div className="flex flex-col gap-4">
+            <div className="on-yellow flex flex-col gap-2">
+              <Heading level={3}>Pick someone to be</Heading>
+              <p>To change person or come back to this page, use the strip at the top of any page.</p>
+            </div>
+            <Card size="sm">
+              <PersonaButtons personas={PERSONAS} />
+            </Card>
+          </div>
+        </div>
+        <div className="on-yellow flex flex-col gap-4 border-t border-current pt-8">
+          <Heading>Feedback</Heading>
+          <p className="text-h4 font-semibold">
+            Tell us: what confused you, what&apos;s missing, and would you use this every week?
+          </p>
+          <p>
+            Please post it in the Slack thread where you got the link. Rough notes and screenshots are great.
+          </p>
+          <p>
+            It&apos;s all sample data that everyone testing shares, so change whatever you like. Please keep the test link
+            within the board, and don&apos;t enter real members&apos; details. Emails and calendar links don&apos;t work
+            here yet.
+          </p>
         </div>
       </Band>
     </main>
   );
 }
 
-/** One full-width stripe of the page. */
-function Band({ id, brand, sunken, children }: { id?: string; brand?: boolean; sunken?: boolean; children: ReactNode }) {
+const tasks = [
+  ["Look around as a member.", "Pick Morgan under “Test as”."],
+  ["Join a ride.", "Find one you’d really do, choose a pace group if it has them, and say you’re going."],
+  ["Volunteer or suggest.", "Offer to lead a ride, or suggest an event of your own."],
+  ["Switch to an admin.", "Pick Alex, open Admin, and approve a volunteer or a suggestion."],
+  ["Add an event.", "Create a ride, change its time, then cancel it."],
+];
+
+/** One full-width stripe of the page. Put words on a colored one inside `on-brand` or `on-yellow`. */
+function Band({ id, color, children }: { id?: string; color?: "bg-nav" | "bg-nav-press" | "bg-fill-yellow"; children: ReactNode }) {
   return (
-    <section id={id} className={cn(brand && "bg-nav", sunken && "bg-sunken")}>
+    <section id={id} className={color}>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-12 sm:px-8 md:py-16">{children}</div>
     </section>
   );
@@ -180,7 +211,7 @@ function Points({ title, points }: { title: string; points: [string, string][] }
       <dl className="flex flex-col gap-4">
         {points.map(([name, text]) => (
           <div key={name}>
-            <dt className="font-semibold text-strong">{name}</dt>
+            <dt className="text-h4 font-semibold text-strong">{name}</dt>
             <dd className="text-weak">{text}</dd>
           </div>
         ))}
@@ -204,7 +235,7 @@ const Columns = ({ children }: { children: ReactNode }) => <div className="grid 
 
 function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 border-t border-stroke-strong pt-4">
+    <div className="flex flex-col gap-2 border-t-2 border-current pt-4">
       <Heading level={3} size={4}>
         {title}
       </Heading>
