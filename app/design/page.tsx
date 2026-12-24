@@ -30,6 +30,7 @@ import {
   WarningIcon,
   XIcon,
 } from "@/components/ui";
+import { rideTypeLabels } from "@/lib/event-types";
 import { FilterTagDemo } from "./FilterTagDemo";
 
 export const metadata: Metadata = {
@@ -162,7 +163,7 @@ export default function DesignPage() {
           <Tag>Gravel</Tag>
           <Tag>No-drop</Tag>
           <Tag>45 mi</Tag>
-          <Tag>Café ride</Tag>
+          <Tag>{rideTypeLabels.cafe}</Tag>
           <Tag size="sm">Small tag</Tag>
         </div>
         <p className="text-tiny text-weak">Filter tags (tap to switch on and off):</p>
@@ -197,7 +198,7 @@ export default function DesignPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Tag>Road</Tag>
-            <Tag>Café ride</Tag>
+            <Tag>{rideTypeLabels.cafe}</Tag>
             <Badge tone="success">Going</Badge>
           </div>
           <div className="flex items-center gap-3">
@@ -263,7 +264,7 @@ export default function DesignPage() {
           <ChoiceGroup legend="Ride type" error="Please choose a ride type">
             <Radio label="No-drop" name="ride-type" />
             <Radio label="Spirited (competitive)" name="ride-type" />
-            <Radio label="Café" name="ride-type" hint="Ends at a coffee shop" />
+            <Radio label={rideTypeLabels.cafe} name="ride-type" hint="Coffee along the way" />
           </ChoiceGroup>
           <ChoiceGroup legend="Disabled choices" optional>
             <Checkbox label="Checked and disabled" defaultChecked disabled />

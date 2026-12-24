@@ -19,7 +19,7 @@ export const eventTypeLabels: Record<EventType, string> = {
 export const rideTypeLabels: Record<RideType, string> = {
   no_drop: "No-drop",
   spirited: "Spirited (competitive)",
-  cafe: "☕\u00a0 Café",
+  cafe: "☕\u00a0 w/Café stop",
 };
 
 /** Who an event is open to. */
