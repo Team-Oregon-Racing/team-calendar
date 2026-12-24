@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
-import { Card, Heading } from "@/components/ui";
-import type { EventSummary } from "@/lib/event-types";
+import { Badge, CalendarIcon, Card, ErrorIcon, Heading } from "@/components/ui";
+import { rescheduledText, type EventSummary } from "@/lib/event-types";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
 /**
@@ -18,20 +19,28 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
     : formatTimeRange(event.startsAt, event.endsAt, event.timesTbd);
   const where =
     event.locationType === "virtual"
-      ? "Virtual"
+      ? null
       : event.rideArea && event.locationName
         ? `${event.rideArea} · Meet at ${event.locationName}`
         : (event.rideArea ?? event.locationName);
 
   return (
     <Link href={`/events/${event.id}${from ? `?from=${from}` : ""}`} className="block rounded-lg">
-      <Card size="sm" interactive className="flex flex-col gap-3">
+      <Card size="sm" interactive strip={stripFor(event)} className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <p className="text-tiny font-semibold text-weak">{when}</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-tiny font-semibold text-weak">{when}</p>
+            {event.isNew && (
+              <Badge size="sm" tone="brand">
+                New
+              </Badge>
+            )}
+          </div>
           <Heading level={3} size={4}>
             {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
           </Heading>
           {where && <p className="text-tiny text-weak">{where}</p>}
+          <EventMeta event={event} />
         </div>
 
         <EventTags
@@ -53,6 +62,18 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
       </Card>
     </Link>
   );
+}
+
+/** A canceled or rescheduled event says so across the top of its card. */
+function stripFor(event: EventSummary) {
+  if (event.canceled) {
+    return { tone: "error" as const, content: <><ErrorIcon className="size-4 shrink-0" /> Canceled</> };
+  }
+  if (!event.dateChanged) return undefined;
+  return {
+    tone: "warning" as const,
+    content: <><CalendarIcon className="size-4 shrink-0" /> {rescheduledText(event)}</>,
+  };
 }
 
 function countText({ counts }: EventSummary) {

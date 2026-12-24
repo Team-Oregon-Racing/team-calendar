@@ -215,6 +215,12 @@ export default function DesignPage() {
             </div>
           </div>
         </Card>
+        <Card size="sm" strip={{ tone: "error", content: "Canceled" }}>
+          <p className="text-small">A red strip, when a card is about something canceled.</p>
+        </Card>
+        <Card size="sm" strip={{ tone: "warning", content: "Rescheduled · was Sat, Jan 9" }}>
+          <p className="text-small">A yellow strip, when something changed.</p>
+        </Card>
       </Section>
 
       <Section title="Drawer">

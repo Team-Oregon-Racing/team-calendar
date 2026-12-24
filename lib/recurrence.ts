@@ -142,6 +142,12 @@ export function describeRule(rule: string | null) {
   return "On chosen dates";
 }
 
+/** The same for an event card, where "On chosen dates" alone would puzzle. */
+export function repeatsText(rule: string | null) {
+  const words = describeRule(rule);
+  return words === "On chosen dates" ? "Recurring" : words;
+}
+
 export function ordinal(n: number) {
   const teen = n % 100 >= 11 && n % 100 <= 13;
   return `${n}${teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;

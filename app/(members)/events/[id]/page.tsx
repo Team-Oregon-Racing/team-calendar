@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventDetail } from "@/components/EventDetail";
+import { MarkSeen } from "@/components/MarkSeen";
 import { AdminBar } from "@/components/admin/AdminBar";
 import { LeadsButton, type LeadSpot } from "@/components/admin/LeadsDrawer";
 import { ButtonLink, ArrowLink } from "@/components/ui";
@@ -113,6 +114,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
           </ButtonLink>
         </AdminBar>
       )}
+      <MarkSeen event={id} />
       <EventDetail event={event} calendar={calendar ?? undefined} schedule={schedule} />
     </>
   );

@@ -17,6 +17,8 @@ export type Suggestion = {
   by: string;
   mine: boolean;
   createdAt: Date;
+  /** Answered, and the member hasn't looked yet. */
+  unseen: boolean;
 };
 
 type Row = {
@@ -28,11 +30,12 @@ type Row = {
   event_id: string | null;
   member_id: string;
   created_at: string;
+  answer_seen_at: string | null;
   member: { full_name: string } | null;
 };
 
 const COLUMNS =
-  "id, form, note, status, reply, event_id, member_id, created_at, member:members!event_suggestions_member_id_fkey (full_name)";
+  "id, form, note, status, reply, event_id, member_id, created_at, answer_seen_at, member:members!event_suggestions_member_id_fkey (full_name)";
 
 // Row-level security decides what comes back: members get their own, admins get all.
 async function load() {
@@ -50,11 +53,15 @@ async function load() {
     by: r.member?.full_name || "A member",
     mine: r.member_id === me,
     createdAt: new Date(r.created_at),
+    unseen: r.status !== "waiting" && r.answer_seen_at === null,
   });
   return { supabase, me, toSuggestion };
 }
 
-/** The signed-in member's own suggestions, newest first. */
+/** How long an answered suggestion stays on the member's list. */
+export const ANSWERED_DAYS = 30;
+
+/** The signed-in member's own suggestions, newest first: all that are waiting, and those answered lately. */
 export async function getMySuggestions(): Promise<Suggestion[]> {
   const { supabase, me, toSuggestion } = await load();
   if (!me) return [];
@@ -62,6 +69,7 @@ export async function getMySuggestions(): Promise<Suggestion[]> {
     .from("event_suggestions")
     .select(COLUMNS)
     .eq("member_id", me)
+    .or(`status.eq.waiting,decided_at.gte."${new Date(Date.now() - ANSWERED_DAYS * 86_400_000).toISOString()}"`)
     .order("created_at", { ascending: false })
     .limit(30)
     .returns<Row[]>();
@@ -106,4 +114,18 @@ export async function countWaiting(): Promise<number> {
     .select("id", { count: "exact", head: true })
     .eq("status", "waiting");
   return count ?? 0;
+}
+
+/** For the navigation: whether the member has an answer they haven't seen. */
+export async function hasNewAnswer(): Promise<boolean> {
+  const { supabase, me } = await load();
+  if (!me) return false;
+  const { count, error } = await supabase
+    .from("event_suggestions")
+    .select("id", { count: "exact", head: true })
+    .eq("member_id", me)
+    .not("decided_at", "is", null)
+    .is("answer_seen_at", null);
+  if (error) console.error("Could not check for answers", error.code, error.message);
+  return (count ?? 0) > 0;
 }

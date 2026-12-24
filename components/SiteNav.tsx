@@ -82,6 +82,8 @@ export function SiteNavLinks({ badges, path }: { badges: NavBadges | null; path:
   // A number for things to do, a plain "New" for events, or nothing.
   const badgeFor = (href: string): number | "New" | null => {
     if (href === adminItem.href) return badges?.admin || null;
+    // An answer to a suggestion, which is reached from My events.
+    if (href === "/me") return badges?.me ? "New" : null;
     // The page that's open is already showing its new events.
     const page = eventPages[href];
     return page && badges?.[page] && !isCurrent(href) ? "New" : null;
@@ -106,7 +108,7 @@ export function SiteNavLinks({ badges, path }: { badges: NavBadges | null; path:
                 {badgeFor(href) && (
                   <NavBadge tone={badgeFor(href) === "New" ? "brand" : "red"}>{badgeFor(href)!}</NavBadge>
                 )}
-                <BadgeWords badge={badgeFor(href)} />
+                <BadgeWords badge={badgeFor(href)} news={newsWords(href)} />
               </Link>
             </li>
           ))}
@@ -139,7 +141,7 @@ export function SiteNavLinks({ badges, path }: { badges: NavBadges | null; path:
                   )}
                 </span>
                 {label}
-                <BadgeWords badge={badgeFor(href)} />
+                <BadgeWords badge={badgeFor(href)} news={newsWords(href)} />
               </Link>
             </li>
           ))}
@@ -149,9 +151,11 @@ export function SiteNavLinks({ badges, path }: { badges: NavBadges | null; path:
   );
 }
 
+const newsWords = (href: string) => (href === "/me" ? "a suggestion was answered" : "new events");
+
 /** What the badge means, for screen readers. */
-function BadgeWords({ badge }: { badge: number | "New" | null }) {
+function BadgeWords({ badge, news }: { badge: number | "New" | null; news: string }) {
   if (!badge) return null;
-  const words = badge === "New" ? "new events" : badge === 1 ? "1 thing needs your attention" : `${badge} things need your attention`;
+  const words = badge === "New" ? news : badge === 1 ? "1 thing needs your attention" : `${badge} things need your attention`;
   return <span className="sr-only">, {words}</span>;
 }

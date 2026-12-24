@@ -1,12 +1,13 @@
 import NextLink from "next/link";
 import type { ReactNode } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
+import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
 import { MemberLink } from "@/components/MemberLink";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
-import type { EventSummary } from "@/lib/event-types";
+import { rescheduledText, type EventSummary } from "@/lib/event-types";
 import {
   dayKey,
   formatCampDays,
@@ -57,12 +58,19 @@ export function EventDetail({
           status={event.my}
           size="md"
         />
+        <EventMeta event={event} size="md" />
         <p className="text-small text-weak">{countText(event)}</p>
       </header>
 
       {event.canceled && (
         <Alert tone="error" title="This event is canceled">
           It stays on the calendar so everyone who replied sees the change.
+        </Alert>
+      )}
+
+      {event.dateChanged && !event.canceled && !event.ended && (
+        <Alert tone="warning" title={rescheduledText(event)}>
+          It&apos;s now {when}.
         </Alert>
       )}
 

@@ -143,13 +143,13 @@ Numbers match the second list (18 and 20 were blank). Tick an item when it is on
 - [ ] 51. A gravel race says "Gravel", not "Gravel · Gravel race" (the same for road races)
 - [ ] 53. "Clear filters" reads the same on Upcoming and Calendar, and says what's being shown
 
-## Round 6: privacy, cards and lists
+## Round 6: privacy, cards and lists (done, waiting to be checked)
 
 - [ ] 25. WTFNB+ is off your profile unless you choose to show it; admins can always see it
-- [ ] 14, 52, 36. Fewer tags: some become small details with the date and place; icons for kinds of event, virtual and disciplines
+- [ ] 14, 52, 36. Fewer tags: some become small details with the date and place; icons for kinds of event, virtual and every discipline
 - [ ] 45. Canceled events stand out more than a tag, and keep the strikethrough
-- [ ] 46. Filter by canceled, or a place for canceled events near the top
-- [ ] 47. "Rescheduled" says what changed (there is a "Date changed" tag for 14 days now)
+- [ ] 46. Filter by canceled or rescheduled
+- [ ] 47. "Rescheduled" says when it was before, for 14 days, whoever moved it
 - [ ] 21. A sign on the card when an event is part of a series
 - [ ] 7. "New" on event cards until you've seen them
 - [ ] 48. Upcoming says how far ahead it goes, and can load more
@@ -162,14 +162,15 @@ Numbers match the second list (18 and 20 were blank). Tick an item when it is on
 - [ ] 27. Duplicate an event
 - [ ] 37, 38, 39. Links for Strava events, Ride with GPS events, and an organizer's Ride with GPS club page
 - [ ] 16. Admin page in tabs
-- [ ] 33, 32, 34. How Spicy, Social and No-drop fit together; levels of spiciness; mixed rides with pace groups
+- [ ] 33, 32, 34. "Ride vibe" is Social or Spicy, and No-drop is its own switch (decided); levels of spiciness; mixed rides with pace groups
 
 ## Round 8: leads, past events and ratings (build step 22)
 
 - [ ] 1. Members volunteer to lead or sweep; admins approve, decline or choose someone else
 - [ ] 2. Past events under My events, with private notes and ratings
 - [ ] 3. Past event pages say they're over, and ask for a rating and feedback
-- [ ] 4. Rate leads and sweeps, with feedback
+- [ ] 4. Rate leads and sweeps, with feedback. Only admins and the person rated see it (decided)
+- [ ] 11, 26. A well-rated lead or sweep earns a title, such as a superlative, shown with their name when it fits the ride they lead or sweep (decided)
 - [ ] 31. How spicy it really was, 🌶️ to 🌶️🌶️🌶️, afterwards
 
 ## Later
@@ -179,5 +180,5 @@ Numbers match the second list (18 and 20 were blank). Tick an item when it is on
 - [ ] 23. Hide events or series you're not interested in
 - [ ] 5, 6. Highlight popular events, ones that need people, and certain kinds
 - [ ] 13. Comments on events
-- [ ] 10, 11, 12, 26. Badges: events attended, first in a series, well-rated leads and sweeps
+- [ ] 10, 12. Badges: events attended, first in a series
 - [ ] 29. Team Oregon Wrapped at the end of the year

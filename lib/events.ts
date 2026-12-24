@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
 import { addDays, dayKey, startOfDay } from "@/lib/format";
 import { dateChangedLately, type Audience, type Camp, type EventSummary, type EventType, type Response, type RideType } from "@/lib/event-types";
+import { repeatsText } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
 
 export * from "@/lib/event-types";
@@ -24,6 +25,9 @@ type Row = {
   wtfnb_only: boolean;
   canceled_at: string | null;
   date_changed_at: string | null;
+  moved_from: string | null;
+  series_id: string | null;
+  series: { rrule: string | null } | null;
   source: "manual" | "obra";
   discipline: { id: string; name: string } | null;
   subdiscipline: { name: string } | null;
@@ -32,32 +36,54 @@ type Row = {
   pace_groups: { lead_id: string | null; sweep_id: string | null }[];
 };
 
-/** How far ahead the home page looks. Later events are on the month calendar. */
+/** How far ahead the home page looks at first. "Show more" adds as much again, up to a year. */
 export const UPCOMING_DAYS = 60;
+const UPCOMING_STEPS = 6;
 
-/** Where the home page's list ends. */
-export function upcomingUntil() {
-  return startOfDay(addDays(dayKey(new Date()), UPCOMING_DAYS + 1));
+/** Where the home page's list ends, after `steps` lots of 60 days. */
+export function upcomingUntil(steps = 1) {
+  return startOfDay(addDays(dayKey(new Date()), UPCOMING_DAYS * steps + 1));
 }
 
+export type Upcoming = {
+  events: EventSummary[];
+  todayKey: string;
+  /** The last day the list covers. */
+  lastDay: string;
+  /** What to ask for to see further ahead, or null when the list can't go on. */
+  more: number | null;
+  /** Whether anything comes after the list ends. */
+  later: boolean;
+};
+
 /**
- * Events from today through the next 60 days, for the home page, with RSVP
+ * Events from today through the next 60 days, or more when `asked` (the
+ * address's ?show=2) says so, for the home page, with RSVP
  * counts and the signed-in member's own status. Row-level security means
  * this only returns anything for a signed-in member.
  */
-export async function getUpcomingEvents(): Promise<{ events: EventSummary[]; todayKey: string }> {
+export async function getUpcomingEvents(asked?: unknown): Promise<Upcoming> {
   // Wait for a real visit: this reads the clock and the member's data, so
   // it must never be baked into a page built ahead of time.
   await io();
   const todayKey = dayKey(new Date());
-  const events = await loadEvents(
-    startOfDay(todayKey),
-    upcomingUntil(),
+  const steps = Math.min(UPCOMING_STEPS, Math.max(1, Math.trunc(Number(asked)) || 1));
+  const until = upcomingUntil(steps);
+  const supabase = await createClient();
+  const [events, later] = await Promise.all([
     // Started earlier and still going (multi-day) counts as upcoming.
-    new Date(),
+    loadEvents(startOfDay(todayKey), until, new Date(), todayKey),
+    supabase.from("events").select("id").gte("starts_at", until.toISOString()).limit(1),
+  ]);
+  if (later.error) throw new Error(`Could not look for later events: ${later.error.message}`);
+  const hasLater = later.data.length > 0;
+  return {
+    events,
     todayKey,
-  );
-  return { events, todayKey };
+    lastDay: addDays(todayKey, UPCOMING_DAYS * steps),
+    more: hasLater && steps < UPCOMING_STEPS ? steps + 1 : null,
+    later: hasLater,
+  };
 }
 
 /**
@@ -107,7 +133,8 @@ export function addMonths(month: string, n: number) {
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-  ride_type, social, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, source,
+  ride_type, social, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, source,
+  series_id, series:event_series (rrule),
   discipline:disciplines!events_discipline_id_fkey (id, name),
   subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
   camp:camp_id (id, title),
@@ -119,14 +146,12 @@ export async function getCampSchedule(campId: string): Promise<{ events: EventSu
   await io();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  const { data, error } = await supabase
-    .from("events")
-    .select(COLUMNS)
-    .eq("camp_id", campId)
-    .order("starts_at")
-    .returns<Row[]>();
+  const [{ data, error }, fresh] = await Promise.all([
+    supabase.from("events").select(COLUMNS).eq("camp_id", campId).order("starts_at").returns<Row[]>(),
+    getNewEventIds(supabase),
+  ]);
   if (error) throw new Error(`Could not load the camp's schedule: ${error.message}`);
-  return { events: (data ?? []).map((row) => toSummary(row, auth?.claims?.sub)), todayKey: dayKey(new Date()) };
+  return { events: (data ?? []).map((row) => toSummary(row, auth?.claims?.sub, fresh)), todayKey: dayKey(new Date()) };
 }
 
 /**
@@ -138,21 +163,31 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;
 
-  const { data, error } = await supabase
+  const [{ data, error }, fresh] = await Promise.all([
+    supabase
     .from("events")
     .select(COLUMNS)
     .or(`starts_at.gte."${from.toISOString()}",ends_at.gte."${ongoingAt.toISOString()}"`)
     .lt("starts_at", until.toISOString())
     .order("starts_at")
-    .returns<Row[]>();
+    .returns<Row[]>(),
+    getNewEventIds(supabase),
+  ]);
 
   if (error) throw new Error(`Could not load events: ${error.message}`);
 
-  return (data ?? []).map((row) => toSummary(row, me, earliestDay));
+  return (data ?? []).map((row) => toSummary(row, me, fresh, earliestDay));
+}
+
+/** Events added lately that the member hasn't opened. If it can't tell, nothing is marked. */
+export async function getNewEventIds(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Set<string>> {
+  const { data, error } = await supabase.rpc("new_events").returns<string[]>();
+  if (error) console.error("Could not look for new events", error.code, error.message);
+  return new Set((data as string[] | null) ?? []);
 }
 
 /** One event as lists show it, for the signed-in member. */
-function toSummary(row: Row, me: string | undefined, earliestDay = ""): EventSummary {
+function toSummary(row: Row, me: string | undefined, fresh: Set<string>, earliestDay = ""): EventSummary {
   const startsAt = new Date(row.starts_at);
   const startKey = dayKey(startsAt);
   const mine = row.rsvps.find((r) => r.member_id === me);
@@ -180,6 +215,10 @@ function toSummary(row: Row, me: string | undefined, earliestDay = ""): EventSum
     canceled: row.canceled_at !== null,
     fromObra: row.source === "obra",
     dateChanged: dateChangedLately(row.date_changed_at),
+    movedFrom: row.moved_from ? new Date(row.moved_from) : null,
+    repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
+    // Nobody needs pointing to an event that's over.
+    isNew: fresh.has(row.id) && new Date(row.ends_at ?? row.starts_at).getTime() > Date.now(),
     camp: row.camp,
     counts: {
       going: row.rsvps.filter((r) => r.response === "going" || r.response === "registered").length,

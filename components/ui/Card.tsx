@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
 
 const padding = {
@@ -7,16 +7,52 @@ const padding = {
   sm: "p-4 sm:p-6",
 };
 
+// The strip across the top: solid red for bad news, soft yellow for a change.
+const strips = {
+  error: { card: "border-stroke-error-strong", strip: "bg-fill-error text-on-fill" },
+  warning: { card: "border-stroke-warning-strong", strip: "bg-fill-warning-weak text-warning" },
+};
+
 /**
  * Raised surface with the kit's border, corner radius and shadow.
  * Set `interactive` when the whole card is a link, for the kit's hover tint.
+ * `strip` runs across the top, for something that changes the whole card,
+ * such as "Canceled".
  */
 export function Card({
   className,
   size = "md",
   interactive,
+  strip,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { size?: keyof typeof padding; interactive?: boolean }) {
+}: HTMLAttributes<HTMLDivElement> & {
+  size?: keyof typeof padding;
+  interactive?: boolean;
+  strip?: { tone: keyof typeof strips; content: ReactNode };
+}) {
+  if (strip) {
+    const look = strips[strip.tone];
+    return (
+      <div
+        className={cn(
+          "overflow-hidden rounded-lg border bg-raised shadow-raised",
+          look.card,
+          interactive && "state-layer",
+        )}
+      >
+        <div
+          className={cn(
+            "flex items-center gap-2 py-2 text-tiny font-semibold",
+            size === "sm" ? "px-4 sm:px-6" : "px-6 sm:px-8",
+            look.strip,
+          )}
+        >
+          {strip.content}
+        </div>
+        <div className={cn(padding[size], className)} {...props} />
+      </div>
+    );
+  }
   return (
     <div
       className={cn(

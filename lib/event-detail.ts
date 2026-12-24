@@ -2,7 +2,7 @@ import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
 import { dateChangedLately, type Audience, type Camp, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
 import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
-import { describeRule } from "@/lib/recurrence";
+import { describeRule, repeatsText } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
 
@@ -92,6 +92,10 @@ export type EventDetail = {
   /** Imported from OBRA's schedule. */
   fromObra: boolean;
   dateChanged: boolean;
+  /** When it was before it moved. */
+  movedFrom: Date | null;
+  /** How it repeats, such as "Every Tuesday". */
+  repeats: string | null;
   /** Over: replies close (check-ins take over in a later step). */
   ended: boolean;
   /** Links for the whole event, not one distance. */
@@ -163,6 +167,7 @@ type Row = {
   canceled_at: string | null;
   website_url: string | null;
   date_changed_at: string | null;
+  moved_from: string | null;
   source: "manual" | "obra";
   organizer: { name: string; is_team: boolean } | null;
   discipline: { name: string } | null;
@@ -247,7 +252,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
        virtual_platform, join_url, ride_type, social, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
-       website_url, date_changed_at, source, camp:camp_id (id, title),
+       website_url, date_changed_at, moved_from, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
@@ -431,6 +436,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     canceled: row.canceled_at !== null,
     fromObra: row.source === "obra",
     dateChanged: dateChangedLately(row.date_changed_at),
+    movedFrom: row.moved_from ? new Date(row.moved_from) : null,
+    repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
     ended: endOf(row).getTime() < Date.now(),
     links: links(null),
     options,

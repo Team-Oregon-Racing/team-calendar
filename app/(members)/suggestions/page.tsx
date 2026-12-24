@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { MarkSeen } from "@/components/MarkSeen";
 import { SuggestionCard } from "@/components/SuggestionCard";
 import { WithdrawSuggestion } from "@/components/WithdrawSuggestion";
 import { ArrowLink, ButtonLink, CalendarIcon, EmptyState, Heading, TextLink } from "@/components/ui";
-import { getMySuggestions } from "@/lib/suggestions";
+import { ANSWERED_DAYS, getMySuggestions } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
   title: "Your suggestions · Team Oregon Calendar",
@@ -14,8 +15,8 @@ export const metadata: Metadata = {
 export default function SuggestionsPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
-      <ArrowLink as={Link} href="/">
-        Upcoming
+      <ArrowLink as={Link} href="/me">
+        My events
       </ArrowLink>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Heading level={1}>Your suggestions</Heading>
@@ -41,7 +42,10 @@ async function Suggestions() {
   }
   return (
     <>
-      <p className="text-weak">An admin looks at each one before it goes on the calendar.</p>
+      {suggestions.some((s) => s.unseen) && <MarkSeen />}
+      <p className="text-weak">
+        An admin looks at each one before it goes on the calendar. Answered ones stay here for {ANSWERED_DAYS} days.
+      </p>
       <ul className="flex flex-col gap-3">
         {suggestions.map((s) => (
           <li key={s.id}>

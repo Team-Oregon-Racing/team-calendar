@@ -116,6 +116,9 @@ to refresh them (see `docs/staging.md`).
 
 ### Wren WTFNB
 
+- [ ] **WTFNB+ is private:** as Morgan, Wren's profile (tap Wren's name on an event) says
+      nothing about WTFNB+. As Alex it says "WTFNB+ · only admins see this". As Wren, on
+      Profile, tick **Show it on my profile** and save: now Morgan sees it too.
 - [ ] WTFNB+ Gravel Explorer shows the "WTFNB+ only" badge, and Wren can
       reply straight away.
 
@@ -148,7 +151,7 @@ to refresh them (see `docs/staging.md`).
       message goes away once you answer. Where a field has help text, the message takes its
       place until then. Every form in the app does the same.
 - [ ] **Café stop:** on an in-person ride, the "Café stop" box is in Where, above the map link. Switch on "This
-      ride stops at a café". Saving asks for the location, unless you tick "Location TBD". The ride shows "☕ w/Café stop" beside No-drop or
+      ride stops at a café". Saving asks for the location, unless you tick "Location TBD". The ride shows "☕ w/Café stop" in small print above No-drop or
       Spicy, and its page says where the stop is, or TBD.
 - [ ] **Organizer "Add new…":** type a new organizer. It's in the menu next time.
       Typing an existing one with different capitals doesn't make a copy.
@@ -269,6 +272,16 @@ staging, check the files instead:
       **Race**. Only races show, and the button says "Filter by (1)".
       **Clear filters** clears it. The choices use the same words as the labels
       on the event cards, and every discipline is listed.
+- [ ] **Canceled and rescheduled:** Thursday Hill Repeats has a red "Canceled" strip and a
+      crossed-out title. As Alex, move an event that's more than an hour old to another
+      day: its card and page say "Rescheduled · was …" for two weeks. Both are filters.
+- [ ] **New on cards:** as Alex, add an event. As Morgan, who has opened Upcoming before, its
+      card says "New" until Morgan opens it.
+- [ ] **Recurring events** say so on their cards, such as "Every Tuesday" on Tuesday No-Drop.
+- [ ] **Further ahead:** the end of Upcoming says how far it goes, and **Show two more
+      months** adds to it when there are later events. Filters stay on.
+- [ ] **Your suggestions:** as someone who suggested an event, My events has a "Your
+      suggestions" card at the top. After Alex answers, it says "New answer" and My events has a "New" badge.
 - [ ] **Sample links** (staging only): on Foxglove Omnium, tap **Register on the race website**. A drawer
       explains it's a sample link.
 - [ ] **No matches:** pick **Race** and **No-drop** together, on the home page and

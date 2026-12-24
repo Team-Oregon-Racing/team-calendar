@@ -1,6 +1,8 @@
 // Event types, labels and the shape of an event in a list. Safe to use in
 // browser code (no database access here; that is in lib/events.ts).
 
+import { dayKey, formatShortDate, formatTime } from "@/lib/format";
+
 export type EventType = "ride" | "race" | "community" | "off_bike" | "camp";
 export type RideType = "no_drop" | "spirited";
 /** "admins" events are hidden from everyone else by the database. */
@@ -9,10 +11,10 @@ export type Response = "going" | "maybe" | "not_going" | "registered" | "conside
 
 /** What an event is. In the database, "community" means a skills clinic. */
 export const eventTypeLabels: Record<EventType, string> = {
-  ride: "Group ride",
+  ride: "🚲\u00a0 Group ride",
   race: "🏁\u00a0 Race",
-  community: "Skills clinic",
-  off_bike: "Off-bike",
+  community: "🎓\u00a0 Skills clinic",
+  off_bike: "👟\u00a0 Off-bike",
   camp: "⛺\u00a0 Team camp",
 };
 
@@ -58,10 +60,18 @@ export type MyStatus =
   | { kind: "rsvp"; response: Response; racing: boolean; volunteering: boolean; spectating: boolean }
   | null;
 
-/** How long the "Date changed" label stays. */
+/** How long an event says it was rescheduled. */
 const DATE_CHANGED_MS = 14 * 24 * 60 * 60 * 1000;
 export function dateChangedLately(changedAt: string | null) {
   return changedAt !== null && Date.now() - Date.parse(changedAt) < DATE_CHANGED_MS;
+}
+
+/** What changed about a rescheduled event, such as "Rescheduled · was Sat, Jan 9". */
+export function rescheduledText({ movedFrom, startsAt }: { movedFrom: Date | null; startsAt: Date }) {
+  // Moved before the calendar kept the old date.
+  if (!movedFrom) return "Rescheduled";
+  if (dayKey(movedFrom) === dayKey(startsAt)) return `New time · was ${formatTime(movedFrom)}`;
+  return `Rescheduled · was ${formatShortDate(movedFrom)}`;
 }
 
 /** A team camp, as named on the events in its schedule. */
@@ -91,8 +101,13 @@ export type EventSummary = {
   canceled: boolean;
   /** Imported from OBRA's schedule. */
   fromObra: boolean;
-  /** OBRA moved it to another date in the last 14 days. */
+  /** It moved to another date or time in the last 14 days, and when it was before. */
   dateChanged: boolean;
+  movedFrom: Date | null;
+  /** How it repeats, such as "Every Tuesday", or null when it doesn't. */
+  repeats: string | null;
+  /** Added lately, and the member hasn't opened it yet. */
+  isNew: boolean;
   /** The team camp it's part of. */
   camp: Camp | null;
   counts: { going: number; maybe: number };

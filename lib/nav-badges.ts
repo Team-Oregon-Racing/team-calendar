@@ -2,7 +2,7 @@ import { io } from "next/cache";
 import { getOpenSpots, isAdmin } from "@/lib/admin-events";
 import { upcomingUntil } from "@/lib/events";
 import { getObraOverview, obraToReview } from "@/lib/obra";
-import { countWaiting } from "@/lib/suggestions";
+import { countWaiting, hasNewAnswer } from "@/lib/suggestions";
 import { createClient } from "@/lib/supabase/server";
 
 /** What the navigation's badges show, and when that was worked out. */
@@ -12,6 +12,8 @@ export type NavBadges = {
   /** Whether events were added since the member last opened each page. */
   upcoming: boolean;
   calendar: boolean;
+  /** Whether a suggestion of theirs was answered since they last looked. */
+  me: boolean;
   asOf: number;
 };
 
@@ -19,8 +21,8 @@ export type NavBadges = {
 export async function getNavBadges(): Promise<NavBadges> {
   await io();
   const asOf = Date.now();
-  const [admin, news] = await Promise.all([isAdmin().then((yes) => (yes ? countForAdmin() : null)), getNews()]);
-  return { admin, ...news, asOf };
+  const [admin, news, me] = await Promise.all([isAdmin().then((yes) => (yes ? countForAdmin() : null)), getNews(), hasNewAnswer()]);
+  return { admin, ...news, me, asOf };
 }
 
 /** Open lead and sweep spots, suggested events and OBRA races to review: the same as the Admin page lists. */

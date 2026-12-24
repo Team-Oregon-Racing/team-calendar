@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, ShieldLockIcon, cn } from "@/components/ui";
+import { DisciplineIcon } from "@/components/DisciplineIcon";
+import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
 import { CAFE_STOP, SOCIAL, audienceLabel, audienceLabels, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
 
 type Group = {
@@ -10,11 +11,16 @@ type Group = {
   of: (e: EventSummary) => (string | null | undefined | false)[];
   /** Every choice, in order. */
   options: string[];
+  /** The picture beside a choice, as on the cards. */
+  icon?: (option: string) => ReactNode;
   /** An event has to match every choice, not just one of them. */
   every?: boolean;
 };
 
 const EXTRAS = { social: SOCIAL, cafe: CAFE_STOP, wtfnb: "WTFNB+ only", virtual: "Virtual", obra: "OBRA" };
+
+const CANCELED = "Canceled";
+const RESCHEDULED = "Rescheduled";
 
 /** What the filters need to know: discipline names, and whether to offer "Admins only". */
 export type FilterChoices = { disciplines: string[]; admin: boolean };
@@ -29,7 +35,8 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
     of: (e) => [audienceLabel(e) ?? audienceLabels.community],
     options: [audienceLabels.team, audienceLabels.community, ...(admin ? [audienceLabels.admins] : [])],
   },
-  { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines },
+  { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines, icon: (o) => <DisciplineIcon name={o} /> },
+  { label: "Changes", of: (e) => [e.canceled ? CANCELED : e.dateChanged && RESCHEDULED], options: [CANCELED, RESCHEDULED] },
   {
     label: "More",
     of: (e) => [
@@ -41,6 +48,7 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
     ],
     options: Object.values(EXTRAS),
     every: true,
+    icon: (o) => o === EXTRAS.virtual && <ScreenIcon className="size-4 shrink-0" />,
   },
 ];
 
@@ -92,9 +100,10 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
               <FilterTag
                 key={o}
                 selected={chosen(group).includes(o)}
-                onClick={() => setSelected({ ...selected, [group.label]: toggle(chosen(group), o) })}
+                onClick={() => setSelected((now) => ({ ...now, [group.label]: toggle(now[group.label] ?? [], o) }))}
               >
                 {o === audienceLabels.admins && <ShieldLockIcon className="size-4 shrink-0" />}
+                {group.icon?.(o)}
                 {o}
               </FilterTag>
             ))}
