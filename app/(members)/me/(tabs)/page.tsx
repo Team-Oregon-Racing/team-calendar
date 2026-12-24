@@ -65,7 +65,7 @@ async function Me() {
 
 /** Where the member's offers to lead or sweep stand. */
 function MyOffers({ offers }: { offers: Offer[] }) {
-  const words = { waiting: "Waiting for an admin", accepted: "It's yours", declined: "Not this time", filled: "Someone else has it" };
+  const words = { waiting: "Waiting for an admin", accepted: "It's yours", declined: "Not this time", filled: "Someone else has it covered" };
   return (
     <Card size="sm" className="flex flex-col gap-3">
       <Heading level={2} size={4}>

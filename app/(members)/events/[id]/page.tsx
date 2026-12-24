@@ -20,6 +20,7 @@ import { formatDistance, formatMonth, formatShortDate, isDistanceName } from "@/
 import { googleEventUrl } from "@/lib/ical";
 import { wholeName } from "@/lib/event-form";
 import { getLeadPeople, type LeadSpot } from "@/lib/leads";
+import { getWaitingOffers } from "@/lib/offers";
 import { getPeopleToAdd } from "@/lib/people-to-add";
 import { siteOrigin } from "@/lib/site";
 
@@ -95,6 +96,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   const schedule = event.type === "camp" ? await getCampSchedule(id) : undefined;
   const after = event.ended && !event.canceled ? await getAfterEvent(event) : undefined;
   const spots = admin && event.ledByTeam && !event.canceled ? leadSpots(event) : [];
+  const offers = spots.length > 0 && !event.ended ? await getWaitingOffers(id) : [];
   const leadPeople = spots.length > 0 ? await getLeadPeople([id]) : {};
   const editor = admin ? await getEditor(id) : null;
   const peopleToAdd = admin && after ? await getPeopleToAdd(id) : null;
@@ -115,7 +117,12 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
           {spots.length > 0 && !editor && (
             <LeadsButton
               event={`${event.title} · ${formatShortDate(event.startsAt)}`}
-              spots={spots}
+              spots={spots.map((s) => ({
+                ...s,
+                volunteers: offers
+                  .filter((o) => o.groupId === s.groupId && o.role === s.role)
+                  .map((o) => ({ id: o.id, who: o.who, note: o.note })),
+              }))}
               people={(leadPeople[id] ?? []).filter((p) => !event.absent.includes(p.id))}
               past={event.ended}
               seriesHref={event.series && !event.ended ? `/admin/events/${id}/leads` : undefined}

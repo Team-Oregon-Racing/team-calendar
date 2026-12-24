@@ -1,5 +1,6 @@
 import { io } from "next/cache";
 import { isRideOrRun, type Audience, type EventType, type Response } from "@/lib/event-types";
+import type { Volunteer } from "@/lib/lead-needs";
 import { getWtfnbIds } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,7 +42,14 @@ export async function getLeadPeople(eventIds: string[]): Promise<Record<string, 
 }
 
 /** One lead or sweep to choose, with who has it now ("" for no one). */
-export type LeadSpot = { groupId: string; group: string; role: "lead" | "sweep"; current: string };
+export type LeadSpot = {
+  groupId: string;
+  group: string;
+  role: "lead" | "sweep";
+  current: string;
+  /** Who volunteered and is waiting for an answer. */
+  volunteers?: Volunteer[];
+};
 
 /** A date of a recurring event, with its lead and sweep spots. */
 export type LeadDate = { id: string; startsAt: Date; spots: LeadSpot[] };

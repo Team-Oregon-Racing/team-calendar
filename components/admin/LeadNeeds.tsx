@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { answerOffer, type OfferState } from "@/app/(members)/events/[id]/offer-actions";
 import { LeadsDrawer } from "@/components/admin/LeadsDrawer";
+import { Volunteers } from "@/components/admin/Volunteers";
 import { Accordion, Alert, Button, Drawer, TextArea, TextLink, cn } from "@/components/ui";
 import { formatShortDate } from "@/lib/format";
 import type { EventNeeds, NeededSpot, Volunteer } from "@/lib/lead-needs";
@@ -203,30 +204,13 @@ function Spot({ event, spot, busy, onYes, onNo, onChoose }: Chosen & SpotActions
         )}
       </div>
       {hasVolunteers && (
-        <ul className="flex flex-col gap-3">
-          {spot.volunteers.map((v) => (
-            <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-stroke-weak pt-3">
-              <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-small">
-                <p className="text-strong">{v.who} volunteered</p>
-                {v.note && <p className="whitespace-pre-line text-weak">&ldquo;{v.note}&rdquo;</p>}
-              </div>
-              <div className="flex items-center gap-2">
-                <Button size="sm" disabled={busy} aria-label={`Approve ${v.who}, ${spot.role}, ${about}`} onClick={() => onYes({ event, spot }, v)}>
-                  Approve
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={busy}
-                  aria-label={`Decline ${v.who}, ${spot.role}, ${about}`}
-                  onClick={() => onNo({ event, spot }, v)}
-                >
-                  Decline
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Volunteers
+          volunteers={spot.volunteers}
+          about={`${spot.role}, ${about}`}
+          busy={busy}
+          onYes={(v) => onYes({ event, spot }, v)}
+          onNo={(v) => onNo({ event, spot }, v)}
+        />
       )}
     </li>
   );

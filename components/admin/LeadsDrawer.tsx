@@ -3,13 +3,20 @@
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { saveLeads, type LeadChange } from "@/app/(members)/admin/leads/actions";
-import { Alert, Button, Drawer, Select, TextLink } from "@/components/ui";
+import { answerOffer } from "@/app/(members)/events/[id]/offer-actions";
+import { Volunteers } from "@/components/admin/Volunteers";
+import { Alert, Button, Drawer, NavBadge, Select, TextArea, TextLink } from "@/components/ui";
+import type { Volunteer } from "@/lib/lead-needs";
 import type { LeadPerson, LeadSpot } from "@/lib/leads";
 
 /** Names one spot among all of them. */
 export const spotName = (s: LeadSpot) => `${s.groupId} ${s.role}`;
 
-/** Chooses leads and sweeps in a drawer, without opening the whole event form. */
+/**
+ * Chooses leads and sweeps in a drawer, without opening the whole event form.
+ * A spot with volunteers shows them to approve or decline first, and the menu
+ * once they've all been declined.
+ */
 export function LeadsDrawer({
   open,
   onClose,
@@ -35,15 +42,34 @@ export function LeadsDrawer({
   past?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  // The volunteer being declined, and the message to them.
+  const [declining, setDeclining] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
   const [busy, start] = useTransition();
   const groups = [...new Set(spots.map((s) => s.groupId))].map((id) => spots.filter((s) => s.groupId === id));
 
   // Opened to fill one empty spot, so someone has to be chosen.
   const filling = spots.length === 1 && !spots[0].current;
+  const canChoose = spots.some((s) => !s.volunteers?.length);
 
   function close() {
     setError(null);
+    setDone(null);
+    setDeclining(null);
     onClose();
+  }
+
+  // Straight away, not on Save. Choices made for other spots stay as they are.
+  function answer(v: Volunteer, accept: boolean) {
+    setError(null);
+    setDone(null);
+    start(async () => {
+      const result = await answerOffer(v.id, accept, accept ? "" : message);
+      if (result.status === "error") return setError(result.message);
+      setDeclining(null);
+      setDone(accept ? `${v.who} has the spot.` : `Offer declined. ${v.who} will see that on the event and in My events.`);
+    });
   }
 
   // Not a form action: React would clear the choices after an error.
@@ -51,6 +77,7 @@ export function LeadsDrawer({
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const changes: LeadChange[] = spots
+      .filter((s) => !s.volunteers?.length)
       .map((s) => ({ groupId: s.groupId, role: s.role, from: s.current, to: String(form.get(spotName(s)) ?? "") }))
       .filter((c) => c.from !== c.to);
     if (changes.length === 0) return close();
@@ -62,6 +89,30 @@ export function LeadsDrawer({
       close();
     });
   }
+
+  // Inside the drawer's own form, so its buttons don't submit.
+  const declineForm = (v?: Volunteer) =>
+    v && (
+      <div className="flex flex-col gap-4">
+        <TextArea
+          label={`Message to ${v.who}`}
+          optional
+          maxLength={500}
+          rows={3}
+          hint="They see this on the event and in My events."
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={busy} onClick={() => answer(v, false)}>
+            {busy ? "Declining…" : "Decline"}
+          </Button>
+          <Button variant="tertiary" size="sm" disabled={busy} onClick={() => setDeclining(null)}>
+            Back
+          </Button>
+        </div>
+      </div>
+    );
 
   return (
     <Drawer open={open} onClose={close} title={title}>
@@ -75,10 +126,28 @@ export function LeadsDrawer({
             </TextLink>
           )}
         </div>
+        <div role="status" className="empty:hidden">
+          {done && <Alert tone="success" title={done} />}
+        </div>
         {groups.map((group) => (
           <fieldset key={group[0].groupId} className="flex flex-col gap-4">
             <legend className="mb-3 font-semibold text-strong">{group[0].group}</legend>
-            {group.map((s) => (
+            {group.map((s) => s.volunteers?.length ? (
+              <div key={s.role} className="flex flex-col gap-3 rounded-md bg-sunken p-4">
+                <p className="text-small font-semibold text-strong">{s.role === "lead" ? "Lead" : "Sweep"}</p>
+                <Volunteers
+                  volunteers={s.volunteers}
+                  about={`${s.role}, ${s.group}`}
+                  busy={busy}
+                  onYes={(v) => answer(v, true)}
+                  onNo={(v) => {
+                    setMessage("");
+                    setDeclining(v.id);
+                  }}
+                  answering={declining ? { id: declining, content: declineForm(s.volunteers.find((v) => v.id === declining)) } : undefined}
+                />
+              </div>
+            ) : (
               <Select
                 key={s.role}
                 label={s.role === "lead" ? "Lead" : "Sweep"}
@@ -95,11 +164,13 @@ export function LeadsDrawer({
         ))}
         {error && <Alert tone="error" title={error} />}
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" disabled={busy}>
-            {busy ? "Saving…" : "Save"}
-          </Button>
-          <Button variant="tertiary" onClick={close}>
-            Close without saving
+          {canChoose && (
+            <Button type="submit" disabled={busy}>
+              {busy ? "Saving…" : "Save"}
+            </Button>
+          )}
+          <Button variant={canChoose ? "tertiary" : "secondary"} onClick={close}>
+            {canChoose ? "Close without saving" : "Close"}
           </Button>
         </div>
       </form>
@@ -143,10 +214,18 @@ export function LeadsButton({
   past?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // Spots, as on the Admin page: two people who want one spot are one thing to decide.
+  const waiting = spots.filter((s) => s.volunteers?.length).length;
   return (
     <>
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
         Leads and sweeps
+        {waiting > 0 && (
+          <>
+            <NavBadge tone="neutral">{waiting}</NavBadge>
+            <span className="sr-only">, {waiting} with volunteers waiting</span>
+          </>
+        )}
       </Button>
       <LeadsDrawer
         open={open}

@@ -61,18 +61,18 @@ const toOffer = (r: Row): Offer => ({
 
 const soonest = (a: Offer, b: Offer) => a.startsAt.getTime() - b.startsAt.getTime();
 
-/** For admins: offers waiting for an answer, for events still to come, soonest first. */
-export async function getWaitingOffers(): Promise<Offer[]> {
+/** For admins: offers waiting for an answer, for events still to come or just one of them, soonest first. */
+export async function getWaitingOffers(eventId?: string): Promise<Offer[]> {
   await io();
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("lead_offers")
     .select(COLUMNS)
     .eq("status", "waiting")
     .gte("spot.event.starts_at", new Date().toISOString())
-    .is("spot.event.canceled_at", null)
-    .order("created_at")
-    .returns<Row[]>();
+    .is("spot.event.canceled_at", null);
+  if (eventId) query = query.eq("spot.event.id", eventId);
+  const { data, error } = await query.order("created_at").returns<Row[]>();
   if (error) throw new Error(`Could not load offers to lead: ${error.message}`);
   return data.map(toOffer).sort(soonest);
 }
