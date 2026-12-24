@@ -22,9 +22,9 @@ export function MemberLink({ person }: { person: Pick<Person, "id" | "name" | "f
   );
 }
 
-/** The name plate of a ride's lead or sweep, leading to their profile. */
-export function LeadSweepPlate({ role, person }: { role: "lead" | "sweep"; person: Person }) {
+/** The name plate of a ride's lead or sweep, with any title they've earned, leading to their profile. */
+export function LeadSweepPlate({ role, person, title }: { role: "lead" | "sweep"; person: Person; title?: string | null }) {
   const href = useProfileHref(person.id);
-  const plate = { role, name: person.name, photo: person.photo, isMe: person.isMe };
+  const plate = { role, name: person.name, photo: person.photo, isMe: person.isMe, title: person.former ? null : title };
   return person.former ? <RolePlate {...plate} /> : <RolePlate as={Link} href={href} {...plate} />;
 }

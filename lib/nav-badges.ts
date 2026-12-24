@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { getOpenSpots, isAdmin } from "@/lib/admin-events";
 import { upcomingUntil } from "@/lib/events";
+import { getWaitingOffers } from "@/lib/offers";
 import { getObraOverview, obraToReview } from "@/lib/obra";
 import { countWaiting, hasNewAnswer } from "@/lib/suggestions";
 import { createClient } from "@/lib/supabase/server";
@@ -25,11 +26,11 @@ export async function getNavBadges(): Promise<NavBadges> {
   return { admin, ...news, me, asOf };
 }
 
-/** Open lead and sweep spots, suggested events and OBRA races to review: the same as the Admin page lists. */
+/** Volunteers, open lead and sweep spots, suggested events and OBRA races to review: the same as the Admin page lists. */
 async function countForAdmin() {
   try {
-    const [spots, waiting, obra] = await Promise.all([getOpenSpots(), countWaiting(), getObraOverview()]);
-    return spots.length + waiting + (obra ? obraToReview(obra) : 0);
+    const [offers, spots, waiting, obra] = await Promise.all([getWaitingOffers(), getOpenSpots(), countWaiting(), getObraOverview()]);
+    return offers.length + spots.length + waiting + (obra ? obraToReview(obra) : 0);
   } catch (e) {
     console.error("Could not count what needs an admin", e);
     return 0;

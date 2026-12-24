@@ -8,6 +8,7 @@ import { MarkSeen } from "@/components/MarkSeen";
 import { AdminBar } from "@/components/admin/AdminBar";
 import { LeadsButton } from "@/components/admin/LeadsDrawer";
 import { ButtonLink, ArrowLink } from "@/components/ui";
+import { getAfterEvent } from "@/lib/after-event";
 import { isAdmin } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
 import { getEventDetail, type EventDetail as Detail } from "@/lib/event-detail";
@@ -48,6 +49,7 @@ function BackLink({ href, children }: { href: string; children: string }) {
 /** Back to where the member came from: their events, a calendar day, or the list. */
 async function Back({ searchParams }: { searchParams: PageProps<"/events/[id]">["searchParams"] }) {
   const { from } = await searchParams;
+  if (from === "past") return <BackLink href="/me/past">Past events</BackLink>;
   if (from === "me") return <BackLink href="/me">My events</BackLink>;
   if (typeof from === "string" && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(from)) {
     const month = from.slice(0, 7);
@@ -87,6 +89,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   ]);
   if (!event) notFound();
   const schedule = event.type === "camp" ? await getCampSchedule(id) : undefined;
+  const after = event.ended && !event.canceled ? await getAfterEvent(event) : undefined;
   const spots = admin && event.ledByTeam && !event.canceled && !event.ended ? leadSpots(event) : [];
   const leadPeople = spots.length > 0 ? await getLeadPeople([id]) : {};
   const calendar = calendarEvent && {
@@ -119,7 +122,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
         </AdminBar>
       )}
       <MarkSeen event={id} />
-      <EventDetail event={event} calendar={calendar ?? undefined} schedule={schedule} />
+      <EventDetail event={event} calendar={calendar ?? undefined} schedule={schedule} after={after} />
     </>
   );
 }

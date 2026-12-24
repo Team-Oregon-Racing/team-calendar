@@ -3,17 +3,18 @@ import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { TeamOnly } from "@/components/TeamOnly";
-import { Badge, CalendarIcon, Card, ErrorIcon, Heading } from "@/components/ui";
+import { Badge, CalendarIcon, Card, ErrorIcon, Heading, RatingMarks } from "@/components/ui";
 import { rescheduledText, type EventSummary } from "@/lib/event-types";
+import type { PastInfo } from "@/lib/events";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
 /**
  * One event in a list. The whole card links to the event page. `from` says
  * where the member is, so the event page can offer the way back: "me", or a
  * calendar day such as "2027-03-13", or the id of the team camp whose schedule
- * this is in.
+ * this is in. `past` is what they said about an event that's over.
  */
-export function EventCard({ event, from }: { event: EventSummary; from?: string }) {
+export function EventCard({ event, from, past }: { event: EventSummary; from?: string; past?: PastInfo }) {
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
@@ -38,7 +39,7 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
                   New
                 </Badge>
               )}
-              <MyStatusBadge status={event.my} />
+              {past ? <PastBadge event={event} past={past} /> : !event.ended && <MyStatusBadge status={event.my} />}
             </div>
           </div>
           <Heading level={3} size={4}>
@@ -58,8 +59,14 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
         />
 
         <p className="text-tiny text-weak">
-          {countText(event)}
-          <TeamOnly audience={event.audience} />
+          {past ? (
+            <PastText past={past} led={event.my?.kind === "lead" || event.my?.kind === "sweep"} />
+          ) : (
+            <>
+              {countText(event)}
+              <TeamOnly audience={event.audience} />
+            </>
+          )}
         </p>
       </Card>
     </Link>
@@ -78,7 +85,29 @@ function stripFor(event: EventSummary) {
   };
 }
 
-function countText({ counts }: EventSummary) {
+function PastBadge({ event, past }: { event: EventSummary; past: PastInfo }) {
+  if (past.attended === false) return <Badge size="sm">Not there</Badge>;
+  if (event.my?.kind === "lead") return <Badge size="sm" tone="success">You led</Badge>;
+  if (event.my?.kind === "sweep") return <Badge size="sm" tone="success">You swept</Badge>;
+  return past.attended ? <Badge size="sm" tone="success">You were there</Badge> : null;
+}
+
+function PastText({ past, led }: { past: PastInfo; led: boolean }) {
+  const note = past.hasNote && "Has your private note";
+  if (past.stars) {
+    return (
+      <>
+        Your rating: <RatingMarks value={past.stars} max={5} />
+        {note && ` · ${note}`}
+      </>
+    );
+  }
+  const rate = past.canRate && past.attended !== false && (past.attended || led ? "Not rated yet" : "Were you there? Open it to rate it");
+  return [rate, note].filter(Boolean).join(" · ") || "Not rated";
+}
+
+function countText({ counts, ended }: EventSummary) {
+  if (ended) return `${counts.going} said they were going`;
   if (counts.going === 0 && counts.maybe === 0) return "No one has replied yet";
   const going = `${counts.going} going`;
   return counts.maybe > 0 ? `${going} · ${counts.maybe} maybe` : going;

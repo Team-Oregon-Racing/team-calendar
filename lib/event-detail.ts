@@ -1,9 +1,11 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
 import { dateChangedLately, type Audience, type Camp, type EventType, type GroupVibe, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
-import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
+import { addDays, dayKey, eventEnd, type Units } from "@/lib/format";
 import { describeRule, repeatsText } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
+import type { LeadRole, OfferStatus } from "@/lib/offers";
+import { praiseByMember, type Praise } from "@/lib/ratings";
 import { createClient } from "@/lib/supabase/server";
 
 /** Someone on a roster. Removed members show as "Former member". */
@@ -25,6 +27,9 @@ export type PaceGroup = {
   /** Everyone going in this group, lead and sweep included. */
   riders: Person[];
 };
+
+/** The member's own offer to lead or sweep. */
+export type MyOffer = { id: string; groupId: string; role: LeadRole; status: OfferStatus; reply: string };
 
 /** A distance (rides) or category (races). */
 export type Option = {
@@ -100,7 +105,7 @@ export type EventDetail = {
   movedFrom: Date | null;
   /** How it repeats, such as "Every Tuesday". */
   repeats: string | null;
-  /** Over: replies close (check-ins take over in a later step). */
+  /** Over: replies close, and ratings open (see lib/after-event.ts). */
   ended: boolean;
   /** Links for the whole event, not one distance. */
   links: Link[];
@@ -124,6 +129,11 @@ export type EventDetail = {
   /** `group` is null for the whole ride. */
   myRoles: { role: "lead" | "sweep"; group: string | null }[];
   myUnits: Units;
+  /** Whether I can offer to take an open lead or sweep spot. Admins choose people instead. */
+  canVolunteer: boolean;
+  myOffers: MyOffer[];
+  /** What this event's leads and sweeps have earned titles for, most praised first, by member. */
+  praised: Record<string, Praise[]>;
 };
 
 export type MyRsvp = {
@@ -215,17 +225,6 @@ type Row = {
   }[];
 };
 
-/**
- * When an event counts as over: its end; with no end, 4 hours after it
- * starts; with no times at all, when the day is over.
- */
-function endOf(row: { starts_at: string; ends_at: string | null }) {
-  const start = new Date(row.starts_at);
-  if (row.ends_at) return new Date(row.ends_at);
-  if (isAllDay(start, null)) return startOfDay(addDays(dayKey(start), 1));
-  return new Date(start.getTime() + 4 * 3600_000);
-}
-
 /** The route service a link goes to: from its address, or how it was saved. */
 function linkSite(url: string, kind: string) {
   let host = "";
@@ -295,10 +294,20 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     if (g.sweep_id) memberIds.add(g.sweep_id);
   }
   if (me) memberIds.add(me);
-  const [{ data: members, error: membersError }, wtfnb] = await Promise.all([
-    supabase.from("members").select("id, full_name, units, removed_at, avatar_path").in("id", [...memberIds]),
+  const spotIds = row.pace_groups.map((g) => g.id);
+  const leadIds = [...new Set(row.pace_groups.flatMap((g) => [g.lead_id, g.sweep_id]).filter((x) => x !== null))];
+  const [{ data: members, error: membersError }, wtfnb, offers, titles] = await Promise.all([
+    supabase.from("members").select("id, full_name, units, role, removed_at, avatar_path").in("id", [...memberIds]),
     getWtfnbIds(supabase),
+    supabase
+      .from("lead_offers")
+      .select("id, pace_group_id, role, status, reply")
+      .eq("member_id", me ?? "")
+      .in("pace_group_id", spotIds)
+      .returns<{ id: string; pace_group_id: string; role: LeadRole; status: OfferStatus; reply: string }[]>(),
+    praiseByMember(supabase, leadIds),
   ]);
+  if (offers.error) throw new Error(`Could not load your offers to lead: ${offers.error.message}`);
   if (membersError) throw new Error(`Could not load member names: ${membersError.message}`);
 
   const byId = new Map((members ?? []).map((m) => [m.id as string, m]));
@@ -445,7 +454,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
     repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
-    ended: endOf(row).getTime() < Date.now(),
+    ended: eventEnd(new Date(row.starts_at), row.ends_at ? new Date(row.ends_at) : null).getTime() < Date.now(),
     links: links(null),
     options,
     paceGroups: groups.filter((g) => !g.option_id || !optionIds.has(g.option_id)).map(paceGroup),
@@ -491,6 +500,14 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       ...(g.lead_id === me ? [{ role: "lead" as const, group: g.whole_ride ? null : g.name }] : []),
       ...(g.sweep_id === me ? [{ role: "sweep" as const, group: g.whole_ride ? null : g.name }] : []),
     ]),
+    canVolunteer:
+      (row.organizer?.is_team ?? false) &&
+      row.canceled_at === null &&
+      new Date(row.starts_at) > new Date() &&
+      (!row.wtfnb_only || wtfnb.has(me ?? "")) &&
+      byId.get(me ?? "")?.role !== "admin",
+    myOffers: offers.data.map((o) => ({ id: o.id, groupId: o.pace_group_id, role: o.role, status: o.status, reply: o.reply })),
+    praised: titles,
     myUnits: (byId.get(me ?? "")?.units as Units | undefined) ?? "mph",
   };
 }

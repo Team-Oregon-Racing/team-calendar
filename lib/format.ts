@@ -90,6 +90,17 @@ export function isAllDay(start: Date, end: Date | null) {
   return clockTime(start) === "00:00" && (!end || clockTime(end) === "23:59");
 }
 
+/**
+ * When an event counts as over: its end; with no end, 4 hours after it
+ * starts; with no times at all, when the day is over. The database has the
+ * same rule (event_end).
+ */
+export function eventEnd(start: Date, end: Date | null) {
+  if (end) return end;
+  if (isAllDay(start, null)) return startOfDay(addDays(dayKey(start), 1));
+  return new Date(start.getTime() + 4 * 3600_000);
+}
+
 /** "9:00 – 11:30 AM" style range on one day, just the start time, "All day" or "Time TBD". */
 export function formatTimeRange(start: Date, end: Date | null, timesTbd = false) {
   if (timesTbd) return "Time TBD";

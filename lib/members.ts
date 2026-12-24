@@ -1,5 +1,6 @@
 import { io } from "next/cache";
 import { avatarUrl } from "@/lib/avatar";
+import { praiseByMember, type Praise } from "@/lib/ratings";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -21,7 +22,16 @@ export type MemberProfile = {
   wtfnb: "shown" | "admins" | null;
   slackUrl: string | null;
   isMe: boolean;
+  /** What they've earned titles for as a lead or sweep, most praised first. */
+  earned: Praise[];
+  /** Their ratings, when it's their own page or an admin is looking. */
+  leading: LeadingRating | null;
 };
+
+/** How someone does as a lead or sweep, without who said what. Not `ready` until 3 people have rated them. */
+export type LeadingRating =
+  | { ready: false }
+  | { ready: true; people: number; stars: number; praise: Partial<Record<Praise, number>>; comments: string[] };
 
 /** A member's profile, or null if there's no such member (or they've left). */
 export async function getMember(id: string): Promise<MemberProfile | null> {
@@ -29,7 +39,7 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
   await io();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  const [{ data, error }, wtfnb] = await Promise.all([
+  const [{ data, error }, wtfnb, earned, leading] = await Promise.all([
     supabase
       .from("members")
       .select("full_name, avatar_path, role, wtfnb_shown, slack_url")
@@ -43,7 +53,11 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
         slack_url: string | null;
       }>(),
     getWtfnbIds(supabase),
+    praiseByMember(supabase, [id]),
+    // The database answers only the member themselves and admins.
+    supabase.rpc("lead_rating", { member: id }).returns<LeadingRating | null>(),
   ]);
+  if (leading.error) throw new Error(`Could not load ratings: ${leading.error.message}`);
   if (error) throw new Error(`Could not load the member: ${error.message}`);
   if (!data) return null;
   const isMe = id.toLowerCase() === auth?.claims?.sub;
@@ -55,5 +69,7 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
     wtfnb: data.wtfnb_shown ? "shown" : wtfnb.has(id.toLowerCase()) && !isMe ? "admins" : null,
     slackUrl: data.slack_url,
     isMe,
+    earned: earned[id.toLowerCase()] ?? [],
+    leading: leading.data as LeadingRating | null,
   };
 }

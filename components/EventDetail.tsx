@@ -1,12 +1,15 @@
 import NextLink from "next/link";
 import type { ReactNode } from "react";
+import { AfterEvent, type Rated } from "@/components/AfterEvent";
 import { EventDayGroups } from "@/components/EventDayGroups";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
 import { LeadSweepPlate, MemberLink } from "@/components/MemberLink";
 import { TeamOnly } from "@/components/TeamOnly";
+import { Volunteer } from "@/components/Volunteer";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, RolePlate, Tag, TextLink } from "@/components/ui";
+import type { AfterEvent as After } from "@/lib/after-event";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
 import { rescheduledText, vibeLabels, type EventSummary } from "@/lib/event-types";
 import {
@@ -22,6 +25,7 @@ import {
   formatTimeRange,
   type Units,
 } from "@/lib/format";
+import { titleFor } from "@/lib/ratings";
 
 /** "Add to calendar" links for one event. */
 export type CalendarLinks = { google: string; download: string };
@@ -34,10 +38,13 @@ export function EventDetail({
   event,
   calendar,
   schedule,
+  after,
 }: {
   event: Detail;
   calendar?: CalendarLinks;
   schedule?: Schedule;
+  /** Once it's over: ratings and the member's private note. */
+  after?: After;
 }) {
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
@@ -56,7 +63,7 @@ export function EventDetail({
           discipline={event.discipline}
           subdiscipline={event.subdiscipline}
           inCamp={!!event.camp}
-          status={event.my}
+          status={event.ended ? null : event.my}
           size="md"
         />
         <EventMeta event={event} size="md" />
@@ -79,7 +86,11 @@ export function EventDetail({
       )}
 
       {event.ended ? (
-        <p className="text-small text-weak">This event is over, so replies are closed.</p>
+        after ? (
+          <AfterEvent event={{ id: event.id, title: event.title, type: event.type, cafeStop: event.cafeStop }} after={after} leads={ledBy(event)} />
+        ) : (
+          <p className="text-small text-weak">This event is over, so replies are closed.</p>
+        )
       ) : (
         // A canceled event takes no new replies, but you can still remove yours.
         (!event.canceled || event.myRsvp) && <YourReply event={rsvpPart(event)} />
@@ -98,6 +109,19 @@ export function EventDetail({
       )}
     </article>
   );
+}
+
+/** Its leads and sweeps, each once, for rating them. */
+function ledBy(event: Detail): Rated[] {
+  const groups = [...event.options.flatMap((o) => o.paceGroups), ...event.paceGroups, ...(event.wholeRide ? [event.wholeRide] : [])];
+  const found = new Map<string, Rated>();
+  for (const role of ["lead", "sweep"] as const) {
+    for (const g of groups) {
+      const person = g[role];
+      if (person && !found.has(person.id)) found.set(person.id, { person, role });
+    }
+  }
+  return [...found.values()];
 }
 
 /** Only what the reply needs, so the browser isn't sent every roster twice. */
@@ -122,7 +146,8 @@ function rsvpPart(e: Detail) {
   };
 }
 
-function countText({ type, counts }: Detail) {
+function countText({ type, counts, ended }: Detail) {
+  if (ended) return `${counts.going} said they were ${type === "race" ? "registered or " : ""}going`;
   const parts = [
     `${counts.going} ${type === "race" ? "registered or going" : "going"}`,
     `${counts.maybe} ${type === "race" ? "maybe or considering" : "maybe"}`,
@@ -252,7 +277,7 @@ function Plan({ event }: { event: Detail }) {
             {event.options.map((o) => (
               <li key={o.id} className="flex flex-col gap-3">
                 <OptionInfo option={o} units={units} />
-                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} units={units} leads={event.ledByTeam} run={event.type === "run"} />}
+                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} event={event} />}
               </li>
             ))}
           </ul>
@@ -260,12 +285,12 @@ function Plan({ event }: { event: Detail }) {
       )}
       {event.paceGroups.length > 0 && (
         <DetailRow label="Pace groups">
-          <PaceGroupList groups={event.paceGroups} units={units} leads={event.ledByTeam} run={event.type === "run"} />
+          <PaceGroupList groups={event.paceGroups} event={event} />
         </DetailRow>
       )}
       {event.wholeRide && event.ledByTeam && (
         <DetailRow label="Lead and sweep">
-          <LeadAndSweep of={event.wholeRide} />
+          <LeadAndSweep of={{ ...event.wholeRide, name: null }} event={event} />
         </DetailRow>
       )}
     </>
@@ -297,11 +322,11 @@ function OptionInfo({ option, units }: { option: Option; units: Units }) {
   );
 }
 
-function PaceGroupList({ groups, units, leads, run }: { groups: PaceGroup[]; units: Units; leads: boolean; run: boolean }) {
+function PaceGroupList({ groups, event }: { groups: PaceGroup[]; event: Detail }) {
   return (
     <ul className="flex flex-col gap-4">
       {groups.map((g) => {
-        const speed = formatGroupSpeed(g, units, run);
+        const speed = formatGroupSpeed(g, event.myUnits, event.type === "run");
         return (
           <li key={g.id} className="flex flex-col gap-1 border-l-2 border-stroke-weak pl-4">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -313,7 +338,7 @@ function PaceGroupList({ groups, units, leads, run }: { groups: PaceGroup[]; uni
             </div>
             {g.description && <p className="text-small text-weak">{g.description}</p>}
             {/* Other clubs pick their own. */}
-            {leads && <LeadAndSweep of={g} />}
+            {event.ledByTeam && <LeadAndSweep of={g} event={event} />}
           </li>
         );
       })}
@@ -356,7 +381,7 @@ function RideRosters({ event }: { event: Detail }) {
   return (
     <section className="flex flex-col gap-6" aria-labelledby="whos-going">
       <Heading level={2} size={3}>
-        <span id="whos-going">Who&apos;s going</span>
+        <span id="whos-going">{event.ended ? "Who was going" : "Who's going"}</span>
       </Heading>
 
       {event.options.map((o) => (
@@ -405,18 +430,43 @@ function PaceGroupRoster({ group, run }: { group: PaceGroup; run: boolean }) {
   );
 }
 
-function LeadAndSweep({ of }: { of: { lead: Person | null; sweep: Person | null } }) {
+/** The lead and sweep of a pace group (or the entire ride), and the way to volunteer for an open spot. */
+function LeadAndSweep({
+  of,
+  event,
+}: {
+  of: { id: string; name: string | null; vibe?: PaceGroup["vibe"]; lead: Person | null; sweep: Person | null };
+  event: Detail;
+}) {
+  // On a mixed ride, titles go by the group's own vibe.
+  const ride = { vibe: of.vibe ?? event.vibe, noDrop: event.noDrop, cafeStop: event.cafeStop };
+  const open = (["lead", "sweep"] as const).filter((role) => !of[role]);
+  const taking = event.canVolunteer && open.length > 0 && !of.lead?.isMe && !of.sweep?.isMe;
   return (
-    <ul className="flex flex-wrap gap-2 pt-1">
-      {(["lead", "sweep"] as const).map((role) => {
-        const person = of[role];
-        return (
-          <li key={role} className="flex min-w-0">
-            {person ? <LeadSweepPlate role={role} person={person} /> : <RolePlate role={role} name={null} />}
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul className="flex flex-wrap gap-2 pt-1">
+        {(["lead", "sweep"] as const).map((role) => {
+          const person = of[role];
+          return (
+            <li key={role} className="flex min-w-0">
+              {person ? (
+                <LeadSweepPlate role={role} person={person} title={titleFor(event.praised[person.id], ride)} />
+              ) : (
+                <RolePlate role={role} name={null} />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {taking && (
+        <Volunteer
+          group={{ id: of.id, name: of.name }}
+          event={`${event.title} · ${formatShortDate(event.startsAt)}`}
+          open={open}
+          offers={event.myOffers.filter((o) => o.groupId === of.id)}
+        />
+      )}
+    </>
   );
 }
 
@@ -467,7 +517,7 @@ function CampRosters({ event }: { event: Detail }) {
   return (
     <section className="flex flex-col gap-6" aria-labelledby="whos-going">
       <Heading level={2} size={3}>
-        <span id="whos-going">Who&apos;s going</span>
+        <span id="whos-going">{event.ended ? "Who was going" : "Who's going"}</span>
       </Heading>
       <Card size="sm" className="flex flex-col gap-4">
         <Roster title="Going" people={withDays(goingOther)} notes />
@@ -504,7 +554,7 @@ function RaceRosters({ event }: { event: Detail }) {
     <>
       <section className="flex flex-col gap-6" aria-labelledby="racing">
         <Heading level={2} size={3}>
-          <span id="racing">Who&apos;s racing</span>
+          <span id="racing">{event.ended ? "Who was racing" : "Who's racing"}</span>
         </Heading>
         {event.options.map((o) => (
           <RosterSection key={o.id} title={optionTitle(o, units)}>

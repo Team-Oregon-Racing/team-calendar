@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LeadOffers } from "@/components/admin/LeadOffers";
 import { OpenSpots } from "@/components/admin/OpenSpots";
 import { ButtonLink, Card, CheckIcon, EmptyState, Heading } from "@/components/ui";
 import { getOpenSpots } from "@/lib/admin-events";
 import { getLeadPeople } from "@/lib/leads";
 import { getObraOverview, obraToReview } from "@/lib/obra";
+import { getWaitingOffers } from "@/lib/offers";
 import { countWaiting } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
@@ -26,11 +28,12 @@ async function ToDo() {
   // Null for anyone who isn't an admin.
   const obra = await getObraOverview();
   if (!obra) notFound();
-  const [waiting, openSpots] = await Promise.all([countWaiting(), getOpenSpots()]);
-  const leadPeople = await getLeadPeople([...new Set(openSpots.map((s) => s.eventId))]);
+  const [waiting, openSpots, offers] = await Promise.all([countWaiting(), getOpenSpots(), getWaitingOffers()]);
+  const leadPeople = await getLeadPeople([...new Set([...openSpots, ...offers].map((s) => s.eventId))]);
   const toReview = obraToReview(obra);
   return (
     <>
+      <LeadOffers offers={offers} people={leadPeople} />
       <OpenSpots spots={openSpots} people={leadPeople} />
       {waiting > 0 && (
         <Task
@@ -46,9 +49,9 @@ async function ToDo() {
           href="/admin/obra"
         />
       )}
-      {openSpots.length + waiting + toReview === 0 && (
+      {offers.length + openSpots.length + waiting + toReview === 0 && (
         <EmptyState icon={CheckIcon} title="Nothing needs you right now">
-          Suggested events, open lead and sweep spots, and OBRA races to check show up here.
+          Volunteers, suggested events, open lead and sweep spots, and OBRA races to check show up here.
         </EmptyState>
       )}
       <p className="text-small text-weak">To change or duplicate an event, open it and use the buttons at the top.</p>

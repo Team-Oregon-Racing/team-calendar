@@ -1,0 +1,95 @@
+import { io } from "next/cache";
+import type { EventType } from "@/lib/event-types";
+import { createClient } from "@/lib/supabase/server";
+
+export type LeadRole = "lead" | "sweep";
+
+/** An offer to lead or sweep. "filled" means someone else got the spot. */
+export type OfferStatus = "waiting" | "accepted" | "declined" | "filled";
+
+export type Offer = {
+  id: string;
+  role: LeadRole;
+  note: string;
+  status: OfferStatus;
+  /** What the admin wrote when saying no. */
+  reply: string;
+  groupId: string;
+  /** The pace group's name, or null for the entire ride. */
+  group: string | null;
+  who: string;
+  eventId: string;
+  title: string;
+  type: EventType;
+  startsAt: Date;
+};
+
+type Row = {
+  id: string;
+  role: LeadRole;
+  note: string;
+  status: OfferStatus;
+  reply: string;
+  member: { full_name: string } | null;
+  spot: {
+    id: string;
+    name: string;
+    whole_ride: boolean;
+    event: { id: string; title: string; type: EventType; starts_at: string };
+  };
+};
+
+const COLUMNS = `id, role, note, status, reply, member:members!lead_offers_member_id_fkey (full_name),
+  spot:pace_groups!inner (id, name, whole_ride, event:events!inner (id, title, type, starts_at))`;
+
+const toOffer = (r: Row): Offer => ({
+  id: r.id,
+  role: r.role,
+  note: r.note,
+  status: r.status,
+  reply: r.reply,
+  groupId: r.spot.id,
+  group: r.spot.whole_ride ? null : r.spot.name,
+  who: r.member?.full_name || "A member",
+  eventId: r.spot.event.id,
+  title: r.spot.event.title,
+  type: r.spot.event.type,
+  startsAt: new Date(r.spot.event.starts_at),
+});
+
+const soonest = (a: Offer, b: Offer) => a.startsAt.getTime() - b.startsAt.getTime();
+
+/** For admins: offers waiting for an answer, for events still to come, soonest first. */
+export async function getWaitingOffers(): Promise<Offer[]> {
+  await io();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lead_offers")
+    .select(COLUMNS)
+    .eq("status", "waiting")
+    .gte("spot.event.starts_at", new Date().toISOString())
+    .is("spot.event.canceled_at", null)
+    .order("created_at")
+    .returns<Row[]>();
+  if (error) throw new Error(`Could not load offers to lead: ${error.message}`);
+  return data.map(toOffer).sort(soonest);
+}
+
+/** The signed-in member's own offers for events still to come. Accepted ones show as "You're leading" instead. */
+export async function getMyOffers(): Promise<Offer[]> {
+  await io();
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const me = auth?.claims?.sub;
+  if (!me) return [];
+  const { data, error } = await supabase
+    .from("lead_offers")
+    .select(COLUMNS)
+    .eq("member_id", me)
+    .neq("status", "accepted")
+    .gte("spot.event.starts_at", new Date().toISOString())
+    .is("spot.event.canceled_at", null)
+    .returns<Row[]>();
+  if (error) throw new Error(`Could not load your offers to lead: ${error.message}`);
+  return data.map(toOffer).sort(soonest);
+}

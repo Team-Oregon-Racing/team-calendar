@@ -32,12 +32,14 @@ export {
   ShieldIcon,
   ShieldLockIcon,
   SignOutIcon,
+  StarIcon,
   SuccessIcon,
   TrackIcon,
   WarningIcon,
   XIcon,
 } from "./icons";
 export { Logo, LogoMark } from "./Logo";
+export { RatingInput, RatingMarks } from "./Rating";
 export { RolePlate } from "./RolePlate";
 export { TabLinks, Tabs } from "./Tabs";
 export { FilterTag, Tag } from "./Tag";

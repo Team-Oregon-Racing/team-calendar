@@ -1,7 +1,9 @@
 import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
-import { addDays, dayKey, startOfDay } from "@/lib/format";
+import { addDays, dayKey, eventEnd, startOfDay } from "@/lib/format";
 import { dateChangedLately, type Audience, type Camp, type EventSummary, type EventType, type Response, type Vibe } from "@/lib/event-types";
+import { getWtfnbIds } from "@/lib/members";
+import { RATING_DAYS } from "@/lib/ratings";
 import { repeatsText } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
 
@@ -121,8 +123,60 @@ export async function getMyEvents(): Promise<{ events: EventSummary[]; todayKey:
     new Date(),
     todayKey,
   );
-  const events = all.filter((e) => e.my && !(e.my.kind === "rsvp" && e.my.response === "not_going"));
+  const events = all.filter((e) => isMine(e) && !e.ended);
   return { events, todayKey };
+}
+
+const isMine = (e: EventSummary) => e.my !== null && !(e.my.kind === "rsvp" && e.my.response === "not_going");
+
+/** What the member said about a past event, for its card. */
+export type PastInfo = { attended: boolean | null; stars: number | null; hasNote: boolean; canRate: boolean };
+
+/** How far back "Past" goes. */
+const PAST_DAYS = 730;
+
+/**
+ * Past events the signed-in member said they'd go to, led, rated or wrote a
+ * note about, latest first.
+ */
+export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info: Record<string, PastInfo>; todayKey: string }> {
+  await io();
+  const now = new Date();
+  const todayKey = dayKey(now);
+  const from = startOfDay(addDays(todayKey, -PAST_DAYS));
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const me = auth?.claims?.sub ?? "";
+  const [all, attendance, ratings, notes, wtfnb] = await Promise.all([
+    loadEvents(from, now, now, ""),
+    // Admins can read everyone's attendance, so ask for the member's own.
+    supabase.from("attendance").select("event_id, attended").eq("member_id", me).returns<{ event_id: string; attended: boolean }[]>(),
+    supabase.from("event_ratings").select("event_id, stars").returns<{ event_id: string; stars: number | null }[]>(),
+    supabase.from("event_notes").select("event_id").returns<{ event_id: string }[]>(),
+    getWtfnbIds(supabase),
+  ]);
+  for (const r of [attendance, ratings, notes]) {
+    if (r.error) throw new Error(`Could not load your past events: ${r.error.message}`);
+  }
+  const attended = new Map((attendance.data ?? []).map((a) => [a.event_id, a.attended]));
+  const stars = new Map((ratings.data ?? []).map((r) => [r.event_id, r.stars]));
+  const noted = new Set((notes.data ?? []).map((n) => n.event_id));
+  const events = all
+    .filter((e) => e.ended && !e.canceled && (isMine(e) || attended.get(e.id) || noted.has(e.id)))
+    .reverse();
+  const info = Object.fromEntries(
+    events.map((e): [string, PastInfo] => [
+      e.id,
+      {
+        attended: attended.get(e.id) ?? null,
+        stars: stars.get(e.id) ?? null,
+        hasNote: noted.has(e.id),
+        canRate:
+          now.getTime() - eventEnd(e.startsAt, e.endsAt).getTime() < RATING_DAYS * 86_400_000 && (!e.wtfnbOnly || wtfnb.has(me)),
+      },
+    ]),
+  );
+  return { events, info, todayKey };
 }
 
 /** "2027-01" plus or minus whole months. */
@@ -193,6 +247,7 @@ function toSummary(row: Row, me: string | undefined, fresh: Set<string>, earlies
   const mine = row.rsvps.find((r) => r.member_id === me);
   const leads = row.pace_groups.some((g) => g.lead_id === me);
   const sweeps = row.pace_groups.some((g) => g.sweep_id === me);
+  const ended = eventEnd(startsAt, row.ends_at ? new Date(row.ends_at) : null).getTime() < Date.now();
   return {
     id: row.id,
     type: row.type,
@@ -218,7 +273,8 @@ function toSummary(row: Row, me: string | undefined, fresh: Set<string>, earlies
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
     repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
     // Nobody needs pointing to an event that's over.
-    isNew: fresh.has(row.id) && new Date(row.ends_at ?? row.starts_at).getTime() > Date.now(),
+    isNew: fresh.has(row.id) && !ended,
+    ended,
     camp: row.camp,
     counts: {
       going: row.rsvps.filter((r) => r.response === "going" || r.response === "registered").length,

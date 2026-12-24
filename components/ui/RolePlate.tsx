@@ -11,7 +11,7 @@ const roles = {
  * Name plate for a ride's lead or sweep: the role, then a tiny photo and the
  * name. A rounded rectangle, so it never looks like a tag or a status. Pass
  * `as={Link}` and an `href` to make the whole plate lead to their profile.
- * With no `name`, it's a dashed, empty spot.
+ * `title` is one they've earned, under the name. With no `name`, it's a dashed, empty spot.
  */
 export function RolePlate<T extends ElementType = "span">({
   as,
@@ -19,6 +19,7 @@ export function RolePlate<T extends ElementType = "span">({
   name,
   photo,
   isMe,
+  title,
   ...props
 }: {
   as?: T;
@@ -27,13 +28,14 @@ export function RolePlate<T extends ElementType = "span">({
   /** From avatarUrl(). */
   photo?: string | null;
   isMe?: boolean;
-} & Omit<ComponentPropsWithoutRef<T>, "as" | "role" | "name" | "className" | "children">) {
+  title?: string | null;
+} & Omit<ComponentPropsWithoutRef<T>, "as" | "role" | "name" | "title" | "className" | "children">) {
   const Component: ElementType = as ?? "span";
   const { label, tone } = roles[role];
   return (
     <Component
       className={cn(
-        "inline-flex h-10 max-w-full items-stretch overflow-hidden rounded-sm border text-small",
+        "inline-flex min-h-10 max-w-full items-stretch overflow-hidden rounded-sm border text-small",
         name ? "border-stroke-weak bg-raised" : "border-dashed border-stroke-strong",
         as && "state-layer",
       )}
@@ -42,8 +44,13 @@ export function RolePlate<T extends ElementType = "span">({
       <span className={cn("flex shrink-0 items-center px-2 text-tiny font-semibold", name ? tone : "text-weak")}>{label}</span>{" "}
       <span className="flex min-w-0 items-center gap-2 px-2">
         {name && <Avatar name={name} src={photo} size="xs" />}
-        <span className={cn("truncate", name ? "font-semibold text-strong" : "text-weak")}>{name ?? "Not yet assigned"}</span>
-        {isMe && <span className="shrink-0 text-weak">(you)</span>}
+        <span className="flex min-w-0 flex-col py-1">
+          <span className="flex min-w-0 gap-1">
+            <span className={cn("truncate", name ? "font-semibold text-strong" : "text-weak")}>{name ?? "Not yet assigned"}</span>
+            {isMe && <span className="shrink-0 text-weak">(you)</span>}
+          </span>
+          {title && <span className="truncate text-tiny text-weak">{title}</span>}
+        </span>
       </span>
     </Component>
   );

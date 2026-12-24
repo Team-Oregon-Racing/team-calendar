@@ -5,6 +5,8 @@ import { EventDayGroups } from "@/components/EventDayGroups";
 import { Badge, BookmarkIcon, Card, EmptyState, Heading, TextLink } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
 import { getMyEvents } from "@/lib/events";
+import { formatShortDate } from "@/lib/format";
+import { getMyOffers, type Offer } from "@/lib/offers";
 import { getMySuggestions, type Suggestion } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
@@ -14,21 +16,25 @@ export const metadata: Metadata = {
 /** The member's own upcoming events. */
 export default function MePage() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
-      <Heading level={1}>My events</Heading>
-      <Suspense fallback={<p className="text-weak">Loading…</p>}>
-        <Me />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="text-weak">Loading…</p>}>
+      <Me />
+    </Suspense>
   );
 }
 
 async function Me() {
-  const [{ events, todayKey }, admin, suggestions] = await Promise.all([getMyEvents(), isAdmin(), getMySuggestions()]);
+  const [{ events, todayKey }, admin, suggestions, offers] = await Promise.all([
+    getMyEvents(),
+    isAdmin(),
+    getMySuggestions(),
+    getMyOffers(),
+  ]);
 
   return (
     <>
       {suggestions.length > 0 && <SuggestionsLink suggestions={suggestions} />}
+
+      {offers.length > 0 && <MyOffers offers={offers} />}
 
       <section aria-label="Coming up" className="flex flex-col gap-6">
         {events.length === 0 ? (
@@ -54,6 +60,34 @@ async function Me() {
         </p>
       )}
     </>
+  );
+}
+
+/** Where the member's offers to lead or sweep stand. */
+function MyOffers({ offers }: { offers: Offer[] }) {
+  const words = { waiting: "Waiting for an admin", accepted: "It's yours", declined: "Not this time", filled: "Someone else has it" };
+  return (
+    <Card size="sm" className="flex flex-col gap-3">
+      <Heading level={2} size={4}>
+        You volunteered
+      </Heading>
+      <ul className="flex flex-col gap-3">
+        {offers.map((o) => (
+          <li key={o.id} className="flex flex-col gap-1">
+            <p className="text-small text-strong">
+              To {o.role}{" "}
+              <TextLink as={Link} href={`/events/${o.eventId}?from=me`}>
+                {o.title}
+              </TextLink>
+            </p>
+            <p className="text-tiny text-weak">
+              {[formatShortDate(o.startsAt), o.group, words[o.status]].filter(Boolean).join(" · ")}
+              {o.reply && `: “${o.reply}”`}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 

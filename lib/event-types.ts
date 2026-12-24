@@ -125,6 +125,7 @@ export type EventSummary = {
   repeats: string | null;
   /** Added lately, and the member hasn't opened it yet. */
   isNew: boolean;
+  ended: boolean;
   /** The team camp it's part of. */
   camp: Camp | null;
   counts: { going: number; maybe: number };

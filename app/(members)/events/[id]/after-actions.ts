@@ -1,0 +1,55 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { isPraise, type Praise } from "@/lib/ratings";
+import { createClient } from "@/lib/supabase/server";
+
+export type AfterState = { status: "saved" } | { status: "error"; message: string };
+
+export type Feedback = {
+  attended: boolean;
+  stars: number | null;
+  spice: number | null;
+  comment: string;
+  leads: { id: string; stars: number; praise: Praise[]; comment: string }[];
+};
+
+/** Saves what a member says about a past event. The database checks the rules and keeps it anonymous. */
+export async function saveFeedback(eventId: string, f: Feedback): Promise<AfterState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_feedback", {
+    event: eventId,
+    was_there: f.attended,
+    event_stars: f.stars,
+    event_spice: f.spice,
+    event_comment: f.comment.slice(0, 1000),
+    leads: f.leads.map((l) => ({ ...l, praise: l.praise.filter(isPraise), comment: l.comment.slice(0, 1000) })),
+  });
+  if (error) return failed(error);
+  refresh();
+  return { status: "saved" };
+}
+
+/** Saves the member's private note about an event. An empty one is removed. */
+export async function saveNote(eventId: string, note: string): Promise<AfterState> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const me = auth?.claims?.sub;
+  if (!me) return { status: "error", message: "You've been signed out. Sign in again, then try once more." };
+  const text = note.trim().slice(0, 5000);
+  const { error } = text
+    ? await supabase
+        .from("event_notes")
+        .upsert({ event_id: eventId, member_id: me, note: text, updated_at: new Date().toISOString() })
+    : await supabase.from("event_notes").delete().eq("event_id", eventId).eq("member_id", me);
+  if (error) return failed(error);
+  refresh();
+  return { status: "saved" };
+}
+
+function failed(error: { code?: string; message: string }): AfterState {
+  if (error.code === "P0001") return { status: "error", message: error.message };
+  // Only the code: the message could repeat what someone wrote.
+  console.error("Saving after an event failed", error.code);
+  return { status: "error", message: "Something went wrong saving. Try again in a minute." };
+}

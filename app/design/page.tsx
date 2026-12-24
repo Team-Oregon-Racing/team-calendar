@@ -21,6 +21,8 @@ import {
   InfoIcon,
   Logo,
   Radio,
+  RatingInput,
+  RatingMarks,
   RolePlate,
   Select,
   ShieldLockIcon,
@@ -33,6 +35,7 @@ import {
   WarningIcon,
   XIcon,
 } from "@/components/ui";
+import { spiceLabels, starLabels } from "@/lib/ratings";
 import { CAFE_STOP, vibeLabels } from "@/lib/event-types";
 import { FilterTagDemo } from "./FilterTagDemo";
 
@@ -182,9 +185,18 @@ export default function DesignPage() {
         </div>
         <p className="text-tiny text-weak">Lead and sweep name plates:</p>
         <div className="flex flex-wrap items-center gap-2">
-          <RolePlate as={Link} href="/design" role="lead" name="Lee Lead" />
+          <RolePlate as={Link} href="/design" role="lead" name="Lee Lead" title={"🌶️\u00a0 Spiciest"} />
           <RolePlate as={Link} href="/design" role="sweep" name="Sam Sweep" isMe />
           <RolePlate role="sweep" name={null} />
+        </div>
+        <p className="text-tiny text-weak">Ratings to give and to read:</p>
+        <div className="flex flex-wrap items-start gap-8">
+          <RatingInput legend="The event" name="demo-stars" labels={starLabels} defaultValue={4} />
+          <RatingInput legend="How spicy was it really?" name="demo-spice" kind="spice" labels={spiceLabels} defaultValue={2} />
+          <div className="flex flex-col gap-2">
+            <RatingMarks value={4} max={5} />
+            <RatingMarks kind="spice" value={2} max={3} />
+          </div>
         </div>
         <p className="text-tiny text-weak">Filter tags (tap to switch on and off):</p>
         <FilterTagDemo />
