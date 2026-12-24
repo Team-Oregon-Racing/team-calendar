@@ -159,7 +159,7 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Ride type, discipline and subtype:** a new ride asks for all three, and a race for the last
       two. Pick "None of these" if no subtype fits. Road, Gravel and Mountain rides offer
       "Social ride". A Mountain ride also has an optional "Second subtype", so its tag can
-      say "Mountain · XC + Social ride".
+      say "Mountain · XC + Social".
 - [ ] **New skills clinic:** pick Skills clinic, any discipline and an organizer. It starts
       on **Open to the community**. The card says "Skills clinic", with no "Open to" tag.
 - [ ] **New recurring ride:** add a date, turn on **Recurring?** and pick a last
