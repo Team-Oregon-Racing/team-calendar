@@ -164,11 +164,12 @@ export function GravelIcon(props: IconProps) {
   );
 }
 
-/** Mountain: flat bars, under a peak. */
+/** Mountain: flat bars, in front of a peak. Wider than the others, so set its height only. */
 export function MountainIcon(props: IconProps) {
   return (
-    <BikeIcon bar={FLAT_BAR} up={-2} {...props}>
-      <path d="M2 6.5L6 1.5l2.5 3 1.5-1.5 3 3.5" />
+    <BikeIcon bar={FLAT_BAR} viewBox="-8 0 32 24" {...props}>
+      {/* Stops short of the back wheel, so the bike looks nearer. */}
+      <path d="M-.4 20H-7L.5 5.5l3.2 4.4M-2.3 11l1.7 1.4L.7 11l1.4 1.3" />
     </BikeIcon>
   );
 }
@@ -191,11 +192,11 @@ export function TrackIcon(props: IconProps) {
   );
 }
 
-/** E-bike: a lightning bolt. */
+/** E-bike: a lightning bolt in front. Wider than the others, so set its height only. */
 export function EbikeIcon(props: IconProps) {
   return (
-    <BikeIcon bar={FLAT_BAR} up={-2} {...props}>
-      <path d="M13 .5L9.5 5h2.25L11 8.5 14.5 4h-2.25z" fill="currentColor" stroke="none" />
+    <BikeIcon bar={FLAT_BAR} viewBox="0 0 30 24" {...props}>
+      <path d="M27 2L22.25 8H25l-1 5 5-6.25h-2.9z" fill="currentColor" stroke="none" />
     </BikeIcon>
   );
 }

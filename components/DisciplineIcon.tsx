@@ -21,5 +21,5 @@ const icons: Record<string, typeof RoadIcon> = {
 /** Our own small drawing for a main discipline. One added later has none until it's drawn. */
 export function DisciplineIcon({ name }: { name: string }) {
   const Icon = icons[name];
-  return Icon ? <Icon className="size-5 shrink-0" /> : null;
+  return Icon ? <Icon className="h-5 w-auto shrink-0" /> : null;
 }
