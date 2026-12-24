@@ -10,7 +10,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Team Oregon Calendar",
-  description: "Members-only calendar of Team Oregon rides, races and events.",
+  description: "Members-only calendar of Team Oregon rides, runs, races and events.",
 };
 
 // Fills the whole screen on phones, and tells us how much the home bar and corners cover.

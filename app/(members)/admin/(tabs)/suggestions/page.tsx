@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SuggestionCard } from "@/components/SuggestionCard";
-import { ArrowLink, ButtonLink, CheckIcon, EmptyState, Heading, TextLink } from "@/components/ui";
+import { ButtonLink, CheckIcon, EmptyState, Heading, TextLink } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
 import { getAllSuggestions } from "@/lib/suggestions";
 
@@ -14,15 +14,9 @@ export const metadata: Metadata = {
 /** Admins only: events members have suggested. */
 export default function AdminSuggestionsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
-      <ArrowLink as={Link} href="/admin">
-        Admin
-      </ArrowLink>
-      <Heading level={1}>Suggested events</Heading>
-      <Suspense fallback={<p className="text-weak">Loading…</p>}>
-        <Suggestions />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="text-weak">Loading…</p>}>
+      <Suggestions />
+    </Suspense>
   );
 }
 

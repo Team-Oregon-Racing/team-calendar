@@ -21,6 +21,19 @@ export function copyToDate(form: EventForm, date: string): EventForm {
   };
 }
 
+/** The same without anyone leading or sweeping. */
+export function withoutLeads(form: EventForm): EventForm {
+  return { ...form, paceGroups: form.paceGroups.map((g) => ({ ...g, leadId: "", sweepId: "" })) };
+}
+
+/** A new event just like this one, except for its date, its leads and sweeps, and whether it repeats. */
+export function duplicateForm(form: EventForm): EventForm {
+  const { campId } = form;
+  const copy = withoutLeads(copyToDate(form, form.startDate));
+  const options = copy.options.map((o) => ({ ...o, eventDay: "" }));
+  return { ...copy, campId, startDate: "", endDate: "", options, fromObra: false };
+}
+
 /** Everything that's one value per event. Dates and lists are handled below. */
 const FIELDS = [
   "type",
@@ -44,8 +57,8 @@ const FIELDS = [
   "newOrganizer",
   "disciplineId",
   "subdisciplineId",
-  "social",
-  "rideType",
+  "vibe",
+  "noDrop",
   "registrationUrl",
   "websiteUrl",
   "wtfnbOnly",
@@ -66,15 +79,15 @@ export function carryOver(before: EventForm, after: EventForm, later: EventForm)
   const cafe = ["cafeStop", "cafeTbd", "cafeName", "cafeAddress"] as const;
   if (cafe.some((f) => after[f] !== before[f])) for (const f of cafe) Object.assign(next, { [f]: after[f] });
 
-  // Ride type, Social ride and subtype rule each other out, so they go together too.
-  const kind = ["rideType", "social", "disciplineId", "subdisciplineId"] as const;
+  // The vibe and subtype can rule each other out, so they go together too.
+  const kind = ["vibe", "disciplineId", "subdisciplineId"] as const;
   if (kind.some((f) => after[f] !== before[f])) for (const f of kind) Object.assign(next, { [f]: after[f] });
 
   // An organizer is required, and an older date may not have one yet.
   if (!next.organizerId) Object.assign(next, { organizerId: after.organizerId, newOrganizer: after.newOrganizer });
 
-  // The same goes for the ride type and discipline.
-  if (!next.rideType) next.rideType = after.rideType;
+  // The same goes for the vibe and discipline.
+  if (!next.vibe) next.vibe = after.vibe;
   if (!next.disciplineId) {
     const { disciplineId, subdisciplineId } = after;
     Object.assign(next, { disciplineId, subdisciplineId });

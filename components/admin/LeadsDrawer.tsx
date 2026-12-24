@@ -1,14 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { saveLeads, type LeadChange } from "@/app/(members)/admin/leads/actions";
-import { Alert, Button, Drawer, Select } from "@/components/ui";
-import type { LeadPerson } from "@/lib/leads";
+import { Alert, Button, Drawer, Select, TextLink } from "@/components/ui";
+import type { LeadPerson, LeadSpot } from "@/lib/leads";
 
-/** One lead or sweep to choose, with who has it now ("" for no one). */
-export type LeadSpot = { groupId: string; group: string; role: "lead" | "sweep"; current: string };
-
-const spotName = (s: LeadSpot) => `${s.groupId} ${s.role}`;
+/** Names one spot among all of them. */
+export const spotName = (s: LeadSpot) => `${s.groupId} ${s.role}`;
 
 /** Chooses leads and sweeps in a drawer, without opening the whole event form. */
 export function LeadsDrawer({
@@ -19,6 +18,7 @@ export function LeadsDrawer({
   event,
   spots,
   people,
+  seriesHref,
 }: {
   open: boolean;
   onClose: () => void;
@@ -28,6 +28,8 @@ export function LeadsDrawer({
   event: string;
   spots: LeadSpot[];
   people: LeadPerson[];
+  /** For a recurring event: where to choose for all of its dates. */
+  seriesHref?: string;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
@@ -64,6 +66,11 @@ export function LeadsDrawer({
         <div className="flex flex-col gap-1">
           <p className="font-semibold text-strong">{event}</p>
           <p className="text-small text-weak">Anyone you choose is signed up as going.</p>
+          {seriesHref && (
+            <TextLink as={Link} href={seriesHref} className="self-start text-small">
+              Choose for every date instead
+            </TextLink>
+          )}
         </div>
         {groups.map((group) => (
           <fieldset key={group[0].groupId} className="flex flex-col gap-4">
@@ -98,7 +105,7 @@ export function LeadsDrawer({
 }
 
 /** Everyone who could do it, starting with those already coming. */
-function PeopleOptions({ people }: { people: LeadPerson[] }) {
+export function PeopleOptions({ people }: { people: LeadPerson[] }) {
   const sections = [
     { label: "Going", people: people.filter((p) => p.reply === "going") },
     { label: "Maybe", people: people.filter((p) => p.reply === "maybe") },
@@ -119,14 +126,32 @@ function PeopleOptions({ people }: { people: LeadPerson[] }) {
 }
 
 /** The "Leads and sweeps" button on an event's page, for all its pace groups. */
-export function LeadsButton({ event, spots, people }: { event: string; spots: LeadSpot[]; people: LeadPerson[] }) {
+export function LeadsButton({
+  event,
+  spots,
+  people,
+  seriesHref,
+}: {
+  event: string;
+  spots: LeadSpot[];
+  people: LeadPerson[];
+  seriesHref?: string;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
         Leads and sweeps
       </Button>
-      <LeadsDrawer open={open} onClose={() => setOpen(false)} title="Leads and sweeps" event={event} spots={spots} people={people} />
+      <LeadsDrawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Leads and sweeps"
+        event={event}
+        spots={spots}
+        people={people}
+        seriesHref={seriesHref}
+      />
     </>
   );
 }

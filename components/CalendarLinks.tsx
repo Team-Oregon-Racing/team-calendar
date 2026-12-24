@@ -15,7 +15,7 @@ export function CalendarLinks({ feeds }: { feeds: MyProfile["feeds"] }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <FeedLink title="All club events" hint="Every ride, race and event on the club calendar." url={feeds.all} />
+      <FeedLink title="All club events" hint="Every ride, run, race and event on the club calendar." url={feeds.all} />
       <FeedLink
         title="Only my events"
         hint="Events you've replied to, or lead or sweep."

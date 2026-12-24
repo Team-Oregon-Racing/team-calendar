@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import type { Response } from "@/lib/event-types";
+import { isRideOrRun, type EventType, type Response } from "@/lib/event-types";
 import { dayKey } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,7 +28,7 @@ export async function saveRsvp(form: FormData): Promise<RsvpState> {
     .from("events")
     .select("type, starts_at, ends_at")
     .eq("id", eventId)
-    .maybeSingle<{ type: string; starts_at: string; ends_at: string | null }>();
+    .maybeSingle<{ type: EventType; starts_at: string; ends_at: string | null }>();
   if (!event) return { status: "error", message: "This event no longer exists." };
 
   const answer = String(form.get("answer") ?? "");
@@ -75,7 +75,7 @@ export async function saveRsvp(form: FormData): Promise<RsvpState> {
     if (!["yes", "maybe", "no"].includes(answer)) {
       return { status: "error", message: "Pick going, maybe or not going." };
     }
-    const riding = event.type === "ride" && answer !== "no";
+    const riding = isRideOrRun(event.type) && answer !== "no";
     row = {
       response: answer === "yes" ? "going" : answer === "maybe" ? "maybe" : "not_going",
       option_id: riding ? text("optionId") : null,

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { bringBack, cancelDropped, keepDropped, reviewAgain, syncNow } from "./actions";
+import { bringBack, cancelDropped, keepDropped, reviewAgain, syncNow } from "@/app/(members)/admin/obra/actions";
 import { DuplicateReview } from "@/components/admin/DuplicateReview";
 import { ObraButton } from "@/components/admin/ObraButton";
-import { Alert, Card, Heading, ArrowLink, TextLink } from "@/components/ui";
+import { Alert, Card, Heading, TextLink } from "@/components/ui";
 import { formatShortDate, formatShortDay, formatTime } from "@/lib/format";
 import { getObraOverview, type ObraEvent, type SyncRun } from "@/lib/obra";
 
@@ -16,21 +16,9 @@ export const metadata: Metadata = {
 /** Admins only: how the OBRA import is doing, and anything that needs a decision. */
 export default function ObraPage() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
-      <ArrowLink as={Link} href="/admin">
-        Admin
-      </ArrowLink>
-      <div className="flex flex-col gap-3">
-        <Heading level={1}>OBRA races</Heading>
-        <p className="text-weak">
-          Races on OBRA&apos;s public schedule are added here and kept up to date once a day. Anything you edit on a
-          race stays the way you left it.
-        </p>
-      </div>
-      <Suspense fallback={<p className="text-weak">Loading…</p>}>
-        <Overview />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="text-weak">Loading…</p>}>
+      <Overview />
+    </Suspense>
   );
 }
 
@@ -42,7 +30,11 @@ async function Overview() {
   const nothingToDo = dropped.length + noDiscipline.length === 0;
 
   return (
-    <>
+    <div className="flex flex-col gap-8">
+      <p className="text-small text-weak">
+        Races on OBRA&apos;s public schedule are added here and kept up to date once a day. Anything you edit on a race
+        stays the way you left it.
+      </p>
       <Section title="Last sync">
         <Card className="flex flex-col gap-5">
           {!last ? (
@@ -172,7 +164,7 @@ async function Overview() {
           </ul>
         </Section>
       )}
-    </>
+    </div>
   );
 }
 

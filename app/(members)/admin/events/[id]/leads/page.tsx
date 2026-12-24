@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { SeriesLeads } from "@/components/admin/SeriesLeads";
+import { ArrowLink, Heading } from "@/components/ui";
+import { isAdmin } from "@/lib/admin-events";
+import { getLeadDates, getLeadPeople } from "@/lib/leads";
+
+export const metadata: Metadata = {
+  title: "Leads and sweeps · Team Oregon Calendar",
+};
+
+/** Admins only: who leads and sweeps each date of a recurring event. */
+export default function SeriesLeadsPage({ params }: PageProps<"/admin/events/[id]/leads">) {
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
+      <Suspense fallback={<p className="text-weak">Loading…</p>}>
+        <Leads params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Leads({ params }: { params: PageProps<"/admin/events/[id]/leads">["params"] }) {
+  const { id } = await params;
+  if (!(await isAdmin())) notFound();
+  const event = await getLeadDates(id);
+  if (!event) notFound();
+  const people = await getLeadPeople(event.dates.map((d) => d.id));
+  return (
+    <>
+      <ArrowLink as={Link} href={`/events/${id}`}>
+        Back to the event
+      </ArrowLink>
+      <div className="flex flex-col gap-3">
+        <Heading level={1}>Leads and sweeps</Heading>
+        <p className="text-weak">
+          {event.title}, date by date. Anyone you choose is signed up as going. You can leave spots empty and come back.
+        </p>
+      </div>
+      <SeriesLeads dates={event.dates} people={people} />
+    </>
+  );
+}

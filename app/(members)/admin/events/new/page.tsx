@@ -6,6 +6,7 @@ import { EventForm } from "@/components/admin/EventForm";
 import { Heading, ArrowLink } from "@/components/ui";
 import { getEventForm, getFormChoices } from "@/lib/admin-events";
 import { emptyEventForm } from "@/lib/event-form";
+import { duplicateForm } from "@/lib/series";
 
 export const metadata: Metadata = {
   title: "New event · Team Oregon Calendar",
@@ -23,9 +24,30 @@ export default function NewEventPage({ searchParams }: PageProps<"/admin/events/
 }
 
 async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "searchParams">) {
-  const [choices, { from, camp: campId }] = await Promise.all([getFormChoices(), searchParams]);
+  const [choices, { from, camp: campId, copy }] = await Promise.all([getFormChoices(), searchParams]);
   // Members who aren't admins get the same "not found" as a missing page.
   if (!choices) notFound();
+
+  // Starting from an event that's already there.
+  const original = typeof copy === "string" ? await getEventForm(copy, choices.units) : null;
+  if (original) {
+    const isCamp = original.form.type === "camp";
+    return (
+      <>
+        <ArrowLink as={Link} href={`/events/${copy}`}>
+          Back to the event
+        </ArrowLink>
+        <div className="flex flex-col gap-3">
+          <Heading level={1}>Duplicate {original.title}</Heading>
+          <p className="text-weak">
+            Everything is copied except the date, replies, and leads and sweeps{isCamp && ", and the camp's schedule"}. Pick
+            a new date, change what you like, then add it.
+          </p>
+        </div>
+        <EventForm initial={duplicateForm(original.form)} choices={choices} cancelHref={`/events/${copy}`} />
+      </>
+    );
+  }
 
   // Adding to a team camp's schedule: starts with the camp's first day and place.
   const camp = typeof campId === "string" ? await getEventForm(campId, choices.units) : null;

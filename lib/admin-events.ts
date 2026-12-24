@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { NO_SUBTYPE, type EventForm, type FormChoices, type LinkKind, type SeriesInfo } from "@/lib/event-form";
-import type { Audience, EventType, RideType } from "@/lib/event-types";
-import { clockTime, dayKey, fromKm, isDistanceName, type Units } from "@/lib/format";
+import type { Audience, EventType, GroupVibe, Vibe } from "@/lib/event-types";
+import { clockTime, dayKey, fromKm, isDistanceName, paceFromKph, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
@@ -146,8 +146,8 @@ type EventRow = {
   organizer_id: string | null;
   discipline_id: string | null;
   subdiscipline_id: string | null;
-  social: boolean;
-  ride_type: RideType | null;
+  vibe: Vibe | null;
+  no_drop: boolean;
   cafe_stop: boolean;
   cafe_name: string | null;
   cafe_address: string | null;
@@ -180,18 +180,19 @@ type EventRow = {
     lead_id: string | null;
     sweep_id: string | null;
     whole_ride: boolean;
+    vibe: GroupVibe | null;
     sort: number;
   }[];
   links: { id: string; option_id: string | null; kind: LinkKind; label: string; url: string; sort: number }[];
 };
 
 const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, social, ride_type, cafe_stop, cafe_name, cafe_address,
+  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, vibe, no_drop, cafe_stop, cafe_name, cafe_address,
   audience, ride_area, rollout_time, times_tbd, end_name, end_address, series_id, series:event_series (rrule),
   registration_url, website_url, wtfnb_only, camp_id, canceled_at, updated_at,
   source, pinned_fields, sync_flag, obra_values,
   options:event_options (id, name, distance_km, womens_specific, event_day, sort),
-  pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, sort),
+  pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, vibe, sort),
   links:event_links (id, option_id, kind, label, url, sort)`;
 
 /** An existing event as the form shows it, in the admin's units. Null if it doesn't exist. */
@@ -272,6 +273,7 @@ export async function getLaterForms(id: string, units: Units): Promise<EventForm
 function toForm(data: EventRow, units: Units): EventForm {
   const bySort = <T extends { sort: number }>(rows: T[]) => [...rows].sort((a, b) => a.sort - b.sort);
   const num = (v: number | null) => (v == null ? "" : String(Math.round(fromKm(Number(v), units) * 10) / 10));
+  const speed = (v: number | null) => (data.type === "run" && v != null ? paceFromKph(Number(v), units) : num(v));
   const start = new Date(data.starts_at);
   const end = data.ends_at ? new Date(data.ends_at) : null;
   const endDay = end ? dayKey(end) : "";
@@ -310,8 +312,8 @@ function toForm(data: EventRow, units: Units): EventForm {
     fromObra: data.source === "obra",
     disciplineId: data.discipline_id ?? "",
     subdisciplineId: data.subdiscipline_id ?? (data.discipline_id ? NO_SUBTYPE : ""),
-    social: data.social,
-    rideType: data.ride_type ?? "",
+    vibe: data.vibe ?? "",
+    noDrop: data.no_drop,
     audience: data.audience ?? "",
     registrationUrl: data.registration_url ?? "",
     websiteUrl: data.website_url ?? "",
@@ -332,12 +334,13 @@ function toForm(data: EventRow, units: Units): EventForm {
       id: g.id,
       optionKey: g.option_id ?? "",
       name: g.name,
-      speedMin: num(g.speed_min_kph),
-      speedMax: num(g.speed_max_kph),
+      speedMin: speed(g.speed_min_kph),
+      speedMax: speed(g.speed_max_kph),
       description: g.description,
       leadId: g.lead_id ?? "",
       sweepId: g.sweep_id ?? "",
       wholeRide: g.whole_ride,
+      vibe: g.vibe ?? "",
     })),
     links: bySort(data.links).map((l) => ({
       key: l.id,

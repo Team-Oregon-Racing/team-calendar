@@ -2,11 +2,12 @@ import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { Badge, ShieldLockIcon, Tag } from "@/components/ui";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import {
-  SOCIAL,
+  CAFE_STOP,
+  NO_DROP,
   audienceLabels,
   disciplineLabel,
   eventTypeLabels,
-  rideTypeLabels,
+  vibeLabels,
   type EventSummary,
   type MyStatus,
 } from "@/lib/event-types";
@@ -16,8 +17,9 @@ type Tagged = Pick<
   | "type"
   | "wtfnbOnly"
   | "audience"
-  | "rideType"
-  | "social"
+  | "vibe"
+  | "noDrop"
+  | "cafeStop"
 >;
 
 /**
@@ -55,8 +57,9 @@ export function EventTags({
         </Tag>
       )}
 
-      {event.rideType && <Tag size={size}>{rideTypeLabels[event.rideType]}</Tag>}
-      {event.social && <Tag size={size}>{SOCIAL}</Tag>}
+      {event.vibe && <Tag size={size}>{vibeLabels[event.vibe]}</Tag>}
+      {event.noDrop && <Tag size={size}>{NO_DROP}</Tag>}
+      {event.cafeStop && <Tag size={size}>{CAFE_STOP}</Tag>}
 
       {/* The shield and lock tell admins it's private. */}
       {event.audience === "admins" && (

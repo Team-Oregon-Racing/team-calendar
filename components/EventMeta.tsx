@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { RepeatIcon, ScreenIcon, cn } from "@/components/ui";
-import { CAFE_STOP, type EventSummary } from "@/lib/event-types";
+import type { EventSummary } from "@/lib/event-types";
 
-type Described = Pick<EventSummary, "locationType" | "virtualPlatform" | "cafeStop" | "fromObra"> & {
+type Described = Pick<EventSummary, "locationType" | "virtualPlatform" | "fromObra"> & {
   /** How it repeats, such as "Every Tuesday". */
   repeats: string | null;
 };
@@ -13,7 +13,6 @@ export function EventMeta({ event, size = "sm" }: { event: Described; size?: "sm
   const facts: [string, ReactNode][] = [];
   if (event.locationType === "virtual") facts.push([virtual, <ScreenIcon key="i" className="size-4 shrink-0" />]);
   if (event.repeats) facts.push([event.repeats, <RepeatIcon key="i" className="size-4 shrink-0" />]);
-  if (event.cafeStop) facts.push([CAFE_STOP, null]);
   if (event.fromObra) facts.push(["From OBRA", null]);
   if (facts.length === 0) return null;
   return (

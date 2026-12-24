@@ -3,8 +3,10 @@
 
 import { dayKey, formatShortDate, formatTime } from "@/lib/format";
 
-export type EventType = "ride" | "race" | "community" | "off_bike" | "camp";
-export type RideType = "no_drop" | "spirited";
+export type EventType = "ride" | "run" | "race" | "community" | "off_bike" | "camp";
+/** What a ride is like. On a "mixed" one, each pace group has its own. */
+export type Vibe = "social" | "spicy" | "extra_spicy" | "mixed";
+export type GroupVibe = Exclude<Vibe, "mixed">;
 /** "admins" events are hidden from everyone else by the database. */
 export type Audience = "team" | "community" | "admins";
 export type Response = "going" | "maybe" | "not_going" | "registered" | "considering";
@@ -12,19 +14,34 @@ export type Response = "going" | "maybe" | "not_going" | "registered" | "conside
 /** What an event is. In the database, "community" means a skills clinic. */
 export const eventTypeLabels: Record<EventType, string> = {
   ride: "🤙\u00a0 Group ride",
+  run: "🏃\u00a0 Group run",
   race: "🏁\u00a0 Race",
   community: "🎓\u00a0 Skills clinic",
   off_bike: "Off-bike",
   camp: "⛺\u00a0 Team camp",
 };
 
-export const rideTypeLabels: Record<RideType, string> = {
-  no_drop: "No-drop",
-  spirited: "🌶️\u00a0 Spicy",
+/** Rides and runs, which have a vibe, distances, pace groups, and a lead and sweep. */
+export const isRideOrRun = (type: EventType) => type === "ride" || type === "run";
+
+/** Short, as "Group ride" is beside them. */
+export const vibeLabels: Record<Vibe, string> = {
+  social: "Social",
+  spicy: "🌶️\u00a0 Spicy",
+  extra_spicy: "🌶️🌶️\u00a0 Extra spicy",
+  mixed: "Mixed",
 };
 
-/** On easygoing no-drop rides. Short, as "Group ride" is beside it. */
-export const SOCIAL = "Social";
+/** What each one means, for the event form. */
+export const vibeHints: Record<Vibe, string> = {
+  social: "Easygoing, and more about the company than the workout.",
+  spicy: "Intermediate. Expect to work.",
+  extra_spicy: "Advanced. Fast and competitive.",
+  mixed: "Pace groups with different vibes, who might meet up at a café or at the end.",
+};
+
+/** On rides where nobody gets left behind, whatever the vibe. */
+export const NO_DROP = "No-drop";
 
 /** On rides that stop at a café, whatever their type. */
 export const CAFE_STOP = "☕\u00a0 w/Café stop";
@@ -90,8 +107,8 @@ export type EventSummary = {
   locationType: "in_person" | "virtual";
   locationName: string | null;
   virtualPlatform: string | null;
-  rideType: RideType | null;
-  social: boolean;
+  vibe: Vibe | null;
+  noDrop: boolean;
   cafeStop: boolean;
   audience: Audience | null;
   rideArea: string | null;

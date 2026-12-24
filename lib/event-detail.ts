@@ -1,6 +1,6 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
-import { dateChangedLately, type Audience, type Camp, type EventType, type MyStatus, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, type Audience, type Camp, type EventType, type GroupVibe, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
 import { addDays, dayKey, isAllDay, startOfDay, type Units } from "@/lib/format";
 import { describeRule, repeatsText } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
@@ -18,6 +18,8 @@ export type PaceGroup = {
   speedMinKph: number | null;
   speedMaxKph: number | null;
   description: string;
+  /** On a mixed ride. */
+  vibe: GroupVibe | null;
   lead: Person | null;
   sweep: Person | null;
   /** Everyone going in this group, lead and sweep included. */
@@ -58,14 +60,16 @@ export type EventDetail = {
   virtualPlatform: string | null;
   joinUrl: string | null;
   organizer: string | null;
+  /** The organizer's club page on Ride with GPS. */
+  clubUrl: string | null;
   /** Team Oregon organizes it, so its pace groups have a lead and sweep. */
   ledByTeam: boolean;
   /** Who leads and sweeps a ride without pace groups. */
   wholeRide: { id: string; lead: Person | null; sweep: Person | null } | null;
   discipline: string | null;
   subdiscipline: string | null;
-  rideType: RideType | null;
-  social: boolean;
+  vibe: Vibe | null;
+  noDrop: boolean;
   cafeStop: boolean;
   /** Where the café stop is, or null while it's to be decided. */
   cafeName: string | null;
@@ -148,8 +152,8 @@ type Row = {
   map_url: string | null;
   virtual_platform: string | null;
   join_url: string | null;
-  ride_type: RideType | null;
-  social: boolean;
+  vibe: Vibe | null;
+  no_drop: boolean;
   cafe_stop: boolean;
   cafe_name: string | null;
   cafe_address: string | null;
@@ -169,7 +173,7 @@ type Row = {
   date_changed_at: string | null;
   moved_from: string | null;
   source: "manual" | "obra";
-  organizer: { name: string; is_team: boolean } | null;
+  organizer: { name: string; is_team: boolean; ridewithgps_url: string | null } | null;
   discipline: { name: string } | null;
   subdiscipline: { name: string } | null;
   event_options: {
@@ -191,6 +195,7 @@ type Row = {
     lead_id: string | null;
     sweep_id: string | null;
     whole_ride: boolean;
+    vibe: GroupVibe | null;
     sort: number;
   }[];
   event_links: { option_id: string | null; kind: string; label: string; url: string; sort: number }[];
@@ -250,14 +255,14 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .from("events")
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, ride_type, social, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
+       virtual_platform, join_url, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
        website_url, date_changed_at, moved_from, source, camp:camp_id (id, title),
-       organizer:organizers (name, is_team),
+       organizer:organizers (name, is_team, ridewithgps_url),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
        event_options (id, name, distance_km, womens_specific, event_day, sort, discipline:disciplines (name)),
-       pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, sort),
+       pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, vibe, sort),
        event_links (option_id, kind, label, url, sort),
        rsvps (id, member_id, response, option_id, pace_group_id, racing, volunteering, spectating,
               volunteer_note, camp_days, created_at, rsvp_categories (option_id))`,
@@ -323,6 +328,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     speedMinKph: g.speed_min_kph,
     speedMaxKph: g.speed_max_kph,
     description: g.description,
+    vibe: row.vibe === "mixed" ? g.vibe : null,
     lead: g.lead_id ? person(g.lead_id) : null,
     sweep: g.sweep_id ? person(g.sweep_id) : null,
     riders: people(goingRiders.filter((r) => r.pace_group_id === g.id)),
@@ -405,6 +411,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     virtualPlatform: row.virtual_platform,
     joinUrl: row.join_url,
     organizer: row.organizer?.name ?? null,
+    clubUrl: row.organizer?.ridewithgps_url ?? null,
     ledByTeam: row.organizer?.is_team ?? false,
     wholeRide: wholeRide
       ? {
@@ -415,8 +422,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       : null,
     discipline: row.discipline?.name ?? null,
     subdiscipline: row.subdiscipline?.name ?? null,
-    rideType: row.ride_type,
-    social: row.social,
+    vibe: row.vibe,
+    noDrop: row.no_drop,
     cafeStop: row.cafe_stop,
     cafeName: row.cafe_name,
     cafeAddress: row.cafe_address,

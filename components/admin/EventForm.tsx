@@ -19,10 +19,11 @@ import {
   TextLink,
 } from "@/components/ui";
 import {
+  EVENT_PAGES,
   NEW_ORGANIZER,
   NO_SUBTYPE,
   WORKOUT,
-  WHOLE_RIDE,
+  wholeName,
   VIRTUAL_PLATFORMS,
   type EventForm as Form,
   type FormChoices,
@@ -31,11 +32,44 @@ import {
   type FormPaceGroup,
   type SeriesInfo,
 } from "@/lib/event-form";
-import { eventTypeLabels, hasAudience, rideTypeLabels, type EventType, type RideType } from "@/lib/event-types";
-import { addDays, formatShortDay, fromKm, toKm, type Units } from "@/lib/format";
+import { NO_DROP, eventTypeLabels, hasAudience, isRideOrRun, vibeHints, vibeLabels, type EventType, type GroupVibe, type Vibe } from "@/lib/event-types";
+import { addDays, formatShortDay, fromKm, kphFromPace, paceFromKph, toKm, type Units } from "@/lib/format";
 import { noRepeat } from "@/lib/recurrence";
+import { withoutLeads } from "@/lib/series";
 
 const idle: SaveState = { status: "idle" };
+
+/** Fields few events need, each behind an "Add" button until it's wanted. */
+type Extra = "endDate" | "rideArea" | "end" | "map" | "strava" | "ridewithgps" | "website";
+
+function filledExtras(f: Form): Extra[] {
+  const page = (kind: string) => f.links.some((l) => l.optionKey === "" && l.kind === kind);
+  const filled: Record<Extra, unknown> = {
+    endDate: f.endDate,
+    rideArea: f.rideArea,
+    end: f.endName || f.endAddress,
+    map: f.mapUrl,
+    strava: page("strava"),
+    ridewithgps: page("ridewithgps"),
+    website: f.websiteUrl,
+  };
+  return (Object.keys(filled) as Extra[]).filter((extra) => filled[extra]);
+}
+
+/** What's still to come on a new event, so nobody misses the good parts. */
+function nextUp(step: number, type: EventType) {
+  if (step === 1) return "Choose a kind of event, and the rest opens up as you go.";
+  if (step === 2) return "Next: when it is.";
+  const rest = {
+    ride: "where it is, and extras such as a café stop, pace groups, a lead and sweep, and route links.",
+    run: "where it is, and extras such as a café stop, pace groups, a lead and sweep, and route links.",
+    race: "where it is, and extras such as registration, categories and links.",
+    camp: "where it is, and extras such as links for lodging and sign-up.",
+    community: "where it is, and extras such as a description and links.",
+    off_bike: "where it is, and extras such as a description and links.",
+  };
+  return `Next: ${rest[type]}`;
+}
 
 /** Made-up keys for rows that aren't saved yet. */
 let counter = 0;
@@ -52,12 +86,15 @@ const blankGroup = (optionKey: string): FormPaceGroup => ({
   leadId: "",
   sweepId: "",
   wholeRide: false,
+  vibe: "",
 });
 const blankLink = (optionKey: string): FormLink => ({ key: newKey(), optionKey, kind: "other", label: "", url: "" });
 
 /**
  * The form for a new event or an existing one, or for a member's suggestion.
- * Shows only the fields for the chosen type.
+ * Shows only the fields for the chosen type. A new event starts with one
+ * question, and each part opens once the one before has what it needs. Fields
+ * that few events use wait behind an "Add" button.
  */
 export function EventForm({
   initial,
@@ -91,10 +128,21 @@ export function EventForm({
   /** On when it came from a camp's "Add to the schedule", or is on one already. */
   const [inCamp, setInCamp] = useState(Boolean(initial.campId));
   const [state, save, saving] = useActionState(action, idle);
+  /** Something already filled in, so there's nothing to open up step by step. */
+  const started = Boolean(initial.id || initial.title);
+  const [kindChosen, setKindChosen] = useState(started);
+  /** How far a new event has got: 1 kind, 2 what, 3 when, 4 everything. It never goes back. */
+  const [step, setStep] = useState(started ? 4 : 1);
+  /** Optional fields on show, and the one just added, which gets the cursor. */
+  const [extras, setExtras] = useState<Extra[]>(() => filledExtras(initial));
+  const [added, setAdded] = useState<Extra | null>(null);
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
 
+  const isRun = form.type === "run";
   const units = form.units ?? choices.units;
   const speedUnit = units === "mph" ? "mph" : "km/h";
+  const paceUnit = units === "mph" ? "min per mile" : "min per km";
+  const speedInput = isRun ? { placeholder: "8:30" } : ({ inputMode: "decimal" } as const);
   const distanceUnit = units === "mph" ? "miles" : "km";
   /** Switches miles and km, converting what's already filled in so it still means the same. */
   const switchUnits = (to: Units) => {
@@ -103,14 +151,19 @@ export function EventForm({
       const n = Number(v);
       return v.trim() && Number.isFinite(n) ? String(Math.round(fromKm(toKm(n, units), to) * 10) / 10) : v;
     };
+    const speed = (v: string) => {
+      if (!isRun) return convert(v);
+      const kph = kphFromPace(v, units);
+      return kph ? paceFromKph(kph, to) : v;
+    };
     set({
       units: to,
       options: form.options.map((o) => ({ ...o, distance: convert(o.distance) })),
-      paceGroups: form.paceGroups.map((g) => ({ ...g, speedMin: convert(g.speedMin), speedMax: convert(g.speedMax) })),
+      paceGroups: form.paceGroups.map((g) => ({ ...g, speedMin: speed(g.speedMin), speedMax: speed(g.speedMax) })),
     });
   };
   const unitChoice = (
-    <ChoiceGroup legend="Enter distances and speeds in" hint="Members see them in their own unit." marker={false}>
+    <ChoiceGroup legend={isRun ? "Enter distances and paces in" : "Enter distances and speeds in"} hint="Members see them in their own unit." marker={false}>
       <div className="flex flex-wrap gap-6">
         <Radio name="units" value="mph" label="Miles" checked={units === "mph"} onChange={() => switchUnits("mph")} />
         <Radio name="units" value="km" label="Kilometers" checked={units === "km"} onChange={() => switchUnits("km")} />
@@ -119,13 +172,15 @@ export function EventForm({
   );
   const repeat = form.repeat ?? noRepeat;
   const recurring = repeat.pattern !== "none";
-  const isRide = form.type === "ride";
+  /** Runs have all that rides do, except a discipline. */
+  const isRide = isRideOrRun(form.type);
+  const noun = isRun ? "run" : "ride";
   const isRace = form.type === "race";
   const isCamp = form.type === "camp";
   const team = choices.organizers.find((o) => o.isTeam);
   /** Other clubs pick their own leads, so only Team Oregon's rides have them here. */
   const ledByTeam = team !== undefined && form.organizerId === team.id;
-  /** Rides on real roads can meet in one place, ride in another and end somewhere else. */
+  /** On real roads and trails, they can meet in one place, go to another and end somewhere else. */
   const outside = isRide && form.locationType === "in_person";
 
   /** Members can't suggest a camp, and a camp can't be inside another. */
@@ -154,7 +209,11 @@ export function EventForm({
   const updateWholeRide = (patch: Partial<FormPaceGroup>) =>
     wholeRide
       ? updateGroup(wholeRide.key, patch)
-      : set({ paceGroups: [...form.paceGroups, { ...blankGroup(""), name: WHOLE_RIDE, wholeRide: true, ...patch }] });
+      : set({ paceGroups: [...form.paceGroups, { ...blankGroup(""), name: wholeName(form.type), wholeRide: true, ...patch }] });
+  const mixed = isRide && form.vibe === "mixed";
+  /** Each date gets its own later. An event that's already saved keeps the ones it has. */
+  const leadsLater = recurring && form.leadsVary === true;
+  const hideLeads = leadsLater && !form.id;
   /** The first pace group takes over the lead and sweep already chosen for the ride. */
   const addGroup = (optionKey: string) => {
     const from = realGroups.length === 0 ? wholeRide : undefined;
@@ -164,10 +223,10 @@ export function EventForm({
   const linksFor = (optionKey: string) => form.links.filter((l) => l.optionKey === optionKey);
 
   // Menus
-  const flag = form.type === "ride" ? "forRides" : form.type === "race" ? "forRaces" : "forCommunity";
+  const flag = isRide ? "forRides" : form.type === "race" ? "forRaces" : "forCommunity";
   const disciplines = choices.disciplines.filter((d) => !d.parentId && d[flag]);
   const subtypes = choices.disciplines.filter(
-    (d) => d.parentId === form.disciplineId && d[flag] && !(isRide && form.social && d.name === WORKOUT),
+    (d) => d.parentId === form.disciplineId && d[flag] && !(isRide && form.vibe === "social" && d.name === WORKOUT),
   );
   // Rides and races say what they are. OBRA's own races may not, and a clinic can be about anything.
   const needsDiscipline = (form.type === "ride" || form.type === "race") && !form.fromObra;
@@ -184,8 +243,63 @@ export function EventForm({
   const raceDays =
     isRace && form.startDate && form.endDate > form.startDate ? daysBetween(form.startDate, form.endDate) : [];
 
+  // Which part to open next
+  const whatDone =
+    form.title.trim() !== "" &&
+    (form.organizerId !== "" || form.fromObra) &&
+    (!isRide || form.vibe !== "") &&
+    (!needsDiscipline || (form.disciplineId !== "" && (subtypes.length === 0 || form.subdisciplineId !== "")));
+  const reached = !kindChosen ? 1 : !whatDone ? 2 : !form.startDate ? 3 : 4;
+  if (reached > step) setStep(reached);
+
+  // Optional fields
+  const has = (extra: Extra) => extras.includes(extra);
+  const focus = (extra: Extra) => added === extra;
+  const addButtons = (offered: Partial<Record<Extra, string>>) => {
+    const left = (Object.entries(offered) as [Extra, string][]).filter(([extra]) => !has(extra));
+    if (left.length === 0) return null;
+    return (
+      <div className="flex flex-wrap gap-2">
+        {left.map(([extra, label]) => (
+          <Button
+            key={extra}
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setExtras([...extras, extra]);
+              setAdded(extra);
+            }}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
+    );
+  };
+
+  // The event's own page on Strava or Ride with GPS is kept as one of its links.
+  const pageLink = (kind: keyof typeof EVENT_PAGES) => form.links.find((l) => l.optionKey === "" && l.kind === kind);
+  const setPageLink = (kind: keyof typeof EVENT_PAGES, url: string) => {
+    const link = pageLink(kind);
+    if (link) updateLink(link.key, { url });
+    else set({ links: [{ ...blankLink(""), kind, label: EVENT_PAGES[kind], url }, ...form.links] });
+  };
+  const pageField = (kind: keyof typeof EVENT_PAGES) =>
+    has(kind) && (
+      <TextInput
+        label={`${EVENT_PAGES[kind]} link`}
+        optional
+        type="url"
+        inputMode="url"
+        placeholder="https://…"
+        autoFocus={focus(kind)}
+        value={pageLink(kind)?.url ?? ""}
+        onChange={(e) => setPageLink(kind, e.target.value)}
+      />
+    );
+
   const leadFields = (g: FormPaceGroup | undefined, update: (patch: Partial<FormPaceGroup>) => void) =>
-    ledByTeam ? (
+    hideLeads ? null : ledByTeam ? (
       <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
         <PersonSelect label="Lead" value={g?.leadId ?? ""} people={people} onChange={(leadId) => update({ leadId })} />
         <PersonSelect label="Sweep" value={g?.sweepId ?? ""} people={people} onChange={(sweepId) => update({ sweepId })} />
@@ -207,16 +321,16 @@ export function EventForm({
       />
       <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
         <TextInput
-          label={`Slowest speed (${speedUnit})`}
+          label={isRun ? `Slowest pace (${paceUnit})` : `Slowest speed (${speedUnit})`}
           optional
-          inputMode="decimal"
+          {...speedInput}
           value={g.speedMin}
           onChange={(e) => updateGroup(g.key, { speedMin: e.target.value })}
         />
         <TextInput
-          label={`Fastest speed (${speedUnit})`}
+          label={isRun ? `Fastest pace (${paceUnit})` : `Fastest speed (${speedUnit})`}
           optional
-          inputMode="decimal"
+          {...speedInput}
           value={g.speedMax}
           onChange={(e) => updateGroup(g.key, { speedMax: e.target.value })}
         />
@@ -228,6 +342,21 @@ export function EventForm({
         value={g.description}
         onChange={(e) => updateGroup(g.key, { description: e.target.value })}
       />
+      {mixed && (
+        <Select
+          label="Vibe"
+          missing="Please choose this group's vibe"
+          value={g.vibe}
+          onChange={(e) => updateGroup(g.key, { vibe: e.target.value as GroupVibe | "" })}
+        >
+          <option value="">Choose a vibe</option>
+          {(["social", "spicy", "extra_spicy"] as const).map((v) => (
+            <option key={v} value={v}>
+              {vibeLabels[v]}
+            </option>
+          ))}
+        </Select>
+      )}
       {leadFields(g, (patch) => updateGroup(g.key, patch))}
     </Row>
   );
@@ -255,36 +384,8 @@ export function EventForm({
     </Row>
   );
 
-  return (
-    <form action={save} className="flex flex-col gap-8">
-      <input type="hidden" name="form" value={JSON.stringify(ledByTeam ? form : withoutLeads(form))} />
-
-      <Section title="What">
-        <ChoiceGroup legend="Kind of event">
-          {types.map((type) => (
-            <Radio
-              key={type}
-              name="kind"
-              value={type}
-              label={eventTypeLabels[type]}
-              checked={form.type === type}
-              hint={type === "camp" ? "Several days away, with its own schedule. Add its rides and meals after saving." : undefined}
-              onChange={() => {
-                if (type === "camp") setInCamp(false);
-                set({
-                  type,
-                  disciplineId: "",
-                  subdisciplineId: "",
-                  ...(type === "camp"
-                    ? { campId: "", audience: "team", repeat: undefined, organizerId: form.organizerId || (team?.id ?? "") }
-                    : isCamp
-                      ? { audience: "community" }
-                      : {}),
-                });
-              }}
-            />
-          ))}
-        </ChoiceGroup>
+  const whatFields = (
+    <>
         {!suggesting && !isCamp && choices.camps.length > 0 && (
           <>
             <Switch
@@ -320,37 +421,33 @@ export function EventForm({
         )}
         <TextInput label="Title" missing="Please enter a title" value={form.title} onChange={(e) => set({ title: e.target.value })} maxLength={120} />
         {isRide && (
-          <Select
-            label="Ride type"
-            missing="Please choose a ride type"
-            value={form.rideType}
-            onChange={(e) => {
-              const rideType = e.target.value as RideType | "";
-              // A competitive ride isn't an easygoing one.
-              set({ rideType, social: form.social && rideType !== "spirited" });
-            }}
-          >
-            <option value="">Choose a ride type</option>
-            {(Object.keys(rideTypeLabels) as RideType[]).map((r) => (
-              <option key={r} value={r}>
-                {rideTypeLabels[r]}
-              </option>
-            ))}
-          </Select>
+          <>
+            <ChoiceGroup legend="Vibe" missing="Please choose a vibe">
+              {(Object.keys(vibeLabels) as Vibe[]).map((v) => (
+                <Radio
+                  key={v}
+                  name="vibe"
+                  value={v}
+                  label={vibeLabels[v]}
+                  hint={vibeHints[v]}
+                  required
+                  checked={form.vibe === v}
+                  onChange={() => {
+                    const workout = subtypes.some((d) => d.id === form.subdisciplineId && d.name === WORKOUT);
+                    set({ vibe: v, subdisciplineId: v === "social" && workout ? "" : form.subdisciplineId });
+                  }}
+                />
+              ))}
+            </ChoiceGroup>
+            <Switch
+              label={NO_DROP}
+              hint="Nobody gets left behind."
+              checked={form.noDrop}
+              onChange={(e) => set({ noDrop: e.target.checked })}
+            />
+          </>
         )}
-        {isRide && form.rideType === "no_drop" && (
-          <Switch
-            label="Social ride"
-            hint="Easygoing, and more about the company than the workout."
-            checked={form.social}
-            onChange={(e) => {
-              const social = e.target.checked;
-              const workout = subtypes.some((d) => d.id === form.subdisciplineId && d.name === WORKOUT);
-              set({ social, subdisciplineId: social && workout ? "" : form.subdisciplineId });
-            }}
-          />
-        )}
-        {form.type !== "off_bike" && !isCamp && (
+        {form.type !== "off_bike" && !isCamp && !isRun && (
           <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
             <Select
               label="Discipline"
@@ -445,287 +542,365 @@ export function EventForm({
             onChange={(e) => set({ wtfnbOnly: e.target.checked })}
           />
         </ChoiceGroup>
+    </>
+  );
+
+  return (
+    <form action={save} className="flex flex-col gap-8">
+      {/* Without leads for another club's ride. The choices stay on screen in case the organizer is switched back. */}
+      <input type="hidden" name="form" value={JSON.stringify(ledByTeam && !hideLeads ? form : withoutLeads(form))} />
+
+      <Section title="What">
+        <ChoiceGroup legend="Kind of event">
+          {types.map((type) => (
+            <Radio
+              key={type}
+              name="kind"
+              value={type}
+              label={eventTypeLabels[type]}
+              checked={kindChosen && form.type === type}
+              hint={type === "camp" ? "Several days away, with its own schedule. Add its rides and meals after saving." : undefined}
+              onChange={() => {
+                setKindChosen(true);
+                if (type === "camp") setInCamp(false);
+                set({
+                  type,
+                  disciplineId: "",
+                  subdisciplineId: "",
+                  // Speeds for rides and paces for runs don't mean the same.
+                  ...((type === "run") !== isRun
+                    ? { paceGroups: form.paceGroups.map((g) => ({ ...g, speedMin: "", speedMax: "" })) }
+                    : {}),
+                  ...(type === "camp"
+                    ? { campId: "", audience: "team", repeat: undefined, organizerId: form.organizerId || (team?.id ?? "") }
+                    : isCamp
+                      ? { audience: "community" }
+                      : {}),
+                });
+              }}
+            />
+          ))}
+        </ChoiceGroup>
+        {step >= 2 && whatFields}
       </Section>
 
-      <Section title="When" note="Oregon time.">
-        <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-          <TextInput
-            label="Date"
-            type="date"
-            missing="Please choose a date"
-            value={form.startDate}
-            onChange={(e) => set({ startDate: e.target.value })}
-          />
-          <TextInput
-            label="End date"
-            type="date"
-            optional
-            hint={isCamp ? "The last day of camp." : "Only for events over several days."}
-            min={form.startDate || undefined}
-            value={form.endDate}
-            onChange={(e) => set({ endDate: e.target.value })}
-            onClear={() => set({ endDate: "" })}
-          />
-        </div>
-        <ChoiceGroup legend="Time">
-          <Radio name="timing" value="set" label="Set times" checked={form.timing === "set"} onChange={() => set({ timing: "set" })} />
-          <Radio name="timing" value="all_day" label="All day" checked={form.timing === "all_day"} onChange={() => set({ timing: "all_day" })} />
-          <Radio
-            name="timing"
-            value="tbd"
-            label="Time TBD"
-            hint={suggesting ? "Not decided yet." : "Not decided yet. Come back and set it later."}
-            checked={form.timing === "tbd"}
-            onChange={() => set({ timing: "tbd" })}
-          />
-        </ChoiceGroup>
-        {form.timing === "set" && (
+      {step >= 3 && (
+        <Section title="When" note="Oregon time.">
           <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
             <TextInput
-              label={outside ? "Meeting time" : "Start time"}
-              type="time"
-              optional
-              value={form.startTime}
-              onChange={(e) => set({ startTime: e.target.value })}
-              onClear={() => set({ startTime: "" })}
+              label="Date"
+              type="date"
+              missing="Please choose a date"
+              value={form.startDate}
+              onChange={(e) => set({ startDate: e.target.value })}
             />
-            {outside && (
+            {(isCamp || has("endDate")) && (
+            <TextInput
+              label="End date"
+              type="date"
+              optional
+              autoFocus={focus("endDate")}
+              hint={isCamp ? "The last day of camp." : "Only for events over several days."}
+              min={form.startDate || undefined}
+              value={form.endDate}
+              onChange={(e) => set({ endDate: e.target.value })}
+              onClear={() => set({ endDate: "" })}
+            />
+            )}
+          </div>
+          {!isCamp && addButtons({ endDate: "Add an end date" })}
+          <ChoiceGroup legend="Time">
+            <Radio name="timing" value="set" label="Set times" checked={form.timing === "set"} onChange={() => set({ timing: "set" })} />
+            <Radio name="timing" value="all_day" label="All day" checked={form.timing === "all_day"} onChange={() => set({ timing: "all_day" })} />
+            <Radio
+              name="timing"
+              value="tbd"
+              label="Time TBD"
+              hint={suggesting ? "Not decided yet." : "Not decided yet. Come back and set it later."}
+              checked={form.timing === "tbd"}
+              onChange={() => set({ timing: "tbd" })}
+            />
+          </ChoiceGroup>
+          {form.timing === "set" && (
+            <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
               <TextInput
-                label="Roll-out time"
+                label={outside ? "Meeting time" : "Start time"}
                 type="time"
                 optional
-                value={form.rolloutTime}
-                onChange={(e) => set({ rolloutTime: e.target.value })}
-                onClear={() => set({ rolloutTime: "" })}
+                value={form.startTime}
+                onChange={(e) => set({ startTime: e.target.value })}
+                onClear={() => set({ startTime: "" })}
               />
-            )}
-            <TextInput
-              label="End time"
-              type="time"
-              optional
-              value={form.endTime}
-              onChange={(e) => set({ endTime: e.target.value })}
-              onClear={() => set({ endTime: "" })}
-            />
-          </div>
-        )}
-        {canRepeat && !series && !isCamp && !inCamp && (
-          <>
-            <Switch
-              label="Recurring?"
-              checked={recurring}
-              onChange={(e) => set({ repeat: { ...noRepeat, pattern: e.target.checked ? "weekly" : "none" } })}
-            />
-            {recurring && (
-              <>
-                <p className="text-small text-weak">
-                  Each date becomes its own event, with its own replies. Any leads and sweeps you pick are signed up for
-                  every date.
-                </p>
-                <RepeatFields repeat={repeat} startDate={form.startDate} onChange={(next) => set({ repeat: next })} />
-              </>
-            )}
-          </>
-        )}
-      </Section>
-
-      <Section title="Where">
-        <ChoiceGroup legend="Location">
-          <Radio
-            name="locationType"
-            value="in_person"
-            label="In person"
-            checked={form.locationType === "in_person"}
-            onChange={() => set({ locationType: "in_person" })}
-          />
-          <Radio
-            name="locationType"
-            value="virtual"
-            label="Virtual"
-            checked={form.locationType === "virtual"}
-            onChange={() => set({ locationType: "virtual" })}
-          />
-        </ChoiceGroup>
-        {form.locationType === "in_person" ? (
-          <>
-            {outside && (
+              {outside && (
+                <TextInput
+                  label="Roll-out time"
+                  type="time"
+                  optional
+                  value={form.rolloutTime}
+                  onChange={(e) => set({ rolloutTime: e.target.value })}
+                  onClear={() => set({ rolloutTime: "" })}
+                />
+              )}
               <TextInput
-                label="Where the ride goes"
+                label="End time"
+                type="time"
                 optional
-                hint="If that's different from where you meet."
-                placeholder="Leif Erikson Drive, Forest Park"
-                value={form.rideArea}
-                onChange={(e) => set({ rideArea: e.target.value })}
+                value={form.endTime}
+                onChange={(e) => set({ endTime: e.target.value })}
+                onClear={() => set({ endTime: "" })}
               />
-            )}
-            <TextInput
-              label={outside ? "Where you meet and roll out" : "Place"}
-              optional
-              placeholder="River City Bicycles on SE MLK"
-              value={form.locationName}
-              onChange={(e) => set({ locationName: e.target.value })}
-            />
-            <TextInput label="Address" optional value={form.address} onChange={(e) => set({ address: e.target.value })} />
-            {outside && (
-              <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-                <TextInput
-                  label="Where it ends"
-                  optional
-                  hint="If it's somewhere else, such as a restaurant."
-                  value={form.endName}
-                  onChange={(e) => set({ endName: e.target.value })}
-                />
-                <TextInput
-                  label="Address where it ends"
-                  optional
-                  value={form.endAddress}
-                  onChange={(e) => set({ endAddress: e.target.value })}
-                />
-              </div>
-            )}
-            {outside && (
-              // Its own box, so it isn't lost among the other places.
-              <section aria-label="Café stop" className="flex flex-col gap-4 rounded-md border border-stroke-weak bg-sunken p-4">
-                <Heading level={3} size={4}>
-                  ☕{"\u00a0"} Café stop
-                </Heading>
-                <Switch
-                  label="This ride stops at a café"
-                  checked={form.cafeStop}
-                  onChange={(e) => set({ cafeStop: e.target.checked })}
-                />
-                {form.cafeStop && (
-                  <>
-                    <Checkbox
-                      label="Location TBD"
-                      hint={suggesting ? "Not decided yet." : "Not decided yet. Come back and add it later."}
-                      checked={form.cafeTbd}
-                      onChange={(e) => set({ cafeTbd: e.target.checked })}
-                    />
-                    {!form.cafeTbd && (
-                      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-                        <TextInput
-                          label="Café location"
-                          missing="Please enter the café location, or tick TBD"
-                          hint="The café's name, and which one if it has several."
-                          value={form.cafeName}
-                          onChange={(e) => set({ cafeName: e.target.value })}
-                        />
-                        <TextInput
-                          label="Café address"
-                          optional
-                          value={form.cafeAddress}
-                          onChange={(e) => set({ cafeAddress: e.target.value })}
-                        />
-                      </div>
-                    )}
-                  </>
-                )}
-              </section>
-            )}
-            <TextInput
-              label="Map link"
-              optional
-              hint={outside ? "For where you meet. Leave empty to use the address." : "Leave empty to use the address."}
-              type="url"
-              inputMode="url"
-              placeholder="https://…"
-              value={form.mapUrl}
-              onChange={(e) => set({ mapUrl: e.target.value })}
-            />
-          </>
-        ) : (
-          <>
-            <TextInput
-              label="Platform"
-              optional
-              list="virtual-platforms"
-              placeholder="Zwift"
-              value={form.virtualPlatform}
-              onChange={(e) => set({ virtualPlatform: e.target.value })}
-            />
-            <datalist id="virtual-platforms">
-              {VIRTUAL_PLATFORMS.map((p) => (
-                <option key={p} value={p} />
-              ))}
-            </datalist>
-            <TextInput
-              label="Join link"
-              optional
-              hint="Only signed-in members see it."
-              type="url"
-              inputMode="url"
-              placeholder="https://…"
-              value={form.joinUrl}
-              onChange={(e) => set({ joinUrl: e.target.value })}
-            />
-          </>
-        )}
-      </Section>
-
-      {isRide && (
-        <Section
-          title="Distances and pace groups"
-          note="Optional. Add a distance for each route, with its pace groups and route links."
-        >
-          {(form.options.length > 0 || realGroups.length > 0) && unitChoice}
-          {form.options.map((o) => (
-            <Card key={o.key} size="sm" className="flex flex-col gap-5">
-              <div className="flex items-start justify-between gap-3">
-                <Heading level={3} size={4}>
-                  {o.name || (o.distance ? `${o.distance} ${units === "mph" ? "mi" : "km"}` : "New distance")}
-                </Heading>
-                <RemoveButton onClick={() => removeOption(o.key)}>Remove distance</RemoveButton>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-                <TextInput
-                  label={`Distance (${distanceUnit})`}
-                  missing="Please enter a distance"
-                  inputMode="decimal"
-                  value={o.distance}
-                  onChange={(e) => updateOption(o.key, { distance: e.target.value })}
-                />
-                <TextInput
-                  label="Name"
-                  optional
-                  hint="Leave empty to use the distance."
-                  placeholder="Long route"
-                  value={o.name}
-                  onChange={(e) => updateOption(o.key, { name: e.target.value })}
-                />
-              </div>
-              <Checkbox
-                label="WTFNB+ distance"
-                checked={o.womensSpecific}
-                onChange={(e) => updateOption(o.key, { womensSpecific: e.target.checked })}
+            </div>
+          )}
+          {canRepeat && !series && !isCamp && !inCamp && (
+            <>
+              <Switch
+                label="Recurring?"
+                checked={recurring}
+                onChange={(e) => set({ repeat: { ...noRepeat, pattern: e.target.checked ? "weekly" : "none" } })}
               />
-              <SubList title="Pace groups" addLabel="Add pace group" onAdd={() => addGroup(o.key)}>
-                {groupsFor(o.key).map(paceGroupFields)}
-              </SubList>
-              <SubList title="Route links" addLabel="Add route link" onAdd={() => set({ links: [...form.links, blankLink(o.key)] })}>
-                {linksFor(o.key).map((l) => linkFields(l, "Ride with GPS"))}
-              </SubList>
-            </Card>
-          ))}
-          <div>
-            <Button variant="secondary" size="sm" onClick={() => set({ options: [...form.options, blankOption()] })}>
-              Add distance
-            </Button>
-          </div>
-          {form.options.length === 0 && (
-            <SubList
-              title="Pace groups"
-              note="For a ride without set distances."
-              addLabel="Add pace group"
-              onAdd={() => addGroup("")}
-            >
-              {groupsFor("").map(paceGroupFields)}
-            </SubList>
+              {recurring && (
+                <>
+                  <p className="text-small text-weak">Each date becomes its own event, with its own replies.</p>
+                  <RepeatFields repeat={repeat} startDate={form.startDate} onChange={(next) => set({ repeat: next })} />
+                  {isRide && ledByTeam && (
+                    <ChoiceGroup legend="Leads and sweeps">
+                      <Radio
+                        name="leadsVary"
+                        value="same"
+                        label="The same every time"
+                        hint="Whoever you choose below is signed up for every date."
+                        checked={!form.leadsVary}
+                        onChange={() => set({ leadsVary: false })}
+                      />
+                      <Radio
+                        name="leadsVary"
+                        value="vary"
+                        label="Different for each date"
+                        hint={suggesting ? "An admin chooses them for each date." : "Choose them for each date right after saving."}
+                        checked={form.leadsVary === true}
+                        onChange={() => set({ leadsVary: true })}
+                      />
+                    </ChoiceGroup>
+                  )}
+                </>
+              )}
+            </>
           )}
         </Section>
       )}
 
-      {isRide && realGroups.length === 0 && (
+      {step >= 4 && (
+        <>
+          <Section title="Where">
+            <ChoiceGroup legend="Location">
+              <Radio
+                name="locationType"
+                value="in_person"
+                label="In person"
+                checked={form.locationType === "in_person"}
+                onChange={() => set({ locationType: "in_person" })}
+              />
+              <Radio
+                name="locationType"
+                value="virtual"
+                label="Virtual"
+                checked={form.locationType === "virtual"}
+                onChange={() => set({ locationType: "virtual" })}
+              />
+            </ChoiceGroup>
+            {form.locationType === "in_person" ? (
+              <>
+                <TextInput
+                  label={outside ? "Where you meet and roll out" : "Place"}
+                  optional
+                  placeholder="River City Bicycles on SE MLK"
+                  value={form.locationName}
+                  onChange={(e) => set({ locationName: e.target.value })}
+                />
+                <TextInput label="Address" optional value={form.address} onChange={(e) => set({ address: e.target.value })} />
+                {outside && (
+                  // Its own box, so it isn't lost among the other places.
+                  <section aria-label="Café stop" className="flex flex-col gap-4 rounded-md border border-stroke-weak bg-sunken p-4">
+                    <Heading level={3} size={4}>
+                      ☕{"\u00a0"} Café stop
+                    </Heading>
+                    <Switch
+                      label={`This ${noun} stops at a café`}
+                      checked={form.cafeStop}
+                      onChange={(e) => set({ cafeStop: e.target.checked })}
+                    />
+                    {form.cafeStop && (
+                      <>
+                        <Checkbox
+                          label="Location TBD"
+                          hint={suggesting ? "Not decided yet." : "Not decided yet. Come back and add it later."}
+                          checked={form.cafeTbd}
+                          onChange={(e) => set({ cafeTbd: e.target.checked })}
+                        />
+                        {!form.cafeTbd && (
+                          <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+                            <TextInput
+                              label="Café location"
+                              missing="Please enter the café location, or tick TBD"
+                              hint="The café's name, and which one if it has several."
+                              value={form.cafeName}
+                              onChange={(e) => set({ cafeName: e.target.value })}
+                            />
+                            <TextInput
+                              label="Café address"
+                              optional
+                              value={form.cafeAddress}
+                              onChange={(e) => set({ cafeAddress: e.target.value })}
+                            />
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </section>
+                )}
+                {outside && has("rideArea") && (
+                  <TextInput
+                    label={`Where the ${noun} goes`}
+                    optional
+                    autoFocus={focus("rideArea")}
+                    hint="If that's different from where you meet."
+                    placeholder="Leif Erikson Drive, Forest Park"
+                    value={form.rideArea}
+                    onChange={(e) => set({ rideArea: e.target.value })}
+                  />
+                )}
+                {outside && has("end") && (
+                  <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+                    <TextInput
+                      label="Where it ends"
+                      optional
+                      autoFocus={focus("end")}
+                      hint="If it's somewhere else, such as a restaurant."
+                      value={form.endName}
+                      onChange={(e) => set({ endName: e.target.value })}
+                    />
+                    <TextInput
+                      label="Address where it ends"
+                      optional
+                      value={form.endAddress}
+                      onChange={(e) => set({ endAddress: e.target.value })}
+                    />
+                  </div>
+                )}
+                {has("map") && (
+                <TextInput
+                  label="Map link"
+                  optional
+                  autoFocus={focus("map")}
+                  hint={outside ? "For where you meet. Leave empty to use the address." : "Leave empty to use the address."}
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://…"
+                  value={form.mapUrl}
+                  onChange={(e) => set({ mapUrl: e.target.value })}
+                />
+                )}
+                {addButtons({
+                  ...(outside ? { rideArea: `Add where the ${noun} goes`, end: "Add where it ends" } : {}),
+                  map: "Add a map link",
+                })}
+              </>
+            ) : (
+              <>
+                <TextInput
+                  label="Platform"
+                  optional
+                  list="virtual-platforms"
+                  placeholder="Zwift"
+                  value={form.virtualPlatform}
+                  onChange={(e) => set({ virtualPlatform: e.target.value })}
+                />
+                <datalist id="virtual-platforms">
+                  {VIRTUAL_PLATFORMS.map((p) => (
+                    <option key={p} value={p} />
+                  ))}
+                </datalist>
+                <TextInput
+                  label="Join link"
+                  optional
+                  hint="Only signed-in members see it."
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://…"
+                  value={form.joinUrl}
+                  onChange={(e) => set({ joinUrl: e.target.value })}
+                />
+              </>
+            )}
+          </Section>
+
+          {isRide && (
+            <Section
+              title="Distances and pace groups"
+              note={
+                mixed
+                  ? `A mixed ${noun} needs at least two pace groups, each with its own vibe.`
+                  : "Optional. Add a distance for each route, with its pace groups and route links."
+              }
+            >
+              {(form.options.length > 0 || realGroups.length > 0) && unitChoice}
+              {form.options.map((o) => (
+                <Card key={o.key} size="sm" className="flex flex-col gap-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <Heading level={3} size={4}>
+                      {o.name || (o.distance ? `${o.distance} ${units === "mph" ? "mi" : "km"}` : "New distance")}
+                    </Heading>
+                    <RemoveButton onClick={() => removeOption(o.key)}>Remove distance</RemoveButton>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+                    <TextInput
+                      label={`Distance (${distanceUnit})`}
+                      missing="Please enter a distance"
+                      inputMode="decimal"
+                      value={o.distance}
+                      onChange={(e) => updateOption(o.key, { distance: e.target.value })}
+                    />
+                    <TextInput
+                      label="Name"
+                      optional
+                      hint="Leave empty to use the distance."
+                      placeholder="Long route"
+                      value={o.name}
+                      onChange={(e) => updateOption(o.key, { name: e.target.value })}
+                    />
+                  </div>
+                  <Checkbox
+                    label="WTFNB+ distance"
+                    checked={o.womensSpecific}
+                    onChange={(e) => updateOption(o.key, { womensSpecific: e.target.checked })}
+                  />
+                  <SubList title="Pace groups" addLabel="Add pace group" onAdd={() => addGroup(o.key)}>
+                    {groupsFor(o.key).map(paceGroupFields)}
+                  </SubList>
+                  <SubList title="Route links" addLabel="Add route link" onAdd={() => set({ links: [...form.links, blankLink(o.key)] })}>
+                    {linksFor(o.key).map((l) => linkFields(l, "Ride with GPS"))}
+                  </SubList>
+                </Card>
+              ))}
+              <div>
+                <Button variant="secondary" size="sm" onClick={() => set({ options: [...form.options, blankOption()] })}>
+                  Add distance
+                </Button>
+              </div>
+              {form.options.length === 0 && (
+                <SubList
+                  title="Pace groups"
+                  note={`For a ${noun} without set distances.`}
+                  addLabel="Add pace group"
+                  onAdd={() => addGroup("")}
+                >
+                  {groupsFor("").map(paceGroupFields)}
+                </SubList>
+              )}
+            </Section>
+      )}
+
+      {isRide && realGroups.length === 0 && !hideLeads && (
         <Section title="Lead and sweep">
           {leadFields(wholeRide, updateWholeRide)}
         </Section>
@@ -796,25 +971,38 @@ export function EventForm({
           value={form.description}
           onChange={(e) => set({ description: e.target.value })}
         />
+        {pageField("strava")}
+        {pageField("ridewithgps")}
+        {has("website") && (
         <TextInput
           label="Event website"
           optional
+          autoFocus={focus("website")}
           type="url"
           inputMode="url"
           placeholder="https://…"
           value={form.websiteUrl}
           onChange={(e) => set({ websiteUrl: e.target.value })}
         />
-        <SubList title="Links" note={
+        )}
+        {addButtons({
+          ...(isCamp ? {} : { strava: "Add a Strava event link", ridewithgps: "Add a Ride with GPS event link" }),
+          website: "Add an event website",
+        })}
+        <SubList title="Other links" note={
             isCamp
               ? "Such as lodging, a sign-up form, a packing list or payment."
-              : "For the whole event, such as a flyer, or its page on Strava or Ride with GPS."
+              : "For the whole event, such as a flyer."
           } addLabel="Add link" onAdd={() => set({ links: [...form.links, blankLink("")] })}>
-          {linksFor("").map((l) => linkFields(l, isCamp ? "Lodging" : "Event flyer"))}
+          {linksFor("").filter((l) => l.kind === "other" || (isCamp && l.url)).map((l) => linkFields(l, isCamp ? "Lodging" : "Event flyer"))}
         </SubList>
       </Section>
 
       {children}
+      </>
+      )}
+
+      {step < 4 && <p className="text-small text-weak">{nextUp(step, form.type)}</p>}
 
       <div className="flex flex-col gap-4">
         {series && series.laterDates > 0 && (
@@ -842,9 +1030,11 @@ export function EventForm({
         )}
         {state.status === "error" && <Alert tone="error" title={state.message} />}
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : (submitLabel ?? (form.id ? "Save changes" : "Add event"))}
-          </Button>
+          {step >= 4 && (
+            <Button type="submit" disabled={saving}>
+              {saving ? "Saving…" : (submitLabel ?? (form.id ? "Save changes" : "Add event"))}
+            </Button>
+          )}
           <TextLink as={Link} href={cancelHref} className="text-small">
             {cancelLabel ?? (form.id ? "Discard changes" : "Discard event")}
           </TextLink>
@@ -921,11 +1111,6 @@ function RemoveButton({ onClick, children }: { onClick: () => void; children: Re
       {children}
     </Button>
   );
-}
-
-/** What's saved for another club's ride. The choices stay on screen in case the organizer is switched back. */
-function withoutLeads(form: Form): Form {
-  return { ...form, paceGroups: form.paceGroups.map((g) => ({ ...g, leadId: "", sweepId: "" })) };
 }
 
 function PersonSelect({

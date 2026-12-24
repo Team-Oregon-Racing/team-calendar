@@ -6,9 +6,9 @@ import { EventTags } from "@/components/EventTags";
 import { LeadSweepPlate, MemberLink } from "@/components/MemberLink";
 import { TeamOnly } from "@/components/TeamOnly";
 import { YourReply } from "@/components/YourReply";
-import { Alert, Avatar, Badge, Card, ExternalLink, Heading, RolePlate, TextLink } from "@/components/ui";
+import { Alert, Avatar, Badge, Card, ExternalLink, Heading, RolePlate, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
-import { rescheduledText, type EventSummary } from "@/lib/event-types";
+import { rescheduledText, vibeLabels, type EventSummary } from "@/lib/event-types";
 import {
   dayKey,
   formatCampDays,
@@ -18,7 +18,7 @@ import {
   formatFullDate,
   formatShortDate,
   formatShortDay,
-  formatSpeedRange,
+  formatGroupSpeed,
   formatTimeRange,
   type Units,
 } from "@/lib/format";
@@ -197,7 +197,12 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
             )}
           </DetailRow>
         )}
-        {event.organizer && <DetailRow label="Organizer">{event.organizer}</DetailRow>}
+        {event.organizer && (
+          <DetailRow label="Organizer">
+            <p>{event.organizer}</p>
+            {event.clubUrl && <ExternalLink url={event.clubUrl}>Club page on Ride with GPS</ExternalLink>}
+          </DetailRow>
+        )}
         {event.websiteUrl && (
           <DetailRow label="Website">
             <ExternalLink url={event.websiteUrl}>Event website</ExternalLink>
@@ -247,7 +252,7 @@ function Plan({ event }: { event: Detail }) {
             {event.options.map((o) => (
               <li key={o.id} className="flex flex-col gap-3">
                 <OptionInfo option={o} units={units} />
-                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} units={units} leads={event.ledByTeam} />}
+                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} units={units} leads={event.ledByTeam} run={event.type === "run"} />}
               </li>
             ))}
           </ul>
@@ -255,7 +260,7 @@ function Plan({ event }: { event: Detail }) {
       )}
       {event.paceGroups.length > 0 && (
         <DetailRow label="Pace groups">
-          <PaceGroupList groups={event.paceGroups} units={units} leads={event.ledByTeam} />
+          <PaceGroupList groups={event.paceGroups} units={units} leads={event.ledByTeam} run={event.type === "run"} />
         </DetailRow>
       )}
       {event.wholeRide && event.ledByTeam && (
@@ -292,17 +297,20 @@ function OptionInfo({ option, units }: { option: Option; units: Units }) {
   );
 }
 
-function PaceGroupList({ groups, units, leads }: { groups: PaceGroup[]; units: Units; leads: boolean }) {
+function PaceGroupList({ groups, units, leads, run }: { groups: PaceGroup[]; units: Units; leads: boolean; run: boolean }) {
   return (
     <ul className="flex flex-col gap-4">
       {groups.map((g) => {
-        const speed = formatSpeedRange(g.speedMinKph, g.speedMaxKph, units);
+        const speed = formatGroupSpeed(g, units, run);
         return (
           <li key={g.id} className="flex flex-col gap-1 border-l-2 border-stroke-weak pl-4">
-            <p>
-              <span className="font-semibold">{g.name}</span>
-              {speed && <span className="text-small text-weak"> · {speed}</span>}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <p>
+                <span className="font-semibold">{g.name}</span>
+                {speed && <span className="text-small text-weak"> · {speed}</span>}
+              </p>
+              {g.vibe && <Tag size="sm">{vibeLabels[g.vibe]}</Tag>}
+            </div>
             {g.description && <p className="text-small text-weak">{g.description}</p>}
             {/* Other clubs pick their own. */}
             {leads && <LeadAndSweep of={g} />}
@@ -355,11 +363,11 @@ function RideRosters({ event }: { event: Detail }) {
         // With only one distance, its name is already in the details above.
         <RosterSection key={o.id} title={event.options.length > 1 ? optionTitle(o, units) : null}>
           {o.paceGroups.map((g) => (
-            <PaceGroupRoster key={g.id} group={g} />
+            <PaceGroupRoster key={g.id} group={g} run={event.type === "run"} />
           ))}
           {(o.noPaceGroup.length > 0 || o.paceGroups.length === 0) && (
             <Card size="sm">
-              <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : "Riders going"} people={withRoles(o.noPaceGroup, event.wholeRide)} notes />
+              <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : event.type === "run" ? "Runners going" : "Riders going"} people={withRoles(o.noPaceGroup, event.wholeRide)} notes />
             </Card>
           )}
         </RosterSection>
@@ -368,7 +376,7 @@ function RideRosters({ event }: { event: Detail }) {
       {event.paceGroups.length > 0 && (
         <RosterSection title={event.options.length > 0 ? "Pace groups" : null}>
           {event.paceGroups.map((g) => (
-            <PaceGroupRoster key={g.id} group={g} />
+            <PaceGroupRoster key={g.id} group={g} run={event.type === "run"} />
           ))}
         </RosterSection>
       )}
@@ -389,10 +397,10 @@ function RideRosters({ event }: { event: Detail }) {
   );
 }
 
-function PaceGroupRoster({ group }: { group: PaceGroup }) {
+function PaceGroupRoster({ group, run }: { group: PaceGroup; run: boolean }) {
   return (
     <Card size="sm">
-      <Roster title={`${group.name}: riders going`} people={withRoles(group.riders, group)} notes />
+      <Roster title={`${group.name}: ${run ? "runners" : "riders"} going`} people={withRoles(group.riders, group)} notes />
     </Card>
   );
 }

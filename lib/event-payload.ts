@@ -1,12 +1,12 @@
 // Checks the event form and turns it into what the database saves. Used when
 // an admin saves an event and when a member suggests one. Server only.
 
-import { NEW_ORGANIZER, NO_SUBTYPE, WHOLE_RIDE, type EventForm } from "@/lib/event-form";
-import { hasAudience } from "@/lib/event-types";
-import { toKm, type Units } from "@/lib/format";
+import { EVENT_PAGES, NEW_ORGANIZER, NO_SUBTYPE, wholeName, type EventForm } from "@/lib/event-form";
+import { hasAudience, isRideOrRun } from "@/lib/event-types";
+import { kphFromPace, toKm, type Units } from "@/lib/format";
 import { repeatDates } from "@/lib/recurrence";
 
-const TYPES = ["ride", "race", "community", "off_bike", "camp"];
+const TYPES = ["ride", "run", "race", "community", "off_bike", "camp"];
 
 /** Every date of a recurring event, or what's wrong with its pattern. */
 export function datesOf(form: EventForm): { dates: string[] } | { error: string } {
@@ -32,15 +32,17 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
   if (!f.organizerId && !f.fromObra) return { error: "Please select an organizer from the list." };
   if (f.organizerId === NEW_ORGANIZER && !f.newOrganizer.trim()) return { error: "Type the new organizer's name." };
 
-  const isRide = f.type === "ride";
+  const isRun = f.type === "run";
+  /** Runs have all that rides do, except a discipline. */
+  const isRide = isRideOrRun(f.type);
   const isRace = f.type === "race";
   const isCamp = f.type === "camp";
-  const noDiscipline = isCamp || f.type === "off_bike";
+  const noDiscipline = isCamp || isRun || f.type === "off_bike";
   const virtual = f.locationType === "virtual";
   const outside = isRide && !virtual;
   // Races from OBRA may not say, and a clinic can be about anything.
-  if (isRide && !f.rideType) return { error: "Please choose a ride type." };
-  if ((isRide || isRace) && !f.fromObra && !f.disciplineId) return { error: "Please choose a discipline." };
+  if (isRide && !f.vibe) return { error: "Please choose a vibe." };
+  if ((f.type === "ride" || isRace) && !f.fromObra && !f.disciplineId) return { error: "Please choose a discipline." };
   const subtype = noDiscipline || !f.disciplineId || f.subdisciplineId === NO_SUBTYPE ? "" : f.subdisciplineId;
   const cafe = outside && f.cafeStop;
   if (cafe && !f.cafeTbd && !f.cafeName.trim()) return { error: "Please enter the café location, or tick TBD." };
@@ -71,6 +73,15 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
     const n = Number(v);
     if (!Number.isFinite(n) || n <= 0) return { error: `Check the ${what}: use a number above 0.` };
     return { ok: String(Math.round(toKm(n, units) * 10) / 10) };
+  };
+
+  /** A pace such as "8:30" for runs, and a speed for rides. */
+  const speed = (value: string, what: string) => {
+    if (!isRun || !value.trim()) return number(value, `${what} speed`);
+    const kph = kphFromPace(value, units);
+    return kph
+      ? { ok: String(Math.round(kph * 1000) / 1000) }
+      : { error: `Check the ${what} pace: use minutes and seconds, such as 8:30.` };
   };
 
   const mapUrl = url(virtual ? "" : f.mapUrl, "map link");
@@ -105,12 +116,12 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
     // A pace group under a distance that was removed goes with it.
     if (g.optionKey && !optionKeys.has(g.optionKey)) continue;
     if (!g.name.trim()) return { error: "Give every pace group a name, such as A group." };
-    const min = number(g.speedMin, `slowest speed for ${g.name}`);
-    const max = number(g.speedMax, `fastest speed for ${g.name}`);
-    if ("error" in min) return { error: min.error! };
-    if ("error" in max) return { error: max.error! };
+    const min = speed(g.speedMin, "slowest");
+    const max = speed(g.speedMax, "fastest");
+    if ("error" in min) return { error: `${g.name.trim()}: ${min.error}` };
+    if ("error" in max) return { error: `${g.name.trim()}: ${max.error}` };
     if (min.ok && max.ok && Number(min.ok) > Number(max.ok)) {
-      return { error: `For ${g.name}, the slowest speed is above the fastest.` };
+      return { error: `For ${g.name}, the slowest ${isRun ? "pace" : "speed"} is faster than the fastest.` };
     }
     paceGroups.push({
       id: g.id ?? "",
@@ -121,7 +132,14 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
       description: g.description.trim(),
       lead_id: g.leadId,
       sweep_id: g.sweepId,
+      vibe: f.vibe === "mixed" ? g.vibe : "",
     });
+  }
+  if (isRide && f.vibe === "mixed") {
+    if (paceGroups.length < 2) {
+      return { error: "A mixed event needs at least two pace groups. Add them, or choose a different vibe." };
+    }
+    if (paceGroups.some((g) => !g.vibe)) return { error: "Please choose a vibe for each pace group." };
   }
   // A ride that stays together still has a lead and sweep.
   if (isRide && paceGroups.length === 0) {
@@ -129,7 +147,7 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
     paceGroups.push({
       id: whole?.id ?? "",
       option_key: "",
-      name: WHOLE_RIDE,
+      name: wholeName(f.type),
       whole_ride: true,
       lead_id: whole?.leadId ?? "",
       sweep_id: whole?.sweepId ?? "",
@@ -138,12 +156,14 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
 
   const links = [];
   for (const l of f.links) {
-    if (!l.label.trim() && !l.url.trim()) continue;
+    // The event's page on Strava or Ride with GPS has its own field, and goes when that's emptied.
+    const page = l.optionKey === "" && l.kind !== "other" ? EVENT_PAGES[l.kind] : "";
+    if (!l.url.trim() && (page || !l.label.trim())) continue;
     if (l.optionKey && !optionKeys.has(l.optionKey)) continue;
     if (!l.url.trim()) return { error: `Add the web address for the link "${l.label.trim()}".` };
     const u = url(l.url, `link "${l.label.trim() || l.url.trim()}"`);
     if ("error" in u) return { error: u.error! };
-    links.push({ id: l.id ?? "", option_key: l.optionKey, kind: l.kind, label: l.label.trim(), url: u.ok });
+    links.push({ id: l.id ?? "", option_key: l.optionKey, kind: l.kind, label: l.label.trim() || page, url: u.ok });
   }
 
   return {
@@ -168,8 +188,8 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
       new_organizer: f.organizerId === NEW_ORGANIZER ? f.newOrganizer.trim() : "",
       discipline_id: noDiscipline ? "" : f.disciplineId,
       subdiscipline_id: subtype,
-      social: isRide && f.rideType === "no_drop" && f.social,
-      ride_type: isRide ? f.rideType : "",
+      vibe: isRide ? f.vibe : "",
+      no_drop: isRide && f.noDrop,
       community_type: f.type === "community" ? "skills_clinic" : "",
       // Camps are always for the team.
       audience: isCamp ? "team" : hasAudience(f.type) ? f.audience : "",

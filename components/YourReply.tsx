@@ -18,7 +18,8 @@ import {
   TextLink,
 } from "@/components/ui";
 import type { EventDetail, Option, PaceGroup } from "@/lib/event-detail";
-import { formatCampDays, formatDistance, formatShortDay, formatSpeedRange, isDistanceName, type Units } from "@/lib/format";
+import { isRideOrRun } from "@/lib/event-types";
+import { formatCampDays, formatDistance, formatShortDay, formatGroupSpeed, isDistanceName, type Units } from "@/lib/format";
 
 /** What the reply needs from the event page's data. */
 export type ReplyEvent = Pick<
@@ -274,7 +275,7 @@ function Fields({ event }: { event: ReplyEvent }) {
           Admins will see that the spot is open. If it&apos;s soon, let one of them know as well.
         </Alert>
       )}
-      {answer && answer !== "no" && event.type === "ride" && <RideFields event={event} />}
+      {answer && answer !== "no" && isRideOrRun(event.type) && <RideFields event={event} />}
       {answer && answer !== "no" && event.type === "race" && <RaceFields event={event} going={answer === "yes"} />}
       {answer && answer !== "no" && event.type === "camp" && event.campDays.length > 1 && <CampFields event={event} />}
     </>
@@ -361,7 +362,7 @@ function RideFields({ event }: { event: ReplyEvent }) {
               checked={paceGroupId === g.id}
               onChange={() => setPaceGroupId(g.id)}
               label={g.name}
-              hint={groupHint(g, units)}
+              hint={groupHint(g, units, event.type === "run")}
             />
           ))}
           <Radio
@@ -382,8 +383,8 @@ function optionLabel(o: Option, units: Units) {
   return o.distanceKm != null ? `${o.name} (${formatDistance(o.distanceKm, units)})` : o.name;
 }
 
-function groupHint(g: PaceGroup, units: Units) {
-  return [formatSpeedRange(g.speedMinKph, g.speedMaxKph, units), g.description].filter(Boolean).join(" · ") || undefined;
+function groupHint(g: PaceGroup, units: Units, run: boolean) {
+  return [formatGroupSpeed(g, units, run), g.description].filter(Boolean).join(" · ") || undefined;
 }
 
 // ---------------------------------------------------------------------------

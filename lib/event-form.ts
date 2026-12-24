@@ -2,7 +2,7 @@
 // action (server). Distances and speeds here are in the form's `units`;
 // the save action turns them into kilometres. No database access here.
 
-import type { Audience, EventType, RideType } from "@/lib/event-types";
+import type { Audience, EventType, GroupVibe, Vibe } from "@/lib/event-types";
 import type { Units } from "@/lib/format";
 import { noRepeat, type Repeat } from "@/lib/recurrence";
 
@@ -24,6 +24,7 @@ export type FormPaceGroup = {
   /** The distance it rides, or "" when the ride has no distances. */
   optionKey: string;
   name: string;
+  /** For runs these are paces, such as "8:30". `speedMin` is still the slowest. */
   speedMin: string;
   speedMax: string;
   description: string;
@@ -31,6 +32,8 @@ export type FormPaceGroup = {
   sweepId: string;
   /** Not a pace group: holds the lead and sweep of a ride without any. */
   wholeRide: boolean;
+  /** Mixed rides: what this group is like. */
+  vibe: GroupVibe | "";
 };
 
 export type FormLink = {
@@ -48,6 +51,9 @@ export const NEW_ORGANIZER = "__new";
 
 /** In subdisciplineId: none of the subtypes fits. Nothing is saved for it. */
 export const NO_SUBTYPE = "__none";
+
+/** Where a link about the whole event goes: its page on one of these sites. */
+export const EVENT_PAGES = { strava: "Strava event", ridewithgps: "Ride with GPS event" } as const;
 
 /** The subtype a social ride can't have: it's about the company, not the workout. */
 export const WORKOUT = "Workout";
@@ -90,9 +96,9 @@ export type EventForm = {
   newOrganizer: string;
   disciplineId: string;
   subdisciplineId: string;
-  /** An easygoing no-drop ride, whatever its discipline or subtype. */
-  social: boolean;
-  rideType: RideType | "";
+  /** Rides: what it's like, and whether nobody gets left behind. */
+  vibe: Vibe | "";
+  noDrop: boolean;
   audience: Audience | "";
   registrationUrl: string;
   websiteUrl: string;
@@ -104,6 +110,8 @@ export type EventForm = {
   links: FormLink[];
   /** Set when the admin makes the event repeat. */
   repeat?: Repeat;
+  /** Recurring: whether every date has the leads and sweeps chosen here, or each gets its own later. */
+  leadsVary?: boolean;
   /** For a date of a recurring event: which dates to change. */
   scope?: "this" | "future";
 };
@@ -129,8 +137,8 @@ export type FormChoices = {
   camps: { id: string; title: string; startDate: string }[];
 };
 
-/** What the lead and sweep of a ride without pace groups are saved under. */
-export const WHOLE_RIDE = "Entire ride";
+/** What the lead and sweep of a ride or run without pace groups are saved under. */
+export const wholeName = (type: EventType) => (type === "run" ? "Entire run" : "Entire ride");
 
 export const VIRTUAL_PLATFORMS = ["Zwift", "Rouvy", "Slack Huddle", "Google Meet"];
 
@@ -162,8 +170,8 @@ export function emptyEventForm(): EventForm {
     newOrganizer: "",
     disciplineId: "",
     subdisciplineId: "",
-    social: false,
-    rideType: "",
+    vibe: "",
+    noDrop: false,
     audience: "community",
     registrationUrl: "",
     websiteUrl: "",
@@ -182,11 +190,14 @@ export function emptyEventForm(): EventForm {
 export function cleanForm(raw: unknown): EventForm {
   const from = record(raw);
   const form = fill(emptyEventForm(), from);
-  if (!["ride", "race", "community", "off_bike"].includes(form.type)) form.type = "ride";
+  if (!["ride", "run", "race", "community", "off_bike"].includes(form.type)) form.type = "ride";
   if (!["set", "all_day", "tbd"].includes(form.timing)) form.timing = "set";
   if (!["in_person", "virtual"].includes(form.locationType)) form.locationType = "in_person";
-  // Suggestions sent when "Café" was still a type of ride.
-  if (from.rideType === "cafe") Object.assign(form, { rideType: "", cafeStop: true });
+  // Suggestions sent when rides had a type instead of a vibe.
+  if (from.rideType === "cafe") form.cafeStop = true;
+  if (from.rideType === "no_drop") form.noDrop = true;
+  if (!form.vibe) form.vibe = from.social === true ? "social" : from.rideType === "spirited" ? "spicy" : "";
+  if (!["social", "spicy", "extra_spicy", "mixed"].includes(form.vibe)) form.vibe = "";
   // Members can't suggest admins only events, or put one on a camp's schedule.
   form.campId = "";
   if (form.audience !== "team") form.audience = "community";
@@ -203,7 +214,8 @@ export function cleanForm(raw: unknown): EventForm {
     leadId: "",
     sweepId: "",
     wholeRide: false,
-  });
+    vibe: "" as FormPaceGroup["vibe"],
+  }).map((g) => ({ ...g, vibe: ["social", "spicy", "extra_spicy"].includes(g.vibe) ? g.vibe : "" }));
   form.links = rows(from.links, { key: "", optionKey: "", kind: "other" as LinkKind, label: "", url: "" }).map((l) => ({
     ...l,
     kind: ["strava", "ridewithgps"].includes(l.kind) ? l.kind : "other",
@@ -225,6 +237,7 @@ export function cleanForm(raw: unknown): EventForm {
       extra: texts(r.extra),
     };
   }
+  form.leadsVary = form.repeat !== undefined && from.leadsVary === true;
   return form;
 }
 

@@ -30,23 +30,30 @@ export async function saveLeads(changes: LeadChange[]): Promise<LeadState> {
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims?.sub) return { status: "error", message: "You've been signed out. Sign in again, then try once more." };
 
+  let saved = 0;
+  // Shows what did get saved before something went wrong.
+  const failed = (message: string): LeadState => {
+    if (saved > 0) refresh();
+    return { status: "error", message };
+  };
   for (const { groupId, role, from, to } of changes) {
     const column = role === "lead" ? "lead_id" : "sweep_id";
     const update = supabase.from("pace_groups").update({ [column]: to || null }).eq("id", groupId);
     // Only if the spot is still as this admin saw it, so two admins don't undo each other.
     const { data, error } = await (from ? update.eq(column, from) : update.is(column, null)).select("lead_id, sweep_id");
     if (error) {
-      if (error.code === "P0001") return { status: "error", message: error.message };
+      if (error.code === "P0001") return failed(error.message);
       console.error("Saving a lead or sweep failed", error.code, error.message);
-      return { status: "error", message: "Something went wrong saving. Try again in a minute." };
+      return failed("Something went wrong saving. Try again in a minute.");
     }
     if (!data.length) {
-      return { status: "error", message: "Someone changed this in the meantime. Reload the page to see who's assigned now." };
+      return failed("Someone changed this in the meantime. Reload the page to see who's assigned now.");
     }
     // The database leaves out leads and sweeps on other clubs' rides.
     if (to && data[0][column] !== to) {
-      return { status: "error", message: "Only rides organized by Team Oregon can have a lead and sweep." };
+      return failed("Only rides and runs organized by Team Oregon can have a lead and sweep.");
     }
+    saved += 1;
   }
   refresh();
   return { status: "saved" };

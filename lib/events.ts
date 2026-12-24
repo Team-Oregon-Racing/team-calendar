@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
 import { addDays, dayKey, startOfDay } from "@/lib/format";
-import { dateChangedLately, type Audience, type Camp, type EventSummary, type EventType, type Response, type RideType } from "@/lib/event-types";
+import { dateChangedLately, type Audience, type Camp, type EventSummary, type EventType, type Response, type Vibe } from "@/lib/event-types";
 import { repeatsText } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,8 +16,8 @@ type Row = {
   location_type: "in_person" | "virtual";
   location_name: string | null;
   virtual_platform: string | null;
-  ride_type: RideType | null;
-  social: boolean;
+  vibe: Vibe | null;
+  no_drop: boolean;
   cafe_stop: boolean;
   audience: Audience | null;
   ride_area: string | null;
@@ -133,7 +133,7 @@ export function addMonths(month: string, n: number) {
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-  ride_type, social, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, source,
+  vibe, no_drop, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, source,
   series_id, series:event_series (rrule),
   discipline:disciplines!events_discipline_id_fkey (id, name),
   subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
@@ -203,8 +203,8 @@ function toSummary(row: Row, me: string | undefined, fresh: Set<string>, earlies
     locationType: row.location_type,
     locationName: row.location_name,
     virtualPlatform: row.virtual_platform,
-    rideType: row.ride_type,
-    social: row.social,
+    vibe: row.vibe,
+    noDrop: row.no_drop,
     cafeStop: row.cafe_stop,
     audience: row.audience,
     rideArea: row.ride_area,

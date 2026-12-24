@@ -3,10 +3,11 @@
 import { redirect } from "next/navigation";
 import { getEventForm, getLaterForms } from "@/lib/admin-events";
 import type { EventForm } from "@/lib/event-form";
+import { isRideOrRun } from "@/lib/event-types";
 import { datesOf, toPayload } from "@/lib/event-payload";
 import { formatShortDay, startOfDay, addDays, type Units } from "@/lib/format";
 import { daysFrom, moveRule, toRule } from "@/lib/recurrence";
-import { carryOver, copyToDate } from "@/lib/series";
+import { carryOver, copyToDate, withoutLeads } from "@/lib/series";
 import { createClient } from "@/lib/supabase/server";
 
 export type SaveState = { status: "idle" } | { status: "error"; message: string };
@@ -72,7 +73,7 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
       start_time: checked.payload.start_time as string,
     };
     if (!form.id) payloads.pop();
-    others.push(...dates.filter((d) => !form.id || d !== form.startDate).map((d) => copyToDate(form, d)));
+    others.push(...dates.filter((d) => !form.id || d !== form.startDate).map((d) => copyToDate(form.leadsVary ? withoutLeads(form) : form, d)));
   }
   for (const other of others) {
     const payload = toPayload(other, units);
@@ -92,7 +93,8 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
     console.error("Saving event failed", error.code, error.message);
     return { status: "error", message: "Something went wrong saving the event. Check the fields and try again." };
   }
-  redirect(`/events/${id}`);
+  // Different leads for each date: that's the next thing to fill in.
+  redirect(form.leadsVary && isRideOrRun(form.type) && others.length > 0 ? `/admin/events/${id}/leads` : `/events/${id}`);
 }
 
 /** Adds a date to a recurring event, copied from one of its dates. */
@@ -116,8 +118,7 @@ export async function addSeriesDate(id: string, _prev: SaveState, data: FormData
     .limit(1);
   if (taken?.length) return { status: "error", message: `It's already on the calendar for ${formatShortDay(date)}.` };
 
-  const copy = copyToDate(event.form, date);
-  copy.paceGroups = copy.paceGroups.map((g) => ({ ...g, leadId: "", sweepId: "" }));
+  const copy = withoutLeads(copyToDate(event.form, date));
   const checked = toPayload(copy, "km");
   if ("error" in checked) return { status: "error", message: checked.error };
   const { data: added, error } = await supabase.rpc("admin_save_events", {

@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { EventDetail } from "@/components/EventDetail";
 import { MarkSeen } from "@/components/MarkSeen";
 import { AdminBar } from "@/components/admin/AdminBar";
-import { LeadsButton, type LeadSpot } from "@/components/admin/LeadsDrawer";
+import { LeadsButton } from "@/components/admin/LeadsDrawer";
 import { ButtonLink, ArrowLink } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
@@ -14,8 +14,8 @@ import { getEventDetail, type EventDetail as Detail } from "@/lib/event-detail";
 import { getCampSchedule } from "@/lib/events";
 import { formatDistance, formatMonth, formatShortDate, isDistanceName } from "@/lib/format";
 import { googleEventUrl } from "@/lib/ical";
-import { WHOLE_RIDE } from "@/lib/event-form";
-import { getLeadPeople } from "@/lib/leads";
+import { wholeName } from "@/lib/event-form";
+import { getLeadPeople, type LeadSpot } from "@/lib/leads";
 import { siteOrigin } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
@@ -67,7 +67,7 @@ function leadSpots(event: Detail): LeadSpot[] {
       return o.paceGroups.map((g) => ({ ...g, name: many ? `${distance} · ${g.name}` : g.name }));
     }),
     ...event.paceGroups,
-    ...(event.wholeRide ? [{ ...event.wholeRide, name: WHOLE_RIDE }] : []),
+    ...(event.wholeRide ? [{ ...event.wholeRide, name: wholeName(event.type) }] : []),
   ];
   return groups.flatMap((g) =>
     (["lead", "sweep"] as const).map((role) => ({ groupId: g.id, group: g.name, role, current: g[role]?.id ?? "" })),
@@ -107,8 +107,12 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
               event={`${event.title} · ${formatShortDate(event.startsAt)}`}
               spots={spots}
               people={leadPeople[id] ?? []}
+              seriesHref={event.series ? `/admin/events/${id}/leads` : undefined}
             />
           )}
+          <ButtonLink as={Link} href={`/admin/events/new?copy=${id}`} variant="secondary" size="sm">
+            Duplicate
+          </ButtonLink>
           <ButtonLink as={Link} href={`/admin/events/${id}/edit`} size="sm">
             Edit event
           </ButtonLink>

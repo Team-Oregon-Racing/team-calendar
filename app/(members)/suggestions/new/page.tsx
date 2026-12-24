@@ -21,8 +21,8 @@ export default function SuggestPage() {
       <div className="flex flex-col gap-3">
         <Heading level={1}>Suggest an event</Heading>
         <p className="text-weak">
-          Fill in what you know; only a title and a date are needed. An admin looks at it before it goes on the
-          calendar.
+          Fill in what you know. Anything with a * is needed, and you can choose Unknown for the organizer or TBD for
+          the time. An admin looks at it before it goes on the calendar.
         </p>
       </div>
       <Suspense fallback={<p className="text-weak">Loading…</p>}>

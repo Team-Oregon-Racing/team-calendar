@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, LogoMark, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
-import { CAFE_STOP, SOCIAL, audienceLabel, audienceLabels, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
+import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, vibeLabels, type EventSummary } from "@/lib/event-types";
 
 type Group = {
   label: string;
@@ -17,7 +17,7 @@ type Group = {
   every?: boolean;
 };
 
-const EXTRAS = { social: SOCIAL, cafe: CAFE_STOP, wtfnb: "WTFNB+ only", virtual: "Virtual", obra: "OBRA" };
+const EXTRAS = { noDrop: NO_DROP, cafe: CAFE_STOP, wtfnb: "WTFNB+ only", virtual: "Virtual", obra: "OBRA" };
 
 const CANCELED = "Canceled";
 const RESCHEDULED = "Rescheduled";
@@ -28,7 +28,7 @@ export type FilterChoices = { disciplines: string[]; admin: boolean };
 // Everything on a camp's schedule counts as Team camp too.
 const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
   { label: "Kind of event", of: (e) => [eventTypeLabels[e.type], e.camp && eventTypeLabels.camp], options: Object.values(eventTypeLabels) },
-  { label: "Ride type", of: (e) => [e.rideType && rideTypeLabels[e.rideType]], options: Object.values(rideTypeLabels) },
+  { label: "Vibe", of: (e) => [e.vibe && vibeLabels[e.vibe]], options: Object.values(vibeLabels) },
   {
     label: "Open to",
     // Open unless it says otherwise, races included.
@@ -40,7 +40,7 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
   {
     label: "More",
     of: (e) => [
-      e.social && EXTRAS.social,
+      e.noDrop && EXTRAS.noDrop,
       e.cafeStop && EXTRAS.cafe,
       e.wtfnbOnly && EXTRAS.wtfnb,
       e.locationType === "virtual" && EXTRAS.virtual,

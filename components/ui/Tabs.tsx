@@ -1,8 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useId, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "./cn";
+
+const tabClass = (on: boolean) =>
+  cn(
+    "state-layer -mb-px flex h-12 flex-1 cursor-pointer items-center justify-center rounded-t-sm border-b-2 px-2 text-small whitespace-nowrap sm:flex-none sm:px-4",
+    on ? "border-stroke-selected font-semibold text-brand" : "border-transparent text-weak",
+  );
+
+/** Pages that belong together, looking like tabs. Each is a page of its own. */
+export function TabLinks({ label, tabs }: { label: string; tabs: { href: string; label: string }[] }) {
+  const path = usePathname();
+  return (
+    <nav aria-label={label} className="flex border-b border-stroke-weak">
+      {tabs.map((t) => (
+        <Link key={t.href} href={t.href} aria-current={t.href === path ? "page" : undefined} className={tabClass(t.href === path)}>
+          {t.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 /**
  * A page's sections as tabs, one showing at a time. The open tab is kept in
@@ -48,10 +69,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: { id: string; label
               aria-controls={`${base}-panel-${t.id}`}
               tabIndex={on ? 0 : -1}
               onClick={() => open(t.id)}
-              className={cn(
-                "state-layer -mb-px flex h-12 flex-1 cursor-pointer items-center justify-center rounded-t-sm border-b-2 px-2 text-small whitespace-nowrap sm:flex-none sm:px-4",
-                on ? "border-stroke-selected font-semibold text-brand" : "border-transparent text-weak",
-              )}
+              className={tabClass(on)}
             >
               {t.label}
             </button>

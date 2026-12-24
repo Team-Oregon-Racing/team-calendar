@@ -160,13 +160,37 @@ export function isDistanceName(name: string, km: number | null): km is number {
 }
 
 /** "18–20 mph" or "29–32 km/h"; either end may be missing. */
-export function formatSpeedRange(minKph: number | null, maxKph: number | null, units: Units) {
+function formatSpeedRange(minKph: number | null, maxKph: number | null, units: Units) {
   const show = (kph: number) => Math.round(units === "mph" ? kph / KM_PER_MILE : kph);
   const label = units === "mph" ? "mph" : "km/h";
   if (minKph != null && maxKph != null) return `${show(minKph)}–${show(maxKph)} ${label}`;
   if (minKph != null) return `${show(minKph)}+ ${label}`;
   if (maxKph != null) return `up to ${show(maxKph)} ${label}`;
   return null;
+}
+
+/** Minutes and seconds per mile or km, such as "8:30", to the nearest 5 seconds. */
+export function paceFromKph(kph: number, units: Units) {
+  const perUnit = (3600 / kph) * (units === "mph" ? KM_PER_MILE : 1);
+  const seconds = Math.round(perUnit / 5) * 5;
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+/** The speed for a pace typed as "8:30" or just "8", or null if it isn't one. */
+export function kphFromPace(pace: string, units: Units) {
+  const match = pace.trim().match(/^(\d{1,2})(?::([0-5]\d))?$/);
+  const seconds = match ? Number(match[1]) * 60 + Number(match[2] ?? 0) : 0;
+  return seconds > 0 ? (3600 / seconds) * (units === "mph" ? KM_PER_MILE : 1) : null;
+}
+
+/** How fast a pace group goes: speeds for rides, and paces such as "8:30–9:30 per mile" for runs. */
+export function formatGroupSpeed(g: { speedMinKph: number | null; speedMaxKph: number | null }, units: Units, run: boolean) {
+  if (!run) return formatSpeedRange(g.speedMinKph, g.speedMaxKph, units);
+  const label = units === "mph" ? "per mile" : "per km";
+  const [slow, fast] = [g.speedMinKph, g.speedMaxKph].map((kph) => (kph == null ? null : paceFromKph(Number(kph), units)));
+  if (slow && fast) return slow === fast ? `${slow} ${label}` : `${fast}–${slow} ${label}`;
+  if (slow) return `${slow} ${label} or faster`;
+  return fast ? `${fast} ${label} or slower` : null;
 }
 
 const monthFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" });

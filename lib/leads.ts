@@ -1,5 +1,5 @@
 import { io } from "next/cache";
-import type { Audience, Response } from "@/lib/event-types";
+import { isRideOrRun, type Audience, type EventType, type Response } from "@/lib/event-types";
 import { getWtfnbIds } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
 
@@ -38,4 +38,59 @@ export async function getLeadPeople(eventIds: string[]): Promise<Record<string, 
         .map((m) => ({ id: m.id, name: m.full_name || "Unnamed member", reply: replies.get(`${e.id} ${m.id}`) ?? null })),
     ]),
   );
+}
+
+/** One lead or sweep to choose, with who has it now ("" for no one). */
+export type LeadSpot = { groupId: string; group: string; role: "lead" | "sweep"; current: string };
+
+/** A date of a recurring event, with its lead and sweep spots. */
+export type LeadDate = { id: string; startsAt: Date; spots: LeadSpot[] };
+
+/**
+ * The coming dates of the recurring event this one belongs to (or just this
+ * one). Null when it doesn't exist or isn't one of Team Oregon's rides or runs.
+ */
+export async function getLeadDates(id: string): Promise<{ title: string; dates: LeadDate[] } | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  await io();
+  const supabase = await createClient();
+  const { data: event } = await supabase
+    .from("events")
+    .select("title, type, series_id, organizer:organizers (is_team)")
+    .eq("id", id)
+    .maybeSingle<{ title: string; type: EventType; series_id: string | null; organizer: { is_team: boolean } | null }>();
+  if (!event || !isRideOrRun(event.type) || !event.organizer?.is_team) return null;
+
+  const query = supabase
+    .from("events")
+    .select("id, starts_at, event_options (id, name, sort), pace_groups (id, option_id, name, lead_id, sweep_id, sort)")
+    .is("canceled_at", null)
+    .gte("starts_at", new Date().toISOString())
+    .order("starts_at");
+  const { data, error } = await (event.series_id ? query.eq("series_id", event.series_id) : query.eq("id", id)).returns<
+    {
+      id: string;
+      starts_at: string;
+      event_options: { id: string; name: string; sort: number }[];
+      pace_groups: { id: string; option_id: string | null; name: string; lead_id: string | null; sweep_id: string | null; sort: number }[];
+    }[]
+  >();
+  if (error) throw new Error(`Could not load the dates: ${error.message}`);
+  return {
+    title: event.title,
+    dates: (data ?? []).map((d) => ({
+      id: d.id,
+      startsAt: new Date(d.starts_at),
+      spots: [...d.pace_groups]
+        .sort((a, b) => a.sort - b.sort)
+        .flatMap((g) => {
+          const distance = d.event_options.length > 1 && d.event_options.find((o) => o.id === g.option_id)?.name;
+          const group = distance ? `${distance} · ${g.name}` : g.name;
+          return [
+            { groupId: g.id, group, role: "lead" as const, current: g.lead_id ?? "" },
+            { groupId: g.id, group, role: "sweep" as const, current: g.sweep_id ?? "" },
+          ];
+        }),
+    })),
+  };
 }

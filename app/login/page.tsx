@@ -17,7 +17,7 @@ export default function LoginPage() {
       <header className="flex flex-col gap-2">
         <Logo layout="stacked" className="mb-6 h-16 self-start" />
         <Heading level={1}>Sign in</Heading>
-        <p className="text-weak">Rides, races and events for Team Oregon members.</p>
+        <p className="text-weak">Rides, runs, races and events for Team Oregon members.</p>
       </header>
       <Card>
         {/* The form reads the page address (for an expired-link message). */}

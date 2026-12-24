@@ -197,7 +197,7 @@ function compared(e: Row): ComparedEvent {
       { name: "Organizer", value: e.organizer?.name ?? "" },
       { name: "Website", value: e.website_url?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") ?? "" },
       { name: "Notes", value: e.description.length > 140 ? `${e.description.slice(0, 140)}…` : e.description },
-      { name: e.type === "ride" ? "Distances" : "Categories", value: count(e.event_options) },
+      { name: e.type === "race" ? "Categories" : "Distances", value: count(e.event_options) },
       { name: "Groups", value: count(e.pace_groups) },
       { name: "Replies", value: count(e.rsvps) },
     ],

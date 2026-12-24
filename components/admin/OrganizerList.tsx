@@ -91,7 +91,7 @@ function OrganizerForm({
     const data = new FormData(e.currentTarget);
     const name = String(data.get("name") ?? "").trim();
     run(
-      () => saveOrganizer(organizer?.id ?? null, name, String(data.get("website") ?? "")),
+      () => saveOrganizer(organizer?.id ?? null, name, String(data.get("website") ?? ""), String(data.get("clubUrl") ?? "")),
       organizer ? `${name} is saved.` : `${name} is on the list.`,
     );
   }
@@ -115,6 +115,17 @@ function OrganizerForm({
         placeholder="example.com"
         hint="Races from OBRA with this website get this organizer."
         defaultValue={organizer?.website}
+      />
+      <TextInput
+        label="Ride with GPS club page"
+        name="clubUrl"
+        error={errorOn("clubUrl")}
+        optional
+        type="url"
+        inputMode="url"
+        placeholder="https://ridewithgps.com/clubs/…"
+        hint="Linked from all of their events."
+        defaultValue={organizer?.clubUrl}
       />
       {error && !error.field && <Alert tone="error" title={error.message} />}
       <div className="flex flex-wrap items-center gap-4">
