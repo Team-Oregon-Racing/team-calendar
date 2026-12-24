@@ -1,3 +1,4 @@
+import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { DrawerExample } from "./DrawerExample";
 import { EmptyStateExample } from "./EmptyStateExample";
 import type { Metadata } from "next";
@@ -171,6 +172,12 @@ export default function DesignPage() {
           <Tag>45 mi</Tag>
           <Tag>{CAFE_STOP}</Tag>
           <Tag size="sm">Small tag</Tag>
+          {["Road", "Gravel", "Mountain", "Cyclocross (CX)", "Track", "E-bike", "Bikepacking"].map((name) => (
+            <Tag key={name}>
+              <DisciplineIcon name={name} />
+              {name}
+            </Tag>
+          ))}
         </div>
         <p className="text-tiny text-weak">Filter tags (tap to switch on and off):</p>
         <FilterTagDemo />

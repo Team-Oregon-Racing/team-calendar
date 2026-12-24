@@ -11,7 +11,7 @@ export type Response = "going" | "maybe" | "not_going" | "registered" | "conside
 
 /** What an event is. In the database, "community" means a skills clinic. */
 export const eventTypeLabels: Record<EventType, string> = {
-  ride: "🚲\u00a0 Group ride",
+  ride: "👥\u00a0 Group ride",
   race: "🏁\u00a0 Race",
   community: "🎓\u00a0 Skills clinic",
   off_bike: "👟\u00a0 Off-bike",

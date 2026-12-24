@@ -126,68 +126,88 @@ export function RepeatIcon(props: IconProps) {
   );
 }
 
-// Disciplines
-/** Road: a road into the distance. */
-export function RoadIcon(props: IconProps) {
+// Disciplines: the same bike each time, with one thing that sets it apart.
+// Our own drawings: other apps' sport icons aren't ours to use.
+const DROP_BAR = "M14 7h2.5a1.75 1.75 0 0 1 0 3.5";
+const FLAT_BAR = "M13.5 6.5h3.5";
+
+function BikeIcon({
+  bar = DROP_BAR,
+  up = 0,
+  children,
+  ...props
+}: IconProps & { bar?: string; up?: number }) {
   return (
-    <Icon {...props}>
-      <path d="M9 4L4 20M15 4l5 16M12 4.5v2.5M12 11v3M12 18v2" />
+    <Icon strokeWidth={1.4} {...props}>
+      <g transform={up ? `translate(0 ${-up})` : undefined}>
+        {/* Wheels, frame, seat, fork and handlebar. One path, as the text colour is slightly see-through and crossing lines would show. */}
+        <path
+          d={`M1.5 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0M14.5 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0M5.5 16l3.5-6h6L11.5 16zM11.5 16L8 7.5M6.5 7.5h3M18.5 16L15 7${bar}`}
+        />
+      </g>
+      {children}
     </Icon>
   );
 }
 
-/** Gravel: a pile of stones. */
+/** Road: the plain bike, with drop bars. */
+export function RoadIcon(props: IconProps) {
+  return <BikeIcon {...props} />;
+}
+
+/** Gravel: loose stones under the wheels. */
 export function GravelIcon(props: IconProps) {
   return (
-    <Icon {...props}>
-      <path d="M9.5 10.5l1.5-4h3.5l1.5 4zM3.5 19l1.5-5h4.5l1.5 5zM13.5 19l1-5H19l2 5z" />
-    </Icon>
+    <BikeIcon up={3.5} {...props}>
+      <path d="M3 20h.01M7.5 21.5h.01M12 20h.01M16.5 21.5h.01M21 20h.01" strokeWidth={2.4} />
+    </BikeIcon>
   );
 }
 
-/** Mountain: two peaks. */
+/** Mountain: flat bars, under a peak. */
 export function MountainIcon(props: IconProps) {
   return (
-    <Icon {...props}>
-      <path d="M2.5 19.5L9.5 6l4 7.5 2-3 6 9z" />
-    </Icon>
+    <BikeIcon bar={FLAT_BAR} up={-2} {...props}>
+      <path d="M2 6.5L6 1.5l2.5 3 1.5-1.5 3 3.5" />
+    </BikeIcon>
   );
 }
 
-/** Cyclocross: a barrier to jump. */
-export function BarrierIcon(props: IconProps) {
+/** Cyclocross: over a barrier. */
+export function CyclocrossIcon(props: IconProps) {
   return (
-    <Icon {...props}>
-      <path d="M5 6v14M19 6v14M5 8.5h14M5 13.5h14" />
-    </Icon>
+    <BikeIcon up={5} {...props}>
+      <path d="M8 22.5v-5M16 22.5v-5M6.5 18.5h11" />
+    </BikeIcon>
   );
 }
 
-/** Track: an oval velodrome. */
+/** Track: a solid disc for a back wheel. */
 export function TrackIcon(props: IconProps) {
   return (
-    <Icon {...props}>
-      <rect x="2.5" y="6" width="19" height="12" rx="6" />
-      <path d="M8.5 12h7" />
-    </Icon>
+    <BikeIcon {...props}>
+      <circle cx="5.5" cy="16" r="4" fill="currentColor" stroke="none" />
+    </BikeIcon>
   );
 }
 
 /** E-bike: a lightning bolt. */
-export function BoltIcon(props: IconProps) {
+export function EbikeIcon(props: IconProps) {
   return (
-    <Icon {...props}>
-      <path d="M13 3L5.5 13.5H11L10 21l8-11h-5.5z" />
-    </Icon>
+    <BikeIcon bar={FLAT_BAR} up={-2} {...props}>
+      <path d="M13 .5L9.5 5h2.25L11 8.5 14.5 4h-2.25z" fill="currentColor" stroke="none" />
+    </BikeIcon>
   );
 }
 
-/** Bikepacking: a packed bag. */
-export function BackpackIcon(props: IconProps) {
+/** Bikepacking: bags in the frame, behind the seat and on the bars. */
+export function BikepackingIcon(props: IconProps) {
   return (
-    <Icon {...props}>
-      <path d="M6 20.5V11a6 6 0 0 1 12 0v9.5zM9.5 5.5V3.5h5v2M9 20.5V15h6v5.5M10 10.5h4" />
-    </Icon>
+    <BikeIcon {...props}>
+      <path d="M9 10h6l-3.5 6z" fill="currentColor" stroke="none" />
+      <rect x="1.5" y="5.5" width="5.5" height="3.5" rx="1" fill="currentColor" stroke="none" />
+      <rect x="15.5" y="5.5" width="5" height="5" rx="1.25" fill="currentColor" stroke="none" />
+    </BikeIcon>
   );
 }
 

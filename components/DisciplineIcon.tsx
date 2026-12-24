@@ -1,7 +1,7 @@
 import {
-  BackpackIcon,
-  BarrierIcon,
-  BoltIcon,
+  BikepackingIcon,
+  CyclocrossIcon,
+  EbikeIcon,
   GravelIcon,
   MountainIcon,
   RoadIcon,
@@ -12,14 +12,14 @@ const icons: Record<string, typeof RoadIcon> = {
   Road: RoadIcon,
   Gravel: GravelIcon,
   Mountain: MountainIcon,
-  "Cyclocross (CX)": BarrierIcon,
+  "Cyclocross (CX)": CyclocrossIcon,
   Track: TrackIcon,
-  "E-bike": BoltIcon,
-  Bikepacking: BackpackIcon,
+  "E-bike": EbikeIcon,
+  Bikepacking: BikepackingIcon,
 };
 
 /** Our own small drawing for a main discipline. One added later has none until it's drawn. */
 export function DisciplineIcon({ name }: { name: string }) {
   const Icon = icons[name];
-  return Icon ? <Icon className="size-4 shrink-0" /> : null;
+  return Icon ? <Icon className="size-5 shrink-0" /> : null;
 }

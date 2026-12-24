@@ -11,9 +11,9 @@ export { ErrorMessage, Field, Hint, LabelText, Select, TextArea, TextInput } fro
 export { Drawer } from "./Drawer";
 export { EmptyState } from "./EmptyState";
 export {
-  BackpackIcon,
-  BarrierIcon,
-  BoltIcon,
+  BikepackingIcon,
+  CyclocrossIcon,
+  EbikeIcon,
   BookmarkIcon,
   CalendarIcon,
   CheckIcon,
