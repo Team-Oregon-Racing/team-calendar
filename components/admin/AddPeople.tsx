@@ -5,15 +5,15 @@ import { addPeople } from "@/app/(members)/events/[id]/after-actions";
 import { Alert, Button, Checkbox, ChoiceGroup, Drawer, TextInput } from "@/components/ui";
 import type { PersonToAdd } from "@/lib/people-to-add";
 
-/** The "Add people" button on a past event's page, for those who came but aren't listed. */
+/** The "Add attendees" button on a past event's page, for those who came but aren't listed. */
 export function AddPeople({ eventId, event, people }: { eventId: string; event: string; people: PersonToAdd[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
-        Add people
+        Add attendees
       </Button>
-      <Drawer open={open} onClose={() => setOpen(false)} title="Add people who were there">
+      <Drawer open={open} onClose={() => setOpen(false)} title="Add attendees">
         {open && <PeopleForm eventId={eventId} event={event} people={people} onClose={() => setOpen(false)} />}
       </Drawer>
     </>
