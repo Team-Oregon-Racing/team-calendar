@@ -43,9 +43,9 @@ insert into public.events (
   wtfnb_only, created_by
 ) values
   -- Upcoming group rides
-  ('e0000000-0000-0000-0000-000000000001', 'ride', 'Tuesday Night Worlds',
-   'Fast-paced weeknight loop out to Sauvie Island. Lights required after October.',
-   pg_temp.at(pg_temp.next(2), '18:00'), pg_temp.at(pg_temp.next(2), '20:00'), 'Cyclepath on NE MLK', '2436 NE Martin Luther King Jr Blvd, Portland',
+  ('e0000000-0000-0000-0000-000000000001', 'ride', '🚀 Rocket Ride',
+   'Fast-paced Thursday night loop out to Sauvie Island. Lights required after October.',
+   pg_temp.at(pg_temp.next(4), '18:00'), pg_temp.at(pg_temp.next(4), '20:00'), 'Cyclepath on NE MLK', '2436 NE Martin Luther King Jr Blvd, Portland',
    pg_temp.org('Team Oregon'), pg_temp.disc('Road'), null, 'spicy', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000002', 'ride', 'Saturday Coffee Ride',
@@ -106,7 +106,7 @@ values ('e0000000-0000-0000-0000-000000000010', 'ride', 'Zwift Team Ride',
 -- Who events are open to, and a ride that meets, rides and ends in different places
 update public.events set audience = 'team' where type in ('ride', 'off_bike');
 update public.events set audience = 'community'
-where id in ('e0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000006',
+where id in ('e0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000006',
              'e0000000-0000-0000-0000-000000000008');
 update public.events set
   ride_area = 'Leif Erikson Drive, Forest Park', rollout_time = '10:00',
@@ -160,7 +160,7 @@ insert into public.pace_groups (id, event_id, option_id, name, speed_min_kph, sp
    'Explorers', 16.1, 20.9, 'Everyone together, regroups at every turn.', 'a0000000-0000-0000-0000-000000000006', null, 1);
 
 insert into public.event_links (event_id, option_id, kind, label, url, sort) values
-  ('e0000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000001', 'ridewithgps', '40 mi route', 'https://example.com/routes/tnw-40', 1),
+  ('e0000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000001', 'ridewithgps', '40 mi route', 'https://example.com/routes/rocket-40', 1),
   ('e0000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000002', 'strava', '25 mi route', 'https://example.com/routes/coffee-25', 1),
   ('e0000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000003', 'strava', '45 mi route', 'https://example.com/routes/coffee-45', 2),
   ('e0000000-0000-0000-0000-000000000004', null, 'other', 'Race flyer', 'https://example.com/foxglove-omnium-flyer', 1);
@@ -335,11 +335,10 @@ where id in ('e0000000-0000-0000-0000-000000000012', 'e0000000-0000-0000-0000-00
 -- Suggestions from members: two waiting, one added, one declined
 -- ---------------------------------------------------------------------------
 
--- Café stops, on rides of any type. Two are still to be decided.
+-- Café stops, on rides of any type. One is still to be decided.
 update public.events e set cafe_stop = true, cafe_name = c.place, cafe_address = c.address
 from (values
-  ('e0000000-0000-0000-0000-000000000001'::uuid, null, null),
-  ('e0000000-0000-0000-0000-000000000002', 'The roastery', 'SE Division St, Portland'),
+  ('e0000000-0000-0000-0000-000000000002'::uuid, 'The roastery', 'SE Division St, Portland'),
   ('e0000000-0000-0000-0000-000000000008', 'The roastery', 'SE Division St, Portland'),
   ('e0000000-0000-0000-0000-000000000013', 'The coffee cart', 'SE Water Ave, Portland'),
   ('e0000000-0000-0000-0000-000000000024', null, null)
@@ -429,3 +428,40 @@ select e.id, 'Entire ride', true,
   case when e.id = 'e0000000-0000-0000-0000-000000000013' then 'a0000000-0000-0000-0000-000000000004'::uuid end
 from public.events e
 where e.type = 'ride' and not exists (select 1 from public.pace_groups g where g.event_id = e.id);
+
+-- ---------------------------------------------------------------------------
+-- Volunteers, and last week's Rocket Ride with ratings
+-- ---------------------------------------------------------------------------
+
+insert into public.lead_offers (pace_group_id, role, member_id, note) values
+  ('b0000000-0000-0000-0000-000000000002', 'lead', 'a0000000-0000-0000-0000-000000000004', 'I know this loop well.');
+
+-- The latest Thursday before today, so it can still be rated
+insert into public.events (id, type, title, description, starts_at, ends_at, location_name, address,
+  organizer_id, discipline_id, vibe, audience, created_by)
+select 'e0000000-0000-0000-0000-000000000030', 'ride', title, description,
+  pg_temp.at(d.days, '18:00'), pg_temp.at(d.days, '20:00'), location_name, address,
+  organizer_id, discipline_id, vibe, audience, created_by
+from public.events, (select pg_temp.next(4) % 7 - 7 as days) d
+where id = 'e0000000-0000-0000-0000-000000000001';
+insert into public.pace_groups (event_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort) values
+  ('e0000000-0000-0000-0000-000000000030', 'A group', 35.4, 40.2, 'Race pace, pace-lines.',
+   'a0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000003', 1);
+insert into public.rsvps (event_id, member_id, response)
+select 'e0000000-0000-0000-0000-000000000030', id, 'going' from public.members
+where id in ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004',
+             'a0000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000006');
+
+-- Three people rated it, which is enough to show the average and for Lee to earn a title
+insert into public.attendance (event_id, member_id, attended)
+select 'e0000000-0000-0000-0000-000000000030', id, true from public.members
+where id in ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000006');
+insert into public.event_ratings (event_id, member_id, stars, spice, comment) values
+  ('e0000000-0000-0000-0000-000000000030', 'a0000000-0000-0000-0000-000000000001', 5, 3, ''),
+  ('e0000000-0000-0000-0000-000000000030', 'a0000000-0000-0000-0000-000000000004', 5, 3, 'Best one yet. More of these!'),
+  ('e0000000-0000-0000-0000-000000000030', 'a0000000-0000-0000-0000-000000000006', 4, 2, 'Great ride, but the meeting spot was dark.');
+insert into public.lead_ratings (event_id, member_id, rated_id, stars, praise, comment) values
+  ('e0000000-0000-0000-0000-000000000030', 'a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002', 5, '{spice,pace}', ''),
+  ('e0000000-0000-0000-0000-000000000030', 'a0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000002', 5, '{spice}', 'Perfect pace-line calls.'),
+  ('e0000000-0000-0000-0000-000000000030', 'a0000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000002', 4, '{spice,route}', 'Clear about the plan from the start.'),
+  ('e0000000-0000-0000-0000-000000000030', 'a0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000003', 5, '{together}', '');

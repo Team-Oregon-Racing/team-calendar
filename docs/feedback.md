@@ -168,12 +168,12 @@ Numbers match the second list (18 and 20 were blank). Tick an item when it is on
 
 ## Round 8: leads, past events and ratings (build step 22)
 
-- [ ] 1. Members volunteer to lead or sweep; admins approve, decline or choose someone else
-- [ ] 2. Past events under My events, with private notes and ratings
-- [ ] 3. Past event pages say they're over, and ask for a rating and feedback
-- [ ] 4. Rate leads and sweeps, with feedback. Only admins and the person rated see it (decided)
-- [ ] 11, 26. A well-rated lead or sweep earns a title, such as a superlative, shown with their name when it fits the ride they lead or sweep (decided)
-- [ ] 31. How spicy it really was, 🌶️ to 🌶️🌶️🌶️, afterwards
+- [x] 1. Members volunteer to lead or sweep; admins approve, decline or choose someone else
+- [x] 2. Past events under My events, with private notes and ratings
+- [x] 3. Past event pages say they're over, and ask for a rating and feedback
+- [x] 4. Rate leads and sweeps, with feedback. Only admins and the person rated see it (decided)
+- [x] 11, 26. A well-rated lead or sweep earns a title, such as a superlative, shown with their name when it fits the ride they lead or sweep (decided)
+- [x] 31. How spicy it really was, 🌶️ to 🌶️🌶️🌶️, afterwards
 
 ## Later
 

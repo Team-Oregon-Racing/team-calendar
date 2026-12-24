@@ -10,7 +10,7 @@ dark mode (phone Settings > Display).
 **Switching people:** open `/test-as` (or tap **Switch person** in the
 yellow banner) and tap **Test as** next to a name.
 
-Sample events used below: Tuesday Night Worlds, Saturday Coffee Ride,
+Sample events used below: 🚀 Rocket Ride, Saturday Coffee Ride,
 WTFNB+ Gravel Explorer, Zwift Team Ride, Winter Social, Foxglove Omnium,
 Mossy Log XC, Tuesday No-Drop, Board Meeting, Thursday Hill Repeats, Sunday
 Mountain Ride, Trail Work Day, Track Intro Night, Bikepacking Overnighter and Team Camp.
@@ -34,8 +34,8 @@ to refresh them (see `docs/staging.md`).
 
 ### Lee Lead (leads a pace group)
 
-- [ ] Home page: Tuesday Night Worlds shows "You're leading".
-- [ ] Open Tuesday Night Worlds. Your reply comes first, then the details, then
+- [ ] Home page: 🚀 Rocket Ride shows "You're leading".
+- [ ] Open 🚀 Rocket Ride. Your reply comes first, then the details, then
       who's going. The details show the distance and route, and the A group with
       Lee as lead, Sam Sweep as sweep, and speeds in mph.
 - [ ] "Your reply" shows "Pace group lead: A group".
@@ -49,21 +49,21 @@ to refresh them (see `docs/staging.md`).
 - [ ] Saturday Coffee Ride is organized by River City Bicycles, so its pace group has no
       lead or sweep, and Alex sees no **Leads and sweeps** button there. In **Edit
       event**, the lead and sweep menus appear only when the organizer is Team Oregon.
-- [ ] As Alex on Tuesday Night Worlds, **Leads and sweeps** changes any group's lead or
+- [ ] As Alex on 🚀 Rocket Ride, **Leads and sweeps** changes any group's lead or
       sweep. **Edit event** beside it is for everything else.
 - [ ] **Photo:** on Profile, tap **Add a photo** and pick any picture that isn't of
       a real person. It shows on Profile and beside Lee's name under "Who's going"
-      on Tuesday Night Worlds. **Change photo** swaps it, and **Remove photo**
+      on 🚀 Rocket Ride. **Change photo** swaps it, and **Remove photo**
       brings the initials back.
 
 ### Sam Sweep
 
-- [ ] Tuesday Night Worlds shows "You're sweeping" on the home page and
+- [ ] 🚀 Rocket Ride shows "You're sweeping" on the home page and
       the event page.
 
 ### Riley Racer (uses km)
 
-- [ ] Tuesday Night Worlds shows distances in km and speeds in km/h.
+- [ ] 🚀 Rocket Ride shows distances in km and speeds in km/h.
 - [ ] Open Foxglove Omnium. Riley shows as registered in two
       categories.
 - [ ] Tap **Edit reply**, untick one category and save. Riley moves out of that category.
@@ -275,6 +275,26 @@ staging, check the files instead:
 - [ ] On **Profile**, open the "Only my events" link in the browser. It
       downloads or shows a calendar file with only this person's events.
 - [ ] After **Reset links…**, the old link says "Calendar not found".
+
+### Volunteering, and after an event
+
+Ratings close 14 days after an event. If last week's 🚀 Rocket Ride is older than that, ask
+Claude to refresh the sample events.
+
+- [ ] As Morgan on the coming 🚀 Rocket Ride, tap **Volunteer to lead or sweep** under the B
+      group, choose Sweep and send. The page and My events say it's waiting. **Take it back** removes it.
+- [ ] As Alex, **Admin** lists Morgan and Riley under "Volunteers to lead or sweep". Say no to
+      Riley with a message, and yes to Morgan. Morgan is now the sweep and signed up as
+      going. Riley sees the message on the event and in My events.
+- [ ] As Morgan, **My events > Past** has last week's 🚀 Rocket Ride. Open it: it says the event
+      is over. Tap **Yes, rate it**, give stars and 🌶️, and rate Lee. The average includes yours.
+- [ ] Add a private note. As Alex, open the same event: the note isn't there. Alex sees the
+      comments, but no names.
+- [ ] Tap **I wasn't there** as someone who hasn't rated. No rating is asked for.
+- [ ] As Lee, open your own profile (**Profile**, then **See your profile**). Your ratings and
+      feedback are there, without names. As Morgan, Lee's profile shows only the title.
+- [ ] Lee's name on 🚀 Rocket Ride says "🌶️ Spiciest". It takes 3 people praising the same
+      thing, and 4.5 stars or more on average, to earn a title. It shows only on rides it fits.
 
 ### Every person, on phone and computer
 
