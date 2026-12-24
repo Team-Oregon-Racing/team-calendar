@@ -30,6 +30,7 @@ export function safeNextPath(value: string | undefined | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
     return "/";
   }
-  if (isPublicPath(value.split("?")[0])) return "/";
+  // Nor to something that isn't a page, such as the navigation checking its badges.
+  if (value.startsWith("/api/") || isPublicPath(value.split("?")[0])) return "/";
   return value;
 }

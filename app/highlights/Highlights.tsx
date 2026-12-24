@@ -1,8 +1,10 @@
-import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import { Suspense, type ReactNode } from "react";
 import { PersonaButtons } from "@/app/test-as/PersonaButtons";
 import { EventCardFace } from "@/components/EventCard";
-import { ButtonLink, Card, Heading, Logo, NavBadge, RolePlate, Tag } from "@/components/ui";
+import { Alert, ButtonLink, Card, Heading, Logo, NavBadge, RolePlate, Tag, TextLink } from "@/components/ui";
 import { vibeLabels, type EventSummary } from "@/lib/event-types";
+import { NEXT_PATH_COOKIE } from "@/lib/auth";
 import { PERSONAS } from "@/lib/test-login";
 
 /**
@@ -13,6 +15,9 @@ import { PERSONAS } from "@/lib/test-login";
 export function Highlights() {
   return (
     <main className="flex flex-col">
+      <Suspense>
+        <EventWaiting />
+      </Suspense>
       <Band color="bg-nav">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
           <div className="on-brand flex flex-col items-start gap-6">
@@ -185,6 +190,19 @@ const tasks = [
   ["Switch to an admin.", "Pick Alex, open Admin, and approve a volunteer or a suggestion."],
   ["Add an event.", "Create a ride, change its time, then cancel it."],
 ];
+
+/** For someone who followed a link to an event, such as from Slack, before picking a sample person. */
+async function EventWaiting() {
+  const next = (await cookies()).get(NEXT_PATH_COOKIE)?.value;
+  if (!next?.startsWith("/events/")) return null;
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-8">
+      <Alert tone="info" title="Your event is ready to open">
+        First, <TextLink href="#try">pick someone to be</TextLink>. The event opens as soon as you do.
+      </Alert>
+    </div>
+  );
+}
 
 /** One full-width stripe of the page. Put words on a colored one inside `on-brand` or `on-yellow`. */
 function Band({ id, color, children }: { id?: string; color?: "bg-nav" | "bg-nav-press" | "bg-fill-yellow"; children: ReactNode }) {
