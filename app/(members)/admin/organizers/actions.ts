@@ -54,6 +54,13 @@ export async function deleteOrganizer(id: string): Promise<OrganizerState> {
     return failed("Something went wrong deleting. Try again in a minute.");
   }
   if (!data.length) return failed("That organizer is no longer on the list. Reload the page.");
+  // Its logos go too.
+  const store = supabase.storage.from("organizer-logos");
+  const { data: logos } = await store.list(id);
+  if (logos?.length) {
+    const { error: cleanup } = await store.remove(logos.map((f) => `${id}/${f.name}`));
+    if (cleanup) console.error("Deleting an organizer's logos failed", cleanup.message);
+  }
   refresh();
   return { status: "saved" };
 }

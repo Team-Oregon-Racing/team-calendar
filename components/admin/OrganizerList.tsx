@@ -2,18 +2,21 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { deleteOrganizer, saveOrganizer, type OrganizerState } from "@/app/(members)/admin/organizers/actions";
-import { Alert, Button, Card, Drawer, TextInput } from "@/components/ui";
+import { OrganizerLogos } from "@/components/admin/OrganizerLogos";
+import { Alert, Button, Card, Drawer, PartnerLogo, TextInput } from "@/components/ui";
 import type { Organizer } from "@/lib/organizers";
 
 const countEvents = (n: number) => (n === 0 ? "No events" : n === 1 ? "1 event" : `${n} events`);
 
 /** The list of organizers, each with a drawer to change or delete it. */
 export function OrganizerList({ organizers }: { organizers: Organizer[] }) {
-  const [editing, setEditing] = useState<Organizer | "new" | null>(null);
+  // By id, so the drawer shows a new logo as soon as it's saved.
+  const [editingId, setEditing] = useState<string | null>(null);
+  const editing = organizers.find((o) => o.id === editingId) ?? null;
   const [done, setDone] = useState<string | null>(null);
-  const open = (o: Organizer | "new") => {
+  const open = (id: string) => {
     setDone(null);
-    setEditing(o);
+    setEditing(id);
   };
 
   return (
@@ -32,12 +35,13 @@ export function OrganizerList({ organizers }: { organizers: Organizer[] }) {
           {organizers.map((o) => (
             <li key={o.id} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
               <div className="flex min-w-0 flex-col gap-1">
+                {o.logo && <PartnerLogo {...o.logo} />}
                 <p className="font-semibold break-words text-strong">{o.name}</p>
                 <p className="text-small break-words text-weak">
                   {[countEvents(o.events), o.website].filter(Boolean).join(" · ")}
                 </p>
               </div>
-              <Button variant="secondary" size="sm" aria-label={`Edit ${o.name}`} onClick={() => open(o)}>
+              <Button variant="secondary" size="sm" aria-label={`Edit ${o.name}`} onClick={() => open(o.id)}>
                 Edit
               </Button>
             </li>
@@ -45,12 +49,12 @@ export function OrganizerList({ organizers }: { organizers: Organizer[] }) {
         </ul>
       </Card>
       <Drawer
-        open={editing !== null}
+        open={editingId !== null}
         onClose={() => setEditing(null)}
-        title={editing === "new" ? "Add organizer" : "Edit organizer"}
+        title={editingId === "new" ? "Add organizer" : "Edit organizer"}
       >
         <OrganizerForm
-          organizer={editing === "new" ? null : editing}
+          organizer={editing}
           onClose={() => setEditing(null)}
           onDone={(message) => {
             setDone(message);
@@ -136,6 +140,12 @@ function OrganizerForm({
           Close without saving
         </Button>
       </div>
+
+      {organizer && !organizer.isTeam && (
+        <div className="border-t border-stroke-weak pt-6">
+          <OrganizerLogos organizer={organizer} />
+        </div>
+      )}
 
       {organizer && (
         <div className="flex flex-col items-start gap-4 border-t border-stroke-weak pt-6">

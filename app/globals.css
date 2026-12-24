@@ -71,6 +71,12 @@
 
   /* The Team Oregon logo: only ever black or white */
   --logo: #000000;
+  /* Behind other clubs' logos: the same in both modes */
+  --logo-tile: #ffffff;
+  --logo-tile-dark: #1a1b24;
+  /* Shows something in only one mode (see only-light and only-dark) */
+  --light-only: inline-block;
+  --dark-only: none;
 
   /* Strong strokes, selection and disabled */
   --stroke-brand-strong: #4c64d9cc;
@@ -110,6 +116,8 @@
     --bg-brand: #a3b2ff;
     --text-strong: #ffffff;
     --logo: #ffffff;
+    --light-only: none;
+    --dark-only: inline-block;
     --text-weak: #ffffffc7;
     --text-disabled: #ffffff1f;
     --text-placeholder: #ffffff59;
@@ -175,6 +183,8 @@
   --bg-brand: #a3b2ff;
   --text-strong: #ffffff;
   --logo: #ffffff;
+  --light-only: none;
+  --dark-only: inline-block;
   --text-weak: #ffffffc7;
   --text-disabled: #ffffff1f;
   --text-placeholder: #ffffff59;
@@ -249,6 +259,8 @@
   --color-nav-press: var(--bg-nav-press);
   --color-on-nav: var(--on-nav);
   --color-logo: var(--logo);
+  --color-logo-tile: var(--logo-tile);
+  --color-logo-tile-dark: var(--logo-tile-dark);
   --color-brand: var(--text-brand);
   --color-error: var(--text-error);
   --color-warning: var(--text-warning);
@@ -366,6 +378,13 @@ body {
   :root {
     --nav-gap: max(24px, env(safe-area-inset-bottom, 0px));
   }
+}
+
+@utility only-light {
+  display: var(--light-only);
+}
+@utility only-dark {
+  display: var(--dark-only);
 }
 
 @utility state-layer {

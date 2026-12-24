@@ -149,6 +149,10 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Organizers:** **Admin** > **Organizers** lists them with how many events each has.
       Rename one, and its events show the new name. Add one, then delete it. One with
       events can't be deleted, and neither can Team Oregon.
+- [ ] **Organizer logos:** edit an organizer and add a logo. It shows in the list and beside their
+      name on their events. A dark mode version is
+      made from it, with dark parts turned white; you can change or remove it.
+      Remove it, and only the name is left. Ask an organizer before adding their logo.
 - [ ] **Missing answers:** edit an event, clear the title and date, and save. They
       turn red with a message beneath each, and the page goes to the first one. Each
       message goes away once you answer. Where a field has help text, the message takes its

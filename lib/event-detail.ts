@@ -4,6 +4,7 @@ import { dateChangedLately, type Audience, type Camp, type EventType, type Group
 import { addDays, dayKey, eventEnd, eventLocked, type Units } from "@/lib/format";
 import { describeRule, repeatsText } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
+import { organizerLogo, type OrganizerLogo } from "@/lib/organizer-logo";
 import type { LeadRole, OfferStatus } from "@/lib/offers";
 import { praiseByMember, type Praise } from "@/lib/ratings";
 import { createClient } from "@/lib/supabase/server";
@@ -65,6 +66,7 @@ export type EventDetail = {
   virtualPlatform: string | null;
   joinUrl: string | null;
   organizer: string | null;
+  organizerLogo: OrganizerLogo | null;
   /** The organizer's club page on Ride with GPS. */
   clubUrl: string | null;
   /** Team Oregon organizes it, so its pace groups have a lead and sweep. */
@@ -193,7 +195,7 @@ type Row = {
   date_changed_at: string | null;
   moved_from: string | null;
   source: "manual" | "obra";
-  organizer: { name: string; is_team: boolean; ridewithgps_url: string | null } | null;
+  organizer: { name: string; is_team: boolean; ridewithgps_url: string | null; logo_path: string | null; logo_dark_path: string | null } | null;
   discipline: { name: string } | null;
   subdiscipline: { name: string } | null;
   event_options: {
@@ -267,7 +269,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
        virtual_platform, join_url, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        created_at, updated_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
        website_url, date_changed_at, moved_from, source, camp:camp_id (id, title),
-       organizer:organizers (name, is_team, ridewithgps_url),
+       organizer:organizers (name, is_team, ridewithgps_url, logo_path, logo_dark_path),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
        event_options (id, name, distance_km, womens_specific, event_day, sort, discipline:disciplines (name)),
@@ -447,6 +449,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     virtualPlatform: row.virtual_platform,
     joinUrl: row.join_url,
     organizer: row.organizer?.name ?? null,
+    organizerLogo: organizerLogo(row.organizer),
     clubUrl: row.organizer?.ridewithgps_url ?? null,
     ledByTeam: row.organizer?.is_team ?? false,
     wholeRide: wholeRide

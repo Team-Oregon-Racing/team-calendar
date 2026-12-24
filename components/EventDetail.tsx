@@ -9,7 +9,7 @@ import { TeamOnly } from "@/components/TeamOnly";
 import { Volunteer } from "@/components/Volunteer";
 import { FillSpot, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { YourReply } from "@/components/YourReply";
-import { Alert, Avatar, Badge, Card, ExternalLink, Heading, RolePlate, Tag, TextLink } from "@/components/ui";
+import { Alert, Avatar, Badge, Card, ExternalLink, Heading, PartnerLogo, RolePlate, Tag, TextLink } from "@/components/ui";
 import type { AfterEvent as After } from "@/lib/after-event";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
 import { rescheduledText, vibeLabels, type EventSummary } from "@/lib/event-types";
@@ -237,7 +237,10 @@ function Details({ event, calendar, manage }: { event: Detail; calendar?: Calend
         )}
         {event.organizer && (
           <DetailRow label="Organizer">
-            <p>{event.organizer}</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              {event.organizerLogo && <PartnerLogo {...event.organizerLogo} />}
+              <p>{event.organizer}</p>
+            </div>
             {event.clubUrl && <ExternalLink url={event.clubUrl} logo="ridewithgps">Club page on Ride with GPS</ExternalLink>}
           </DetailRow>
         )}
