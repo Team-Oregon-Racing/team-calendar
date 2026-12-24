@@ -416,6 +416,36 @@ insert into public.event_suggestions (id, member_id, form, note, status, reply, 
    'Who needs sleep?', 'declined', 'Fun idea! Let''s look at it again in summer, when it''s warmer.', null,
    'a0000000-0000-0000-0000-000000000001', now() - interval '2 days', now() - interval '5 days');
 
+-- More waiting ones, of different kinds, from a bare idea to a full plan
+insert into public.event_suggestions (id, member_id, form, note, status, created_at) values
+  ('50000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000004',
+   jsonb_build_object('type', 'race', 'title', 'Fernhollow Hill Climb', 'startDate', pg_temp.day(pg_temp.next(6) + 35), 'timing', 'set',
+     'startTime', '08:00', 'locationName', 'Fernhollow Park', 'disciplineId', pg_temp.disc('Road'), 'subdisciplineId', pg_temp.disc('Road', 'Hill climb'),
+     'registrationUrl', 'https://example.com/fernhollow', 'description', 'Short and steep. Four of us are already planning to go.'),
+   'It isn''t on the OBRA calendar yet.', 'waiting', now() - interval '4 days'),
+  ('50000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000006',
+   jsonb_build_object('type', 'ride', 'title', 'WTFNB+ Coffee and Gravel', 'startDate', pg_temp.day(pg_temp.next(0) + 28), 'timing', 'set',
+     'startTime', '10:00', 'endTime', '13:00', 'locationName', 'The coffee cart', 'address', 'SE Water Ave, Portland',
+     'disciplineId', pg_temp.disc('Gravel'), 'subdisciplineId', '__none', 'vibe', 'social', 'noDrop', true, 'audience', 'team', 'wtfnbOnly', true,
+     'cafeStop', true, 'cafeTbd', true, 'units', 'mph', 'options', jsonb_build_array(jsonb_build_object('key', 'loop', 'distance', '24')),
+     'description', 'Mellow gravel for anyone who hasn''t tried it yet.'),
+   'Could we do this every month if people like it?', 'waiting', now() - interval '2 days'),
+  ('50000000-0000-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000005',
+   jsonb_build_object('type', 'run', 'title', 'Forest Park Trail Run', 'startDate', pg_temp.day(pg_temp.next(6) + 14), 'timing', 'set',
+     'startTime', '08:30', 'endTime', '10:00', 'locationName', 'Lower trailhead', 'address', 'NW Thurman St, Portland',
+     'vibe', 'spicy', 'audience', 'community', 'units', 'mph', 'options', jsonb_build_array(jsonb_build_object('key', 'loop', 'distance', '7')),
+     'description', 'Hilly and probably muddy. Bring dry socks for after.'),
+   '', 'waiting', now() - interval '9 hours'),
+  ('50000000-0000-0000-0000-000000000008', 'a0000000-0000-0000-0000-000000000003',
+   jsonb_build_object('type', 'community', 'title', 'Fix a Flat Night', 'startDate', pg_temp.day(pg_temp.next(3) + 21), 'timing', 'set',
+     'startTime', '18:30', 'endTime', '20:00', 'locationName', 'Cyclepath on NE MLK', 'address', '2436 NE Martin Luther King Jr Blvd, Portland',
+     'audience', 'community', 'description', 'Everyone changes a tube themselves, start to finish.'),
+   'I haven''t asked the shop yet. Does anyone on the board know who to talk to there? If they can''t host us, my garage fits about eight people, and I have two repair stands and plenty of old tubes to practice on.',
+   'waiting', now() - interval '26 hours'),
+  ('50000000-0000-0000-0000-000000000009', 'a0000000-0000-0000-0000-000000000004',
+   jsonb_build_object('type', 'off_bike', 'title', 'Bike Movie Night', 'startDate', pg_temp.day(pg_temp.next(5) + 21), 'timing', 'tbd', 'audience', 'team'),
+   '', 'waiting', now() - interval '20 minutes');
+
 -- Made-up Slack links, for people who haven't added their own
 update public.members set slack_url = 'https://example.slack.com/team/U000LEE'
 where id = 'a0000000-0000-0000-0000-000000000002' and slack_url is null;
@@ -435,6 +465,42 @@ where e.type = 'ride' and not exists (select 1 from public.pace_groups g where g
 
 insert into public.lead_offers (pace_group_id, role, member_id, note) values
   ('b0000000-0000-0000-0000-000000000002', 'lead', 'a0000000-0000-0000-0000-000000000004', 'I know this loop well.');
+-- Several at once, some for the same spot, so the Admin page shows a busy week
+insert into public.lead_offers (pace_group_id, role, member_id, note, created_at)
+select g.id, v.role, ('a0000000-0000-0000-0000-00000000000' || v.member)::uuid, v.note, now() - v.ago
+from (values
+  ('001', 'B group', 'lead', 5, 'Happy to lead, as long as someone else knows the way back in the dark.', interval '2 days'),
+  ('001', 'B group', 'sweep', 6, '', interval '5 hours'),
+  ('018', 'Entire ride', 'lead', 3, 'I''ve ridden this climb on Rouvy a few times.', interval '1 day'),
+  ('200', 'Steady', 'lead', 4, 'Training for a half marathon, so 8:30s suit me well.', interval '3 days'),
+  ('101', 'Everyone', 'lead', 5, '', interval '6 hours'),
+  ('101', 'Everyone', 'sweep', 3, 'I always end up at the back anyway!', interval '4 hours'),
+  ('018', 'Entire ride', 'sweep', 6, 'I can sweep, but I need to leave by 7:15. If that''s too early, please give it to someone who can stay to the end. I''m free for the whole ride the week after.', interval '20 hours'),
+  ('016', 'Climbers', 'lead', 5, 'I know every root on this trail.', interval '30 minutes')
+) as v (event, pace_group, role, member, note, ago)
+join public.pace_groups g on g.event_id = ('e0000000-0000-0000-0000-000000000' || v.event)::uuid and g.name = v.pace_group
+where case v.role when 'lead' then g.lead_id else g.sweep_id end is null
+on conflict (pace_group_id, role, member_id) do nothing;
+
+-- People who said yes and then couldn't make it, for "Needs a lead or sweep" on the Admin page.
+-- Saying "Not going" is what frees their spot, so this does the same.
+create temp table stepped_down (event uuid, pace_group text, role text, member uuid);
+insert into stepped_down
+select ('e0000000-0000-0000-0000-000000000' || event)::uuid, pace_group, role, ('a0000000-0000-0000-0000-00000000000' || member)::uuid
+from (values
+  ('102', 'Everyone', 'lead', 2),
+  ('102', 'Everyone', 'sweep', 3),
+  ('202', 'Steady', 'sweep', 4),
+  ('203', 'Easy', 'lead', 5),
+  ('014', 'Entire ride', 'lead', 6)
+) as v (event, pace_group, role, member);
+update public.pace_groups g set lead_id = d.member from stepped_down d
+where d.role = 'lead' and g.event_id = d.event and g.name = d.pace_group and g.lead_id is null and g.lead_out_id is null;
+update public.pace_groups g set sweep_id = d.member from stepped_down d
+where d.role = 'sweep' and g.event_id = d.event and g.name = d.pace_group and g.sweep_id is null and g.sweep_out_id is null;
+update public.rsvps r set response = 'not_going' from stepped_down d
+where r.event_id = d.event and r.member_id = d.member;
+drop table stepped_down;
 
 -- The latest Thursday before today, so it can still be rated
 insert into public.events (id, type, title, description, starts_at, ends_at, location_name, address,
