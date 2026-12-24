@@ -1,5 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { runObraSync } from "@/lib/obra";
+import { siteOrigin } from "@/lib/site";
+import { isRoundupDay, postRoundup, slackIsOn } from "@/lib/slack";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -11,8 +13,18 @@ export async function GET(request: Request) {
   if (!secret || !matches(request.headers.get("authorization") ?? "", `Bearer ${secret}`)) {
     return new Response("Not allowed", { status: 401 });
   }
-  const obra = await runObraSync(createAdminClient(), "daily");
-  return Response.json({ obra }, { status: obra.ok ? 200 : 500 });
+  const supabase = createAdminClient();
+  const obra = await runObraSync(supabase, "daily");
+  // Links go to the site's own address, not the one Vercel gives each build.
+  const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const roundup =
+    slackIsOn() && isRoundupDay()
+      ? await postRoundup(supabase, site ? `https://${site}` : await siteOrigin()).catch((e) => {
+          console.error("The Slack roundup failed", e);
+          return false;
+        })
+      : null;
+  return Response.json({ obra, roundup }, { status: obra.ok && roundup !== false ? 200 : 500 });
 }
 
 /** Compares without giving away, through timing, how much was right. */

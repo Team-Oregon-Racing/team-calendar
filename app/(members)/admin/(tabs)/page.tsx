@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { postRoundupNow } from "@/app/(members)/admin/slack-actions";
 import { LeadNeeds } from "@/components/admin/LeadNeeds";
+import { ObraButton } from "@/components/admin/ObraButton";
 import { ButtonLink, Card, CheckIcon, EmptyState, Heading } from "@/components/ui";
 import { getLeadNeeds } from "@/lib/lead-needs";
 import { getLeadPeople } from "@/lib/leads";
 import { getObraOverview, obraToReview } from "@/lib/obra";
+import { slackIsOn } from "@/lib/slack";
 import { countWaiting } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
@@ -50,6 +53,22 @@ async function ToDo() {
         <EmptyState icon={CheckIcon} title="Nothing needs you right now">
           Volunteers, suggested events, open lead and sweep spots, and OBRA races to check show up here.
         </EmptyState>
+      )}
+      {slackIsOn() && (
+        <Card size="sm" className="flex flex-col items-start gap-4">
+          <div className="flex flex-col gap-1">
+            <Heading level={2} size={4}>
+              Slack
+            </Heading>
+            <p className="text-small text-weak">
+              New events, cancellations, and changes to the time or place are posted by themselves. The roundup lists the next
+              seven days and rides that need a lead or sweep.
+            </p>
+          </div>
+          <ObraButton action={postRoundupNow} busyLabel="Posting…" variant="secondary" size="sm">
+            Post roundup now
+          </ObraButton>
+        </Card>
       )}
       <p className="text-small text-weak">To change or duplicate an event, open it and use the buttons at the top.</p>
     </>

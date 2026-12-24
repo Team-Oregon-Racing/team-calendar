@@ -9,6 +9,7 @@ import { datesOf, toPayload } from "@/lib/event-payload";
 import { formatShortDay, startOfDay, addDays, type Units } from "@/lib/format";
 import { daysFrom, moveRule, toRule } from "@/lib/recurrence";
 import { carryOver, copyToDate, withoutLeads } from "@/lib/series";
+import { announceChange, announceNew, announceStatus, eventForSlack } from "@/lib/slack";
 import { createClient } from "@/lib/supabase/server";
 
 export type SaveState = { status: "idle" } | { status: "error"; message: string };
@@ -85,6 +86,8 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
     payloads.push(payload.payload);
   }
 
+  const before = form.id ? await eventForSlack(supabase, form.id) : null;
+
   // Reviewing a member's suggestion: adding it also marks the suggestion approved.
   const suggestion = String(data.get("suggestion") ?? "");
   const { data: id, error } = suggestion
@@ -97,6 +100,9 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
     console.error("Saving event failed", error.code, error.message);
     return { status: "error", message: "Something went wrong saving the event. Check the fields and try again." };
   }
+  const saved = await eventForSlack(supabase, form.id || String(id));
+  if (form.id) await announceChange(before, saved, form.scope === "future" ? others.length : 0);
+  else await announceNew(saved, payloads.length);
   // Different leads for each date: that's the next thing to fill in.
   redirect(form.leadsVary && isRideOrRun(form.type) && others.length > 0 ? `/admin/events/${id}/leads` : `/events/${id}`);
 }
@@ -134,6 +140,7 @@ export async function addSeriesDate(id: string, _prev: SaveState, data: FormData
     console.error("Adding a date failed", error.code, error.message);
     return { status: "error", message: "Something went wrong adding the date. Try again in a minute." };
   }
+  await announceNew(await eventForSlack(supabase, String(added)), 1);
   redirect(`/events/${added}`);
 }
 
@@ -190,6 +197,7 @@ async function setCanceled(id: string, scope: Scope, canceledAt: string | null):
       return { status: "error", message: "Couldn't change the camp's schedule. Try again in a minute." };
     }
   }
+  const event = await eventForSlack(supabase, id);
   const { data, error } = await supabase
     .from("events")
     .update({ canceled_at: canceledAt })
@@ -200,17 +208,20 @@ async function setCanceled(id: string, scope: Scope, canceledAt: string | null):
     if (error) console.error("Cancel or restore failed", error.code, error.message);
     return { status: "error", message: "Couldn't change the event. Only admins can cancel events." };
   }
+  await announceStatus(event, canceledAt ? "canceled" : "restored", data.length);
   redirect(`/events/${id}`);
 }
 
 /** Deletes an event with its replies, for good. */
 export async function deleteEvent(id: string, scope: Scope): Promise<SaveState> {
   const supabase = await createClient();
+  const event = await eventForSlack(supabase, id);
   const { data, error } = await supabase.from("events").delete().in("id", await idsFor(id, scope)).select("id");
   if (error || !data?.length) {
     if (error?.code === "P0001") return { status: "error", message: error.message };
     if (error) console.error("Delete failed", error.code, error.message);
     return { status: "error", message: "Couldn't delete the event. Only admins can delete events." };
   }
+  await announceStatus(event, "deleted", data.length);
   redirect("/");
 }

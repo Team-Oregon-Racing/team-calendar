@@ -153,6 +153,10 @@ to refresh them (see `docs/staging.md`).
       name on their events. A dark mode version is
       made from it, with dark parts turned white; you can change or remove it.
       Remove it, and only the name is left. Ask an organizer before adding their logo.
+- [ ] **Slack (staging only):** on **Admin**, tap **Post roundup now**. The test channel gets the
+      next seven days and the rides that need a lead or sweep. Add an event: it's posted.
+      Change its time or place: posted, with what it was before. Change only its
+      description: nothing is posted. Cancel, restore and delete it: each is posted.
 - [ ] **Missing answers:** edit an event, clear the title and date, and save. They
       turn red with a message beneath each, and the page goes to the first one. Each
       message goes away once you answer. Where a field has help text, the message takes its

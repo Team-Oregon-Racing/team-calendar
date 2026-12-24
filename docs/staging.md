@@ -190,6 +190,26 @@ Then:
    sign-in first, and you can turn Vercel Authentication off so other
    testers can open staging.
 
+## Slack posts to the board's test channel
+
+The calendar posts new events, cancellations, and changes to the time or place
+in Slack. It uses our own small Slack app, which can only post.
+
+1. At api.slack.com/apps, create an app from scratch in the club's workspace.
+   If it asks for scopes, add the bot scope `incoming-webhook` and nothing else.
+2. Open **Incoming Webhooks**, switch it **On**, click **Add New Webhook** and
+   pick the private test channel.
+3. Copy the address. It's a secret: whoever has it can post there. If it ever
+   leaks, delete it on the same Slack page and add a new one.
+4. In Vercel, **Settings > Environment Variables**, add `SLACK_WEBHOOK_URL` for
+   **Preview** only, marked Sensitive.
+5. Push to `staging`, or redeploy its newest build, so Vercel picks it up.
+6. On staging, open **Admin** and tap **Post roundup now**.
+
+Staging posts every event, Admins only and WTFNB+ only ones included. The live
+site leaves those two out until they have a channel of their own. On the live
+site the roundup goes out by itself on Mondays, with the daily job below.
+
 ## Later: the daily OBRA sync (at launch)
 
 The site reads OBRA's race schedule once a day. Vercel only runs daily jobs on

@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
 import { runObraSync } from "@/lib/obra";
+import { announceStatus, eventForSlack } from "@/lib/slack";
 import { createClient } from "@/lib/supabase/server";
 
 export type ObraState = { status: "idle" | "done" | "error"; message?: string };
@@ -31,7 +32,10 @@ export async function keepDropped(id: string): Promise<ObraState> {
 
 /** Cancels a race OBRA no longer lists. */
 export async function cancelDropped(id: string): Promise<ObraState> {
-  return changeEvent(id, { canceled_at: new Date().toISOString() });
+  const event = await eventForSlack(await createClient(), id);
+  const result = await changeEvent(id, { canceled_at: new Date().toISOString() });
+  if (result.status === "done") await announceStatus(event, "canceled", 1);
+  return result;
 }
 
 /** Two similar events are different after all: don't suggest linking them again. */

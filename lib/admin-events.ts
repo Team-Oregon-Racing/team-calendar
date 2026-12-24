@@ -1,4 +1,5 @@
 import { io } from "next/cache";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { NO_SUBTYPE, type EventForm, type FormChoices, type LinkKind, type SeriesInfo } from "@/lib/event-form";
 import { isRideOrRun, type Audience, type EventType, type GroupVibe, type Vibe } from "@/lib/event-types";
 import { clockTime, dayKey, eventLocked, fromKm, isDistanceName, paceFromKph, type Units } from "@/lib/format";
@@ -29,6 +30,8 @@ export type OpenSpot = {
   eventId: string;
   title: string;
   startsAt: Date;
+  audience: Audience | null;
+  wtfnbOnly: boolean;
 };
 
 /** How soon a ride or run without a lead needs one, in days. */
@@ -37,15 +40,16 @@ const NEEDS_LEAD_DAYS = 14;
 /**
  * For the Admin page, soonest first: spots someone stepped down from, and
  * Team Oregon's rides and runs coming up soon that have no lead. Not every ride
- * needs a sweep, so one that never had one isn't listed.
+ * needs a sweep, so one that never had one isn't listed. The daily job, which
+ * has nobody signed in, passes its own `client`.
  */
-export async function getOpenSpots(): Promise<OpenSpot[]> {
+export async function getOpenSpots(client?: SupabaseClient): Promise<OpenSpot[]> {
   await io();
-  const supabase = await createClient();
+  const supabase = client ?? (await createClient());
   const { data, error } = await supabase
     .from("pace_groups")
     .select(
-      `id, name, whole_ride, event:events!inner (id, title, type, starts_at, organizer:organizers (is_team)),
+      `id, name, whole_ride, event:events!inner (id, title, type, starts_at, audience, wtfnb_only, organizer:organizers (is_team)),
        lead_id,
        lead_out:members!pace_groups_lead_out_id_fkey (full_name), sweep_out:members!pace_groups_sweep_out_id_fkey (full_name)`,
     )
@@ -58,7 +62,7 @@ export async function getOpenSpots(): Promise<OpenSpot[]> {
         name: string;
         whole_ride: boolean;
         lead_id: string | null;
-        event: { id: string; title: string; type: EventType; starts_at: string; organizer: { is_team: boolean } | null };
+        event: { id: string; title: string; type: EventType; starts_at: string; audience: Audience | null; wtfnb_only: boolean; organizer: { is_team: boolean } | null };
         lead_out: { full_name: string } | null;
         sweep_out: { full_name: string } | null;
       }[]
@@ -85,6 +89,8 @@ export async function getOpenSpots(): Promise<OpenSpot[]> {
           eventId: g.event.id,
           title: g.event.title,
           startsAt: new Date(g.event.starts_at),
+          audience: g.event.audience,
+          wtfnbOnly: g.event.wtfnb_only,
         };
       }),
     )
