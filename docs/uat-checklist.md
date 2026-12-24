@@ -159,6 +159,8 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Ride type, discipline and subtype:** a new ride asks for all three, and a race for the last
       two. Pick "None of these" if no subtype fits. Road and Gravel rides offer "Workout",
       unless Social ride is on. Races don't offer it.
+      Race formats, such as Criterium or Short track, are only for races and skills clinics,
+      so a Track ride has no subtype question.
 - [ ] **Social ride:** the switch shows once a ride is No-drop, and goes away for Spirited. The ride gets a
       "Social" tag, and "Social" is a filter under More. Sunday Mountain Ride is both XC and Social.
 - [ ] **New skills clinic:** pick Skills clinic, any discipline and an organizer. It starts

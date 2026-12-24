@@ -121,3 +121,4 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] Rides need a ride type, and rides and races need a discipline and subtype ("None of these" if none fits).
 - [ ] "Social ride" is a switch on No-drop rides, so a ride can be both social and, say, XC. It has its own tag and filter
 - [ ] "Workout" subtype for Road and Gravel rides, unless they're social
+- [ ] Race formats, such as Criterium or Short track, aren't offered for group rides
