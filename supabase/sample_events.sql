@@ -281,6 +281,43 @@ insert into public.rsvps (id, event_id, member_id, response, racing, volunteerin
 insert into public.rsvp_categories (rsvp_id, option_id) values
   ('c0000000-0000-0000-0000-000000000005', 'f0000000-0000-0000-0000-000000000008');
 
+-- Team camp: Friday to Sunday, with its own schedule. People come for different days.
+insert into public.events (id, type, title, description, starts_at, ends_at, location_name, address, organizer_id, audience, created_by)
+values ('e0000000-0000-0000-0000-000000000020', 'camp', 'Team Camp',
+  'A long weekend of riding, food and good company. Come for all of it or just a day.',
+  pg_temp.at(pg_temp.next(5) + 35, '00:00'), pg_temp.at(pg_temp.next(5) + 37, '23:59'), 'Foxglove Lodge', 'Foxglove, OR',
+  pg_temp.org('Team Oregon'), 'team', 'a0000000-0000-0000-0000-000000000001');
+
+insert into public.events (id, type, title, description, starts_at, ends_at, location_name, address, rollout_time,
+  organizer_id, discipline_id, ride_type, community_type, audience, camp_id, created_by)
+select x.id::uuid, x.type, x.title, x.description, x.starts_at, x.ends_at, 'Foxglove Lodge', 'Foxglove, OR', x.rollout::time,
+  pg_temp.org('Team Oregon'), x.disc, x.ride_type, x.clinic, 'team', 'e0000000-0000-0000-0000-000000000020',
+  'a0000000-0000-0000-0000-000000000001'
+from (values
+  ('e0000000-0000-0000-0000-000000000021', 'off_bike', 'Welcome Dinner', 'Tacos, and a look at the weekend''s routes.',
+   pg_temp.at(pg_temp.next(5) + 35, '18:30'), pg_temp.at(pg_temp.next(5) + 35, '20:30'), null, null::uuid, null, null),
+  ('e0000000-0000-0000-0000-000000000022', 'ride', 'Camp Long Ride', 'The big one. Lunch stop halfway.',
+   pg_temp.at(pg_temp.next(5) + 36, '09:00'), pg_temp.at(pg_temp.next(5) + 36, '14:00'), '09:30', pg_temp.disc('Road'), 'no_drop', null),
+  ('e0000000-0000-0000-0000-000000000023', 'community', 'Paceline Practice', 'Ride close, rotate smoothly.',
+   pg_temp.at(pg_temp.next(5) + 36, '15:30'), pg_temp.at(pg_temp.next(5) + 36, '16:30'), null, pg_temp.disc('Road'), null, 'skills_clinic'),
+  ('e0000000-0000-0000-0000-000000000024', 'ride', 'Sunday Recovery Spin', 'Easy, flat and short.',
+   pg_temp.at(pg_temp.next(5) + 37, '10:00'), pg_temp.at(pg_temp.next(5) + 37, '11:30'), '10:00', pg_temp.disc('Road'), 'cafe', null)
+) as x (id, type, title, description, starts_at, ends_at, rollout, disc, ride_type, clinic);
+
+insert into public.pace_groups (event_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort) values
+  ('e0000000-0000-0000-0000-000000000022', 'Fast', 29.0, 33.8, 'Steady effort.', 'a0000000-0000-0000-0000-000000000004', null, 1),
+  ('e0000000-0000-0000-0000-000000000022', 'Social', 20.9, 24.1, 'Plenty of stops.', 'a0000000-0000-0000-0000-000000000002',
+   'a0000000-0000-0000-0000-000000000003', 2);
+insert into public.event_links (event_id, kind, label, url, sort) values
+  ('e0000000-0000-0000-0000-000000000020', 'other', 'Lodging', 'https://example.com/camp-lodging', 1),
+  ('e0000000-0000-0000-0000-000000000020', 'other', 'Packing list', 'https://example.com/camp-packing', 2);
+insert into public.rsvps (event_id, member_id, response, camp_days) values
+  ('e0000000-0000-0000-0000-000000000020', 'a0000000-0000-0000-0000-000000000001', 'going', null),
+  ('e0000000-0000-0000-0000-000000000020', 'a0000000-0000-0000-0000-000000000002', 'going', null),
+  ('e0000000-0000-0000-0000-000000000020', 'a0000000-0000-0000-0000-000000000004', 'going', array[current_date + pg_temp.next(5) + 36]),
+  ('e0000000-0000-0000-0000-000000000020', 'a0000000-0000-0000-0000-000000000006', 'maybe',
+   array[current_date + pg_temp.next(5) + 36, current_date + pg_temp.next(5) + 37]);
+
 -- Canceled: a whole event, and one date of the weekly ride
 update public.events set canceled_at = now()
 where id in ('e0000000-0000-0000-0000-000000000012', 'e0000000-0000-0000-0000-000000000103');

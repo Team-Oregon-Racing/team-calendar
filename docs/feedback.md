@@ -93,3 +93,8 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] 37. A Slack link on your profile, and profiles other members can open by picking a name on an event
 - [ ] 2. Strava and Ride with GPS events: decided not to import them. Add a link to the event by hand
   under Links in the event form; it shows as "on Strava" or "on Ride with GPS"
+
+## After round 4
+
+- [ ] Team camp: its own kind of event, with a schedule of rides, meals and clinics that each take
+  replies. Members say which days they're there. Team Oregon only; lodging, sign-up forms and payment are links

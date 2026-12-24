@@ -13,7 +13,7 @@ yellow banner) and tap **Test as** next to a name.
 Sample events used below: Tuesday Night Worlds, Saturday Coffee Ride,
 WTFNB+ Gravel Explorer, Zwift Team Ride, Winter Social, Foxglove Omnium,
 Mossy Log XC, Tuesday No-Drop, Board Meeting, Thursday Hill Repeats, Sunday
-Mountain Ride, Trail Work Day, Track Intro Night and Bikepacking Overnighter.
+Mountain Ride, Trail Work Day, Track Intro Night, Bikepacking Overnighter and Team Camp.
 
 Dates are set when the sample events are loaded. If most have passed, ask Claude
 to refresh them (see `docs/staging.md`).
@@ -88,6 +88,10 @@ to refresh them (see `docs/staging.md`).
       can't reply to them. On the calendar they have a red tint.
 - [ ] Trail Work Day says "All day". Track Intro Night says "Time TBD".
       Bikepacking Overnighter shows both of its days.
+- [ ] Team Camp lists its rides, meals and clinic by day. Tap **Reply**, pick Going and
+      untick a day. "Who's going" shows your days, and how many people are there each day.
+- [ ] Open something on the camp's schedule and reply to it. **Team camp** at the top
+      goes back. On Upcoming it says "Part of Team Camp".
 - [ ] Sunday Mountain Ride has two pace groups and no distances. Reply and pick one.
 - [ ] Foxglove Omnium: tap **Reply**. Only "Are you going?" shows at first. The
       other questions appear as you answer.
@@ -150,6 +154,11 @@ to refresh them (see `docs/staging.md`).
 - [ ] Switch to Morgan. No **Admin** or **Edit event**, and /admin and
       /admin/events/new say "not found".
 
+- [ ] **Team camp:** on Team Camp, **Add to the schedule**. The date and place are filled
+      in. Save, and it's on the camp's page. An event you already have can join from
+      **Edit event**, "Part of a team camp".
+- [ ] **Cancel** Team Camp: everything on its schedule is canceled too. **Restore event**
+      brings it all back.
 - [ ] **Suggested events:** **Admin** says how many are waiting; the sample ones are
       Bakery Loop and Stretch and Strength (a weekly one).
       Open one, change something, then **Add to calendar**. Suggest another as
