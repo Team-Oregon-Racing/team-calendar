@@ -8,7 +8,7 @@ import { MarkSeen } from "@/components/MarkSeen";
 import { AddPeople } from "@/components/admin/AddPeople";
 import { AdminBar } from "@/components/admin/AdminBar";
 import { EditPastEvent } from "@/components/admin/EditPastEvent";
-import { LeadsButton } from "@/components/admin/LeadsDrawer";
+import { LeadsButton, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { Alert, ButtonLink, ArrowLink } from "@/components/ui";
 import { getAfterEvent } from "@/lib/after-event";
 import { isAdmin } from "@/lib/admin-events";
@@ -81,6 +81,21 @@ function leadSpots(event: Detail): LeadSpot[] {
   );
 }
 
+/** For admins: every lead and sweep spot, who volunteered for it, and who could take it. */
+async function manageLeads(event: Detail): Promise<ManageLeads> {
+  const [offers, people] = await Promise.all([event.ended ? [] : getWaitingOffers(event.id), getLeadPeople([event.id])]);
+  return {
+    event: `${event.title} · ${formatShortDate(event.startsAt)}`,
+    spots: leadSpots(event).map((s) => ({
+      ...s,
+      volunteers: offers
+        .filter((o) => o.groupId === s.groupId && o.role === s.role)
+        .map((o) => ({ id: o.id, who: o.who, note: o.note })),
+    })),
+    people: (people[event.id] ?? []).filter((p) => !event.absent.includes(p.id)),
+  };
+}
+
 // Loads fresh for every visit, since RSVPs change all the time.
 async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }) {
   const { id } = await params;
@@ -95,10 +110,10 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   if (!event) notFound();
   const schedule = event.type === "camp" ? await getCampSchedule(id) : undefined;
   const after = event.ended && !event.canceled ? await getAfterEvent(event) : undefined;
-  const spots = admin && event.ledByTeam && !event.canceled ? leadSpots(event) : [];
-  const offers = spots.length > 0 && !event.ended ? await getWaitingOffers(id) : [];
-  const leadPeople = spots.length > 0 ? await getLeadPeople([id]) : {};
   const editor = admin ? await getEditor(id) : null;
+  // Changing leads while someone has the form open would clash with it.
+  const canManage = admin && event.ledByTeam && !event.canceled && !editor;
+  const manage = canManage ? await manageLeads(event) : undefined;
   const peopleToAdd = admin && after ? await getPeopleToAdd(id) : null;
   const calendar = calendarEvent && {
     google: googleEventUrl(calendarEvent.event, calendarEvent.units, origin),
@@ -113,17 +128,9 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
               Add to the schedule
             </ButtonLink>
           )}
-          {/* Changing leads while someone has the form open would clash with it. */}
-          {spots.length > 0 && !editor && (
+          {manage && manage.spots.length > 0 && (
             <LeadsButton
-              event={`${event.title} · ${formatShortDate(event.startsAt)}`}
-              spots={spots.map((s) => ({
-                ...s,
-                volunteers: offers
-                  .filter((o) => o.groupId === s.groupId && o.role === s.role)
-                  .map((o) => ({ id: o.id, who: o.who, note: o.note })),
-              }))}
-              people={(leadPeople[id] ?? []).filter((p) => !event.absent.includes(p.id))}
+              {...manage}
               past={event.ended}
               seriesHref={event.series && !event.ended ? `/admin/events/${id}/leads` : undefined}
             />
@@ -149,7 +156,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
         </Alert>
       )}
       <MarkSeen event={id} />
-      <EventDetail event={event} calendar={calendar ?? undefined} schedule={schedule} after={after} />
+      <EventDetail event={event} calendar={calendar ?? undefined} schedule={schedule} after={after} manage={event.ended ? undefined : manage} />
     </>
   );
 }

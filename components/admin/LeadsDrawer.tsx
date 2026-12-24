@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { saveLeads, type LeadChange } from "@/app/(members)/admin/leads/actions";
 import { answerOffer } from "@/app/(members)/events/[id]/offer-actions";
 import { Volunteers } from "@/components/admin/Volunteers";
-import { Alert, Button, Drawer, NavBadge, Select, TextArea, TextLink } from "@/components/ui";
+import { Alert, Button, Drawer, NavBadge, RolePlate, Select, TextArea, TextLink } from "@/components/ui";
 import type { Volunteer } from "@/lib/lead-needs";
 import type { LeadPerson, LeadSpot } from "@/lib/leads";
 
@@ -67,6 +67,8 @@ export function LeadsDrawer({
     start(async () => {
       const result = await answerOffer(v.id, accept, accept ? "" : message);
       if (result.status === "error") return setError(result.message);
+      // Nothing else to do here, and the page now shows who has it.
+      if (accept && spots.length === 1) return close();
       setDeclining(null);
       setDone(accept ? `${v.who} has the spot.` : `Offer declined. ${v.who} will see that on the event and in My events.`);
     });
@@ -236,6 +238,59 @@ export function LeadsButton({
         people={people}
         seriesHref={seriesHref}
         past={past}
+      />
+    </>
+  );
+}
+
+/** What an admin needs to fill lead and sweep spots from an event's page. */
+export type ManageLeads = { event: string; spots: LeadSpot[]; people: LeadPerson[] };
+
+/**
+ * An empty spot on an event's page that opens the drawer for just that spot.
+ * Once it's filled it shows `children`, the plate of whoever has it.
+ */
+export function FillSpot({
+  groupId,
+  role,
+  manage,
+  children,
+}: {
+  groupId: string;
+  role: LeadSpot["role"];
+  manage: ManageLeads;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const spot = manage.spots.find((s) => s.groupId === groupId && s.role === role);
+  if (!spot) return children;
+  const waiting = spot.volunteers?.length ?? 0;
+  return (
+    <>
+      {spot.current ? (
+        children
+      ) : (
+        <RolePlate
+          as="button"
+          type="button"
+          role={role}
+          name={null}
+          action={waiting > 0 ? `Review ${waiting}` : "Choose"}
+          aria-label={
+            waiting > 0
+              ? `Review ${waiting} ${waiting === 1 ? "volunteer" : "volunteers"} to ${role}, ${spot.group}`
+              : `Choose a ${role}, ${spot.group}`
+          }
+          onClick={() => setOpen(true)}
+        />
+      )}
+      <LeadsDrawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title={`Choose a ${role}`}
+        event={manage.event}
+        spots={[spot]}
+        people={manage.people}
       />
     </>
   );

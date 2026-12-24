@@ -11,7 +11,8 @@ const roles = {
  * Name plate for a ride's lead or sweep: the role, then a tiny photo and the
  * name. A rounded rectangle, so it never looks like a tag or a status. Pass
  * `as={Link}` and an `href` to make the whole plate lead to their profile.
- * `title` is one they've earned, in its own section at the end. With no `name`, it's a dashed, empty spot.
+ * `title` is one they've earned, in its own section at the end. With no `name`, it's a dashed,
+ * empty spot; pass `as="button"` and an `action`, such as "Choose", when it can be filled from here.
  */
 export function RolePlate<T extends ElementType = "span">({
   as,
@@ -20,6 +21,7 @@ export function RolePlate<T extends ElementType = "span">({
   photo,
   isMe,
   title,
+  action,
   ...props
 }: {
   as?: T;
@@ -29,7 +31,8 @@ export function RolePlate<T extends ElementType = "span">({
   photo?: string | null;
   isMe?: boolean;
   title?: string | null;
-} & Omit<ComponentPropsWithoutRef<T>, "as" | "role" | "name" | "title" | "className" | "children">) {
+  action?: string;
+} & Omit<ComponentPropsWithoutRef<T>, "as" | "role" | "name" | "title" | "action" | "className" | "children">) {
   const Component: ElementType = as ?? "span";
   const { label, tone } = roles[role];
   return (
@@ -37,7 +40,7 @@ export function RolePlate<T extends ElementType = "span">({
       className={cn(
         "inline-flex min-h-10 max-w-full items-stretch overflow-hidden rounded-sm border text-small",
         name ? "border-stroke-weak bg-raised" : "border-dashed border-stroke-strong",
-        as && "state-layer",
+        as && "state-layer cursor-pointer text-left",
       )}
       {...props}
     >
@@ -53,6 +56,12 @@ export function RolePlate<T extends ElementType = "span">({
         <>
           {" "}
           <span className="flex shrink-0 items-center border-l border-stroke-weak px-2 text-tiny text-weak">{title}</span>
+        </>
+      )}
+      {action && (
+        <>
+          {" "}
+          <span className="flex shrink-0 items-center pr-3 pl-1 text-tiny font-semibold text-brand underline underline-offset-2">{action}</span>
         </>
       )}
     </Component>

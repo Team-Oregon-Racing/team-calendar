@@ -7,6 +7,7 @@ import { EventTags } from "@/components/EventTags";
 import { LeadSweepPlate, MemberLink } from "@/components/MemberLink";
 import { TeamOnly } from "@/components/TeamOnly";
 import { Volunteer } from "@/components/Volunteer";
+import { FillSpot, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, RolePlate, Tag, TextLink } from "@/components/ui";
 import type { AfterEvent as After } from "@/lib/after-event";
@@ -39,12 +40,15 @@ export function EventDetail({
   calendar,
   schedule,
   after,
+  manage,
 }: {
   event: Detail;
   calendar?: CalendarLinks;
   schedule?: Schedule;
   /** Once it's over: ratings and the member's private note. */
   after?: After;
+  /** For admins: fills empty lead and sweep spots. */
+  manage?: ManageLeads;
 }) {
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
@@ -96,7 +100,7 @@ export function EventDetail({
         (!event.canceled || event.myRsvp) && <YourReply event={rsvpPart(event)} />
       )}
 
-      <Details event={event} calendar={event.canceled || event.ended ? undefined : calendar} />
+      <Details event={event} calendar={event.canceled || event.ended ? undefined : calendar} manage={manage} />
 
       {event.type === "camp" && schedule && <CampSchedule camp={event.id} schedule={schedule} />}
 
@@ -165,7 +169,7 @@ function countText({ type, counts, ended, cameToo }: Detail) {
   return parts.join(" · ");
 }
 
-function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks }) {
+function Details({ event, calendar, manage }: { event: Detail; calendar?: CalendarLinks; manage?: ManageLeads }) {
   const where =
     event.locationType === "virtual" ? (
       <>
@@ -252,7 +256,7 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
             <LinkList links={event.links} />
           </DetailRow>
         )}
-        <Plan event={event} />
+        <Plan event={event} manage={manage} />
         {calendar && (
           <DetailRow label="Add to calendar">
             <ul className="flex flex-col gap-1">
@@ -274,7 +278,7 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
 }
 
 /** What's on offer: distances or categories, and pace groups with their lead and sweep. */
-function Plan({ event }: { event: Detail }) {
+function Plan({ event, manage }: { event: Detail; manage?: ManageLeads }) {
   const units = event.myUnits;
   const many = event.options.length > 1;
   const label = event.type === "race" ? (many ? "Categories" : "Category") : many ? "Distances" : "Distance";
@@ -286,7 +290,7 @@ function Plan({ event }: { event: Detail }) {
             {event.options.map((o) => (
               <li key={o.id} className="flex flex-col gap-3">
                 <OptionInfo option={o} units={units} />
-                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} event={event} />}
+                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} event={event} manage={manage} />}
               </li>
             ))}
           </ul>
@@ -294,12 +298,12 @@ function Plan({ event }: { event: Detail }) {
       )}
       {event.paceGroups.length > 0 && (
         <DetailRow label="Pace groups">
-          <PaceGroupList groups={event.paceGroups} event={event} />
+          <PaceGroupList groups={event.paceGroups} event={event} manage={manage} />
         </DetailRow>
       )}
       {event.wholeRide && event.ledByTeam && (
         <DetailRow label="Lead and sweep">
-          <LeadAndSweep of={{ ...event.wholeRide, name: null }} event={event} />
+          <LeadAndSweep of={{ ...event.wholeRide, name: null }} event={event} manage={manage} />
         </DetailRow>
       )}
     </>
@@ -331,7 +335,7 @@ function OptionInfo({ option, units }: { option: Option; units: Units }) {
   );
 }
 
-function PaceGroupList({ groups, event }: { groups: PaceGroup[]; event: Detail }) {
+function PaceGroupList({ groups, event, manage }: { groups: PaceGroup[]; event: Detail; manage?: ManageLeads }) {
   return (
     <ul className="flex flex-col gap-4">
       {groups.map((g) => {
@@ -347,7 +351,7 @@ function PaceGroupList({ groups, event }: { groups: PaceGroup[]; event: Detail }
             </div>
             {g.description && <p className="text-small text-weak">{g.description}</p>}
             {/* Other clubs pick their own. */}
-            {event.ledByTeam && <LeadAndSweep of={g} event={event} />}
+            {event.ledByTeam && <LeadAndSweep of={g} event={event} manage={manage} />}
           </li>
         );
       })}
@@ -467,9 +471,11 @@ function PaceGroupRoster({ group, riders }: { group: PaceGroup; riders: string }
 function LeadAndSweep({
   of,
   event,
+  manage,
 }: {
   of: { id: string; name: string | null; vibe?: PaceGroup["vibe"]; lead: Person | null; sweep: Person | null };
   event: Detail;
+  manage?: ManageLeads;
 }) {
   // On a mixed ride, titles go by the group's own vibe.
   const ride = { vibe: of.vibe ?? event.vibe, noDrop: event.noDrop, cafeStop: event.cafeStop };
@@ -480,12 +486,19 @@ function LeadAndSweep({
       <ul className="flex flex-wrap gap-2 pt-1">
         {(["lead", "sweep"] as const).map((role) => {
           const person = of[role];
+          const plate = person ? (
+            <LeadSweepPlate role={role} person={person} title={titleFor(event.praised[person.id], ride)} />
+          ) : (
+            <RolePlate role={role} name={null} />
+          );
           return (
             <li key={role} className="flex min-w-0">
-              {person ? (
-                <LeadSweepPlate role={role} person={person} title={titleFor(event.praised[person.id], ride)} />
+              {manage ? (
+                <FillSpot groupId={of.id} role={role} manage={manage}>
+                  {plate}
+                </FillSpot>
               ) : (
-                <RolePlate role={role} name={null} />
+                plate
               )}
             </li>
           );

@@ -290,7 +290,8 @@ Claude to refresh the sample events.
       The **Suggestions** tab shows how many are waiting. **Decline** Riley with a message, and
       **Approve** Morgan. **Choose a lead** or **Choose a sweep** only shows once a spot has no
       volunteers waiting. **Leads and sweeps** on the event's page works the same way: it counts the
-      spots with volunteers, and has **Approve** and **Decline** for them. Morgan is now the sweep and signed up as going. Riley sees the
+      spots with volunteers, and has **Approve** and **Decline** for them. So does an empty
+      spot on the page itself: admins see **Review** with the number of volunteers, or **Choose**. Morgan is now the sweep and signed up as going. Riley sees the
       message on the event and in My events.
 - [ ] As Morgan, **My events > Past** has last week's 🚀 Rocket Ride. Open it: it says the event
       is over. Tap **Yes, rate it**, give stars and 🌶️, and rate Lee. The average includes yours.
