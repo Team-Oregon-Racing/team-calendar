@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
-import { MemberLink } from "@/components/MemberLink";
+import { LeadSweepPlate, MemberLink } from "@/components/MemberLink";
 import { TeamOnly } from "@/components/TeamOnly";
 import { YourReply } from "@/components/YourReply";
-import { Alert, Avatar, Badge, Card, ExternalLink, Heading, Tag, TextLink } from "@/components/ui";
+import { Alert, Avatar, Badge, Card, ExternalLink, Heading, RolePlate, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
 import { rescheduledText, type EventSummary } from "@/lib/event-types";
 import {
@@ -399,34 +399,22 @@ function PaceGroupRoster({ group }: { group: PaceGroup }) {
 
 function LeadAndSweep({ of }: { of: { lead: Person | null; sweep: Person | null } }) {
   return (
-    <dl className="flex flex-wrap gap-x-8 gap-y-1 text-small">
-      <LeadSweep label="Lead" person={of.lead} />
-      <LeadSweep label="Sweep" person={of.sweep} />
-    </dl>
+    <ul className="flex flex-wrap gap-2 pt-1">
+      {(["lead", "sweep"] as const).map((role) => {
+        const person = of[role];
+        return (
+          <li key={role} className="flex min-w-0">
+            {person ? <LeadSweepPlate role={role} person={person} /> : <RolePlate role={role} name={null} />}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
 /** Marks the lead and sweep in a list of riders. */
 function withRoles(people: Person[], of: { lead: Person | null; sweep: Person | null } | null) {
   return people.map((p) => ({ ...p, note: p.id === of?.lead?.id ? "Lead" : p.id === of?.sweep?.id ? "Sweep" : null }));
-}
-
-function LeadSweep({ label, person }: { label: string; person: Person | null }) {
-  return (
-    <div className="flex items-center gap-2">
-      <dt className="text-weak">{label}</dt>
-      <dd className="font-semibold text-strong">
-        {person ? (
-          <>
-            <MemberLink person={person} />
-            {person.isMe && " (you)"}
-          </>
-        ) : (
-          <Tag size="sm">Not yet assigned</Tag>
-        )}
-      </dd>
-    </div>
-  );
 }
 
 // ---------------------------------------------------------------------------

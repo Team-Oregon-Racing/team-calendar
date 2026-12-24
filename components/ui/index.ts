@@ -38,6 +38,7 @@ export {
   XIcon,
 } from "./icons";
 export { Logo, LogoMark } from "./Logo";
+export { RolePlate } from "./RolePlate";
 export { Tabs } from "./Tabs";
 export { FilterTag, Tag } from "./Tag";
 export { ArrowLink, Divider, ExternalLink, Eyebrow, Heading, TextLink } from "./Text";

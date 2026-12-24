@@ -2,16 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { TextLink } from "@/components/ui";
+import { RolePlate, TextLink } from "@/components/ui";
 import type { Person } from "@/lib/event-detail";
+
+/** Their profile, which leads back to the event this is on. */
+function useProfileHref(id: string) {
+  const event = usePathname().match(/^\/events\/([0-9a-f-]{36})$/i)?.[1];
+  return `/members/${id}${event ? `?event=${event}` : ""}`;
+}
 
 /** A member's name, leading to their profile, which leads back to the event this is on. */
 export function MemberLink({ person }: { person: Pick<Person, "id" | "name" | "former"> }) {
-  const event = usePathname().match(/^\/events\/([0-9a-f-]{36})$/i)?.[1];
+  const href = useProfileHref(person.id);
   if (person.former) return person.name;
   return (
-    <TextLink as={Link} href={`/members/${person.id}${event ? `?event=${event}` : ""}`}>
+    <TextLink as={Link} href={href}>
       {person.name}
     </TextLink>
   );
+}
+
+/** The name plate of a ride's lead or sweep, leading to their profile. */
+export function LeadSweepPlate({ role, person }: { role: "lead" | "sweep"; person: Person }) {
+  const href = useProfileHref(person.id);
+  const plate = { role, name: person.name, photo: person.photo, isMe: person.isMe };
+  return person.former ? <RolePlate {...plate} /> : <RolePlate as={Link} href={href} {...plate} />;
 }

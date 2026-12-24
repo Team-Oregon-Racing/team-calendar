@@ -21,6 +21,7 @@ import {
   InfoIcon,
   Logo,
   Radio,
+  RolePlate,
   Select,
   ShieldLockIcon,
   Switch,
@@ -178,6 +179,12 @@ export default function DesignPage() {
               {name}
             </Tag>
           ))}
+        </div>
+        <p className="text-tiny text-weak">Lead and sweep name plates:</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <RolePlate as={Link} href="/design" role="lead" name="Lee Lead" />
+          <RolePlate as={Link} href="/design" role="sweep" name="Sam Sweep" isMe />
+          <RolePlate role="sweep" name={null} />
         </div>
         <p className="text-tiny text-weak">Filter tags (tap to switch on and off):</p>
         <FilterTagDemo />

@@ -1,6 +1,7 @@
 import { cn } from "./cn";
 
-const sizes = { sm: "size-8 text-tiny", md: "size-12 text-small", lg: "size-20 text-h3" };
+// xs is only for the lead and sweep name plates.
+const sizes = { xs: "size-6 text-[0.625rem]", sm: "size-8 text-tiny", md: "size-12 text-small", lg: "size-20 text-h3" };
 
 /** Round member photo, or their initials when there's no photo (or it can't load). */
 export function Avatar({
