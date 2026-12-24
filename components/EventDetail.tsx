@@ -236,7 +236,7 @@ function Plan({ event }: { event: Detail }) {
             {event.options.map((o) => (
               <li key={o.id} className="flex flex-col gap-3">
                 <OptionInfo option={o} units={units} />
-                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} units={units} />}
+                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} units={units} leads={event.ledByTeam} />}
               </li>
             ))}
           </ul>
@@ -244,7 +244,7 @@ function Plan({ event }: { event: Detail }) {
       )}
       {event.paceGroups.length > 0 && (
         <DetailRow label="Pace groups">
-          <PaceGroupList groups={event.paceGroups} units={units} />
+          <PaceGroupList groups={event.paceGroups} units={units} leads={event.ledByTeam} />
         </DetailRow>
       )}
     </>
@@ -276,7 +276,7 @@ function OptionInfo({ option, units }: { option: Option; units: Units }) {
   );
 }
 
-function PaceGroupList({ groups, units }: { groups: PaceGroup[]; units: Units }) {
+function PaceGroupList({ groups, units, leads }: { groups: PaceGroup[]; units: Units; leads: boolean }) {
   return (
     <ul className="flex flex-col gap-4">
       {groups.map((g) => {
@@ -288,10 +288,13 @@ function PaceGroupList({ groups, units }: { groups: PaceGroup[]; units: Units })
               {speed && <span className="text-small text-weak"> · {speed}</span>}
             </p>
             {g.description && <p className="text-small text-weak">{g.description}</p>}
-            <dl className="flex flex-wrap gap-x-8 gap-y-1 text-small">
-              <LeadSweep label="Lead" person={g.lead} />
-              <LeadSweep label="Sweep" person={g.sweep} />
-            </dl>
+            {/* Other clubs pick their own. */}
+            {leads && (
+              <dl className="flex flex-wrap gap-x-8 gap-y-1 text-small">
+                <LeadSweep label="Lead" person={g.lead} />
+                <LeadSweep label="Sweep" person={g.sweep} />
+              </dl>
+            )}
           </li>
         );
       })}

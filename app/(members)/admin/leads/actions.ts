@@ -34,7 +34,7 @@ export async function saveLeads(changes: LeadChange[]): Promise<LeadState> {
     const column = role === "lead" ? "lead_id" : "sweep_id";
     const update = supabase.from("pace_groups").update({ [column]: to || null }).eq("id", groupId);
     // Only if the spot is still as this admin saw it, so two admins don't undo each other.
-    const { data, error } = await (from ? update.eq(column, from) : update.is(column, null)).select("id");
+    const { data, error } = await (from ? update.eq(column, from) : update.is(column, null)).select("lead_id, sweep_id");
     if (error) {
       if (error.code === "P0001") return { status: "error", message: error.message };
       console.error("Saving a lead or sweep failed", error.code, error.message);
@@ -42,6 +42,10 @@ export async function saveLeads(changes: LeadChange[]): Promise<LeadState> {
     }
     if (!data.length) {
       return { status: "error", message: "Someone changed this in the meantime. Reload the page to see who's assigned now." };
+    }
+    // The database leaves out leads and sweeps on other clubs' rides.
+    if (to && data[0][column] !== to) {
+      return { status: "error", message: "Only rides organized by Team Oregon can have a lead and sweep." };
     }
   }
   refresh();

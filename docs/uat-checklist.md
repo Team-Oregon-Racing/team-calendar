@@ -34,8 +34,7 @@ to refresh them (see `docs/staging.md`).
 
 ### Lee Lead (leads a pace group)
 
-- [ ] Home page: Tuesday Night Worlds and Saturday Coffee Ride show
-      "You're leading".
+- [ ] Home page: Tuesday Night Worlds shows "You're leading".
 - [ ] Open Tuesday Night Worlds. Your reply comes first, then the details, then
       who's going. The details show the distance and route, and the A group with
       Lee as lead, Sam Sweep as sweep, and speeds in mph.
@@ -47,6 +46,9 @@ to refresh them (see `docs/staging.md`).
       will be taken off as lead. Save: the A group's lead says "Not yet assigned".
       As Alex, **Admin** lists it under "Needs a lead or sweep". Tap **Choose a lead**,
       pick Lee again and save. It leaves the list, without opening the event form.
+- [ ] Saturday Coffee Ride is organized by River City Bicycles, so its pace group has no
+      lead or sweep, and Alex sees no **Leads and sweeps** button there. In **Edit
+      event**, the lead and sweep menus appear only when the organizer is Team Oregon.
 - [ ] As Alex on Tuesday Night Worlds, **Leads and sweeps** changes any group's lead or
       sweep. **Edit event** beside it is for everything else.
 - [ ] **Photo:** on Profile, tap **Add a photo** and pick any picture that isn't of

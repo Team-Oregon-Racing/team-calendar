@@ -81,7 +81,7 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
 
   const [member, organizers, disciplines, members, camps] = await Promise.all([
     supabase.from("members").select("role, units").eq("id", me).single<{ role: string; units: Units }>(),
-    supabase.from("organizers").select("id, name").order("name"),
+    supabase.from("organizers").select("id, name, is_team").order("name"),
     supabase
       .from("disciplines")
       .select("id, name, parent_id, for_rides, for_races, for_community")
@@ -97,7 +97,7 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
 
   return {
     units: member.data.units,
-    organizers: organizers.data ?? [],
+    organizers: (organizers.data ?? []).map((o) => ({ id: o.id, name: o.name, isTeam: o.is_team })),
     disciplines: (disciplines.data ?? []).map((d) => ({
       id: d.id,
       name: d.name,

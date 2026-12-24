@@ -84,7 +84,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   ]);
   if (!event) notFound();
   const schedule = event.type === "camp" ? await getCampSchedule(id) : undefined;
-  const spots = admin && !event.canceled && !event.ended ? leadSpots(event) : [];
+  const spots = admin && event.ledByTeam && !event.canceled && !event.ended ? leadSpots(event) : [];
   const leadPeople = spots.length > 0 ? await getLeadPeople([id]) : {};
   const calendar = calendarEvent && {
     google: googleEventUrl(calendarEvent.event, calendarEvent.units, origin),

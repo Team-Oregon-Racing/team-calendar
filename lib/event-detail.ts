@@ -57,6 +57,8 @@ export type EventDetail = {
   virtualPlatform: string | null;
   joinUrl: string | null;
   organizer: string | null;
+  /** Team Oregon organizes it, so its pace groups have a lead and sweep. */
+  ledByTeam: boolean;
   discipline: string | null;
   subdiscipline: string | null;
   rideType: RideType | null;
@@ -149,7 +151,7 @@ type Row = {
   website_url: string | null;
   date_changed_at: string | null;
   source: "manual" | "obra";
-  organizer: { name: string } | null;
+  organizer: { name: string; is_team: boolean } | null;
   discipline: { name: string } | null;
   subdiscipline: { name: string } | null;
   event_options: {
@@ -232,7 +234,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
        virtual_platform, join_url, ride_type, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
        website_url, date_changed_at, source, camp:camp_id (id, title),
-       organizer:organizers (name),
+       organizer:organizers (name, is_team),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
        event_options (id, name, distance_km, womens_specific, event_day, sort, discipline:disciplines (name)),
@@ -383,6 +385,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     virtualPlatform: row.virtual_platform,
     joinUrl: row.join_url,
     organizer: row.organizer?.name ?? null,
+    ledByTeam: row.organizer?.is_team ?? false,
     discipline: row.discipline?.name ?? null,
     subdiscipline: row.subdiscipline?.name ?? null,
     rideType: row.ride_type,

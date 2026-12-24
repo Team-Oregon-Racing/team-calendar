@@ -97,7 +97,8 @@ export type SeriesInfo = { summary: string; laterDates: number };
 /** Lists the form's menus are built from. */
 export type FormChoices = {
   units: Units;
-  organizers: { id: string; name: string }[];
+  /** `isTeam` marks Team Oregon, whose rides have leads and sweeps. */
+  organizers: { id: string; name: string; isTeam: boolean }[];
   disciplines: {
     id: string;
     name: string;

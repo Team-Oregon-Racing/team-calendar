@@ -105,3 +105,4 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] A badge on Admin in the navigation with how many things need an admin
 - [ ] A plain "New" on Upcoming and Calendar in the navigation when any events were added since you
   last looked, however many there are
+- [ ] Only rides organized by Team Oregon have leads and sweeps; other clubs pick their own

@@ -118,6 +118,9 @@ export function EventForm({
   const isRide = form.type === "ride";
   const isRace = form.type === "race";
   const isCamp = form.type === "camp";
+  const team = choices.organizers.find((o) => o.isTeam);
+  /** Other clubs pick their own leads, so only Team Oregon's rides have them here. */
+  const ledByTeam = team !== undefined && form.organizerId === team.id;
   /** Rides on real roads can meet in one place, ride in another and end somewhere else. */
   const outside = isRide && form.locationType === "in_person";
 
@@ -186,10 +189,16 @@ export function EventForm({
         value={g.description}
         onChange={(e) => updateGroup(g.key, { description: e.target.value })}
       />
-      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-        <PersonSelect label="Lead" value={g.leadId} people={people} onChange={(leadId) => updateGroup(g.key, { leadId })} />
-        <PersonSelect label="Sweep" value={g.sweepId} people={people} onChange={(sweepId) => updateGroup(g.key, { sweepId })} />
-      </div>
+      {ledByTeam ? (
+        <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+          <PersonSelect label="Lead" value={g.leadId} people={people} onChange={(leadId) => updateGroup(g.key, { leadId })} />
+          <PersonSelect label="Sweep" value={g.sweepId} people={people} onChange={(sweepId) => updateGroup(g.key, { sweepId })} />
+        </div>
+      ) : (
+        <p className="text-small text-weak">
+          To choose a lead and sweep, set the organizer to {team?.name ?? "Team Oregon"}. Other clubs pick their own.
+        </p>
+      )}
     </Row>
   );
 
@@ -211,7 +220,7 @@ export function EventForm({
 
   return (
     <form action={save} className="flex flex-col gap-8">
-      <input type="hidden" name="form" value={JSON.stringify(form)} />
+      <input type="hidden" name="form" value={JSON.stringify(ledByTeam ? form : withoutLeads(form))} />
 
       <Section title="What">
         <ChoiceGroup legend="Kind of event">
@@ -229,7 +238,9 @@ export function EventForm({
                   type,
                   disciplineId: "",
                   subdisciplineId: "",
-                  ...(type === "camp" ? { campId: "", audience: "team", repeat: undefined } : {}),
+                  ...(type === "camp"
+                    ? { campId: "", audience: "team", repeat: undefined, organizerId: form.organizerId || (team?.id ?? "") }
+                    : {}),
                 });
               }}
             />
@@ -783,6 +794,11 @@ function RemoveButton({ onClick, children }: { onClick: () => void; children: Re
       {children}
     </Button>
   );
+}
+
+/** What's saved for another club's ride. The choices stay on screen in case the organizer is switched back. */
+function withoutLeads(form: Form): Form {
+  return { ...form, paceGroups: form.paceGroups.map((g) => ({ ...g, leadId: "", sweepId: "" })) };
 }
 
 function PersonSelect({
