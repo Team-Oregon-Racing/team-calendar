@@ -2,12 +2,13 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { savePastEvent, type PastLink } from "@/app/(members)/events/[id]/past-actions";
+import { EditGate } from "@/components/admin/EditGate";
 import { Alert, Button, Drawer, Heading, TextArea, TextInput } from "@/components/ui";
 
-type Past = { id: string; title: string; description: string; links: PastLink[] };
+type Past = { id: string; updatedAt: string; title: string; description: string; links: PastLink[] };
 
 /** "Edit event" once it's over: only the words and links, in a drawer. */
-export function EditPastEvent({ event }: { event: Past }) {
+export function EditPastEvent({ event, editor }: { event: Past; editor: string | null }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -15,7 +16,9 @@ export function EditPastEvent({ event }: { event: Past }) {
         Edit event
       </Button>
       <Drawer open={open} onClose={() => setOpen(false)} title="Edit past event">
-        <PastForm event={event} onClose={() => setOpen(false)} />
+        <EditGate eventId={event.id} editor={editor}>
+          <PastForm key={event.updatedAt} event={event} onClose={() => setOpen(false)} />
+        </EditGate>
       </Drawer>
     </>
   );
@@ -37,6 +40,7 @@ function PastForm({ event, onClose }: { event: Past; onClose: () => void }) {
     setError(null);
     start(async () => {
       const result = await savePastEvent(event.id, {
+        updatedAt: event.updatedAt,
         title,
         description,
         links: links.map(({ id, label, url }) => ({ id, label, url })),

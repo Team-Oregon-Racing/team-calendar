@@ -294,6 +294,9 @@ Claude to refresh the sample events.
       going, and no rating is asked for. **I was there after all** changes it back.
 - [ ] **My events > Past** has a link to the calendar, to find events you never replied to.
 - [ ] As someone who never replied, say you were there or rate it: you show under "Also there".
+- [ ] Two admins, on two devices: one opens an event with **Edit event**, then the other does too.
+      The second sees who is editing and can't get in. When the first leaves, the second is told
+      within 15 seconds and can edit.
 - [ ] As Alex, open a past event and tap **Edit event**: only the title, description and links can
       change. **Leads and sweeps** corrects who really led. There's no way to cancel or delete it.
 - [ ] As Alex, open a past event and tap **Add attendees**. Tick a member and save: they show under

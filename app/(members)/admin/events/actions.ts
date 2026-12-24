@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getEventForm, getLaterForms } from "@/lib/admin-events";
+import { CHANGED, changedSince } from "@/lib/editing";
 import type { EventForm } from "@/lib/event-form";
 import { isRideOrRun } from "@/lib/event-types";
 import { datesOf, toPayload } from "@/lib/event-payload";
@@ -31,6 +32,9 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;
   if (!me) return { status: "error", message: SIGNED_OUT };
+  // A form left open must not undo what another admin saved in the meantime.
+  const updatedAt = String(data.get("updatedAt") ?? "");
+  if (form.id && updatedAt && (await changedSince(form.id, updatedAt))) return { status: "error", message: CHANGED };
   const { data: member } = await supabase.from("members").select("units").eq("id", me).single<{ units: Units }>();
   const units = form.units === "mph" || form.units === "km" ? form.units : (member?.units ?? "mph");
 
@@ -180,6 +184,7 @@ async function setCanceled(id: string, scope: Scope, canceledAt: string | null):
     const { error: scheduleError } = await (canceledAt
       ? schedule.is("canceled_at", null)
       : schedule.eq("canceled_at", before.canceled_at ?? ""));
+    if (scheduleError?.code === "P0001") return { status: "error", message: scheduleError.message };
     if (scheduleError) {
       console.error("Cancel or restore of a camp's schedule failed", scheduleError.code, scheduleError.message);
       return { status: "error", message: "Couldn't change the camp's schedule. Try again in a minute." };

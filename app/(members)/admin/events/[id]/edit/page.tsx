@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AddSeriesDate } from "@/components/admin/AddSeriesDate";
+import { EditGate } from "@/components/admin/EditGate";
 import { EventDangerZone } from "@/components/admin/EventDangerZone";
 import { EventForm } from "@/components/admin/EventForm";
 import { ObraPanel } from "@/components/admin/ObraPanel";
 import { Heading, ArrowLink } from "@/components/ui";
 import { getEventForm, getFormChoices } from "@/lib/admin-events";
+import { getEditor } from "@/lib/editing";
 
 export const metadata: Metadata = {
   title: "Edit event · Team Oregon Calendar",
@@ -32,6 +34,7 @@ async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edi
   if (!event) notFound();
   // Once it's over, the few things that can still change are on its own page.
   if (event.locked) redirect(`/events/${id}`);
+  const editor = await getEditor(id);
 
   return (
     <>
@@ -41,24 +44,27 @@ async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edi
         </ArrowLink>
         <Heading level={1}>Edit {event.title}</Heading>
       </div>
-      {event.obra && <ObraPanel id={id} obra={event.obra} />}
-      {/* The key starts the form afresh when a reset changes the event under it. */}
-      <EventForm
-        key={event.version}
-        initial={event.form}
-        choices={choices}
-        cancelHref={`/events/${id}`}
-        series={event.series}
-        canRepeat={event.obra === null}
-      />
-      {event.series && <AddSeriesDate id={id} />}
-      <EventDangerZone
-        id={id}
-        canceled={event.canceled}
-        fromObra={event.obra !== null}
-        isCamp={event.form.type === "camp"}
-        laterDates={event.series?.laterDates ?? 0}
-      />
+      <EditGate eventId={id} editor={editor}>
+        {event.obra && <ObraPanel id={id} obra={event.obra} />}
+        {/* The key starts the form afresh when a reset changes the event under it. */}
+        <EventForm
+          key={event.version}
+          initial={event.form}
+          updatedAt={event.updatedAt}
+          choices={choices}
+          cancelHref={`/events/${id}`}
+          series={event.series}
+          canRepeat={event.obra === null}
+        />
+        {event.series && <AddSeriesDate id={id} />}
+        <EventDangerZone
+          id={id}
+          canceled={event.canceled}
+          fromObra={event.obra !== null}
+          isCamp={event.form.type === "camp"}
+          laterDates={event.series?.laterDates ?? 0}
+        />
+      </EditGate>
     </>
   );
 }

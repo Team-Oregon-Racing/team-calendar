@@ -9,10 +9,11 @@ import { AddPeople } from "@/components/admin/AddPeople";
 import { AdminBar } from "@/components/admin/AdminBar";
 import { EditPastEvent } from "@/components/admin/EditPastEvent";
 import { LeadsButton } from "@/components/admin/LeadsDrawer";
-import { ButtonLink, ArrowLink } from "@/components/ui";
+import { Alert, ButtonLink, ArrowLink } from "@/components/ui";
 import { getAfterEvent } from "@/lib/after-event";
 import { isAdmin } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
+import { getEditor } from "@/lib/editing";
 import { getEventDetail, type EventDetail as Detail } from "@/lib/event-detail";
 import { getCampSchedule } from "@/lib/events";
 import { formatDistance, formatMonth, formatShortDate, isDistanceName } from "@/lib/format";
@@ -95,6 +96,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   const after = event.ended && !event.canceled ? await getAfterEvent(event) : undefined;
   const spots = admin && event.ledByTeam && !event.canceled ? leadSpots(event) : [];
   const leadPeople = spots.length > 0 ? await getLeadPeople([id]) : {};
+  const editor = admin ? await getEditor(id) : null;
   const peopleToAdd = admin && after ? await getPeopleToAdd(id) : null;
   const calendar = calendarEvent && {
     google: googleEventUrl(calendarEvent.event, calendarEvent.units, origin),
@@ -109,7 +111,8 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
               Add to the schedule
             </ButtonLink>
           )}
-          {spots.length > 0 && (
+          {/* Changing leads while someone has the form open would clash with it. */}
+          {spots.length > 0 && !editor && (
             <LeadsButton
               event={`${event.title} · ${formatShortDate(event.startsAt)}`}
               spots={spots}
@@ -125,13 +128,18 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
             Duplicate
           </ButtonLink>
           {event.locked ? (
-            <EditPastEvent event={{ id, title: event.title, description: event.description, links: event.links }} />
+            <EditPastEvent editor={editor} event={{ id, updatedAt: event.updatedAt, title: event.title, description: event.description, links: event.links }} />
           ) : (
             <ButtonLink as={Link} href={`/admin/events/${id}/edit`} size="sm">
               Edit event
             </ButtonLink>
           )}
         </AdminBar>
+      )}
+      {editor && (
+        <Alert tone="warning" title={`${editor} is editing this event`}>
+          Other admins can edit it when they&apos;re done.
+        </Alert>
       )}
       <MarkSeen event={id} />
       <EventDetail event={event} calendar={calendar ?? undefined} schedule={schedule} after={after} />

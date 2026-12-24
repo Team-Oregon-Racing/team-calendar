@@ -109,6 +109,7 @@ export type EventDetail = {
   ended: boolean;
   /** Over, so admins can change only its words, links, attendees and leads. */
   locked: boolean;
+  updatedAt: string;
   /** Once it's over: who had replied but couldn't make it. */
   absent: string[];
   /** Once it's over: who was there without having said they'd come. */
@@ -164,6 +165,7 @@ type Row = {
   starts_at: string;
   ends_at: string | null;
   created_at: string;
+  updated_at: string;
   location_type: "in_person" | "virtual";
   location_name: string | null;
   address: string | null;
@@ -263,7 +265,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
        virtual_platform, join_url, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
-       created_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
+       created_at, updated_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
        website_url, date_changed_at, moved_from, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team, ridewithgps_url),
        discipline:disciplines!events_discipline_id_fkey (name),
@@ -480,6 +482,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
     repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
     ended,
+    updatedAt: row.updated_at,
     locked: eventLocked(new Date(row.starts_at), row.ends_at ? new Date(row.ends_at) : null, new Date(row.created_at)),
     absent: [...absent],
     cameToo: [...cameToo].map(person).sort(byName),

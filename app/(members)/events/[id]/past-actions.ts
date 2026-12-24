@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { CHANGED, changedSince } from "@/lib/editing";
 import { webAddress } from "@/lib/event-payload";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,7 +13,7 @@ export type PastState = { status: "saved" } | { status: "error"; message: string
 /** Saves what admins can still change once an event is over. The database keeps the rest as it was. */
 export async function savePastEvent(
   eventId: string,
-  form: { title: string; description: string; links: PastLink[] },
+  form: { updatedAt: string; title: string; description: string; links: PastLink[] },
 ): Promise<PastState> {
   const links = [];
   for (const l of form.links) {
@@ -22,6 +23,7 @@ export async function savePastEvent(
     }
     links.push({ id: l.id, label: l.label.trim(), url });
   }
+  if (await changedSince(eventId, form.updatedAt)) return { status: "error", message: CHANGED };
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_update_past_event", {
     event: eventId,

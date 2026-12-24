@@ -200,7 +200,7 @@ const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, locatio
 export async function getEventForm(
   id: string,
   units: Units,
-): Promise<{ form: EventForm; canceled: boolean; locked: boolean; title: string; version: string; obra: ObraInfo | null; series: SeriesInfo | null } | null> {
+): Promise<{ form: EventForm; canceled: boolean; locked: boolean; title: string; version: string; updatedAt: string; obra: ObraInfo | null; series: SeriesInfo | null } | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   await io();
   const supabase = await createClient();
@@ -246,6 +246,7 @@ export async function getEventForm(
     // Leads can change without the event form (on the Admin page, or by stepping
     // down), and a form left open must not put the old ones back.
     version: [data.updated_at, ...data.pace_groups.map((g) => `${g.id}:${g.lead_id}:${g.sweep_id}`).sort()].join(" "),
+    updatedAt: data.updated_at,
     obra,
     series,
     form: toForm(data, units),

@@ -97,6 +97,7 @@ const blankLink = (optionKey: string): FormLink => ({ key: newKey(), optionKey, 
  * that few events use wait behind an "Add" button.
  */
 export function EventForm({
+  updatedAt,
   initial,
   choices,
   cancelHref,
@@ -108,6 +109,8 @@ export function EventForm({
   cancelLabel,
   children,
 }: {
+  /** When the event was last saved, as this form shows it. */
+  updatedAt?: string;
   initial: Form;
   choices: FormChoices;
   cancelHref: string;
@@ -548,6 +551,7 @@ export function EventForm({
   return (
     <form action={save} className="flex flex-col gap-8">
       {/* Without leads for another club's ride. The choices stay on screen in case the organizer is switched back. */}
+      {updatedAt && <input type="hidden" name="updatedAt" value={updatedAt} />}
       <input type="hidden" name="form" value={JSON.stringify(ledByTeam && !hideLeads ? form : withoutLeads(form))} />
 
       <Section title="What">
