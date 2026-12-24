@@ -19,8 +19,8 @@ type Chosen = { event: EventNeeds; spot: NeededSpot };
 /**
  * Lead and sweep spots that need an admin, in two lists so neither hides the
  * other: spots nobody has offered to take, then spots with volunteers to
- * approve or decline. The first list only has spots someone stepped down from
- * (see getOpenSpots), not rides that never had a lead.
+ * approve or decline. A spot moves when that changes. See getOpenSpots for
+ * which empty spots count.
  */
 export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Record<string, LeadPerson[]> }) {
   const [declining, setDeclining] = useState<(Chosen & { volunteer: Volunteer }) | null>(null);
@@ -76,7 +76,7 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
       {error && !declining && <Alert tone="error" title={error} />}
       <SpotList
         title="Needs a lead or sweep"
-        note="No one has volunteered for these yet."
+        note="These have no volunteers waiting."
         events={open}
         {...actions}
       />
@@ -182,7 +182,11 @@ function Spot({ event, spot, busy, onYes, onNo, onChoose }: Chosen & SpotActions
             {role}
             {spot.group && ` · ${spot.group}`}
           </p>
-          {spot.was && <p className="text-tiny text-weak">{spot.was} can&apos;t make it any more</p>}
+          {spot.was ? (
+            <p className="text-tiny text-weak">{spot.was} can&apos;t make it any more</p>
+          ) : (
+            !hasVolunteers && <p className="text-tiny text-weak">No lead yet</p>
+          )}
         </div>
         <Button
           variant={hasVolunteers ? "tertiary" : "secondary"}

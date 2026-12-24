@@ -4,14 +4,14 @@ import { getWaitingOffers, type LeadRole } from "@/lib/offers";
 /** Someone who volunteered for a spot and is waiting for an answer. */
 export type Volunteer = { id: string; who: string; note: string };
 
-/** A lead or sweep spot that needs an admin: someone stepped down, someone volunteered, or both. */
+/** A lead or sweep spot that needs an admin: it's empty, someone volunteered, or both. */
 export type NeededSpot = {
   key: string;
   groupId: string;
   /** The pace group's name, or null for the entire ride. */
   group: string | null;
   role: LeadRole;
-  /** Who had it and can't make it any more. */
+  /** Who had it and can't make it any more, or null when no one has had it yet. */
   was: string | null;
   /** First to volunteer first. */
   volunteers: Volunteer[];

@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { NO_SUBTYPE, type EventForm, type FormChoices, type LinkKind, type SeriesInfo } from "@/lib/event-form";
-import type { Audience, EventType, GroupVibe, Vibe } from "@/lib/event-types";
+import { isRideOrRun, type Audience, type EventType, type GroupVibe, type Vibe } from "@/lib/event-types";
 import { clockTime, dayKey, eventLocked, fromKm, isDistanceName, paceFromKph, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
@@ -17,30 +17,39 @@ export async function isAdmin() {
   return data?.role === "admin";
 }
 
-/** A lead or sweep who stepped down from an event that's still to come, with no one in their place yet. */
+/** A lead or sweep spot that needs someone, on an event that's still to come. */
 export type OpenSpot = {
   key: string;
   role: "lead" | "sweep";
   groupId: string;
   /** The pace group's name, or null for the entire ride. */
   group: string | null;
-  who: string;
+  /** Who had it and stepped down, or null when no one has had it yet. */
+  who: string | null;
   eventId: string;
   title: string;
   startsAt: Date;
 };
 
-/** For the Admin page: the spots that need someone, soonest first. */
+/** How soon a ride or run without a lead needs one, in days. */
+const NEEDS_LEAD_DAYS = 14;
+
+/**
+ * For the Admin page, soonest first: spots someone stepped down from, and
+ * Team Oregon's rides and runs coming up soon that have no lead. Not every ride
+ * needs a sweep, so one that never had one isn't listed.
+ */
 export async function getOpenSpots(): Promise<OpenSpot[]> {
   await io();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("pace_groups")
     .select(
-      `id, name, whole_ride, event:events!inner (id, title, starts_at),
+      `id, name, whole_ride, event:events!inner (id, title, type, starts_at, organizer:organizers (is_team)),
+       lead_id,
        lead_out:members!pace_groups_lead_out_id_fkey (full_name), sweep_out:members!pace_groups_sweep_out_id_fkey (full_name)`,
     )
-    .or("lead_out_id.not.is.null,sweep_out_id.not.is.null")
+    .or("lead_id.is.null,lead_out_id.not.is.null,sweep_out_id.not.is.null")
     .gte("event.starts_at", new Date().toISOString())
     .is("event.canceled_at", null)
     .returns<
@@ -48,23 +57,31 @@ export async function getOpenSpots(): Promise<OpenSpot[]> {
         id: string;
         name: string;
         whole_ride: boolean;
-        event: { id: string; title: string; starts_at: string };
+        lead_id: string | null;
+        event: { id: string; title: string; type: EventType; starts_at: string; organizer: { is_team: boolean } | null };
         lead_out: { full_name: string } | null;
         sweep_out: { full_name: string } | null;
       }[]
     >();
   if (error) throw new Error(`Could not load open lead and sweep spots: ${error.message}`);
+  const soon = Date.now() + NEEDS_LEAD_DAYS * 24 * 3600_000;
   return (data ?? [])
     .flatMap((g) =>
       (["lead", "sweep"] as const).flatMap((role) => {
         const out = role === "lead" ? g.lead_out : g.sweep_out;
-        if (!out) return [];
+        const noLead =
+          role === "lead" &&
+          g.lead_id === null &&
+          isRideOrRun(g.event.type) &&
+          Boolean(g.event.organizer?.is_team) &&
+          new Date(g.event.starts_at).getTime() < soon;
+        if (!out && !noLead) return [];
         return {
           key: `${g.id}-${role}`,
           role,
           groupId: g.id,
           group: g.whole_ride ? null : g.name,
-          who: out.full_name || "A member",
+          who: out && (out.full_name || "A member"),
           eventId: g.event.id,
           title: g.event.title,
           startsAt: new Date(g.event.starts_at),
