@@ -35,7 +35,8 @@ $$ select d.id from public.disciplines d
       or (sub is not null and p.name = parent and d.name = sub) $$;
 
 -- Race names are made up on purpose, so they never clash with the real races
--- imported from OBRA.
+-- imported from OBRA. Shops are also organizers, so a shop as a meeting place
+-- says which one it is, such as "Cyclepath on NW Thurman".
 insert into public.events (
   id, type, title, description, starts_at, ends_at, location_name, address,
   organizer_id, discipline_id, subdiscipline_id, ride_type, registration_url,
@@ -44,12 +45,12 @@ insert into public.events (
   -- Upcoming group rides
   ('e0000000-0000-0000-0000-000000000001', 'ride', 'Tuesday Night Worlds',
    'Fast-paced weeknight loop out to Sauvie Island. Lights required after October.',
-   pg_temp.at(pg_temp.next(2), '18:00'), pg_temp.at(pg_temp.next(2), '20:00'), 'Cyclepath', 'NE Alberta St, Portland',
+   pg_temp.at(pg_temp.next(2), '18:00'), pg_temp.at(pg_temp.next(2), '20:00'), 'Cyclepath on NE MLK', '2436 NE Martin Luther King Jr Blvd, Portland',
    pg_temp.org('Team Oregon'), pg_temp.disc('Road'), null, 'spirited', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000002', 'ride', 'Saturday Coffee Ride',
    'Easy social pace with a café stop. Everyone welcome.',
-   pg_temp.at(pg_temp.next(6), '09:00'), pg_temp.at(pg_temp.next(6), '12:00'), 'River City Bicycles', 'SE Martin Luther King Jr Blvd, Portland',
+   pg_temp.at(pg_temp.next(6), '09:00'), pg_temp.at(pg_temp.next(6), '12:00'), 'River City Bicycles on SE MLK', '706 SE Martin Luther King Jr Blvd, Portland',
    pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'cafe', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000003', 'ride', 'WTFNB+ Gravel Explorer',
@@ -82,7 +83,7 @@ insert into public.events (
   -- Past events (for My events history and reports)
   ('e0000000-0000-0000-0000-000000000008', 'ride', 'Saturday Coffee Ride',
    'Easy social pace with a café stop.',
-   pg_temp.at(pg_temp.next(6) - 14, '09:00'), pg_temp.at(pg_temp.next(6) - 14, '12:00'), 'River City Bicycles', 'SE Martin Luther King Jr Blvd, Portland',
+   pg_temp.at(pg_temp.next(6) - 14, '09:00'), pg_temp.at(pg_temp.next(6) - 14, '12:00'), 'River City Bicycles on SE MLK', '706 SE Martin Luther King Jr Blvd, Portland',
    pg_temp.org('River City Bicycles'), pg_temp.disc('Road'), null, 'cafe', null, false,
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000009', 'race', 'Pumpkin Patch CX #1',
@@ -109,7 +110,7 @@ where id in ('e0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-00
              'e0000000-0000-0000-0000-000000000008');
 update public.events set
   ride_area = 'Leif Erikson Drive, Forest Park', rollout_time = '10:00',
-  location_name = 'The bike shop on Thurman', address = 'NW Thurman St, Portland',
+  location_name = 'Cyclepath on NW Thurman', address = '2714 NW Thurman St, Portland',
   end_name = 'The food carts', end_address = 'NW 23rd Ave, Portland'
 where id = 'e0000000-0000-0000-0000-000000000003';
 

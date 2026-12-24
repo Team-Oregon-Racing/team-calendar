@@ -536,7 +536,7 @@ export function EventForm({
             <TextInput
               label={outside ? "Where you meet and roll out" : "Place"}
               optional
-              placeholder="River City Bicycles"
+              placeholder="River City Bicycles on SE MLK"
               value={form.locationName}
               onChange={(e) => set({ locationName: e.target.value })}
             />

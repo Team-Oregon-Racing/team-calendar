@@ -193,7 +193,7 @@ export default function DesignPage() {
           <div className="flex flex-col gap-1">
             <Eyebrow>Sat, Jan 10 · 9:00 AM</Eyebrow>
             <Heading level={4}>Saturday Coffee Ride</Heading>
-            <p className="text-weak">River City Bicycles · 25 or 45 mi</p>
+            <p className="text-weak">River City Bicycles on SE MLK · 25 or 45 mi</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Tag>Road</Tag>
