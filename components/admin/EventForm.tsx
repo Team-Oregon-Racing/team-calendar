@@ -282,6 +282,39 @@ export function EventForm({
             />
           ))}
         </ChoiceGroup>
+        {!suggesting && !isCamp && choices.camps.length > 0 && (
+          <>
+            <Switch
+              label="Part of a team camp?"
+              checked={inCamp}
+              onChange={(e) => {
+                const on = e.target.checked;
+                setInCamp(on);
+                // With only one camp there's nothing to choose.
+                const only = choices.camps.length === 1 ? choices.camps[0].id : "";
+                // Camps are for the team; an "Admins only" choice stays.
+                const audience = on && form.audience === "community" ? "team" : form.audience;
+                set({ campId: on ? only : "", audience, ...(on ? { repeat: undefined } : {}) });
+              }}
+            />
+            {inCamp && (
+              <Select
+                label="Team camp"
+                missing="Please select a team camp from the list"
+                hint="Puts it on that camp's schedule."
+                value={form.campId}
+                onChange={(e) => set({ campId: e.target.value })}
+              >
+                <option value="">Choose a camp</option>
+                {choices.camps.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {`${c.title}, ${formatShortDay(c.startDate)}, ${c.startDate.slice(0, 4)}`}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </>
+        )}
         <TextInput label="Title" missing="Please enter a title" value={form.title} onChange={(e) => set({ title: e.target.value })} maxLength={120} />
         {isRide && (
           <Select
@@ -368,39 +401,6 @@ export function EventForm({
             value={form.newOrganizer}
             onChange={(e) => set({ newOrganizer: e.target.value })}
           />
-        )}
-        {!suggesting && !isCamp && choices.camps.length > 0 && (
-          <>
-            <Switch
-              label="Part of a team camp?"
-              checked={inCamp}
-              onChange={(e) => {
-                const on = e.target.checked;
-                setInCamp(on);
-                // With only one camp there's nothing to choose.
-                const only = choices.camps.length === 1 ? choices.camps[0].id : "";
-                // Camps are for the team; an "Admins only" choice stays.
-                const audience = on && form.audience === "community" ? "team" : form.audience;
-                set({ campId: on ? only : "", audience, ...(on ? { repeat: undefined } : {}) });
-              }}
-            />
-            {inCamp && (
-              <Select
-                label="Team camp"
-                missing="Please select a team camp from the list"
-                hint="Puts it on that camp's schedule."
-                value={form.campId}
-                onChange={(e) => set({ campId: e.target.value })}
-              >
-                <option value="">Choose a camp</option>
-                {choices.camps.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {`${c.title}, ${formatShortDay(c.startDate)}, ${c.startDate.slice(0, 4)}`}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </>
         )}
         {hasAudience(form.type) && !isCamp && (
           <ChoiceGroup legend="Who it's open to" hint="Only invited Team Oregon members will be able to RSVP on this app.">
