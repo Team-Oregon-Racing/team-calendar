@@ -155,14 +155,16 @@ Numbers match the second list (18 and 20 were blank). Tick an item when it is on
 - [ ] 48. Upcoming says how far ahead it goes, and can load more
 - [ ] 8. Suggestions are easier to find again, and older answered ones go away after about 30 days
 
-## Round 7: event form and admin
+## Round 7: event form and admin (done, waiting to be checked)
 
 - [ ] 40, 35. A shorter form that opens up as you go, so nothing good is missed at the bottom
 - [ ] 42. Leads and sweeps for a series: the same every time, or different per date
 - [ ] 27. Duplicate an event
 - [ ] 37, 38, 39. Links for Strava events, Ride with GPS events, and an organizer's Ride with GPS club page
-- [ ] 16. Admin page in tabs
-- [ ] 33, 32, 34. "Ride vibe" is Social or Spicy, and No-drop is its own switch (decided); levels of spiciness; mixed rides with pace groups
+- [ ] 16. Admin page in tabs: To do, Suggestions, OBRA and Organizers
+- [ ] 33, 32, 34. "Vibe" is Social, 🌶️ Spicy, 🌶️🌶️ Extra spicy or Mixed, and No-drop is its own switch. In a Mixed event each pace group has its own vibe
+- [ ] New: "🏃 Group run" is a kind of event, for the running club, with paces per mile or km
+- [ ] New: "☕ w/Café stop" is a tag again
 
 ## Round 8: leads, past events and ratings (build step 22)
 

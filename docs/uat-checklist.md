@@ -133,8 +133,11 @@ to refresh them (see `docs/staging.md`).
       there's an "Admins only" filter under "Open to". Copy its address, then
       switch to Morgan: it isn't on Upcoming or Calendar, the filter is gone, and
       the address says "Event not found".
-- [ ] **Admin** is in the navigation, with **New event** and **OBRA races**.
-      Other people don't see it.
+- [ ] **Admin** is in the navigation, with **Add event** and four tabs: **To do**,
+      **Suggestions**, **OBRA** and **Organizers**. Other people don't see it.
+- [ ] **The form opens as you go:** a new event first asks only for its kind. The rest opens
+      as you answer, and **Add event** appears once everything is open. Less common
+      fields, such as an end date or a map link, are behind "Add …" buttons.
 - [ ] **New group ride:** add a title, date, start and end time and a place.
       **Organizer** is required: pick Team Oregon.
       Add a distance with a pace group, pick a lead and sweep, add a route
@@ -146,26 +149,36 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Organizers:** **Admin** > **Organizers** lists them with how many events each has.
       Rename one, and its events show the new name. Add one, then delete it. One with
       events can't be deleted, and neither can Team Oregon.
-- [ ] **Missing answers:** save a new event with nothing filled in. The title, organizer and
-      date turn red with a message beneath each, and the page goes to the first one. Each
+- [ ] **Missing answers:** edit an event, clear the title and date, and save. They
+      turn red with a message beneath each, and the page goes to the first one. Each
       message goes away once you answer. Where a field has help text, the message takes its
       place until then. Every form in the app does the same.
 - [ ] **Café stop:** on an in-person ride, the "Café stop" box is in Where, above the map link. Switch on "This
-      ride stops at a café". Saving asks for the location, unless you tick "Location TBD". The ride shows "☕ w/Café stop" in small print above No-drop or
-      Spicy, and its page says where the stop is, or TBD.
+      ride stops at a café". Saving asks for the location, unless you tick "Location TBD". The ride has a "☕ w/Café stop" tag, and its page says where the stop is, or TBD.
 - [ ] **Organizer "Add new…":** type a new organizer. It's in the menu next time.
       Typing an existing one with different capitals doesn't make a copy.
 - [ ] **Edit:** on the event page, **Edit event**. Change the time and rename
       the distance. Save. Replies already made stay in place.
 - [ ] **New race over two days:** add a registration link and two categories,
       one on each day. The event page lists them by day.
-- [ ] **Ride type, discipline and subtype:** a new ride asks for all three, and a race for the last
-      two. Pick "None of these" if no subtype fits. Road and Gravel rides offer "Workout",
-      unless Social ride is on. Races don't offer it.
-      Race formats, such as Criterium or Short track, are only for races and skills clinics,
-      so a Track ride has no subtype question.
-- [ ] **Social ride:** the switch shows once a ride is No-drop, and goes away for Spicy. The ride gets a
-      "Social" tag, and "Social" is a filter under More. Sunday Mountain Ride is both XC and Social.
+- [ ] **Discipline and subtype:** a ride or race asks for both. Pick "None of these" if no
+      subtype fits. Race formats, such as Criterium or Short track, are only for races and
+      skills clinics, so a Track ride has no subtype question.
+- [ ] **Vibe:** a ride or run asks for Social, Spicy, Extra spicy or Mixed, and **No-drop** is
+      its own switch, so a spicy ride can be no-drop. All show as tags and filters.
+- [ ] **Mixed:** needs at least two pace groups, each with its own vibe. Sunday Mountain
+      Ride is an example: its Climbers are spicy.
+- [ ] **Group run:** pick Group run. It has no discipline, and pace groups take a pace such as
+      8:30. Not-So-Secret Run Club is an example. As Morgan, reply and pick a pace group.
+- [ ] **Leads for a series:** on a recurring ride by Team Oregon, choose "Different for each
+      date". After saving, choose people date by date. **Use these for every date** copies
+      the first one down. Later, **Leads and sweeps** on the event has "Choose for every
+      date instead".
+- [ ] **Duplicate:** on an event, **Duplicate**. Everything is filled in except the date and the
+      leads and sweeps. Pick a date and save. The first event hasn't changed.
+- [ ] **Links:** add a Strava event link and a Ride with GPS event link. Both are on the event's
+      page. Under **Admin** > **Organizers**, add an organizer's Ride with GPS club page: it
+      shows with their name on their events.
 - [ ] **New skills clinic:** pick Skills clinic, any discipline and an organizer. It starts
       on **Open to the community**. The card says "Skills clinic", with no "Open to" tag.
 - [ ] **New recurring ride:** add a date, turn on **Recurring?** and pick a last
@@ -200,7 +213,7 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Badge:** the red number on **Admin** in the navigation is how many things need an
       admin: open lead and sweep spots, suggested events and OBRA races to review. Deal
       with one and the number goes down. Morgan has no Admin and no number.
-- [ ] **Suggested events:** **Admin** says how many are waiting; the sample ones are
+- [ ] **Suggested events:** the **To do** tab says how many are waiting; the sample ones are
       Bakery Loop and Stretch and Strength (a weekly one).
       Open one, change something, then **Add to calendar**. Suggest another as
       Morgan and decline it with a message. Morgan sees both answers under
@@ -208,7 +221,7 @@ to refresh them (see `docs/staging.md`).
 
 ### OBRA races (as Alex Admin)
 
-- [ ] **Admin**, **OBRA races**, **Sync now**. It says how many races were
+- [ ] **Admin**, **OBRA**, **Sync now**. It says how many races were
       added. Press it again: 0 added.
 - [ ] On the calendar, open a month in next year's season. OBRA's races are
       there, marked "All day", with city and discipline.
@@ -217,7 +230,7 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Edit event** again. The From OBRA box lists Title. **Reset to OBRA
       default** puts OBRA's title back, and keeps your time and description.
 - [ ] Add a race by hand on the same day as an OBRA race, with nearly the same
-      name. On **OBRA races** it shows under **Possible duplicates**, next to
+      name. On the **OBRA** tab it shows under **Possible duplicates**, next to
       OBRA's version, with the differences in bold.
 - [ ] **Keep mine** leaves one event, with your details.
 - [ ] Do it again with another race and reply to your event first. **Keep
