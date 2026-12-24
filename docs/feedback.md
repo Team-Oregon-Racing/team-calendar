@@ -103,3 +103,5 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] Choose a new lead or sweep in a drawer, from the Admin page or the event's page, instead of
   going through the whole event form
 - [ ] A badge on Admin in the navigation with how many things need an admin
+- [ ] A plain "New" on Upcoming and Calendar in the navigation when any events were added since you
+  last looked, however many there are

@@ -166,6 +166,9 @@ to refresh them (see `docs/staging.md`).
       **Edit event**, "Part of a team camp".
 - [ ] **Cancel** Team Camp: everything on its schedule is canceled too. **Restore event**
       brings it all back.
+- [ ] **New events:** this takes two devices. On one, as Morgan, open **My events**. On the
+      other, as Alex, add an event for next week. Back on Morgan's, open **Profile**:
+      **Upcoming** and **Calendar** say "New". Open Upcoming and both markers go away.
 - [ ] **Badge:** the red number on **Admin** in the navigation is how many things need an
       admin: open lead and sweep spots, suggested events and OBRA races to review. Deal
       with one and the number goes down. Morgan has no Admin and no number.
