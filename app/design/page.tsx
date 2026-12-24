@@ -238,7 +238,7 @@ export default function DesignPage() {
       <Section title="Form fields">
         <form className="flex flex-col gap-6">
           <TextInput label="Email address" type="email" placeholder="you@example.com" hint="We'll email you a sign-in link." />
-          <TextInput label="Name" error="Enter your name" />
+          <TextInput label="Name" error="Please enter your name" />
           <TextInput label="Note for the organizer" optional />
           <Select label="Pace group" defaultValue="">
             <option value="" disabled>
@@ -260,7 +260,7 @@ export default function DesignPage() {
             <Radio label="Miles" name="units" defaultChecked />
             <Radio label="Kilometres" name="units" />
           </ChoiceGroup>
-          <ChoiceGroup legend="Ride type" error="Choose a ride type">
+          <ChoiceGroup legend="Ride type" error="Please choose a ride type">
             <Radio label="No-drop" name="ride-type" />
             <Radio label="Spirited (competitive)" name="ride-type" />
             <Radio label="Café" name="ride-type" hint="Ends at a coffee shop" />

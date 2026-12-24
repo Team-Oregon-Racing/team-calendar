@@ -1,7 +1,10 @@
+"use client";
+
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "./cn";
 import { ErrorMessage, LabelText } from "./Field";
 import { CheckIcon } from "./icons";
+import { useFieldError } from "./useFieldError";
 
 type ChoiceProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   label: ReactNode;
@@ -68,11 +71,16 @@ export function Switch({ label, hint, className, ...props }: ChoiceProps) {
   );
 }
 
-/** Groups checkboxes or radios under one question, as in the kit. */
+/**
+ * Groups checkboxes or radios under one question, as in the kit. For
+ * checkboxes, `needsOne` says what's wrong when none is ticked.
+ */
 export function ChoiceGroup({
   legend,
   hint,
   error,
+  missing,
+  needsOne,
   optional,
   marker,
   children,
@@ -80,23 +88,40 @@ export function ChoiceGroup({
   legend: string;
   hint?: ReactNode;
   error?: string;
+  /** What to say when a required choice isn't made. */
+  missing?: string;
+  needsOne?: string;
   optional?: boolean;
   /** false: no star or "(optional)", for settings that apply straight away. */
   marker?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
+  const { errorFor, onInvalid, clear } = useFieldError(error, missing);
+  const shown = errorFor();
+  // One of the boxes carries the problem for the whole group, so the form can't be sent.
+  const check = (group: HTMLFieldSetElement | null) => {
+    if (!group || !needsOne) return;
+    const boxes = [...group.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+    boxes[0]?.setCustomValidity(boxes.some((b) => b.checked) ? "" : needsOne);
+  };
   return (
     <fieldset
+      ref={check}
       className="group flex flex-col gap-1"
-      data-invalid={error ? "" : undefined}
-      aria-describedby={error ? `${id}-error` : undefined}
+      data-invalid={shown ? "" : undefined}
+      aria-describedby={shown ? `${id}-error` : undefined}
+      onInvalidCapture={onInvalid}
+      onChange={(e) => {
+        check(e.currentTarget);
+        clear();
+      }}
     >
       <legend className="contents">
         <LabelText label={legend} optional={optional} marker={marker} />
       </legend>
       {hint && <p className="text-tiny text-weak">{hint}</p>}
-      {error && <ErrorMessage id={`${id}-error`}>{error}</ErrorMessage>}
+      {shown && <ErrorMessage id={`${id}-error`}>{shown}</ErrorMessage>}
       <div className="flex flex-col gap-4 pt-5">{children}</div>
     </fieldset>
   );

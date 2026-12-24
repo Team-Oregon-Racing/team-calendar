@@ -3,7 +3,11 @@
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-export type FormState = { status: "idle" } | { status: "saved"; message: string } | { status: "error"; message: string };
+export type FormState =
+  | { status: "idle" }
+  | { status: "saved"; message: string }
+  /** `field` is the answer it's about, to show it there. */
+  | { status: "error"; message: string; field?: "name" | "slack_url" };
 
 /** The database checks the same pattern (see the event_suggestions migration). */
 const SLACK_LINK = /^https:\/\/([a-z0-9-]+\.)+slack\.com\/\S+$/;
@@ -14,14 +18,14 @@ const SIGNED_OUT = "You've been signed out. Sign in again, then try once more.";
 export async function saveDetails(_prev: FormState, form: FormData): Promise<FormState> {
   const name = String(form.get("name") ?? "").trim();
   const units = form.get("units");
-  if (!name) return { status: "error", message: "Enter your name, as other members will see it." };
-  if (name.length > 80) return { status: "error", message: "That name is too long. Use 80 characters or fewer." };
+  if (!name) return { status: "error", field: "name", message: "Please enter your name" };
+  if (name.length > 80) return { status: "error", field: "name", message: "That name is too long. Use 80 characters or fewer." };
   if (units !== "mph" && units !== "km") return { status: "error", message: "Choose miles or kilometers." };
 
   let slack = String(form.get("slack_url") ?? "").trim();
   if (slack && !/^https?:\/\//i.test(slack)) slack = `https://${slack}`;
   if (slack && !SLACK_LINK.test(slack)) {
-    return { status: "error", message: "Check the Slack link. It should look like https://yourteam.slack.com/team/…" };
+    return { status: "error", field: "slack_url", message: "Please enter a link like https://yourteam.slack.com/team/…" };
   }
 
   const supabase = await createClient();

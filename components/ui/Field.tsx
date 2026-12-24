@@ -1,6 +1,9 @@
+"use client";
+
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "./cn";
 import { ChevronDownIcon, ErrorIcon, InfoIcon, XIcon } from "./icons";
+import { useFieldError } from "./useFieldError";
 
 /**
  * Question text with the kit's required star or "(optional)" marker.
@@ -72,7 +75,17 @@ function border(invalid: boolean) {
   return invalid ? "border-2 border-stroke-error-strong bg-fill-error-weak" : "border border-stroke-strong";
 }
 
-type Common = { label: string; hint?: ReactNode; error?: string; optional?: boolean };
+type Common = {
+  label: string;
+  hint?: ReactNode;
+  error?: string;
+  optional?: boolean;
+  /** What to say when it's required and left empty, such as "Please enter a title". */
+  missing?: string;
+};
+
+/** A number, with or without decimals. Applied to every field with a decimal keypad. */
+const NUMBER = "\\s*(\\d+\\.?\\d*|\\.\\d+)\\s*";
 
 /** `onClear` adds a clear button while there is a value, for dates and times that are hard to empty by hand. */
 export function TextInput({
@@ -80,12 +93,14 @@ export function TextInput({
   hint,
   error,
   optional,
+  missing,
   className,
   onClear,
   ...props
 }: Common & InputHTMLAttributes<HTMLInputElement> & { onClear?: () => void }) {
+  const { errorFor, onInvalid, clear } = useFieldError(error, missing);
   return (
-    <Field label={label} hint={hint} error={error} optional={optional}>
+    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional}>
       {({ id, describedBy, invalid }) => (
         <div className="flex items-center gap-2">
           <input
@@ -103,7 +118,13 @@ export function TextInput({
               border(invalid),
               className,
             )}
+            pattern={props.inputMode === "decimal" ? NUMBER : undefined}
             {...props}
+            onInvalid={onInvalid}
+            onChange={(e) => {
+              clear();
+              props.onChange?.(e);
+            }}
           />
           {onClear && props.value && (
             <button
@@ -121,9 +142,18 @@ export function TextInput({
   );
 }
 
-export function TextArea({ label, hint, error, optional, className, ...props }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function TextArea({
+  label,
+  hint,
+  error,
+  optional,
+  missing,
+  className,
+  ...props
+}: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const { errorFor, onInvalid, clear } = useFieldError(error, missing);
   return (
-    <Field label={label} hint={hint} error={error} optional={optional}>
+    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional}>
       {({ id, describedBy, invalid }) => (
         <textarea
           id={id}
@@ -133,16 +163,17 @@ export function TextArea({ label, hint, error, optional, className, ...props }: 
           rows={4}
           className={cn(control, "py-3 text-strong", border(invalid), className)}
           {...props}
+          onInvalid={onInvalid}
+          onChange={(e) => {
+            clear();
+            props.onChange?.(e);
+          }}
         />
       )}
     </Field>
   );
 }
 
-/**
- * `missing` is what the browser says when nothing is chosen, in place of its
- * own words. It needs a `value`, so the menu redraws with every choice.
- */
 export function Select({
   label,
   hint,
@@ -152,9 +183,10 @@ export function Select({
   className,
   children,
   ...props
-}: Common & SelectHTMLAttributes<HTMLSelectElement> & { missing?: string }) {
+}: Common & SelectHTMLAttributes<HTMLSelectElement>) {
+  const { errorFor, onInvalid, clear } = useFieldError(error, missing);
   return (
-    <Field label={label} hint={hint} error={error} optional={optional}>
+    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional}>
       {({ id, describedBy, invalid }) => (
         <div className="relative w-full">
           <select
@@ -162,9 +194,13 @@ export function Select({
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             required={!optional}
-            ref={missing ? (el) => el?.setCustomValidity(!optional && el.value === "" ? missing : "") : undefined}
             className={cn(control, "h-12 cursor-pointer text-strong appearance-none pr-12", border(invalid), className)}
             {...props}
+            onInvalid={onInvalid}
+            onChange={(e) => {
+              clear();
+              props.onChange?.(e);
+            }}
           >
             {children}
           </select>

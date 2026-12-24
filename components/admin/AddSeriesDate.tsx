@@ -20,7 +20,7 @@ export function AddSeriesDate({ id }: { id: string }) {
         </p>
         {state.status === "error" && <Alert tone="error" title={state.message} />}
         <form action={add} className="flex items-end gap-4">
-          <TextInput label="Date" type="date" name="date" required />
+          <TextInput label="Date" type="date" name="date" missing="Please choose a date" />
           <Button type="submit" variant="secondary" disabled={adding}>
             {adding ? "Adding…" : "Add date"}
           </Button>

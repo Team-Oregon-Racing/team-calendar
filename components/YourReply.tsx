@@ -264,7 +264,7 @@ function Fields({ event }: { event: ReplyEvent }) {
 
   return (
     <>
-      <ChoiceGroup legend="Are you going?">
+      <ChoiceGroup legend="Are you going?" missing="Please pick Going, Maybe or Not going">
         {option("yes", "Going")}
         {option("maybe", "Maybe")}
         {option("no", "Not going")}
@@ -285,7 +285,11 @@ function Fields({ event }: { event: ReplyEvent }) {
 function CampFields({ event }: { event: ReplyEvent }) {
   const mine = event.myRsvp?.campDays;
   return (
-    <ChoiceGroup legend="Which days will you be there?" hint="Reply to each ride or meal on the schedule separately.">
+    <ChoiceGroup
+      legend="Which days will you be there?"
+      hint="Reply to each ride or meal on the schedule separately."
+      needsOne="Please pick at least one day, or choose Not going"
+    >
       {event.campDays.map((d) => (
         <Checkbox
           key={d}
@@ -393,7 +397,11 @@ function RaceFields({ event, going }: { event: ReplyEvent; going: boolean }) {
 
   return (
     <>
-      <ChoiceGroup legend="How are you taking part?" hint="Pick any that apply.">
+      <ChoiceGroup
+        legend="How are you taking part?"
+        hint="Pick any that apply."
+        needsOne="Please pick racing, volunteering or spectating"
+      >
         <Checkbox name="racing" checked={racing} onChange={(e) => setRacing(e.target.checked)} label="Racing" />
         <Checkbox
           name="volunteering"

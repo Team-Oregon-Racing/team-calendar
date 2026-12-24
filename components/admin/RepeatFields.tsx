@@ -91,6 +91,7 @@ export function RepeatFields({
       {needsUntil && (
         <TextInput
           label="Repeat until"
+          missing="Please choose the last date"
           hint="Up to a year after the first date."
           type="date"
           min={startDate}

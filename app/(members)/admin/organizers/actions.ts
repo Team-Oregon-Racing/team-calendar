@@ -3,20 +3,23 @@
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-export type OrganizerState = { status: "saved" } | { status: "error"; message: string };
+export type OrganizerState =
+  | { status: "saved" }
+  /** `field` is the answer it's about, to show it there. */
+  | { status: "error"; message: string; field?: "name" | "website" };
 
-const failed = (message: string): OrganizerState => ({ status: "error", message });
+const failed = (message: string, field?: "name" | "website"): OrganizerState => ({ status: "error", message, field });
 const isId = (v: unknown) => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
 
 /** Adds an organizer, or changes the one with this `id`. The database allows admins only. */
 export async function saveOrganizer(id: string | null, name: string, website: string): Promise<OrganizerState> {
   if (id !== null && !isId(id)) return failed("Something went wrong. Reload the page and try again.");
   const newName = String(name).trim();
-  if (!newName) return failed("Type the organizer's name.");
-  if (newName.length > 120) return failed("That name is too long.");
+  if (!newName) return failed("Please enter a name", "name");
+  if (newName.length > 120) return failed("That name is too long", "name");
   // Only the site's address is kept, to match races from OBRA.
   const domain = String(website).trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
-  if (domain && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain)) return failed("Check the website: it doesn't look like a web address.");
+  if (domain && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain)) return failed("Please enter a web address like example.com", "website");
 
   const supabase = await createClient();
   const row = { name: newName, website_domain: domain || null };
@@ -24,7 +27,7 @@ export async function saveOrganizer(id: string | null, name: string, website: st
     ? supabase.from("organizers").update(row).eq("id", id)
     : supabase.from("organizers").insert(row)
   ).select("id");
-  if (error?.code === "23505") return failed("There's already an organizer with that name.");
+  if (error?.code === "23505") return failed("There's already an organizer with that name", "name");
   if (error) {
     console.error("Saving an organizer failed", error.code, error.message);
     return failed("Something went wrong saving. Try again in a minute.");

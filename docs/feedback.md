@@ -112,3 +112,5 @@ Numbers match the original list. Tick an item when it is on staging and checked.
   "Open to community" tag any more. The filter stays
 - [ ] A place for admins to edit the list of organizers. Mudslinger is now Mudslinger Events
 - [ ] "Entire ride" instead of "Whole ride", and clearer words when no organizer is chosen
+- [ ] Missing or wrong answers show in the app's own red error style on the field, in every form,
+  instead of the browser's pop-up

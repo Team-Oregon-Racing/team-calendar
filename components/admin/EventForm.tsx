@@ -192,7 +192,13 @@ export function EventForm({
 
   const paceGroupFields = (g: FormPaceGroup) => (
     <Row key={g.key} title={g.name || "New pace group"} onRemove={() => set({ paceGroups: form.paceGroups.filter((x) => x.key !== g.key) })}>
-      <TextInput label="Name" placeholder="A group" value={g.name} onChange={(e) => updateGroup(g.key, { name: e.target.value })} />
+      <TextInput
+        label="Name"
+        missing="Please name this pace group, such as A group"
+        placeholder="A group"
+        value={g.name}
+        onChange={(e) => updateGroup(g.key, { name: e.target.value })}
+      />
       <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
         <TextInput
           label={`Slowest speed (${speedUnit})`}
@@ -223,9 +229,16 @@ export function EventForm({
   const linkFields = (l: FormLink, labelHint: string) => (
     <Row key={l.key} title={l.label || "New link"} onRemove={() => set({ links: form.links.filter((x) => x.key !== l.key) })}>
       <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-        <TextInput label="Label" placeholder={labelHint} value={l.label} onChange={(e) => updateLink(l.key, { label: e.target.value })} />
+        <TextInput
+          label="Label"
+          missing="Please enter a label for the link"
+          placeholder={labelHint}
+          value={l.label}
+          onChange={(e) => updateLink(l.key, { label: e.target.value })}
+        />
         <TextInput
           label="Web address"
+          missing="Please enter the web address"
           type="url"
           inputMode="url"
           placeholder="https://…"
@@ -266,7 +279,7 @@ export function EventForm({
             />
           ))}
         </ChoiceGroup>
-        <TextInput label="Title" value={form.title} onChange={(e) => set({ title: e.target.value })} maxLength={120} />
+        <TextInput label="Title" missing="Please enter a title" value={form.title} onChange={(e) => set({ title: e.target.value })} maxLength={120} />
         {isRide && (
           <Select
             label="Ride type"
@@ -332,6 +345,7 @@ export function EventForm({
         {form.organizerId === NEW_ORGANIZER && (
           <TextInput
             label="New organizer's name"
+            missing="Please enter the new organizer's name"
             hint="Saved to the list for future events."
             value={form.newOrganizer}
             onChange={(e) => set({ newOrganizer: e.target.value })}
@@ -355,6 +369,7 @@ export function EventForm({
             {inCamp && (
               <Select
                 label="Team camp"
+                missing="Please select a team camp from the list"
                 hint="Puts it on that camp's schedule."
                 value={form.campId}
                 onChange={(e) => set({ campId: e.target.value })}
@@ -409,7 +424,13 @@ export function EventForm({
 
       <Section title="When" note="Oregon time.">
         <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-          <TextInput label="Date" type="date" value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
+          <TextInput
+            label="Date"
+            type="date"
+            missing="Please choose a date"
+            value={form.startDate}
+            onChange={(e) => set({ startDate: e.target.value })}
+          />
           <TextInput
             label="End date"
             type="date"
@@ -594,6 +615,7 @@ export function EventForm({
               <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
                 <TextInput
                   label={`Distance (${distanceUnit})`}
+                  missing="Please enter a distance"
                   inputMode="decimal"
                   value={o.distance}
                   onChange={(e) => updateOption(o.key, { distance: e.target.value })}
@@ -665,7 +687,13 @@ export function EventForm({
             {form.options.map((o) => (
               <Row key={o.key} title={o.name || "New category"} onRemove={() => removeOption(o.key)}>
                 <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-                  <TextInput label="Name" placeholder="Cat 3/4 men" value={o.name} onChange={(e) => updateOption(o.key, { name: e.target.value })} />
+                  <TextInput
+                    label="Name"
+                    missing="Please name this category"
+                    placeholder="Cat 3/4 men"
+                    value={o.name}
+                    onChange={(e) => updateOption(o.key, { name: e.target.value })}
+                  />
                   <TextInput
                     label={`Distance (${distanceUnit})`}
                     optional

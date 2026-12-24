@@ -69,7 +69,14 @@ export function LeadsDrawer({
           <fieldset key={group[0].groupId} className="flex flex-col gap-4">
             <legend className="mb-3 font-semibold text-strong">{group[0].group}</legend>
             {group.map((s) => (
-              <Select key={s.role} label={s.role === "lead" ? "Lead" : "Sweep"} optional={!filling} name={spotName(s)} defaultValue={s.current}>
+              <Select
+                key={s.role}
+                label={s.role === "lead" ? "Lead" : "Sweep"}
+                optional={!filling}
+                missing={`Please select a ${s.role} from the list`}
+                name={spotName(s)}
+                defaultValue={s.current}
+              >
                 <option value="">{filling ? "Choose a member" : "Not assigned"}</option>
                 <PeopleOptions people={people} />
               </Select>

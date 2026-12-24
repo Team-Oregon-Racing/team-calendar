@@ -10,19 +10,22 @@ const idle: FormState = { status: "idle" };
 /** Name, Slack link, miles or kilometers, and WTFNB+, saved together. */
 export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "units" | "wtfnb" | "slackUrl"> }) {
   const [state, save, saving] = useActionState(saveDetails, idle);
+  const errorOn = (field: string) => (state.status === "error" && state.field === field ? state.message : undefined);
 
   return (
     // Remount when the saved values change, so the fields show them.
     <form action={save} key={JSON.stringify(profile)} className="flex flex-col gap-8">
       <TextInput
         label="Name"
+        missing="Please enter your name"
+        error={errorOn("name")}
         hint="Shown to other members on event lists."
         name="name"
         defaultValue={profile.name}
         autoComplete="name"
         maxLength={80}
       />
-      <SlackField saved={profile.slackUrl} />
+      <SlackField saved={profile.slackUrl} error={errorOn("slack_url")} />
       <ChoiceGroup legend="Distances and speeds">
         <Radio name="units" value="mph" label="Miles (mi, mph)" defaultChecked={profile.units === "mph"} />
         <Radio name="units" value="km" label="Kilometers (km, km/h)" defaultChecked={profile.units === "km"} />
@@ -35,7 +38,7 @@ export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "
           defaultChecked={profile.wtfnb}
         />
       </ChoiceGroup>
-      {state.status !== "idle" && (
+      {state.status !== "idle" && !(state.status === "error" && state.field) && (
         <Alert tone={state.status === "error" ? "error" : "success"} title={state.message} />
       )}
       <div>
@@ -48,11 +51,12 @@ export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "
 }
 
 /** Keeps what was typed, so a link with a mistake in it stays put to be fixed. */
-function SlackField({ saved }: { saved: string }) {
+function SlackField({ saved, error }: { saved: string; error?: string }) {
   const [url, setUrl] = useState(saved);
   return (
     <TextInput
       label="Slack profile link"
+      error={error}
       optional
       hint="In Slack, open your profile, then the three dots, then Copy link to profile. Other members can see it."
       name="slack_url"

@@ -16,7 +16,7 @@ export async function sendSignInLink(_prev: SignInState, formData: FormData): Pr
   const email = String(formData.get("email") ?? "").trim();
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { status: "error", email, field: true, message: "Enter an email address like name@example.com" };
+    return { status: "error", email, field: true, message: "Please enter an email address like name@example.com" };
   }
 
   const supabase = await createClient();

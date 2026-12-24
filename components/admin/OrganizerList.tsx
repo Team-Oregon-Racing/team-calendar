@@ -71,7 +71,8 @@ function OrganizerForm({
   onClose: () => void;
   onDone: (message: string) => void;
 }) {
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Extract<OrganizerState, { status: "error" }> | null>(null);
+  const errorOn = (field: string) => (error?.field === field ? error.message : undefined);
   const [confirming, setConfirming] = useState(false);
   const [busy, start] = useTransition();
 
@@ -79,7 +80,7 @@ function OrganizerForm({
     setError(null);
     start(async () => {
       const result = await action();
-      if (result.status === "error") setError(result.message);
+      if (result.status === "error") setError(result);
       else onDone(message);
     });
   };
@@ -97,17 +98,25 @@ function OrganizerForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
-      <TextInput label="Name" name="name" defaultValue={organizer?.name} maxLength={120} />
+      <TextInput
+        label="Name"
+        name="name"
+        missing="Please enter a name"
+        error={errorOn("name")}
+        defaultValue={organizer?.name}
+        maxLength={120}
+      />
       <TextInput
         label="Website"
         name="website"
+        error={errorOn("website")}
         optional
         inputMode="url"
         placeholder="example.com"
         hint="Races from OBRA with this website get this organizer."
         defaultValue={organizer?.website}
       />
-      {error && <Alert tone="error" title={error} />}
+      {error && !error.field && <Alert tone="error" title={error.message} />}
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" disabled={busy}>
           {busy ? "Saving…" : organizer ? "Save" : "Add organizer"}
