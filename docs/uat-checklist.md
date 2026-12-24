@@ -163,7 +163,8 @@ to refresh them (see `docs/staging.md`).
 
 - [ ] **Team camp:** on Team Camp, **Add to the schedule**. The date and place are filled
       in. Save, and it's on the camp's page. An event you already have can join from
-      **Edit event**, "Part of a team camp".
+      **Edit event**: switch on "Part of a team camp?" and choose the camp. In **Add
+      event** the switch starts off.
 - [ ] **Cancel** Team Camp: everything on its schedule is canceled too. **Restore event**
       brings it all back.
 - [ ] **New events:** this takes two devices. On one, as Morgan, open **My events**. On the

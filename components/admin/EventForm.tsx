@@ -84,6 +84,8 @@ export function EventForm({
   children?: ReactNode;
 }) {
   const [form, setForm] = useState<Form>({ ...initial, units: initial.units ?? choices.units });
+  /** On when it came from a camp's "Add to the schedule", or is on one already. */
+  const [inCamp, setInCamp] = useState(Boolean(initial.campId));
   const [state, save, saving] = useActionState(action, idle);
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
 
@@ -221,14 +223,15 @@ export function EventForm({
               label={eventTypeLabels[type]}
               checked={form.type === type}
               hint={type === "camp" ? "Several days away, with its own schedule. Add its rides and meals after saving." : undefined}
-              onChange={() =>
+              onChange={() => {
+                if (type === "camp") setInCamp(false);
                 set({
                   type,
                   disciplineId: "",
                   subdisciplineId: "",
                   ...(type === "camp" ? { campId: "", audience: "team", repeat: undefined } : {}),
-                })
-              }
+                });
+              }}
             />
           ))}
         </ChoiceGroup>
@@ -298,20 +301,34 @@ export function EventForm({
           />
         )}
         {!suggesting && !isCamp && choices.camps.length > 0 && (
-          <Select
-            label="Part of a team camp"
-            optional
-            hint="Puts it on that camp's schedule."
-            value={form.campId}
-            onChange={(e) => set({ campId: e.target.value, ...(e.target.value ? { repeat: undefined } : {}) })}
-          >
-            <option value="">No</option>
-            {choices.camps.map((c) => (
-              <option key={c.id} value={c.id}>
-                {`${c.title}, ${formatShortDay(c.startDate)}, ${c.startDate.slice(0, 4)}`}
-              </option>
-            ))}
-          </Select>
+          <>
+            <Switch
+              label="Part of a team camp?"
+              checked={inCamp}
+              onChange={(e) => {
+                const on = e.target.checked;
+                setInCamp(on);
+                // With only one camp there's nothing to choose.
+                const only = choices.camps.length === 1 ? choices.camps[0].id : "";
+                set({ campId: on ? only : "", ...(on ? { repeat: undefined } : {}) });
+              }}
+            />
+            {inCamp && (
+              <Select
+                label="Team camp"
+                hint="Puts it on that camp's schedule."
+                value={form.campId}
+                onChange={(e) => set({ campId: e.target.value })}
+              >
+                <option value="">Choose a camp</option>
+                {choices.camps.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {`${c.title}, ${formatShortDay(c.startDate)}, ${c.startDate.slice(0, 4)}`}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </>
         )}
         {hasAudience(form.type) && !isCamp && (
           <ChoiceGroup legend="Who it's open to" hint="Only invited Team Oregon members will be able to RSVP on this app.">
@@ -407,7 +424,7 @@ export function EventForm({
             />
           </div>
         )}
-        {canRepeat && !series && !isCamp && !form.campId && (
+        {canRepeat && !series && !isCamp && !inCamp && (
           <>
             <Switch
               label="Recurring?"
