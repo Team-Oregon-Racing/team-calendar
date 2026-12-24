@@ -38,7 +38,8 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
         </ArrowLink>
         <Heading level={1}>Add to {camp.title}</Heading>
         <EventForm
-          initial={{ ...emptyEventForm(), campId: id, startDate, locationName, address, mapUrl, organizerId }}
+          // Camps are for the team, and so is what's on their schedule.
+          initial={{ ...emptyEventForm(), audience: "team", campId: id, startDate, locationName, address, mapUrl, organizerId }}
           choices={choices}
           cancelHref={`/events/${id}`}
         />

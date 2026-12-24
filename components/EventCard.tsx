@@ -91,7 +91,7 @@ function countText({ counts }: EventSummary) {
   return counts.maybe > 0 ? `${going} · ${counts.maybe} maybe` : going;
 }
 
-/** Who it's open to. "Admins only" has a shield and lock, so admins notice it's private. */
+/** Who it's open to, unless that's the community, which goes without saying. "Admins only" has a shield and lock, so admins notice it's private. */
 export function AudienceTag({
   event,
   size,
@@ -100,7 +100,7 @@ export function AudienceTag({
   size?: "sm" | "md";
 }) {
   const label = audienceLabel(event);
-  if (!label) return null;
+  if (!label || event.audience === "community") return null;
   return (
     <Tag size={size}>
       {event.audience === "admins" && <ShieldLockIcon className="size-4 shrink-0" />}

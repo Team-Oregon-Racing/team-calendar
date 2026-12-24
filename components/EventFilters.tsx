@@ -25,7 +25,8 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
   { label: "Ride type", of: (e) => [e.rideType && rideTypeLabels[e.rideType]], options: Object.values(rideTypeLabels) },
   {
     label: "Open to",
-    of: (e) => [audienceLabel(e)],
+    // Open unless it says otherwise, races included.
+    of: (e) => [audienceLabel(e) ?? audienceLabels.community],
     options: [audienceLabels.team, audienceLabels.community, ...(admin ? [audienceLabels.admins] : [])],
   },
   { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines },
@@ -45,7 +46,8 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
  * Filter tags used by the upcoming list and the month calendar. No tag
  * selected in a row means "show all" for that row.
  *
- * Tags are worded as on the event cards. Every one is always offered, even
+ * Tags are worded as on the event cards ("Open to community" is the one cards
+ * leave out, since it's the usual). Every one is always offered, even
  * when no event on the page has it, so none seem to be missing.
  *
  * The tags stay hidden behind a "Filter by" button, which says how many are on.
