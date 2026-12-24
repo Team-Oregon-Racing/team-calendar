@@ -7,10 +7,13 @@ export { Button, ButtonLink, type ButtonProps } from "./Button";
 export { Card } from "./Card";
 export { Checkbox, ChoiceGroup, Radio, Switch } from "./Choice";
 export { cn } from "./cn";
-export { ErrorMessage, Field, LabelText, Select, TextArea, TextInput } from "./Field";
+export { ErrorMessage, Field, Hint, LabelText, Select, TextArea, TextInput } from "./Field";
 export { Drawer } from "./Drawer";
 export { EmptyState } from "./EmptyState";
 export {
+  BackpackIcon,
+  BarrierIcon,
+  BoltIcon,
   BookmarkIcon,
   CalendarIcon,
   CheckIcon,
@@ -18,14 +21,19 @@ export {
   ErrorIcon,
   ExternalIcon,
   FilterIcon,
+  GravelIcon,
   InfoIcon,
   ListIcon,
+  MountainIcon,
   PersonIcon,
+  RepeatIcon,
+  RoadIcon,
   ScreenIcon,
   ShieldIcon,
   ShieldLockIcon,
   SignOutIcon,
   SuccessIcon,
+  TrackIcon,
   WarningIcon,
   XIcon,
 } from "./icons";

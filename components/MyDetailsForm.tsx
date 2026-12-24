@@ -51,7 +51,7 @@ function WtfnbFields({ saved, shown }: { saved: boolean; shown: boolean }) {
       <Checkbox
         name="wtfnb"
         label="I identify as WTFNB+"
-        hint="Lets you reply to WTFNB+ only events. Only you and the admins can see this."
+        hint="Lets you reply to WTFNB+ only events. Only you and the admins can see this, unless you show it on your profile."
         checked={on}
         onChange={(e) => setOn(e.target.checked)}
       />
@@ -75,7 +75,7 @@ function SlackField({ saved, error }: { saved: string; error?: string }) {
       label="Slack profile link"
       error={error}
       optional
-      hint="You'll need a computer, as Slack's phone app doesn't offer this: open your profile in Slack, then the three dots, then Copy link to profile. Other members can see it."
+      hint="Using Slack's desktop app, open your profile, then the three dots, then Copy link to profile. This link will be shown to other members on your calendar app profile."
       name="slack_url"
       inputMode="url"
       placeholder="https://…slack.com/team/…"

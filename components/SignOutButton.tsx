@@ -6,8 +6,8 @@ export function SignOutButton() {
   return (
     <form action={signOut}>
       <Button type="submit" variant="tertiary" size="sm">
-        <SignOutIcon className="size-4" />
         Sign out
+        <SignOutIcon className="size-4" />
       </Button>
     </form>
   );

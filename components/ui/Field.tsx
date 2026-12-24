@@ -26,6 +26,16 @@ export function LabelText({ label, optional, marker = true }: { label: ReactNode
   );
 }
 
+/** Help beneath a control. */
+export function Hint({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <p id={id} className="flex items-start gap-1 text-tiny text-weak">
+      <InfoIcon className="size-5 shrink-0 text-icon" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
 /** Red error line with an icon, beneath the control. The same size as a hint, so swapping them moves nothing. */
 export function ErrorMessage({ id, children }: { id?: string; children: ReactNode }) {
   return (
@@ -60,12 +70,7 @@ export function Field({ label, hint, error, optional, children }: FieldProps) {
       {error ? (
         <ErrorMessage id={describedBy}>{error}</ErrorMessage>
       ) : (
-        hint && (
-          <p id={describedBy} className="flex items-start gap-1 text-tiny text-weak">
-            <InfoIcon className="size-5 shrink-0 text-icon" />
-            <span>{hint}</span>
-          </p>
-        )
+        hint && <Hint id={describedBy}>{hint}</Hint>
       )}
     </div>
   );

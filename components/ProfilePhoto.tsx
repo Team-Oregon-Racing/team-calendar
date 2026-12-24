@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { removePhoto, savePhoto, type FormState } from "@/app/(members)/profile/actions";
-import { Alert, Avatar, Button } from "@/components/ui";
+import { Alert, Avatar, Button, Hint } from "@/components/ui";
 
 /** Photos are saved this many pixels square. */
 const SIZE = 320;
@@ -58,9 +58,9 @@ export function ProfilePhoto({ name, photo }: { name: string; photo: string | nu
               </Button>
             )}
           </div>
-          <p id="photo-hint" className="text-tiny text-weak">
+          <Hint id="photo-hint">
             {photo ? "Shown to other members on event lists." : "Optional. Shown to other members on event lists."}
-          </p>
+          </Hint>
         </div>
       </div>
       {state.status !== "idle" && (

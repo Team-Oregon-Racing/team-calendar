@@ -117,6 +117,80 @@ export function SignOutIcon(props: IconProps) {
   );
 }
 
+/** Repeating events. */
+export function RepeatIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 11V9.5a3 3 0 0 1 3-3h12M16 3.5l3 3-3 3M20 13v1.5a3 3 0 0 1-3 3H5M8 20.5l-3-3 3-3" />
+    </Icon>
+  );
+}
+
+// Disciplines
+/** Road: a road into the distance. */
+export function RoadIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M9 4L4 20M15 4l5 16M12 4.5v2.5M12 11v3M12 18v2" />
+    </Icon>
+  );
+}
+
+/** Gravel: a pile of stones. */
+export function GravelIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M9.5 10.5l1.5-4h3.5l1.5 4zM3.5 19l1.5-5h4.5l1.5 5zM13.5 19l1-5H19l2 5z" />
+    </Icon>
+  );
+}
+
+/** Mountain: two peaks. */
+export function MountainIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 19.5L9.5 6l4 7.5 2-3 6 9z" />
+    </Icon>
+  );
+}
+
+/** Cyclocross: a barrier to jump. */
+export function BarrierIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 6v14M19 6v14M5 8.5h14M5 13.5h14" />
+    </Icon>
+  );
+}
+
+/** Track: an oval velodrome. */
+export function TrackIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="2.5" y="6" width="19" height="12" rx="6" />
+      <path d="M8.5 12h7" />
+    </Icon>
+  );
+}
+
+/** E-bike: a lightning bolt. */
+export function BoltIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M13 3L5.5 13.5H11L10 21l8-11h-5.5z" />
+    </Icon>
+  );
+}
+
+/** Bikepacking: a packed bag. */
+export function BackpackIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6 20.5V11a6 6 0 0 1 12 0v9.5zM9.5 5.5V3.5h5v2M9 20.5V15h6v5.5M10 10.5h4" />
+    </Icon>
+  );
+}
+
 /** After a link that leaves the calendar. */
 export function ExternalIcon(props: IconProps) {
   return (
