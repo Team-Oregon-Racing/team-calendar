@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventDetail } from "@/components/EventDetail";
 import { MarkSeen } from "@/components/MarkSeen";
+import { AddPeople } from "@/components/admin/AddPeople";
 import { AdminBar } from "@/components/admin/AdminBar";
 import { LeadsButton } from "@/components/admin/LeadsDrawer";
 import { ButtonLink, ArrowLink } from "@/components/ui";
@@ -17,6 +18,7 @@ import { formatDistance, formatMonth, formatShortDate, isDistanceName } from "@/
 import { googleEventUrl } from "@/lib/ical";
 import { wholeName } from "@/lib/event-form";
 import { getLeadPeople, type LeadSpot } from "@/lib/leads";
+import { getPeopleToAdd } from "@/lib/people-to-add";
 import { siteOrigin } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
@@ -92,6 +94,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   const after = event.ended && !event.canceled ? await getAfterEvent(event) : undefined;
   const spots = admin && event.ledByTeam && !event.canceled && !event.ended ? leadSpots(event) : [];
   const leadPeople = spots.length > 0 ? await getLeadPeople([id]) : {};
+  const peopleToAdd = admin && after ? await getPeopleToAdd(id) : null;
   const calendar = calendarEvent && {
     google: googleEventUrl(calendarEvent.event, calendarEvent.units, origin),
     download: `/events/${id}/event.ics`,
@@ -112,6 +115,9 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
               people={leadPeople[id] ?? []}
               seriesHref={event.series ? `/admin/events/${id}/leads` : undefined}
             />
+          )}
+          {peopleToAdd && (
+            <AddPeople eventId={id} event={`${event.title} · ${formatShortDate(event.startsAt)}`} people={peopleToAdd} />
           )}
           <ButtonLink as={Link} href={`/admin/events/new?copy=${id}`} variant="secondary" size="sm">
             Duplicate

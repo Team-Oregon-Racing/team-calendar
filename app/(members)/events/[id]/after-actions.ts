@@ -39,6 +39,15 @@ export async function setAttendance(eventId: string, attended: boolean): Promise
   return { status: "saved" };
 }
 
+/** For admins: adds people who came to a past event, and takes back ones an admin added. */
+export async function addPeople(eventId: string, add: string[], remove: string[]): Promise<AfterState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_update_attendance", { event: eventId, add_people: add, remove_people: remove });
+  if (error) return failed(error);
+  refresh();
+  return { status: "saved" };
+}
+
 /** Saves the member's private note about an event. An empty one is removed. */
 export async function saveNote(eventId: string, note: string): Promise<AfterState> {
   const supabase = await createClient();

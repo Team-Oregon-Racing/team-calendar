@@ -294,6 +294,9 @@ Claude to refresh the sample events.
       going, and no rating is asked for. **I was there after all** changes it back.
 - [ ] **My events > Past** has a link to the calendar, to find events you never replied to.
 - [ ] As someone who never replied, say you were there or rate it: you show under "Also there".
+- [ ] As Alex, open a past event and tap **Add people**. Tick a member and save: they show under
+      "Also there", and the event is in their **My events > Past**. Untick them to take them off.
+      Someone who said they couldn't make it isn't offered.
 - [ ] Once you've rated, there's no **I couldn't make it** button: a rating says you were there.
 - [ ] On an event more than 14 days old, only your private note can still be changed.
 - [ ] As Lee, open your own profile (**Profile**, then **See your profile**). Your ratings and
