@@ -29,7 +29,7 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.startDate)) return { error: "Choose the date the event starts." };
   if (f.endDate && !/^\d{4}-\d{2}-\d{2}$/.test(f.endDate)) return { error: "Check the end date." };
   if (f.endDate && f.endDate < f.startDate) return { error: "The end date is before the start date." };
-  if (!f.organizerId && !f.fromObra) return { error: "Choose the organizer." };
+  if (!f.organizerId && !f.fromObra) return { error: "Please select an organizer from the list." };
   if (f.organizerId === NEW_ORGANIZER && !f.newOrganizer.trim()) return { error: "Type the new organizer's name." };
 
   const isRide = f.type === "ride";

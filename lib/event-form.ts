@@ -117,7 +117,7 @@ export type FormChoices = {
 };
 
 /** What the lead and sweep of a ride without pace groups are saved under. */
-export const WHOLE_RIDE = "Whole ride";
+export const WHOLE_RIDE = "Entire ride";
 
 export const VIRTUAL_PLATFORMS = ["Zwift", "Rouvy", "Slack Huddle", "Google Meet"];
 

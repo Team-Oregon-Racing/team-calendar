@@ -317,6 +317,7 @@ export function EventForm({
         <Select
           label="Organizer"
           optional={form.fromObra}
+          missing="Please select an organizer from the list"
           value={form.organizerId}
           onChange={(e) => set({ organizerId: e.target.value })}
         >
@@ -638,7 +639,7 @@ export function EventForm({
       )}
 
       {isRide && realGroups.length === 0 && (
-        <Section title="Lead and sweep" note="For the whole ride. If you add pace groups, each one has its own.">
+        <Section title="Lead and sweep" note="For the entire ride. If you add pace groups, each one has its own.">
           {leadFields(wholeRide, updateWholeRide)}
         </Section>
       )}

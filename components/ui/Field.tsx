@@ -139,7 +139,20 @@ export function TextArea({ label, hint, error, optional, className, ...props }: 
   );
 }
 
-export function Select({ label, hint, error, optional, className, children, ...props }: Common & SelectHTMLAttributes<HTMLSelectElement>) {
+/**
+ * `missing` is what the browser says when nothing is chosen, in place of its
+ * own words. It needs a `value`, so the menu redraws with every choice.
+ */
+export function Select({
+  label,
+  hint,
+  error,
+  optional,
+  missing,
+  className,
+  children,
+  ...props
+}: Common & SelectHTMLAttributes<HTMLSelectElement> & { missing?: string }) {
   return (
     <Field label={label} hint={hint} error={error} optional={optional}>
       {({ id, describedBy, invalid }) => (
@@ -149,6 +162,7 @@ export function Select({ label, hint, error, optional, className, children, ...p
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             required={!optional}
+            ref={missing ? (el) => el?.setCustomValidity(!optional && el.value === "" ? missing : "") : undefined}
             className={cn(control, "h-12 cursor-pointer text-strong appearance-none pr-12", border(invalid), className)}
             {...props}
           >

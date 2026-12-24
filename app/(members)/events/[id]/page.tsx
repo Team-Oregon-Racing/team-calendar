@@ -13,6 +13,7 @@ import { getEventDetail, type EventDetail as Detail } from "@/lib/event-detail";
 import { getCampSchedule } from "@/lib/events";
 import { formatDistance, formatMonth, formatShortDate, isDistanceName } from "@/lib/format";
 import { googleEventUrl } from "@/lib/ical";
+import { WHOLE_RIDE } from "@/lib/event-form";
 import { getLeadPeople } from "@/lib/leads";
 import { siteOrigin } from "@/lib/site";
 
@@ -65,7 +66,7 @@ function leadSpots(event: Detail): LeadSpot[] {
       return o.paceGroups.map((g) => ({ ...g, name: many ? `${distance} · ${g.name}` : g.name }));
     }),
     ...event.paceGroups,
-    ...(event.wholeRide ? [{ ...event.wholeRide, name: "Whole ride" }] : []),
+    ...(event.wholeRide ? [{ ...event.wholeRide, name: WHOLE_RIDE }] : []),
   ];
   return groups.flatMap((g) =>
     (["lead", "sweep"] as const).map((role) => ({ groupId: g.id, group: g.name, role, current: g[role]?.id ?? "" })),
