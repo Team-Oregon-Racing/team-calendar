@@ -162,6 +162,7 @@ function RatingForm({
         <p className="font-semibold text-strong">{event.title}</p>
         <p className="text-small text-weak">
           Your name is never shown with your rating, not even to admins. At a small event, people might still guess.
+          Rating also lists you under who was there.
         </p>
       </div>
       <RatingInput legend="The event" name="stars" labels={starLabels} defaultValue={mine?.stars} />

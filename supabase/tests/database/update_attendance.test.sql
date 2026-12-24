@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(13);
+select plan(15);
 
 -- Made-up people (never real members)
 insert into public.invites (email, full_name, role)
@@ -37,12 +37,18 @@ select pg_temp.become(2);
 select set_attendance(pg_temp.ev(1), false);
 select results_eq('select * from event_absent(pg_temp.ev(1))', $$ values ('00000000-0000-0000-0000-0000000000e1'::uuid) $$,
   'Members see who had replied but couldn''t make it');
-select is_empty('select 1 from public.attendance where member_id <> auth.uid()', 'But not who was there');
+select is_empty('select 1 from public.attendance where member_id <> auth.uid()', 'But not everyone''s answers');
 select is_empty('select * from event_absent(pg_temp.ev(4))', 'Nothing about admins only events');
 
 select pg_temp.become(1);
 select set_attendance(pg_temp.ev(1), true);
 select is_empty('select * from event_absent(pg_temp.ev(1))', 'Changing it back puts them on the list again');
+select pg_temp.become(2);
+select set_attendance(pg_temp.ev(1), true);
+select pg_temp.become(1);
+select results_eq('select * from event_came_too(pg_temp.ev(1))', $$ values ('00000000-0000-0000-0000-0000000000e2'::uuid) $$,
+  'Someone who came without replying is added, but not someone who had said they''d come');
+select is_empty('select * from event_came_too(pg_temp.ev(4))', 'Nothing about admins only events here either');
 reset role;
 set local role anon;
 select throws_ok('select set_attendance(pg_temp.ev(1), true)', '42501', null, 'Only for signed-in members');

@@ -146,10 +146,16 @@ function rsvpPart(e: Detail) {
   };
 }
 
-function countText({ type, counts, ended }: Detail) {
+function countText({ type, counts, ended, cameToo }: Detail) {
   if (ended) {
     const said = `${counts.going} said they were ${type === "race" ? "registered or " : ""}going`;
-    return counts.absent > 0 ? `${said} · ${counts.absent} couldn't make it` : said;
+    return [
+      said,
+      counts.absent > 0 && `${counts.absent} couldn't make it`,
+      cameToo.length > 0 && `${cameToo.length} more came`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
   }
   const parts = [
     `${counts.going} ${type === "race" ? "registered or going" : "going"}`,
@@ -387,6 +393,16 @@ function whoTitle(event: Detail) {
 
 const maybeTitle = (event: Detail) => (event.ended ? "Said maybe" : "Maybe");
 
+/** People who came to a past event without having said they would. */
+function AlsoThere({ event }: { event: Detail }) {
+  if (!tookPlace(event) || event.cameToo.length === 0) return null;
+  return (
+    <Card size="sm">
+      <Roster title="Also there" people={event.cameToo} />
+    </Card>
+  );
+}
+
 function RideRosters({ event }: { event: Detail }) {
   const was = tookPlace(event);
   const riders = `${event.type === "run" ? "Runners" : "Riders"}${was ? "" : " going"}`;
@@ -429,6 +445,7 @@ function RideRosters({ event }: { event: Detail }) {
           />
         </Card>
       )}
+      <AlsoThere event={event} />
       {(!was || event.maybe.length > 0) && (
         <Card size="sm">
           <Roster title={maybeTitle(event)} people={event.maybe} />
@@ -552,6 +569,7 @@ function CampRosters({ event }: { event: Detail }) {
           </div>
         )}
       </Card>
+      <AlsoThere event={event} />
       <Card size="sm">
         <Roster title={maybeTitle(event)} people={withDays(event.maybe)} notes />
       </Card>
@@ -599,6 +617,7 @@ function RaceRosters({ event }: { event: Detail }) {
           <Roster title="Spectating" people={event.spectators} />
           {event.maybe.length > 0 && <Roster title={maybeTitle(event)} people={event.maybe} />}
         </Card>
+        <AlsoThere event={event} />
       </section>
     </>
   );

@@ -109,6 +109,8 @@ export type EventDetail = {
   ended: boolean;
   /** Once it's over: who had replied but couldn't make it. */
   absent: string[];
+  /** Once it's over: who was there without having said they'd come. */
+  cameToo: Person[];
   /** Links for the whole event, not one distance. */
   links: Link[];
   options: Option[];
@@ -290,8 +292,24 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     nextDates = (dates ?? []).map((d) => ({ id: d.id, startsAt: new Date(d.starts_at) }));
   }
 
+  // Once it's over, the lists leave out whoever couldn't make it after all, and
+  // add whoever came without having said so.
+  const ended = eventEnd(new Date(row.starts_at), row.ends_at ? new Date(row.ends_at) : null).getTime() < Date.now();
+  let absent = new Set<string>();
+  let cameToo = new Set<string>();
+  if (ended) {
+    const [a, c] = await Promise.all([
+      supabase.rpc("event_absent", { event: row.id }).returns<string[]>(),
+      supabase.rpc("event_came_too", { event: row.id }).returns<string[]>(),
+    ]);
+    const failed = a.error ?? c.error;
+    if (failed) throw new Error(`Could not load who made it: ${failed.message}`);
+    absent = new Set(a.data as string[]);
+    cameToo = new Set(c.data as string[]);
+  }
+
   // Names for everyone on the page, plus my own distance unit.
-  const memberIds = new Set<string>(row.rsvps.map((r) => r.member_id));
+  const memberIds = new Set<string>([...row.rsvps.map((r) => r.member_id), ...cameToo]);
   for (const g of row.pace_groups) {
     if (g.lead_id) memberIds.add(g.lead_id);
     if (g.sweep_id) memberIds.add(g.sweep_id);
@@ -331,15 +349,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       });
 
   const isRace = row.type === "race";
-  // Once it's over, whoever couldn't make it after all is left out of the lists.
-  const ended = eventEnd(new Date(row.starts_at), row.ends_at ? new Date(row.ends_at) : null).getTime() < Date.now();
-  let absent = new Set<string>();
-  if (ended) {
-    const { data, error: absentError } = await supabase.rpc("event_absent", { event: row.id }).returns<string[]>();
-    if (absentError) throw new Error(`Could not load who made it: ${absentError.message}`);
-    absent = new Set(data as string[]);
-  }
-  const replies = row.rsvps.filter((r) => !absent.has(r.member_id));
+  const replies = row.rsvps.filter((r) => !absent.has(r.member_id) && !cameToo.has(r.member_id));
   const isGoing = (r: Row["rsvps"][number]) => r.response === "going" || r.response === "registered";
   const goingRiders = isRace ? [] : replies.filter(isGoing);
 
@@ -468,6 +478,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
     ended,
     absent: [...absent],
+    cameToo: [...cameToo].map(person).sort(byName),
     links: links(null),
     options,
     paceGroups: groups.filter((g) => !g.option_id || !optionIds.has(g.option_id)).map(paceGroup),

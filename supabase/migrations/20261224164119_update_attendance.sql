@@ -61,8 +61,7 @@ begin
 end;
 $$;
 
--- Who said they'd come but couldn't make it, so lists can leave them out. Only
--- people who had replied, and never who was there, which would hint at who rated.
+-- Who said they'd come but couldn't make it, so lists can leave them out.
 create function public.event_absent(event uuid)
 returns setof uuid
 language sql
@@ -78,5 +77,25 @@ as $$
     and public.is_member() and (e.audience is distinct from 'admins' or public.is_admin());
 $$;
 
-revoke execute on function public.set_attendance(uuid, boolean), public.event_absent(uuid) from public, anon;
-grant execute on function public.set_attendance(uuid, boolean), public.event_absent(uuid) to authenticated;
+-- Who was there without having said they'd come, so lists can add them. Not
+-- everyone who answered: that would hint at who rated.
+create function public.event_came_too(event uuid)
+returns setof uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select a.member_id
+  from public.attendance a
+  join public.events e on e.id = a.event_id
+  where a.event_id = event and a.attended
+    and not exists (select 1 from public.rsvps r
+      where r.event_id = a.event_id and r.member_id = a.member_id and r.response in ('going', 'registered'))
+    and public.is_member() and (e.audience is distinct from 'admins' or public.is_admin());
+$$;
+
+revoke execute on function public.set_attendance(uuid, boolean), public.event_absent(uuid), public.event_came_too(uuid)
+  from public, anon;
+grant execute on function public.set_attendance(uuid, boolean), public.event_absent(uuid), public.event_came_too(uuid)
+  to authenticated;
