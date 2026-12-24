@@ -51,7 +51,7 @@ function WtfnbFields({ saved, shown }: { saved: boolean; shown: boolean }) {
       <Checkbox
         name="wtfnb"
         label="I identify as WTFNB+"
-        hint="Lets you reply to WTFNB+ only events. Only you and the admins can see this, unless you show it on your profile."
+        hint="Lets you reply to WTFNB+ only events. Only you and the admins can see this, unless you choose to show it on your profile."
         checked={on}
         onChange={(e) => setOn(e.target.checked)}
       />
