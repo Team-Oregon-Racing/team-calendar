@@ -187,6 +187,7 @@ export default function DesignPage() {
         <div className="flex flex-wrap items-center gap-2">
           <RolePlate as={Link} href="/design" role="lead" name="Lee Lead" title={"🌶️\u00a0 Spiciest"} />
           <RolePlate as={Link} href="/design" role="sweep" name="Sam Sweep" isMe />
+          <RolePlate as={Link} href="/design" role="sweep" name="Someone With A Long Name" title={"☕\u00a0 Café connoisseur"} />
           <RolePlate role="sweep" name={null} />
         </div>
         <p className="text-tiny text-weak">Ratings to give and to read:</p>
