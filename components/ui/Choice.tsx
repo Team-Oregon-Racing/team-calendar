@@ -121,8 +121,12 @@ export function ChoiceGroup({
         <LabelText label={legend} optional={optional} marker={marker} />
       </legend>
       {hint && <p className="text-tiny text-weak">{hint}</p>}
-      {shown && <ErrorMessage id={`${id}-error`}>{shown}</ErrorMessage>}
       <div className="flex flex-col gap-4 pt-5">{children}</div>
+      {shown && (
+        <div className="pt-3">
+          <ErrorMessage id={`${id}-error`}>{shown}</ErrorMessage>
+        </div>
+      )}
     </fieldset>
   );
 }

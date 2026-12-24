@@ -144,8 +144,9 @@ to refresh them (see `docs/staging.md`).
       Rename one, and its events show the new name. Add one, then delete it. One with
       events can't be deleted, and neither can Team Oregon.
 - [ ] **Missing answers:** save a new event with nothing filled in. The title, organizer and
-      date turn red with a message above each, and the page goes to the first one. Each
-      message goes away once you answer. Every form in the app does the same.
+      date turn red with a message beneath each, and the page goes to the first one. Each
+      message goes away once you answer. Where a field has help text, the message takes its
+      place until then. Every form in the app does the same.
 - [ ] **Organizer "Add new…":** type a new organizer. It's in the menu next time.
       Typing an existing one with different capitals doesn't make a copy.
 - [ ] **Edit:** on the event page, **Edit event**. Change the time and rename

@@ -114,3 +114,4 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] "Entire ride" instead of "Whole ride", and clearer words when no organizer is chosen
 - [ ] Missing or wrong answers show in the app's own red error style on the field, in every form,
   instead of the browser's pop-up
+- [ ] Error messages sit beneath the field, in place of any help text, so the field stays put

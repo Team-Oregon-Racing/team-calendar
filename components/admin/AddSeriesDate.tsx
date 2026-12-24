@@ -19,11 +19,18 @@ export function AddSeriesDate({ id }: { id: string }) {
           Copies this event as it was last saved to a new date, without its leads and sweeps.
         </p>
         {state.status === "error" && <Alert tone="error" title={state.message} />}
-        <form action={add} className="flex items-end gap-4">
-          <TextInput label="Date" type="date" name="date" missing="Please choose a date" />
-          <Button type="submit" variant="secondary" disabled={adding}>
-            {adding ? "Adding…" : "Add date"}
-          </Button>
+        <form action={add}>
+          <TextInput
+            label="Date"
+            type="date"
+            name="date"
+            missing="Please choose a date"
+            action={
+              <Button type="submit" variant="secondary" disabled={adding}>
+                {adding ? "Adding…" : "Add date"}
+              </Button>
+            }
+          />
         </form>
       </Card>
     </section>

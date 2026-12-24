@@ -101,30 +101,30 @@ export function RepeatFields({
         />
       )}
 
-      <div className="flex items-end gap-4">
-        <TextInput
-          label={repeat.pattern === "custom" ? "Add a date" : "Add an extra date"}
-          optional
-          type="date"
-          min={startDate}
-          max={latestUntil(startDate)}
-          value={extra}
-          onChange={(e) => setExtra(e.target.value)}
-        />
-        <Button
-          variant="secondary"
-          disabled={!extra}
-          onClick={() => {
-            set({
-              extra: [...repeat.extra.filter((d) => d !== extra), extra],
-              skipped: repeat.skipped.filter((d) => d !== extra),
-            });
-            setExtra("");
-          }}
-        >
-          Add
-        </Button>
-      </div>
+      <TextInput
+        label={repeat.pattern === "custom" ? "Add a date" : "Add an extra date"}
+        optional
+        type="date"
+        min={startDate}
+        max={latestUntil(startDate)}
+        value={extra}
+        onChange={(e) => setExtra(e.target.value)}
+        action={
+          <Button
+            variant="secondary"
+            disabled={!extra}
+            onClick={() => {
+              set({
+                extra: [...repeat.extra.filter((d) => d !== extra), extra],
+                skipped: repeat.skipped.filter((d) => d !== extra),
+              });
+              setExtra("");
+            }}
+          >
+            Add
+          </Button>
+        }
+      />
 
       {all.length > 0 && (
         <ChoiceGroup
