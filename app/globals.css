@@ -65,6 +65,8 @@
 
   /* Phone navigation bar: brand colour with white, the same in light and dark */
   --bg-nav: #4c64d9;
+  --bg-nav-hover: #2c3d96;
+  --bg-nav-press: #22307a;
   --on-nav: #ffffff;
 
   /* Strong strokes, selection and disabled */
@@ -238,6 +240,8 @@
   --color-disabled: var(--text-disabled);
   --color-placeholder: var(--text-placeholder);
   --color-nav: var(--bg-nav);
+  --color-nav-hover: var(--bg-nav-hover);
+  --color-nav-press: var(--bg-nav-press);
   --color-on-nav: var(--on-nav);
   --color-brand: var(--text-brand);
   --color-error: var(--text-error);

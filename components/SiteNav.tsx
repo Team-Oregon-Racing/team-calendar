@@ -115,7 +115,7 @@ export function SiteNavLinks({ badges, path }: { badges: NavBadges | null; path:
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 bg-nav pb-(--nav-gap) md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 bg-nav md:hidden"
       >
         <ul className="flex">
           {all.map(({ href, label, icon: Icon }) => (
@@ -124,7 +124,8 @@ export function SiteNavLinks({ badges, path }: { badges: NavBadges | null; path:
                 href={href}
                 aria-current={isCurrent(href) ? "page" : undefined}
                 className={cn(
-                  "state-layer flex h-18 flex-col items-center gap-1 pt-3 text-tiny whitespace-nowrap text-on-nav",
+                  // The gap under the labels belongs to the link, so hover fills the bar to the bottom.
+                  "flex h-[calc(72px+var(--nav-gap))] flex-col items-center gap-1 pt-3 text-tiny whitespace-nowrap text-on-nav hover:bg-nav-hover active:bg-nav-press",
                   isCurrent(href) && "font-semibold",
                 )}
               >
