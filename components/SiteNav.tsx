@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type SVGProps } from "react";
-import { BookmarkIcon, CalendarIcon, CountBadge, ListIcon, PersonIcon, ShieldIcon, cn } from "@/components/ui";
-import type { Attention } from "@/lib/attention";
+import { BookmarkIcon, CalendarIcon, ListIcon, NavBadge, PersonIcon, ShieldIcon, cn } from "@/components/ui";
+import type { NavBadges } from "@/lib/nav-badges";
 
 type Item = { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>> };
 
@@ -16,48 +16,59 @@ const items: Item[] = [
 ];
 const adminItem: Item = { href: "/admin", label: "Admin", icon: ShieldIcon };
 
-/**
- * The main navigation, with the current page marked. `attention` is how many
- * things need an admin, or null for members who aren't one.
- */
-export function SiteNav({ attention }: { attention: Attention | null }) {
+/** The pages that list events, which clear the "New" marker when opened. */
+const eventPages: Record<string, "upcoming" | "calendar"> = { "/": "upcoming", "/calendar": "calendar" };
+
+/** The main navigation, with the current page marked. */
+export function SiteNav({ badges }: { badges: NavBadges }) {
   const path = usePathname();
-  return <SiteNavLinks admin={attention !== null} attention={useLatest(attention, path)} path={path} />;
+  return <SiteNavLinks badges={useLatest(badges, path)} path={path} />;
 }
 
 /**
- * The navigation stays in place from page to page, so its count would go out
- * of date. Admins' browsers ask again on every new page and on coming back to
- * the tab; saving something on a page sends a new count by itself.
+ * The navigation stays in place from page to page, so its badges would go out
+ * of date. The browser asks again on every new page and on coming back to the
+ * tab; saving something on a page sends new ones by itself.
  */
-function useLatest(sent: Attention | null, path: string) {
-  const [asked, setAsked] = useState<Attention | null>(null);
+function useLatest(sent: NavBadges, path: string): NavBadges {
+  const [asked, setAsked] = useState<NavBadges | null>(null);
   const lastPath = useRef(path);
-  const admin = sent !== null;
+  const router = useRouter();
 
   useEffect(() => {
-    if (!admin) return;
-    async function ask() {
-      if (document.visibilityState !== "visible") return;
+    const page = eventPages[path];
+
+    async function ask(seen?: string): Promise<NavBadges | null> {
       try {
-        const response = await fetch("/api/attention");
-        const answer: Attention | null = await response.json();
+        const response = await fetch(`/api/nav-badges${seen ? `?page=${seen}` : ""}`, { method: seen ? "POST" : "GET" });
+        const answer: NavBadges = await response.json();
         // Answers can arrive out of order: keep the newest.
-        if (answer) setAsked((before) => (before && before.asOf > answer.asOf ? before : answer));
+        setAsked((before) => (before && before.asOf > answer.asOf ? before : answer));
+        return answer;
       } catch {
-        // Offline or signed out: keep the count we have.
+        // Offline or signed out: keep what we have.
+        return null;
       }
     }
-    if (lastPath.current !== path) {
-      lastPath.current = path;
-      ask();
-    }
-    document.addEventListener("visibilitychange", ask);
-    return () => document.removeEventListener("visibilitychange", ask);
-  }, [admin, path]);
 
-  if (!sent) return 0;
-  return asked && asked.asOf > sent.asOf ? asked.count : sent.count;
+    async function comeBack() {
+      if (document.visibilityState !== "visible") return;
+      const answer = await ask();
+      // The list on screen is from before: bring in the new events, then they're seen.
+      if (page && answer?.[page]) {
+        router.refresh();
+        ask(page);
+      }
+    }
+
+    if (page) ask(page);
+    else if (lastPath.current !== path) ask();
+    lastPath.current = path;
+    document.addEventListener("visibilitychange", comeBack);
+    return () => document.removeEventListener("visibilitychange", comeBack);
+  }, [path, router]);
+
+  return asked && asked.asOf > sent.asOf ? asked : sent;
 }
 
 /**
@@ -65,10 +76,16 @@ function useLatest(sent: Attention | null, path: string) {
  * screen on phones, within reach of a thumb. `path` is null until the page
  * address is known, and then no tab is marked.
  */
-export function SiteNavLinks({ admin, attention, path }: { admin: boolean; attention: number; path: string | null }) {
-  const all = admin ? [...items, adminItem] : items;
+export function SiteNavLinks({ badges, path }: { badges: NavBadges | null; path: string | null }) {
+  const all = badges && badges.admin !== null ? [...items, adminItem] : items;
   const isCurrent = (href: string) => path !== null && (path === href || (href !== "/" && path.startsWith(`${href}/`)));
-  const countFor = (href: string) => (href === adminItem.href ? attention : 0);
+  // A number for things to do, a plain "New" for events, or nothing.
+  const badgeFor = (href: string): number | "New" | null => {
+    if (href === adminItem.href) return badges?.admin || null;
+    // The page that's open is already showing its new events.
+    const page = eventPages[href];
+    return page && badges?.[page] && !isCurrent(href) ? "New" : null;
+  };
 
   return (
     <>
@@ -86,8 +103,10 @@ export function SiteNavLinks({ admin, attention, path }: { admin: boolean; atten
               >
                 <Icon className="size-5 shrink-0" />
                 {label}
-                {countFor(href) > 0 && <CountBadge count={countFor(href)} />}
-                <CountWords count={countFor(href)} />
+                {badgeFor(href) && (
+                  <NavBadge tone={badgeFor(href) === "New" ? "brand" : "red"}>{badgeFor(href)!}</NavBadge>
+                )}
+                <BadgeWords badge={badgeFor(href)} />
               </Link>
             </li>
           ))}
@@ -111,14 +130,14 @@ export function SiteNavLinks({ admin, attention, path }: { admin: boolean; atten
               >
                 <span className={cn("relative rounded-full px-3 py-0.5", isCurrent(href) && "bg-on-nav text-nav")}>
                   <Icon className="size-6" />
-                  {countFor(href) > 0 && (
+                  {badgeFor(href) && (
                     <span className="absolute -top-1 left-7">
-                      <CountBadge count={countFor(href)} />
+                      <NavBadge tone={badgeFor(href) === "New" ? "onNav" : "red"}>{badgeFor(href)!}</NavBadge>
                     </span>
                   )}
                 </span>
                 {label}
-                <CountWords count={countFor(href)} />
+                <BadgeWords badge={badgeFor(href)} />
               </Link>
             </li>
           ))}
@@ -129,7 +148,8 @@ export function SiteNavLinks({ admin, attention, path }: { admin: boolean; atten
 }
 
 /** What the badge means, for screen readers. */
-function CountWords({ count }: { count: number }) {
-  if (count === 0) return null;
-  return <span className="sr-only">{count === 1 ? ", 1 thing needs" : `, ${count} things need`} your attention</span>;
+function BadgeWords({ badge }: { badge: number | "New" | null }) {
+  if (!badge) return null;
+  const words = badge === "New" ? "new events" : badge === 1 ? "1 thing needs your attention" : `${badge} things need your attention`;
+  return <span className="sr-only">, {words}</span>;
 }

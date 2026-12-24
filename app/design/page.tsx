@@ -10,13 +10,13 @@ import {
   Card,
   CheckIcon,
   Checkbox,
-  CountBadge,
   ChevronDownIcon,
   ChoiceGroup,
   Divider,
   ErrorIcon,
   Eyebrow,
   Heading,
+  NavBadge,
   InfoIcon,
   Radio,
   Select,
@@ -151,8 +151,12 @@ export default function DesignPage() {
           <Badge size="sm" tone="error">
             Canceled
           </Badge>
-          <CountBadge count={3} />
-          <CountBadge count={120} />
+          <NavBadge tone="red">{3}</NavBadge>
+          <NavBadge tone="red">{120}</NavBadge>
+          <NavBadge tone="brand">New</NavBadge>
+          <span className="rounded-sm bg-nav p-2">
+            <NavBadge tone="onNav">New</NavBadge>
+          </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Tag>Gravel</Tag>

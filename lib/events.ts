@@ -33,6 +33,11 @@ type Row = {
 /** How far ahead the home page looks. Later events are on the month calendar. */
 export const UPCOMING_DAYS = 60;
 
+/** Where the home page's list ends. */
+export function upcomingUntil() {
+  return startOfDay(addDays(dayKey(new Date()), UPCOMING_DAYS + 1));
+}
+
 /**
  * Events from today through the next 60 days, for the home page, with RSVP
  * counts and the signed-in member's own status. Row-level security means
@@ -45,7 +50,7 @@ export async function getUpcomingEvents(): Promise<{ events: EventSummary[]; tod
   const todayKey = dayKey(new Date());
   const events = await loadEvents(
     startOfDay(todayKey),
-    startOfDay(addDays(todayKey, UPCOMING_DAYS + 1)),
+    upcomingUntil(),
     // Started earlier and still going (multi-day) counts as upcoming.
     new Date(),
     todayKey,

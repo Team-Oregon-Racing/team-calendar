@@ -1,26 +1,51 @@
 import { io } from "next/cache";
 import { getOpenSpots, isAdmin } from "@/lib/admin-events";
+import { upcomingUntil } from "@/lib/events";
 import { getObraOverview, obraToReview } from "@/lib/obra";
 import { countWaiting } from "@/lib/suggestions";
+import { createClient } from "@/lib/supabase/server";
 
-/** How many things need an admin, and when that was counted. */
-export type Attention = { count: number; asOf: number };
+/** What the navigation's badges show, and when that was worked out. */
+export type NavBadges = {
+  /** How many things need an admin, or null for members who aren't one. */
+  admin: number | null;
+  /** Whether events were added since the member last opened each page. */
+  upcoming: boolean;
+  calendar: boolean;
+  asOf: number;
+};
 
-/**
- * For the badge on Admin in the navigation: open lead and sweep spots,
- * suggested events, and OBRA races to review, the same as the Admin page
- * lists. Null for anyone who isn't an admin. The navigation is on every page,
- * so if counting fails there's just no badge.
- */
-export async function getAttention(): Promise<Attention | null> {
+/** The navigation is on every page, so if something here fails there's just no badge. */
+export async function getNavBadges(): Promise<NavBadges> {
   await io();
   const asOf = Date.now();
-  if (!(await isAdmin())) return null;
+  const [admin, news] = await Promise.all([isAdmin().then((yes) => (yes ? countForAdmin() : null)), getNews()]);
+  return { admin, ...news, asOf };
+}
+
+/** Open lead and sweep spots, suggested events and OBRA races to review: the same as the Admin page lists. */
+async function countForAdmin() {
   try {
     const [spots, waiting, obra] = await Promise.all([getOpenSpots(), countWaiting(), getObraOverview()]);
-    return { count: spots.length + waiting + (obra ? obraToReview(obra) : 0), asOf };
+    return spots.length + waiting + (obra ? obraToReview(obra) : 0);
   } catch (e) {
     console.error("Could not count what needs an admin", e);
-    return { count: 0, asOf };
+    return 0;
   }
+}
+
+async function getNews() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("event_news", { upcoming_until: upcomingUntil().toISOString() })
+    .maybeSingle<{ upcoming: boolean; calendar: boolean }>();
+  if (error) console.error("Could not check for new events", error.code, error.message);
+  return { upcoming: data?.upcoming ?? false, calendar: data?.calendar ?? false };
+}
+
+/** Remembers that the member just opened Upcoming or Calendar. */
+export async function markSeen(page: "upcoming" | "calendar") {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("mark_events_seen", { page });
+  if (error) console.error("Could not record a visit", error.code, error.message);
 }

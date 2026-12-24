@@ -2,7 +2,7 @@
 // Pages import from "@/components/ui" and never restyle these locally.
 export { Alert } from "./Alert";
 export { Avatar } from "./Avatar";
-export { Badge, CountBadge, type Tone } from "./Badge";
+export { Badge, NavBadge, type Tone } from "./Badge";
 export { Button, ButtonLink, type ButtonProps } from "./Button";
 export { Card } from "./Card";
 export { Checkbox, ChoiceGroup, Radio, Switch } from "./Choice";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { SiteNav, SiteNavLinks } from "@/components/SiteNav";
-import { getAttention } from "@/lib/attention";
+import { getNavBadges } from "@/lib/nav-badges";
 
 /** Top bar on every members' page: the app name and the main navigation. */
 export function SiteHeader() {
@@ -12,7 +12,7 @@ export function SiteHeader() {
         <Link href="/" className="text-h4 font-semibold whitespace-nowrap text-strong">
           Team Oregon Calendar
         </Link>
-        <Suspense fallback={<SiteNavLinks admin={false} attention={0} path={null} />}>
+        <Suspense fallback={<SiteNavLinks badges={null} path={null} />}>
           <Nav />
         </Suspense>
       </div>
@@ -21,5 +21,5 @@ export function SiteHeader() {
 }
 
 async function Nav() {
-  return <SiteNav attention={await getAttention()} />;
+  return <SiteNav badges={await getNavBadges()} />;
 }

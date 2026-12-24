@@ -18,17 +18,27 @@ const sizes = {
   sm: "h-6 px-2 text-tiny",
 };
 
+// red = something to do; brand = good to know; onNav = the same on the phone navigation bar.
+const navTones = {
+  red: "bg-fill-error text-on-fill",
+  brand: "bg-fill-brand text-on-fill",
+  onNav: "bg-on-nav text-nav",
+};
+
 /**
- * How many things need attention, on an icon in the navigation. Decoration
- * only: also say the number in the link's text for screen readers.
+ * Tiny badge beside or on an icon in the navigation: a count, or "New".
+ * Decoration only: also say it in the link's text for screen readers.
  */
-export function CountBadge({ count }: { count: number }) {
+export function NavBadge({ tone, children }: { tone: keyof typeof navTones; children: number | string }) {
   return (
     <span
       aria-hidden
-      className="grid h-5 min-w-5 place-items-center rounded-full bg-fill-error px-1 text-tiny leading-none font-semibold text-on-fill"
+      className={cn(
+        "grid h-5 min-w-5 place-items-center rounded-full px-1 text-tiny leading-none font-semibold",
+        navTones[tone],
+      )}
     >
-      {count > 99 ? "99+" : count}
+      {typeof children === "number" && children > 99 ? "99+" : children}
     </span>
   );
 }
