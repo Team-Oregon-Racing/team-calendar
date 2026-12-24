@@ -349,6 +349,7 @@ from (values
 update public.events set ride_type = 'no_drop' where id = 'e0000000-0000-0000-0000-000000000010';
 update public.events set subdiscipline_id = pg_temp.disc('Mountain', 'XC') where id = 'e0000000-0000-0000-0000-000000000016';
 update public.events set subdiscipline_id = pg_temp.disc('Road', 'Hill climb') where id = 'e0000000-0000-0000-0000-000000000018';
+update public.events set subdiscipline_id = pg_temp.disc('Road', 'Workout') where id = 'e0000000-0000-0000-0000-000000000010';
 update public.events set social = true where id in (
   'e0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000008', 'e0000000-0000-0000-0000-000000000003',
   'e0000000-0000-0000-0000-000000000013', 'e0000000-0000-0000-0000-000000000016', 'e0000000-0000-0000-0000-000000000024');
