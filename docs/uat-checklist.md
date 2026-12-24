@@ -85,6 +85,12 @@ Mossy Log XC and Tuesday No-Drop.
 - [ ] WTFNB+ Gravel Explorer has no Reply button. **Go to my profile**, tick "I
       identify as WTFNB+", save, then **Back to the event**. Now you can reply.
 
+- [ ] On Upcoming, tap **Suggest an event**. Fill in a title, date and a note for the
+      admins, then **Send to admins**. It's listed as "Waiting for an admin" and
+      isn't on Upcoming or Calendar. **Change it** works.
+- [ ] On an event, pick someone's name under "Who's going". Their profile opens,
+      and **Back to the event** returns you.
+
 ### Wren WTFNB
 
 - [ ] WTFNB+ Gravel Explorer shows the "WTFNB+ only" badge, and Wren can
@@ -136,6 +142,11 @@ Mossy Log XC and Tuesday No-Drop.
 - [ ] Switch to Morgan. No **Admin** or **Edit event**, and /admin and
       /admin/events/new say "not found".
 
+- [ ] **Suggested events:** after Morgan suggests one, **Admin** says "1 to review".
+      Open it, change something, then **Add to calendar**. Suggest another as
+      Morgan and decline it with a message. Morgan sees both answers under
+      **My events**, **your suggestions**.
+
 ### OBRA races (as Alex Admin)
 
 - [ ] **Admin**, **OBRA races**, **Sync now**. It says how many races were
@@ -166,6 +177,7 @@ Mossy Log XC and Tuesday No-Drop.
 
 ### Profile (any person)
 
+- [ ] Add a Slack profile link and save. **See your profile** shows "Your Slack profile". A link to another site is refused.
 - [ ] **Your details**, **Calendar links** and **Appearance** are tabs. Refresh the
       page: the same tab stays open.
 - [ ] Tap **Copy** on a calendar link. It says "Copied", or highlights the

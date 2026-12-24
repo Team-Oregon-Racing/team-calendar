@@ -88,7 +88,11 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 
 ## Round 4: new features
 
-- [ ] 1. Members suggest events; an admin approves them
+- [ ] 1. Members suggest events; an admin approves them. "Suggest an event" is on Upcoming; admins review under Admin, Suggested events
 - [ ] 35. Ride leads email people going and maybe (with the email steps, 18 and 19)
-- [ ] 37. A Slack link on your profile (the Profile page itself came in round 2), and profiles other members can open
-- [ ] 2. Strava and Ride with GPS events (needs looking into)
+- [ ] 37. A Slack link on your profile, and profiles other members can open by picking a name on an event
+- [ ] 2. Strava and Ride with GPS events (looked into):
+  - Strava: can't be done. Its rules only let an app show a person's data to that same person.
+    Paste a link to the Strava event under Links instead
+  - Ride with GPS: possible, using its official connection. It needs an API key from the
+    account that owns the club's events
