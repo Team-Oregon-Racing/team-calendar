@@ -9,9 +9,8 @@ export function SiteHeader() {
   return (
     <header className="border-b border-stroke-weak bg-base">
       <div className="mx-auto flex min-h-16 w-full max-w-3xl flex-col items-start justify-center gap-2 px-4 py-2 sm:px-8 md:pt-4">
-        <Link href="/" className="flex items-center gap-2 text-h4 font-semibold whitespace-nowrap text-strong">
-          <Logo className="h-5 sm:h-6" />
-          Calendar
+        <Link href="/" aria-label="Team Oregon Calendar" className="py-1">
+          <Logo className="h-6" />
         </Link>
         <Suspense fallback={<SiteNavLinks badges={null} path={null} />}>
           <Nav />
