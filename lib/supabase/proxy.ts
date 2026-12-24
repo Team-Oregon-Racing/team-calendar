@@ -43,13 +43,17 @@ export async function updateSession(request: NextRequest) {
 
   if (!signedIn && !isPublicPath(pathname)) {
     const redirect = redirectTo(request, "/login", response);
-    redirect.cookies.set(NEXT_PATH_COOKIE, pathname + search, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: request.nextUrl.protocol === "https:",
-      path: "/",
-      maxAge: 60 * 60, // the sign-in link also lasts an hour
-    });
+    // Only remember pages someone opened. Background requests, such as the check
+    // Vercel's toolbar sends to the home page, would replace the page they wanted.
+    if (request.method === "GET" && !pathname.startsWith("/api/")) {
+      redirect.cookies.set(NEXT_PATH_COOKIE, pathname + search, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: request.nextUrl.protocol === "https:",
+        path: "/",
+        maxAge: 60 * 60, // the sign-in link also lasts an hour
+      });
+    }
     return redirect;
   }
 
