@@ -122,3 +122,62 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] "Social ride" is a switch on No-drop rides, so a ride can be both social and, say, XC. It has its own tag and filter
 - [ ] "Workout" subtype for Road and Gravel rides, unless they're social
 - [ ] Race formats, such as Criterium or Short track, aren't offered for group rides
+
+# Second list, December 24, 2026
+
+Numbers match the second list (18 and 20 were blank). Tick an item when it is on staging and checked.
+
+## Round 5: quick fixes (done, waiting to be checked)
+
+- [ ] 9. Tags come in the same order on cards and event pages: what changed, what it is, what it's like, who it's for
+- [ ] 15. The phone navigation keeps clear of rounded corners and the home bar
+- [ ] 17. Less space above choices, and help text sits beneath them, in every form
+- [ ] 19. New wording under "Lead and sweep"
+- [ ] 24. Sign out is at the top of Profile
+- [ ] 30. "Spirited (competitive)" is now "🌶️ Spicy"
+- [ ] 41. New wording when a recurring event has no date yet
+- [ ] 43. Slack link help says it needs a computer
+- [ ] 44. Links in the sample data explain themselves instead of opening an empty page (local and staging only)
+- [ ] 49. Admins can add an event from the calendar
+- [ ] 50. "Go to today" is a tertiary button
+- [ ] 51. A gravel race says "Gravel", not "Gravel · Gravel race" (the same for road races)
+- [ ] 53. "Clear filters" reads the same on Upcoming and Calendar, and says what's being shown
+
+## Round 6: privacy, cards and lists
+
+- [ ] 25. WTFNB+ is off your profile unless you choose to show it; admins can always see it
+- [ ] 14, 52, 36. Fewer tags: some become small details with the date and place; icons for kinds of event, virtual and disciplines
+- [ ] 45. Canceled events stand out more than a tag, and keep the strikethrough
+- [ ] 46. Filter by canceled, or a place for canceled events near the top
+- [ ] 47. "Rescheduled" says what changed (there is a "Date changed" tag for 14 days now)
+- [ ] 21. A sign on the card when an event is part of a series
+- [ ] 7. "New" on event cards until you've seen them
+- [ ] 48. Upcoming says how far ahead it goes, and can load more
+- [ ] 8. Suggestions are easier to find again, and older answered ones go away after about 30 days
+
+## Round 7: event form and admin
+
+- [ ] 40, 35. A shorter form that opens up as you go, so nothing good is missed at the bottom
+- [ ] 42. Leads and sweeps for a series: the same every time, or different per date
+- [ ] 27. Duplicate an event
+- [ ] 37, 38, 39. Links for Strava events, Ride with GPS events, and an organizer's Ride with GPS club page
+- [ ] 16. Admin page in tabs
+- [ ] 33, 32, 34. How Spicy, Social and No-drop fit together; levels of spiciness; mixed rides with pace groups
+
+## Round 8: leads, past events and ratings (build step 22)
+
+- [ ] 1. Members volunteer to lead or sweep; admins approve, decline or choose someone else
+- [ ] 2. Past events under My events, with private notes and ratings
+- [ ] 3. Past event pages say they're over, and ask for a rating and feedback
+- [ ] 4. Rate leads and sweeps, with feedback
+- [ ] 31. How spicy it really was, 🌶️ to 🌶️🌶️🌶️, afterwards
+
+## Later
+
+- [ ] 28. Admin reports on participation (build step 23)
+- [ ] 22. Spot recurring races from OBRA and make them a series
+- [ ] 23. Hide events or series you're not interested in
+- [ ] 5, 6. Highlight popular events, ones that need people, and certain kinds
+- [ ] 13. Comments on events
+- [ ] 10, 11, 12, 26. Badges: events attended, first in a series, well-rated leads and sweeps
+- [ ] 29. Team Oregon Wrapped at the end of the year

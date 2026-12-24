@@ -53,7 +53,8 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
  * when no event on the page has it, so none seem to be missing.
  *
  * The tags stay hidden behind a "Filter by" button, which says how many are on.
- * `beside` goes at the other end of that button's row.
+ * `beside` goes at the other end of that button's row. "Clear filters" comes
+ * last, so choosing a tag doesn't move the others.
  */
 export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
   const [selected, setSelected] = useState<Record<string, string[]>>({});
@@ -77,20 +78,12 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
 
   const bar = (
     <div className="flex flex-col gap-4">
-      <div className={cn("flex flex-wrap items-center gap-y-2", beside ? "gap-x-2 sm:gap-x-4" : "gap-x-4")}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={rowsId} onClick={() => setOpen(!open)}>
           {filtered ? `Filter by (${count})` : "Filter by"}
           <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
         </Button>
-        {filtered && (
-          <Button variant="tertiary" size="sm" onClick={clear}>
-            {/* Phones have no room for both words when something is beside it. */}
-            <span>
-              Clear<span className={cn(!!beside && "max-sm:sr-only")}> filters</span>
-            </span>
-          </Button>
-        )}
-        {beside && <div className="ml-auto">{beside}</div>}
+        {beside && <div className="ml-auto flex items-center gap-3">{beside}</div>}
       </div>
       <div id={rowsId} hidden={!open} className={cn("flex-col gap-3", open && "flex")}>
         {groups.map((group) => (
@@ -108,6 +101,14 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
           </FilterRow>
         ))}
       </div>
+      {filtered && (
+        <div className="flex flex-wrap items-center gap-x-4">
+          <p className="text-tiny text-weak">Showing {allChosen.join(", ")}</p>
+          <Button variant="tertiary" size="sm" onClick={clear}>
+            Clear filters
+          </Button>
+        </div>
+      )}
     </div>
   );
 

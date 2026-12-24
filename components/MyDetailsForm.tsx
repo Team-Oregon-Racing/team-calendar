@@ -58,7 +58,7 @@ function SlackField({ saved, error }: { saved: string; error?: string }) {
       label="Slack profile link"
       error={error}
       optional
-      hint="In Slack, open your profile, then the three dots, then Copy link to profile. Other members can see it."
+      hint="You'll need a computer, as Slack's phone app doesn't offer this: open your profile in Slack, then the three dots, then Copy link to profile. Other members can see it."
       name="slack_url"
       inputMode="url"
       placeholder="https://…slack.com/team/…"

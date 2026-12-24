@@ -149,7 +149,7 @@ to refresh them (see `docs/staging.md`).
       place until then. Every form in the app does the same.
 - [ ] **Café stop:** on an in-person ride, the "Café stop" box is in Where, above the map link. Switch on "This
       ride stops at a café". Saving asks for the location, unless you tick "Location TBD". The ride shows "☕ w/Café stop" beside No-drop or
-      Spirited, and its page says where the stop is, or TBD.
+      Spicy, and its page says where the stop is, or TBD.
 - [ ] **Organizer "Add new…":** type a new organizer. It's in the menu next time.
       Typing an existing one with different capitals doesn't make a copy.
 - [ ] **Edit:** on the event page, **Edit event**. Change the time and rename
@@ -161,7 +161,7 @@ to refresh them (see `docs/staging.md`).
       unless Social ride is on. Races don't offer it.
       Race formats, such as Criterium or Short track, are only for races and skills clinics,
       so a Track ride has no subtype question.
-- [ ] **Social ride:** the switch shows once a ride is No-drop, and goes away for Spirited. The ride gets a
+- [ ] **Social ride:** the switch shows once a ride is No-drop, and goes away for Spicy. The ride gets a
       "Social" tag, and "Social" is a filter under More. Sunday Mountain Ride is both XC and Social.
 - [ ] **New skills clinic:** pick Skills clinic, any discipline and an organizer. It starts
       on **Open to the community**. The card says "Skills clinic", with no "Open to" tag.
@@ -269,13 +269,15 @@ staging, check the files instead:
       **Race**. Only races show, and the button says "Filter by (1)".
       **Clear filters** clears it. The choices use the same words as the labels
       on the event cards, and every discipline is listed.
+- [ ] **Sample links** (staging only): on Foxglove Omnium, tap **Register on the race website**. A drawer
+      explains it's a sample link.
 - [ ] **No matches:** pick **Race** and **No-drop** together, on the home page and
       the calendar. A message says nothing matches and names both filters.
       **Clear filters** brings the events back.
 - [ ] **Navigation:** at the bottom of the screen on a phone, at the top on a
       computer. The page you're on is marked.
 - [ ] **Dark mode:** text is readable everywhere, and nothing disappears.
-- [ ] **Sign out**, at the bottom of Profile, returns to the sign-in page.
+- [ ] **Sign out**, at the top of Profile, returns to the sign-in page.
 
 ### Notes
 

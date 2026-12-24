@@ -110,7 +110,7 @@ export function ChoiceGroup({
       ref={check}
       className="group flex flex-col gap-1"
       data-invalid={shown ? "" : undefined}
-      aria-describedby={shown ? `${id}-error` : undefined}
+      aria-describedby={shown ? `${id}-error` : hint ? `${id}-hint` : undefined}
       onInvalidCapture={onInvalid}
       onChange={(e) => {
         check(e.currentTarget);
@@ -120,11 +120,17 @@ export function ChoiceGroup({
       <legend className="contents">
         <LabelText label={legend} optional={optional} marker={marker} />
       </legend>
-      {hint && <p className="text-tiny text-weak">{hint}</p>}
-      <div className="flex flex-col gap-4 pt-5">{children}</div>
-      {shown && (
-        <div className="pt-3">
-          <ErrorMessage id={`${id}-error`}>{shown}</ErrorMessage>
+      <div className="flex flex-col gap-4 pt-2">{children}</div>
+      {/* An error takes the hint's place until it's fixed, as on other fields. */}
+      {(shown || hint) && (
+        <div className="pt-2">
+          {shown ? (
+            <ErrorMessage id={`${id}-error`}>{shown}</ErrorMessage>
+          ) : (
+            <p id={`${id}-hint`} className="text-tiny text-weak">
+              {hint}
+            </p>
+          )}
         </div>
       )}
     </fieldset>

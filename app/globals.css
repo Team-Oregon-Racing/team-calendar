@@ -340,6 +340,8 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 24px;
+  /* The page reaches the edges of the screen, so keep clear of a phone's camera when it's sideways. */
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
 }
 
 :focus-visible {
@@ -353,12 +355,12 @@ body {
   colour, so one rule works for every button colour in light and dark.
 */
 /*
-  Space under the phone navigation bar's buttons: clear of the home bar on
-  phones and, with a mouse, of the link address browsers show in the bottom
+  Space under the phone navigation bar's buttons: clear of the home bar and
+  rounded corners on phones and, with a mouse, of the link address browsers show in the bottom
   corner while pointing at a link.
 */
 :root {
-  --nav-gap: env(safe-area-inset-bottom, 0px);
+  --nav-gap: max(8px, env(safe-area-inset-bottom, 0px));
 }
 @media (hover: hover) and (pointer: fine) {
   :root {

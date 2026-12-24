@@ -117,9 +117,10 @@ export function SiteNavLinks({ badges, path }: { badges: NavBadges | null; path:
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-10 bg-nav md:hidden"
       >
-        <ul className="flex">
+        {/* In from the edges, clear of rounded screen corners. Each item is as wide as its words need. */}
+        <ul className="flex px-3">
           {all.map(({ href, label, icon: Icon }) => (
-            <li key={href} className="min-w-0 flex-1">
+            <li key={href} className="flex-auto">
               <Link
                 href={href}
                 aria-current={isCurrent(href) ? "page" : undefined}

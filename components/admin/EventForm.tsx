@@ -192,7 +192,7 @@ export function EventForm({
       </div>
     ) : (
       <p className="text-small text-weak">
-        To choose a lead and sweep, set the organizer to {team?.name ?? "Team Oregon"}. Other clubs pick their own.
+        To choose a lead and sweep, you must set the organizer as {team?.name ?? "Team Oregon"}.
       </p>
     );
 
@@ -726,7 +726,7 @@ export function EventForm({
       )}
 
       {isRide && realGroups.length === 0 && (
-        <Section title="Lead and sweep" note="For the entire ride. If you add pace groups, each one has its own.">
+        <Section title="Lead and sweep">
           {leadFields(wholeRide, updateWholeRide)}
         </Section>
       )}

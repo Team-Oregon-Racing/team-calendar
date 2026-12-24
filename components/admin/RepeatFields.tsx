@@ -23,7 +23,7 @@ export function RepeatFields({
   const [showAll, setShowAll] = useState(false);
   const set = (patch: Partial<Repeat>) => onChange({ ...repeat, ...patch });
 
-  if (!startDate) return <p className="text-small text-weak">Choose the event&apos;s date first.</p>;
+  if (!startDate) return <p className="text-small text-weak">To set up a recurring event series, please set an initial starting date first.</p>;
 
   const filled = withDefaults(repeat, startDate);
   const all = patternDates(repeat, startDate);

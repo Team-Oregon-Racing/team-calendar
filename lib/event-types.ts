@@ -18,7 +18,7 @@ export const eventTypeLabels: Record<EventType, string> = {
 
 export const rideTypeLabels: Record<RideType, string> = {
   no_drop: "No-drop",
-  spirited: "Spirited (competitive)",
+  spirited: "🌶️\u00a0 Spicy",
 };
 
 /** On easygoing no-drop rides. Short, as "Group ride" is beside it. */
@@ -26,6 +26,12 @@ export const SOCIAL = "Social";
 
 /** On rides that stop at a café, whatever their type. */
 export const CAFE_STOP = "☕\u00a0 w/Café stop";
+
+/** "Road · Criterium", but just "Gravel" for a gravel race, since the Race tag says the rest. */
+export function disciplineLabel(discipline: string, subdiscipline: string | null) {
+  if (!subdiscipline || subdiscipline.toLowerCase() === `${discipline} race`.toLowerCase()) return discipline;
+  return `${discipline} · ${subdiscipline}`;
+}
 
 /** Who an event is open to. */
 export const audienceLabels: Record<Audience, string> = {

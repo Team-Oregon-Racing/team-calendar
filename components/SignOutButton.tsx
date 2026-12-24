@@ -5,7 +5,7 @@ import { signOut } from "@/lib/actions";
 export function SignOutButton() {
   return (
     <form action={signOut}>
-      <Button type="submit" variant="tertiary" tone="neutral" size="sm">
+      <Button type="submit" variant="secondary" tone="neutral" size="sm">
         Sign out
       </Button>
     </form>

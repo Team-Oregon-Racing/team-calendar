@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { InlineScript } from "@/components/InlineScript";
@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: "Team Oregon Calendar",
   description: "Members-only calendar of Team Oregon rides, races and events.",
 };
+
+// Fills the whole screen on phones, and tells us how much the home bar and corners cover.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

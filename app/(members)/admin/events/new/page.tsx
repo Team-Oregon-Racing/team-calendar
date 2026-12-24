@@ -47,8 +47,13 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
     );
   }
 
-  // Back to wherever the admin came from.
-  const back = from === "upcoming" ? { href: "/", label: "Upcoming" } : { href: "/admin", label: "Admin" };
+  // Back to wherever the admin came from: Upcoming, a month of the calendar such as "2027-01", or Admin.
+  const back =
+    from === "upcoming"
+      ? { href: "/", label: "Upcoming" }
+      : typeof from === "string" && /^\d{4}-\d{2}$/.test(from)
+        ? { href: `/calendar?month=${from}`, label: "Calendar" }
+        : { href: "/admin", label: "Admin" };
   return (
     <>
       <ArrowLink as={Link} href={back.href}>

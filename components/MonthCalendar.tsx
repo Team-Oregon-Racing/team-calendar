@@ -35,9 +35,16 @@ export function MonthCalendar({
 }) {
   const { matches, filtered, chosen, clear, bar } = useEventFilters(
     filterChoices,
-    <ButtonLink as={Link} href="/calendar" size="sm">
-      Go to today
-    </ButtonLink>,
+    <>
+      <ButtonLink as={Link} href="/calendar" variant="tertiary" size="sm">
+        Go to today
+      </ButtonLink>
+      {filterChoices.admin && (
+        <ButtonLink as={Link} href={`/admin/events/new?from=${month}`} size="sm">
+          Add event
+        </ButtonLink>
+      )}
+    </>,
   );
 
   // Every day of the month, as "2027-01-09".

@@ -63,7 +63,7 @@ export function Drawer({
               <XIcon className="size-6" />
             </button>
           </div>
-          <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4 pb-8 md:p-6">{children}</div>
+          <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4 pb-[calc(32px+env(safe-area-inset-bottom,0px))] md:p-6">{children}</div>
         </>
       )}
     </dialog>

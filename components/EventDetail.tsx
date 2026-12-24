@@ -1,12 +1,12 @@
 import NextLink from "next/link";
 import type { ReactNode } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
-import { AudienceTag, MyStatusBadge, PlatformTag } from "@/components/EventCard";
+import { EventTags } from "@/components/EventTags";
 import { MemberLink } from "@/components/MemberLink";
 import { YourReply } from "@/components/YourReply";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, Tag, TextLink } from "@/components/ui";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
-import { CAFE_STOP, SOCIAL, eventTypeLabels, rideTypeLabels, type EventSummary } from "@/lib/event-types";
+import type { EventSummary } from "@/lib/event-types";
 import {
   dayKey,
   formatCampDays,
@@ -49,23 +49,14 @@ export function EventDetail({
         <Heading level={1}>
           {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
         </Heading>
-        <div className="flex flex-wrap items-center gap-2">
-          {event.canceled && <Badge tone="error">Canceled</Badge>}
-          {event.dateChanged && !event.canceled && <Badge tone="warning">Date changed</Badge>}
-          {event.wtfnbOnly && <Badge tone="brand">WTFNB+ only</Badge>}
-          <MyStatusBadge status={event.my} size="md" />
-          {event.fromObra && <Badge tone="info">OBRA</Badge>}
-          <Tag>{eventTypeLabels[event.type]}</Tag>
-          {event.camp && <Tag>{eventTypeLabels.camp}</Tag>}
-          <AudienceTag event={event} />
-          {event.discipline && (
-            <Tag>{event.subdiscipline ? `${event.discipline} · ${event.subdiscipline}` : event.discipline}</Tag>
-          )}
-          {event.rideType && <Tag>{rideTypeLabels[event.rideType]}</Tag>}
-          {event.social && <Tag>{SOCIAL}</Tag>}
-          {event.cafeStop && <Tag>{CAFE_STOP}</Tag>}
-          {event.locationType === "virtual" && <PlatformTag name={event.virtualPlatform} />}
-        </div>
+        <EventTags
+          event={event}
+          discipline={event.discipline}
+          subdiscipline={event.subdiscipline}
+          inCamp={!!event.camp}
+          status={event.my}
+          size="md"
+        />
         <p className="text-small text-weak">{countText(event)}</p>
       </header>
 

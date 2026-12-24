@@ -31,7 +31,7 @@ import {
   WarningIcon,
   XIcon,
 } from "@/components/ui";
-import { CAFE_STOP } from "@/lib/event-types";
+import { CAFE_STOP, rideTypeLabels } from "@/lib/event-types";
 import { FilterTagDemo } from "./FilterTagDemo";
 
 export const metadata: Metadata = {
@@ -269,7 +269,7 @@ export default function DesignPage() {
           </ChoiceGroup>
           <ChoiceGroup legend="Ride type" error="Please choose a ride type">
             <Radio label="No-drop" name="ride-type" />
-            <Radio label="Spirited (competitive)" name="ride-type" />
+            <Radio label={rideTypeLabels.spirited} name="ride-type" />
             <Radio label="Not sure yet" name="ride-type" hint="You can change it later" />
           </ChoiceGroup>
           <ChoiceGroup legend="Disabled choices" optional>

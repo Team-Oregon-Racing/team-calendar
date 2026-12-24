@@ -21,7 +21,10 @@ export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
         <Suspense fallback={null}>
           <BackToEvent searchParams={searchParams} />
         </Suspense>
-        <Heading level={1}>Profile</Heading>
+        <div className="flex items-center justify-between gap-4">
+          <Heading level={1}>Profile</Heading>
+          <SignOutButton />
+        </div>
       </div>
       <Suspense fallback={<p className="text-weak">Loading…</p>}>
         <Profile />
@@ -97,10 +100,9 @@ async function Profile() {
           },
         ]}
       />
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-stroke-weak pt-6">
-        {profile.email && <p className="text-small text-weak">Signed in as {profile.email}</p>}
-        <SignOutButton />
-      </div>
+      {profile.email && (
+        <p className="border-t border-stroke-weak pt-6 text-small text-weak">Signed in as {profile.email}</p>
+      )}
     </>
   );
 }
