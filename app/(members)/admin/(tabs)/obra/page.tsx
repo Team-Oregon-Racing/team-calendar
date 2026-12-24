@@ -10,7 +10,7 @@ import { formatShortDate, formatShortDay, formatTime } from "@/lib/format";
 import { getObraOverview, type ObraEvent, type SyncRun } from "@/lib/obra";
 
 export const metadata: Metadata = {
-  title: "OBRA races · Team Oregon Calendar",
+  title: "OBRA sync · Team Oregon Calendar",
 };
 
 /** Admins only: how the OBRA import is doing, and anything that needs a decision. */

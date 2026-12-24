@@ -134,7 +134,7 @@ to refresh them (see `docs/staging.md`).
       switch to Morgan: it isn't on Upcoming or Calendar, the filter is gone, and
       the address says "Event not found".
 - [ ] **Admin** is in the navigation, with **Add event** and four tabs: **To do**,
-      **Suggestions**, **OBRA** and **Organizers**. Other people don't see it.
+      **Suggestions**, **OBRA sync** and **Organizers**. Other people don't see it.
 - [ ] **The form opens as you go:** a new event first asks only for its kind. The rest opens
       as you answer, and **Add event** appears once everything is open. Less common
       fields, such as an end date or a map link, are behind "Add …" buttons.
@@ -221,7 +221,7 @@ to refresh them (see `docs/staging.md`).
 
 ### OBRA races (as Alex Admin)
 
-- [ ] **Admin**, **OBRA**, **Sync now**. It says how many races were
+- [ ] **Admin**, **OBRA sync**, **Sync now**. It says how many races were
       added. Press it again: 0 added.
 - [ ] On the calendar, open a month in next year's season. OBRA's races are
       there, marked "All day", with city and discipline.
@@ -230,7 +230,7 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Edit event** again. The From OBRA box lists Title. **Reset to OBRA
       default** puts OBRA's title back, and keeps your time and description.
 - [ ] Add a race by hand on the same day as an OBRA race, with nearly the same
-      name. On the **OBRA** tab it shows under **Possible duplicates**, next to
+      name. On the **OBRA sync** tab it shows under **Possible duplicates**, next to
       OBRA's version, with the differences in bold.
 - [ ] **Keep mine** leaves one event, with your details.
 - [ ] Do it again with another race and reply to your event first. **Keep
