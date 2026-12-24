@@ -160,7 +160,7 @@ function details(e: CalendarEvent, units: Units, page: string) {
 
   const end = [e.end_name, e.end_address].filter(Boolean).join(", ");
   const ride = [
-    e.ride_area && `Riding: ${e.ride_area}`,
+    e.ride_area && `Route: ${e.ride_area}`,
     e.rollout_time && formatMeeting(new Date(e.starts_at), e.rollout_time),
     e.cafe_stop && `Café stop: ${[e.cafe_name, e.cafe_address].filter(Boolean).join(", ") || "TBD"}`,
     end && `Ends at: ${end}`,

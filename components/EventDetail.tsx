@@ -156,7 +156,7 @@ function Details({ event, calendar }: { event: Detail; calendar?: CalendarLinks 
             </p>
           </DetailRow>
         )}
-        {event.rideArea && <DetailRow label="Riding">{event.rideArea}</DetailRow>}
+        {event.rideArea && <DetailRow label="Route">{event.rideArea}</DetailRow>}
         {(where || event.rolloutTime) && (
           <DetailRow label={whereLabel}>
             {event.rolloutTime && (
