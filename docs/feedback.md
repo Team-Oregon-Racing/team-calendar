@@ -110,3 +110,5 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] A ride without pace groups can have a lead and sweep too
 - [ ] Events are open to the community unless marked Team Oregon only or Admins only, so there's no
   "Open to community" tag any more. The filter stays
+- [ ] A place for admins to edit the list of organizers. Mudslinger is now Mudslinger Events
+- [ ] "Entire ride" instead of "Whole ride", and clearer words when no organizer is chosen

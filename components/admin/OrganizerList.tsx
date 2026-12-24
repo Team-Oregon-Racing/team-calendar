@@ -1,0 +1,154 @@
+"use client";
+
+import { useState, useTransition, type FormEvent } from "react";
+import { deleteOrganizer, saveOrganizer, type OrganizerState } from "@/app/(members)/admin/organizers/actions";
+import { Alert, Button, Card, Drawer, TextInput } from "@/components/ui";
+import type { Organizer } from "@/lib/organizers";
+
+const countEvents = (n: number) => (n === 0 ? "No events" : n === 1 ? "1 event" : `${n} events`);
+
+/** The list of organizers, each with a drawer to change or delete it. */
+export function OrganizerList({ organizers }: { organizers: Organizer[] }) {
+  const [editing, setEditing] = useState<Organizer | "new" | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const open = (o: Organizer | "new") => {
+    setDone(null);
+    setEditing(o);
+  };
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-small text-weak">Who an event can be organized by. A new name shows on all of their events.</p>
+        <Button size="sm" onClick={() => open("new")}>
+          Add organizer
+        </Button>
+      </div>
+      <div role="status" className="empty:hidden">
+        {done && <Alert tone="success" title={done} />}
+      </div>
+      <Card size="sm">
+        <ul className="flex flex-col divide-y divide-stroke-weak">
+          {organizers.map((o) => (
+            <li key={o.id} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
+              <div className="flex min-w-0 flex-col gap-1">
+                <p className="font-semibold break-words text-strong">{o.name}</p>
+                <p className="text-small break-words text-weak">
+                  {[countEvents(o.events), o.website].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+              <Button variant="secondary" size="sm" aria-label={`Edit ${o.name}`} onClick={() => open(o)}>
+                Edit
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <Drawer
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing === "new" ? "Add organizer" : "Edit organizer"}
+      >
+        <OrganizerForm
+          organizer={editing === "new" ? null : editing}
+          onClose={() => setEditing(null)}
+          onDone={(message) => {
+            setDone(message);
+            setEditing(null);
+          }}
+        />
+      </Drawer>
+    </>
+  );
+}
+
+function OrganizerForm({
+  organizer,
+  onClose,
+  onDone,
+}: {
+  organizer: Organizer | null;
+  onClose: () => void;
+  onDone: (message: string) => void;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, start] = useTransition();
+
+  const run = (action: () => Promise<OrganizerState>, message: string) => {
+    setError(null);
+    start(async () => {
+      const result = await action();
+      if (result.status === "error") setError(result.message);
+      else onDone(message);
+    });
+  };
+
+  // Not a form action: React would clear the fields after an error.
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const name = String(data.get("name") ?? "").trim();
+    run(
+      () => saveOrganizer(organizer?.id ?? null, name, String(data.get("website") ?? "")),
+      organizer ? `${name} is saved.` : `${name} is on the list.`,
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-6">
+      <TextInput label="Name" name="name" defaultValue={organizer?.name} maxLength={120} />
+      <TextInput
+        label="Website"
+        name="website"
+        optional
+        inputMode="url"
+        placeholder="example.com"
+        hint="Races from OBRA with this website get this organizer."
+        defaultValue={organizer?.website}
+      />
+      {error && <Alert tone="error" title={error} />}
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" disabled={busy}>
+          {busy ? "Saving…" : organizer ? "Save" : "Add organizer"}
+        </Button>
+        <Button variant="tertiary" onClick={onClose}>
+          Close without saving
+        </Button>
+      </div>
+
+      {organizer && (
+        <div className="flex flex-col items-start gap-4 border-t border-stroke-weak pt-6">
+          {organizer.isTeam ? (
+            <p className="text-small text-weak">This is our own team, so it can&apos;t be deleted.</p>
+          ) : organizer.events > 0 ? (
+            <p className="text-small text-weak">
+              Can&apos;t be deleted while it has {countEvents(organizer.events)}. Give those another organizer first.
+            </p>
+          ) : confirming ? (
+            <>
+              <p className="font-semibold text-strong">Delete {organizer.name} from the list?</p>
+              <div className="flex flex-wrap items-center gap-4">
+                <Button
+                  tone="destructive"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => run(() => deleteOrganizer(organizer.id), `${organizer.name} is deleted.`)}
+                >
+                  Yes, delete
+                </Button>
+                <Button variant="tertiary" size="sm" onClick={() => setConfirming(false)}>
+                  Keep it
+                </Button>
+              </div>
+            </>
+          ) : (
+            <Button variant="tertiary" tone="destructive" size="sm" onClick={() => setConfirming(true)}>
+              Delete organizer
+            </Button>
+          )}
+        </div>
+      )}
+    </form>
+  );
+}

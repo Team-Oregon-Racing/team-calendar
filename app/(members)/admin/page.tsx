@@ -49,6 +49,7 @@ async function Tools() {
           note="Sync races from OBRA and review possible duplicates."
           badge={toReview > 0 ? `${toReview} to review` : undefined}
         />
+        <Tool href="/admin/organizers" title="Organizers" note="Add, rename or delete the clubs and shops that organize events." />
       </ul>
       <p className="text-small text-weak">To change an event, open it and choose Edit event.</p>
     </>

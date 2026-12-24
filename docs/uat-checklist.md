@@ -138,8 +138,12 @@ to refresh them (see `docs/staging.md`).
       link. Save. The event page shows everything, in Oregon time, and the
       lead and sweep are listed as riding.
 - [ ] **Ride without pace groups:** with Team Oregon as organizer, choose a **Lead** and
-      **Sweep** for the whole ride. Its page shows both, and **Leads and sweeps**
+      **Sweep** for the entire ride. Its page shows both, and **Leads and sweeps**
       changes them. E-bike Social Ride is an example, led by Riley.
+- [ ] **Organizers:** **Admin** > **Organizers** lists them with how many events each has.
+      Rename one, and its events show the new name. Add one, then delete it. One with
+      events can't be deleted, and neither can Team Oregon.
+- [ ] Save a new event without an organizer: it says "Please select an organizer from the list".
 - [ ] **Organizer "Add new…":** type a new organizer. It's in the menu next time.
       Typing an existing one with different capitals doesn't make a copy.
 - [ ] **Edit:** on the event page, **Edit event**. Change the time and rename
