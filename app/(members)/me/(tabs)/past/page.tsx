@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
-import { BookmarkIcon, EmptyState } from "@/components/ui";
+import { BookmarkIcon, EmptyState, TextLink } from "@/components/ui";
 import { getMyPastEvents } from "@/lib/events";
 
 export const metadata: Metadata = {
@@ -11,9 +12,18 @@ export const metadata: Metadata = {
 /** The member's own past events, to rate them and keep private notes. */
 export default function PastPage() {
   return (
-    <Suspense fallback={<p className="text-weak">Loading…</p>}>
-      <Past />
-    </Suspense>
+    <>
+      <p className="text-small text-weak">
+        Went to something that already happened?{" "}
+        <TextLink as={Link} href="/calendar">
+          Find it in the calendar
+        </TextLink>
+        .
+      </p>
+      <Suspense fallback={<p className="text-weak">Loading…</p>}>
+        <Past />
+      </Suspense>
+    </>
   );
 }
 

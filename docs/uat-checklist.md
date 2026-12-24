@@ -292,6 +292,7 @@ Claude to refresh the sample events.
       comments, but no names.
 - [ ] As someone who hasn't rated, tap **I couldn't make it**. You leave the list of who was
       going, and no rating is asked for. **I was there after all** changes it back.
+- [ ] **My events > Past** has a link to the calendar, to find events you never replied to.
 - [ ] As someone who never replied, say you were there or rate it: you show under "Also there".
 - [ ] Once you've rated, there's no **I couldn't make it** button: a rating says you were there.
 - [ ] On an event more than 14 days old, only your private note can still be changed.
