@@ -71,9 +71,9 @@ to refresh them (see `docs/staging.md`).
       Volunteering with the note.
 - [ ] Untick "I've signed up on the race website" and save. Riley moves from
       Registered to "Going, not registered yet", and a reminder to register
-      shows under "Your reply". Home page and My events cards say so too.
+      shows under "Your reply". Cards say "Racing · not registered yet".
 - [ ] Tap **I've registered** in the reminder. It goes away and Riley is back
-      under Registered.
+      under Registered. Cards say "Racing · registered".
 - [ ] Untick Racing, Volunteering and Spectating and try to save. You're
       asked to pick at least one.
 - [ ] Still in the drawer, tap **Remove my reply**. Riley is off every list
