@@ -60,10 +60,10 @@ export function EventDetail({
           size="md"
         />
         <EventMeta event={event} size="md" />
-        <div className="flex flex-col gap-1">
-          <p className="text-small text-weak">{countText(event)}</p>
-          <TeamOnly audience={event.audience} size="md" />
-        </div>
+        <p className="text-small text-weak">
+          {countText(event)}
+          <TeamOnly audience={event.audience} />
+        </p>
       </header>
 
       {event.canceled && (

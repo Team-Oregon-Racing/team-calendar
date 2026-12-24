@@ -57,10 +57,10 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
           size="sm"
         />
 
-        <div className="flex flex-col gap-1">
-          <p className="text-tiny text-weak">{countText(event)}</p>
+        <p className="text-tiny text-weak">
+          {countText(event)}
           <TeamOnly audience={event.audience} />
-        </div>
+        </p>
       </Card>
     </Link>
   );

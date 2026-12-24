@@ -1,16 +1,20 @@
-import { LogoMark, cn } from "@/components/ui";
+import { LogoMark } from "@/components/ui";
 import { audienceLabels, type Audience } from "@/lib/event-types";
 
 /**
- * "Team Oregon only" with the logo's O, for events that are just for the team.
- * Shows nothing otherwise: open to the community goes without saying.
+ * "• Team Oregon only" with the logo's O, to follow the count of replies on the
+ * same line. Shows nothing for other events: open to the community goes without
+ * saying. The words stay together if the line has to wrap.
  */
-export function TeamOnly({ audience, size = "sm" }: { audience: Audience | null; size?: "sm" | "md" }) {
+export function TeamOnly({ audience }: { audience: Audience | null }) {
   if (audience !== "team") return null;
   return (
-    <p className={cn("flex items-center gap-1 text-strong", size === "sm" ? "text-tiny" : "text-small")}>
-      <LogoMark className="h-2.5" />
-      {audienceLabels.team}
-    </p>
+    <>
+      {" • "}
+      <span className="whitespace-nowrap text-strong">
+        <LogoMark className="mr-1 inline h-2.5 align-baseline" />
+        {audienceLabels.team}
+      </span>
+    </>
   );
 }
