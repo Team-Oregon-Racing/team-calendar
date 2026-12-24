@@ -62,6 +62,8 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
             </Badge>
           )}
           <Tag size="sm">{eventTypeLabels[event.type]}</Tag>
+          {/* Goes without saying on the camp's own schedule. */}
+          {event.camp && event.camp.id !== from && <Tag size="sm">{eventTypeLabels.camp}</Tag>}
           <AudienceTag event={event} size="sm" />
           {event.discipline && (
             <Tag size="sm">
@@ -70,7 +72,6 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
           )}
           {event.rideType && <Tag size="sm">{rideTypeLabels[event.rideType]}</Tag>}
           {event.locationType === "virtual" && <PlatformTag name={event.virtualPlatform} size="sm" />}
-          {event.camp && event.camp.id !== from && <Tag size="sm">Part of {event.camp.title}</Tag>}
         </div>
 
         {/* The status stays in the right corner; the count wraps beside it. */}

@@ -56,6 +56,7 @@ export function EventDetail({
           <MyStatusBadge status={event.my} size="md" />
           {event.fromObra && <Badge tone="info">OBRA</Badge>}
           <Tag>{eventTypeLabels[event.type]}</Tag>
+          {event.camp && <Tag>{eventTypeLabels.camp}</Tag>}
           <AudienceTag event={event} />
           {event.discipline && (
             <Tag>{event.subdiscipline ? `${event.discipline} · ${event.subdiscipline}` : event.discipline}</Tag>

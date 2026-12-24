@@ -101,7 +101,7 @@ to refresh them (see `docs/staging.md`).
 - [ ] Team Camp lists its rides, meals and clinic by day. Tap **Reply**, pick Going and
       untick a day. "Who's going" shows your days, and how many people are there each day.
 - [ ] Open something on the camp's schedule and reply to it. **Team camp** at the top
-      goes back. On Upcoming it says "Part of Team Camp".
+      goes back. On Upcoming it has the "⛺ Team camp" tag.
 - [ ] Sunday Mountain Ride has two pace groups and no distances. Reply and pick one.
 - [ ] Foxglove Omnium: tap **Reply**. Only "Are you going?" shows at first. The
       other questions appear as you answer.
