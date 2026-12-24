@@ -21,7 +21,7 @@ export const rideTypeLabels: Record<RideType, string> = {
   spirited: "Spirited (competitive)",
 };
 
-/** On easygoing rides, whatever their type. Short, as "Group ride" is beside it. */
+/** On easygoing no-drop rides. Short, as "Group ride" is beside it. */
 export const SOCIAL = "Social";
 
 /** On rides that stop at a café, whatever their type. */

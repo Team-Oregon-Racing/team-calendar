@@ -87,7 +87,7 @@ export type EventForm = {
   newOrganizer: string;
   disciplineId: string;
   subdisciplineId: string;
-  /** An easygoing group ride, whatever its type or subtype. */
+  /** An easygoing no-drop ride, whatever its discipline or subtype. */
   social: boolean;
   rideType: RideType | "";
   audience: Audience | "";

@@ -168,7 +168,7 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
       new_organizer: f.organizerId === NEW_ORGANIZER ? f.newOrganizer.trim() : "",
       discipline_id: noDiscipline ? "" : f.disciplineId,
       subdiscipline_id: subtype,
-      social: isRide && f.social,
+      social: isRide && f.rideType === "no_drop" && f.social,
       ride_type: isRide ? f.rideType : "",
       community_type: f.type === "community" ? "skills_clinic" : "",
       // Camps are always for the team.

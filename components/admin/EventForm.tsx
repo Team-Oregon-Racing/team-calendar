@@ -288,7 +288,11 @@ export function EventForm({
             label="Ride type"
             missing="Please choose a ride type"
             value={form.rideType}
-            onChange={(e) => set({ rideType: e.target.value as RideType | "" })}
+            onChange={(e) => {
+              const rideType = e.target.value as RideType | "";
+              // A competitive ride isn't an easygoing one.
+              set({ rideType, social: form.social && rideType !== "spirited" });
+            }}
           >
             <option value="">Choose a ride type</option>
             {(Object.keys(rideTypeLabels) as RideType[]).map((r) => (
@@ -297,6 +301,14 @@ export function EventForm({
               </option>
             ))}
           </Select>
+        )}
+        {isRide && form.rideType === "no_drop" && (
+          <Switch
+            label="Social ride"
+            hint="Easygoing, and more about the company than the workout."
+            checked={form.social}
+            onChange={(e) => set({ social: e.target.checked })}
+          />
         )}
         {form.type !== "off_bike" && !isCamp && (
           <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
@@ -332,14 +344,6 @@ export function EventForm({
               </Select>
             )}
           </div>
-        )}
-        {isRide && (
-          <Switch
-            label="Social ride"
-            hint="Easygoing, and more about the company than the workout."
-            checked={form.social}
-            onChange={(e) => set({ social: e.target.checked })}
-          />
         )}
         <Select
           label="Organizer"
