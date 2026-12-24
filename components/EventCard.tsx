@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
+import { EventWhen } from "@/components/EventWhen";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { Badge, CalendarIcon, Card, ErrorIcon, Heading } from "@/components/ui";
 import { rescheduledText, type EventSummary } from "@/lib/event-types";
@@ -30,7 +31,9 @@ export function EventCard({ event, from }: { event: EventSummary; from?: string 
         <div className="flex flex-col gap-1">
           {/* The member's own status keeps the right corner; a long date wraps beside it. */}
           <div className="flex items-start justify-between gap-2">
-            <p className="pt-0.5 text-tiny font-semibold text-weak">{when}</p>
+            <div className="pt-0.5">
+              <EventWhen when={when} audience={event.audience} />
+            </div>
             <div className="flex shrink-0 items-center gap-2">
               {event.isNew && (
                 <Badge size="sm" tone="brand">
