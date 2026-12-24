@@ -69,6 +69,9 @@
   --bg-nav-press: #22307a;
   --on-nav: #ffffff;
 
+  /* The Team Oregon logo: only ever black or white */
+  --logo: #000000;
+
   /* Strong strokes, selection and disabled */
   --stroke-brand-strong: #4c64d9cc;
   --stroke-warning-strong: #8f6c1acc;
@@ -106,6 +109,7 @@
     --bg-inverse: #ffffff;
     --bg-brand: #a3b2ff;
     --text-strong: #ffffff;
+    --logo: #ffffff;
     --text-weak: #ffffffc7;
     --text-disabled: #ffffff1f;
     --text-placeholder: #ffffff59;
@@ -170,6 +174,7 @@
   --bg-inverse: #ffffff;
   --bg-brand: #a3b2ff;
   --text-strong: #ffffff;
+  --logo: #ffffff;
   --text-weak: #ffffffc7;
   --text-disabled: #ffffff1f;
   --text-placeholder: #ffffff59;
@@ -243,6 +248,7 @@
   --color-nav-hover: var(--bg-nav-hover);
   --color-nav-press: var(--bg-nav-press);
   --color-on-nav: var(--on-nav);
+  --color-logo: var(--logo);
   --color-brand: var(--text-brand);
   --color-error: var(--text-error);
   --color-warning: var(--text-warning);

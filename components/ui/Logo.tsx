@@ -1,8 +1,8 @@
 import { cn } from "./cn";
 
 /**
- * The Team Oregon logo, from the club's own files. It takes the text colour, so
- * it works in light and dark. Set the size with a height class, such as `h-6`.
+ * The Team Oregon logo, from the club's own files. It is only ever black (light
+ * mode) or white (dark mode). Set the size with a height class, such as `h-6`.
  * `horizontal` is one line, for the header; `stacked` is two, for more room.
  */
 export function Logo({ layout = "horizontal", className }: { layout?: "horizontal" | "stacked"; className?: string }) {
@@ -13,7 +13,7 @@ export function Logo({ layout = "horizontal", className }: { layout?: "horizonta
       aria-label="Team Oregon"
       viewBox={stacked ? "0 0 366.1 102" : "0 0 902.4 89.54"}
       fill="currentColor"
-      className={cn("w-auto shrink-0 text-strong", className)}
+      className={cn("w-auto shrink-0 text-logo", className)}
     >
       {stacked ? stackedShapes : horizontalShapes}
     </svg>
