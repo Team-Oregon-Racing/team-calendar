@@ -58,16 +58,19 @@ export function EventCard({ event, from, past }: { event: EventSummary; from?: s
           size="sm"
         />
 
-        <p className="text-tiny text-weak">
-          {past ? (
-            <PastText past={past} led={event.my?.kind === "lead" || event.my?.kind === "sweep"} />
-          ) : (
-            <>
-              {countText(event)}
-              <TeamOnly audience={event.audience} />
-            </>
-          )}
-        </p>
+        {/* The badge already says they couldn't make it. */}
+        {(past?.attended !== false || past.hasNote) && (
+          <p className="text-tiny text-weak">
+            {past ? (
+              <PastText past={past} led={event.my?.kind === "lead" || event.my?.kind === "sweep"} />
+            ) : (
+              <>
+                {countText(event)}
+                <TeamOnly audience={event.audience} />
+              </>
+            )}
+          </p>
+        )}
       </Card>
     </Link>
   );
@@ -86,7 +89,7 @@ function stripFor(event: EventSummary) {
 }
 
 function PastBadge({ event, past }: { event: EventSummary; past: PastInfo }) {
-  if (past.attended === false) return <Badge size="sm">Not there</Badge>;
+  if (past.attended === false) return <Badge size="sm">Couldn&apos;t make it</Badge>;
   if (event.my?.kind === "lead") return <Badge size="sm" tone="success">You led</Badge>;
   if (event.my?.kind === "sweep") return <Badge size="sm" tone="success">You swept</Badge>;
   return past.attended ? <Badge size="sm" tone="success">You were there</Badge> : null;
@@ -102,7 +105,7 @@ function PastText({ past, led }: { past: PastInfo; led: boolean }) {
       </>
     );
   }
-  const rate = past.canRate && past.attended !== false && (past.attended || led ? "Not rated yet" : "Were you there? Open it to rate it");
+  const rate = past.canRate && past.attended !== false && (past.attended || led ? "Not rated yet" : "Did you make it? Open it to say so and rate it");
   return [rate, note].filter(Boolean).join(" · ") || "Not rated";
 }
 

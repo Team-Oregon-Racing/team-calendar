@@ -107,6 +107,8 @@ export type EventDetail = {
   repeats: string | null;
   /** Over: replies close, and ratings open (see lib/after-event.ts). */
   ended: boolean;
+  /** Once it's over: who had replied but couldn't make it. */
+  absent: string[];
   /** Links for the whole event, not one distance. */
   links: Link[];
   options: Option[];
@@ -119,7 +121,8 @@ export type EventDetail = {
   racingNoCategory: { registered: Person[]; racersGoing: Person[]; considering: Person[] };
   volunteers: (Person & { note: string | null })[];
   spectators: Person[];
-  counts: { going: number; maybe: number; notGoing: number };
+  /** `absent` is how many of those going couldn't make it, once it's over. */
+  counts: { going: number; maybe: number; notGoing: number; absent: number };
   my: MyStatus;
   /** My own reply, to fill in the RSVP form. */
   myRsvp: MyRsvp | null;
@@ -328,8 +331,17 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       });
 
   const isRace = row.type === "race";
-  const going = row.rsvps.filter((r) => r.response === "going" || r.response === "registered");
-  const goingRiders = isRace ? [] : going;
+  // Once it's over, whoever couldn't make it after all is left out of the lists.
+  const ended = eventEnd(new Date(row.starts_at), row.ends_at ? new Date(row.ends_at) : null).getTime() < Date.now();
+  let absent = new Set<string>();
+  if (ended) {
+    const { data, error: absentError } = await supabase.rpc("event_absent", { event: row.id }).returns<string[]>();
+    if (absentError) throw new Error(`Could not load who made it: ${absentError.message}`);
+    absent = new Set(data as string[]);
+  }
+  const replies = row.rsvps.filter((r) => !absent.has(r.member_id));
+  const isGoing = (r: Row["rsvps"][number]) => r.response === "going" || r.response === "registered";
+  const goingRiders = isRace ? [] : replies.filter(isGoing);
 
   const paceGroup = (g: Row["pace_groups"][number]): PaceGroup => ({
     id: g.id,
@@ -354,7 +366,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     (r.pace_group_id && groupIds.has(r.pace_group_id) ? groupOption.get(r.pace_group_id) : null) ??
     r.option_id ??
     onlyOption;
-  const racers = row.rsvps.filter((r) => r.racing);
+  const racers = replies.filter((r) => r.racing);
   const racerHasCategory = (r: Row["rsvps"][number]) => r.rsvp_categories.length > 0;
 
   const options = [...row.event_options]
@@ -454,7 +466,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
     repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
-    ended: eventEnd(new Date(row.starts_at), row.ends_at ? new Date(row.ends_at) : null).getTime() < Date.now(),
+    ended,
+    absent: [...absent],
     links: links(null),
     options,
     paceGroups: groups.filter((g) => !g.option_id || !optionIds.has(g.option_id)).map(paceGroup),
@@ -465,21 +478,22 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
         return !inGroup && !(option && optionIds.has(option));
       }),
     ),
-    maybe: people(row.rsvps.filter((r) => r.response === "maybe" || (!isRace && r.response === "considering"))),
+    maybe: people(replies.filter((r) => r.response === "maybe" || (!isRace && r.response === "considering"))),
     racingNoCategory: {
       registered: people(racers.filter((r) => r.response === "registered" && !racerHasCategory(r))),
       racersGoing: people(racers.filter((r) => r.response === "going" && !racerHasCategory(r))),
       considering: people(racers.filter((r) => r.response === "considering" && !racerHasCategory(r))),
     },
-    volunteers: row.rsvps
+    volunteers: replies
       .filter((r) => r.volunteering)
       .map((r) => ({ ...person(r.member_id), note: r.volunteer_note }))
       .sort(byName),
-    spectators: people(row.rsvps.filter((r) => r.spectating)),
+    spectators: people(replies.filter((r) => r.spectating)),
     counts: {
-      going: going.length,
+      going: row.rsvps.filter(isGoing).length,
       maybe: row.rsvps.filter((r) => r.response === "maybe" || r.response === "considering").length,
       notGoing: row.rsvps.filter((r) => r.response === "not_going").length,
+      absent: row.rsvps.filter((r) => isGoing(r) && absent.has(r.member_id)).length,
     },
     my,
     myRsvp: mine

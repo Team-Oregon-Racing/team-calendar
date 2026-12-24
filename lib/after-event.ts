@@ -18,7 +18,7 @@ export type MyFeedback = {
 
 /** What a past event's page shows besides the event itself. */
 export type AfterEvent = {
-  /** Whether ratings are open to this member, and until when. */
+  /** Whether this member can still rate it or say if they made it, and until when. */
   canRate: boolean;
   closesAt: Date;
   mine: MyFeedback | null;

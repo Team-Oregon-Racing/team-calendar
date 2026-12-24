@@ -290,7 +290,10 @@ Claude to refresh the sample events.
       is over. Tap **Yes, rate it**, give stars and 🌶️, and rate Lee. The average includes yours.
 - [ ] Add a private note. As Alex, open the same event: the note isn't there. Alex sees the
       comments, but no names.
-- [ ] Tap **I wasn't there** as someone who hasn't rated. No rating is asked for.
+- [ ] As someone who hasn't rated, tap **I couldn't make it**. You leave the list of who was
+      going, and no rating is asked for. **I was there after all** changes it back.
+- [ ] Once you've rated, there's no **I couldn't make it** button: a rating says you were there.
+- [ ] On an event more than 14 days old, only your private note can still be changed.
 - [ ] As Lee, open your own profile (**Profile**, then **See your profile**). Your ratings and
       feedback are there, without names. As Morgan, Lee's profile shows only the title.
 - [ ] Lee's name on 🚀 Rocket Ride says "🌶️ Spiciest". It takes 3 people praising the same

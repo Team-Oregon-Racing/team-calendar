@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { saveFeedback, saveNote, type AfterState, type Feedback } from "@/app/(members)/events/[id]/after-actions";
+import { saveFeedback, saveNote, setAttendance, type AfterState, type Feedback } from "@/app/(members)/events/[id]/after-actions";
 import { Alert, Button, Card, Checkbox, ChoiceGroup, Drawer, Heading, RatingInput, RatingMarks, TextArea } from "@/components/ui";
 import type { AfterEvent as After, LeadRating } from "@/lib/after-event";
 import type { Person } from "@/lib/event-detail";
@@ -20,15 +20,18 @@ export function AfterEvent({ event, after, leads }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
   const { mine } = after;
+  const hasRated = !!mine && (!!mine.stars || !!mine.spice || !!mine.comment || Object.keys(mine.leads).length > 0);
 
-  function send(feedback: Feedback) {
+  function send(action: () => Promise<AfterState>) {
     setError(null);
     start(async () => {
-      const result = await saveFeedback(event.id, feedback);
+      const result = await action();
       if (result.status === "error") return setError(result.message);
       setOpen(false);
     });
   }
+
+  const answer = (attended: boolean) => send(() => setAttendance(event.id, attended));
 
   function rate() {
     setError(null);
@@ -47,53 +50,39 @@ export function AfterEvent({ event, after, leads }: Props) {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-stroke-weak pt-4">
-          {mine?.attended ? (
+          <p className="font-semibold text-strong">
+            {mine ? (mine.attended ? "You were there" : "You couldn't make it") : after.canRate ? "Did you make it?" : "Ratings are closed."}
+          </p>
+          {mine?.stars && <p className="text-small text-weak">Your rating: <RatingMarks value={mine.stars} max={5} /></p>}
+          {mine?.spice && <p className="text-small text-weak">How spicy it was: <RatingMarks kind="spice" value={mine.spice} max={3} /></p>}
+          {mine?.comment && <p className="text-small whitespace-pre-line text-weak">&ldquo;{mine.comment}&rdquo;</p>}
+          {ratedLeads.map((l) => (
+            <p key={l.person.id} className="text-small text-weak">
+              {l.person.name}, {l.role}: <RatingMarks value={mine!.leads[l.person.id].stars} max={5} />
+            </p>
+          ))}
+          {after.canRate && (
             <>
-              <p className="font-semibold text-strong">You were there</p>
-              {mine.stars && <p className="text-small text-weak">Your rating: <RatingMarks value={mine.stars} max={5} /></p>}
-              {mine.spice && <p className="text-small text-weak">How spicy it was: <RatingMarks kind="spice" value={mine.spice} max={3} /></p>}
-              {mine.comment && <p className="text-small whitespace-pre-line text-weak">&ldquo;{mine.comment}&rdquo;</p>}
-              {ratedLeads.map((l) => (
-                <p key={l.person.id} className="text-small text-weak">
-                  {l.person.name}, {l.role}: <RatingMarks value={mine.leads[l.person.id].stars} max={5} />
-                </p>
-              ))}
-              {after.canRate && (
-                <Button variant="secondary" size="sm" className="self-start" onClick={rate}>
-                  {mine.stars ? "Edit your rating" : "Rate it"}
-                </Button>
-              )}
-            </>
-          ) : mine ? (
-            <>
-              <p className="text-small text-weak">You said you weren&apos;t there.</p>
-              {after.canRate && (
-                <Button variant="tertiary" size="sm" className="self-start" onClick={rate}>
-                  I was there after all
-                </Button>
-              )}
-            </>
-          ) : after.canRate ? (
-            <>
-              <p className="font-semibold text-strong">Were you there?</p>
               <div className="flex flex-wrap items-center gap-4">
-                <Button size="sm" onClick={rate}>
-                  Yes, rate it
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => send({ attended: false, stars: null, spice: null, comment: "", leads: [] })}
-                >
-                  I wasn&apos;t there
-                </Button>
+                {mine?.attended === false ? (
+                  <Button variant="secondary" size="sm" disabled={busy} onClick={() => answer(true)}>
+                    I was there after all
+                  </Button>
+                ) : (
+                  <Button variant={mine ? "secondary" : "primary"} size="sm" onClick={rate}>
+                    {!mine ? "Yes, rate it" : hasRated ? "Edit your rating" : "Rate it"}
+                  </Button>
+                )}
+                {/* A rating already says they were there. */}
+                {mine?.attended !== false && !hasRated && (
+                  <Button variant={mine ? "tertiary" : "secondary"} size="sm" disabled={busy} onClick={() => answer(false)}>
+                    {mine ? "I couldn't make it after all" : "I couldn't make it"}
+                  </Button>
+                )}
               </div>
+              <p className="text-tiny text-weak">You can change this until {formatShortDate(after.closesAt)}.</p>
             </>
-          ) : (
-            <p className="text-small text-weak">Ratings are closed.</p>
           )}
-          {after.canRate && <p className="text-tiny text-weak">Ratings are open until {formatShortDate(after.closesAt)}.</p>}
           {error && !open && <Alert tone="error" title={error} />}
         </div>
 
@@ -114,7 +103,7 @@ export function AfterEvent({ event, after, leads }: Props) {
       <PrivateNote eventId={event.id} title={event.title} note={after.note} />
 
       <Drawer open={open} onClose={() => setOpen(false)} title="How was it?">
-        <RatingForm event={event} after={after} leads={leads} busy={busy} error={error} onSend={send} onClose={() => setOpen(false)} />
+        <RatingForm event={event} after={after} leads={leads} busy={busy} error={error} onSend={(f) => send(() => saveFeedback(event.id, f))} onClose={() => setOpen(false)} />
       </Drawer>
     </>
   );
@@ -157,7 +146,6 @@ function RatingForm({
     const number = (name: string) => Number(form.get(name)) || null;
     const text = (name: string) => String(form.get(name) ?? "").trim();
     onSend({
-      attended: true,
       stars: number("stars"),
       spice: number("spice"),
       comment: text("comment"),

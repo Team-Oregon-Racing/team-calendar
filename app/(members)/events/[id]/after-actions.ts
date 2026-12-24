@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export type AfterState = { status: "saved" } | { status: "error"; message: string };
 
+/** A rating, from someone who was there. */
 export type Feedback = {
-  attended: boolean;
   stars: number | null;
   spice: number | null;
   comment: string;
@@ -19,12 +19,21 @@ export async function saveFeedback(eventId: string, f: Feedback): Promise<AfterS
   const supabase = await createClient();
   const { error } = await supabase.rpc("save_feedback", {
     event: eventId,
-    was_there: f.attended,
+    was_there: true,
     event_stars: f.stars,
     event_spice: f.spice,
     event_comment: f.comment.slice(0, 1000),
     leads: f.leads.map((l) => ({ ...l, praise: l.praise.filter(isPraise), comment: l.comment.slice(0, 1000) })),
   });
+  if (error) return failed(error);
+  refresh();
+  return { status: "saved" };
+}
+
+/** Says whether the member made it to a past event, for someone who hasn't rated it. */
+export async function setAttendance(eventId: string, attended: boolean): Promise<AfterState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_attendance", { event: eventId, was_there: attended });
   if (error) return failed(error);
   refresh();
   return { status: "saved" };

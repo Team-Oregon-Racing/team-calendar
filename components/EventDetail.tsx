@@ -111,14 +111,14 @@ export function EventDetail({
   );
 }
 
-/** Its leads and sweeps, each once, for rating them. */
+/** Its leads and sweeps who made it, each once, for rating them. */
 function ledBy(event: Detail): Rated[] {
   const groups = [...event.options.flatMap((o) => o.paceGroups), ...event.paceGroups, ...(event.wholeRide ? [event.wholeRide] : [])];
   const found = new Map<string, Rated>();
   for (const role of ["lead", "sweep"] as const) {
     for (const g of groups) {
       const person = g[role];
-      if (person && !found.has(person.id)) found.set(person.id, { person, role });
+      if (person && !found.has(person.id) && !event.absent.includes(person.id)) found.set(person.id, { person, role });
     }
   }
   return [...found.values()];
@@ -147,7 +147,10 @@ function rsvpPart(e: Detail) {
 }
 
 function countText({ type, counts, ended }: Detail) {
-  if (ended) return `${counts.going} said they were ${type === "race" ? "registered or " : ""}going`;
+  if (ended) {
+    const said = `${counts.going} said they were ${type === "race" ? "registered or " : ""}going`;
+    return counts.absent > 0 ? `${said} · ${counts.absent} couldn't make it` : said;
+  }
   const parts = [
     `${counts.going} ${type === "race" ? "registered or going" : "going"}`,
     `${counts.maybe} ${type === "race" ? "maybe or considering" : "maybe"}`,
@@ -375,24 +378,35 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
 // Rides, community and off-bike events
 // ---------------------------------------------------------------------------
 
+/** Whether an event took place, so its lists say who was there. */
+const tookPlace = (event: Detail) => event.ended && !event.canceled;
+
+function whoTitle(event: Detail) {
+  return tookPlace(event) ? "Who was there" : event.ended ? "Who was going" : "Who's going";
+}
+
+const maybeTitle = (event: Detail) => (event.ended ? "Said maybe" : "Maybe");
+
 function RideRosters({ event }: { event: Detail }) {
+  const was = tookPlace(event);
+  const riders = `${event.type === "run" ? "Runners" : "Riders"}${was ? "" : " going"}`;
   const units = event.myUnits;
   const hasPlan = event.options.length > 0 || event.paceGroups.length > 0;
   return (
     <section className="flex flex-col gap-6" aria-labelledby="whos-going">
       <Heading level={2} size={3}>
-        <span id="whos-going">{event.ended ? "Who was going" : "Who's going"}</span>
+        <span id="whos-going">{whoTitle(event)}</span>
       </Heading>
 
       {event.options.map((o) => (
         // With only one distance, its name is already in the details above.
         <RosterSection key={o.id} title={event.options.length > 1 ? optionTitle(o, units) : null}>
           {o.paceGroups.map((g) => (
-            <PaceGroupRoster key={g.id} group={g} run={event.type === "run"} />
+            <PaceGroupRoster key={g.id} group={g} riders={riders} />
           ))}
           {(o.noPaceGroup.length > 0 || o.paceGroups.length === 0) && (
             <Card size="sm">
-              <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : event.type === "run" ? "Runners going" : "Riders going"} people={withRoles(o.noPaceGroup, event.wholeRide)} notes />
+              <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : riders} people={withRoles(o.noPaceGroup, event.wholeRide)} notes />
             </Card>
           )}
         </RosterSection>
@@ -401,7 +415,7 @@ function RideRosters({ event }: { event: Detail }) {
       {event.paceGroups.length > 0 && (
         <RosterSection title={event.options.length > 0 ? "Pace groups" : null}>
           {event.paceGroups.map((g) => (
-            <PaceGroupRoster key={g.id} group={g} run={event.type === "run"} />
+            <PaceGroupRoster key={g.id} group={g} riders={riders} />
           ))}
         </RosterSection>
       )}
@@ -409,23 +423,25 @@ function RideRosters({ event }: { event: Detail }) {
       {(event.goingOther.length > 0 || !hasPlan) && (
         <Card size="sm">
           <Roster
-            title={!hasPlan ? "Going" : event.options.length > 0 ? "Distance not chosen" : "Pace group not chosen"}
+            title={!hasPlan ? (was ? "There" : "Going") : event.options.length > 0 ? "Distance not chosen" : "Pace group not chosen"}
             people={withRoles(event.goingOther, event.wholeRide)}
             notes
           />
         </Card>
       )}
-      <Card size="sm">
-        <Roster title="Maybe" people={event.maybe} />
-      </Card>
+      {(!was || event.maybe.length > 0) && (
+        <Card size="sm">
+          <Roster title={maybeTitle(event)} people={event.maybe} />
+        </Card>
+      )}
     </section>
   );
 }
 
-function PaceGroupRoster({ group, run }: { group: PaceGroup; run: boolean }) {
+function PaceGroupRoster({ group, riders }: { group: PaceGroup; riders: string }) {
   return (
     <Card size="sm">
-      <Roster title={`${group.name}: ${run ? "runners" : "riders"} going`} people={withRoles(group.riders, group)} notes />
+      <Roster title={`${group.name}: ${riders.toLowerCase()}`} people={withRoles(group.riders, group)} notes />
     </Card>
   );
 }
@@ -505,6 +521,7 @@ function CampSchedule({ camp, schedule }: { camp: string; schedule: Schedule }) 
 /** Who's coming, and which days if not all of them. */
 function CampRosters({ event }: { event: Detail }) {
   const { campDays, daysOf, goingOther } = event;
+  const there = tookPlace(event) ? "There" : "Going";
   const withDays = (people: Person[]) =>
     people.map((p) => ({
       ...p,
@@ -517,13 +534,13 @@ function CampRosters({ event }: { event: Detail }) {
   return (
     <section className="flex flex-col gap-6" aria-labelledby="whos-going">
       <Heading level={2} size={3}>
-        <span id="whos-going">{event.ended ? "Who was going" : "Who's going"}</span>
+        <span id="whos-going">{whoTitle(event)}</span>
       </Heading>
       <Card size="sm" className="flex flex-col gap-4">
-        <Roster title="Going" people={withDays(goingOther)} notes />
+        <Roster title={there} people={withDays(goingOther)} notes />
         {campDays.length > 1 && goingOther.length > 0 && (
           <div className="flex flex-col gap-2 border-t border-stroke-weak pt-4">
-            <h4 className="text-tiny font-semibold text-weak">Going each day</h4>
+            <h4 className="text-tiny font-semibold text-weak">{there} each day</h4>
             <dl className="flex flex-wrap gap-x-6 gap-y-1 text-small">
               {perDay.map(({ day, going }) => (
                 <div key={day} className="flex gap-2">
@@ -536,7 +553,7 @@ function CampRosters({ event }: { event: Detail }) {
         )}
       </Card>
       <Card size="sm">
-        <Roster title="Maybe" people={withDays(event.maybe)} notes />
+        <Roster title={maybeTitle(event)} people={withDays(event.maybe)} notes />
       </Card>
     </section>
   );
@@ -580,7 +597,7 @@ function RaceRosters({ event }: { event: Detail }) {
         <Card size="sm" className="grid gap-6 sm:grid-cols-2">
           <Roster title="Volunteering" people={event.volunteers} notes />
           <Roster title="Spectating" people={event.spectators} />
-          {event.maybe.length > 0 && <Roster title="Maybe" people={event.maybe} />}
+          {event.maybe.length > 0 && <Roster title={maybeTitle(event)} people={event.maybe} />}
         </Card>
       </section>
     </>

@@ -72,11 +72,11 @@ select pg_temp.become(2);
 select is((lead_rating(auth.uid())->>'stars')::numeric, 4.7, 'The lead now sees their average');
 select is(jsonb_array_length(lead_rating(auth.uid())->'comments'), 3, 'And the comments, without names');
 
--- Not there after all
+-- Not there
 select pg_temp.become(3);
-select save_feedback(pg_temp.ev(1), false, 5);
-select is((select count(*)::int from public.event_ratings), 0, 'Someone who wasn''t there leaves no rating');
-select is((select attended from public.attendance), false, 'Only that they weren''t');
+select save_feedback(pg_temp.ev(6), false, 5);
+select is((select count(*)::int from public.event_ratings where event_id = pg_temp.ev(6)), 0, 'Someone who wasn''t there leaves no rating');
+select is((select attended from public.attendance where event_id = pg_temp.ev(6)), false, 'Only that they weren''t');
 select save_feedback(pg_temp.ev(6), true, 5, 3);
 select is((select spice from public.event_ratings where event_id = pg_temp.ev(6)), null, 'Only rides and runs are spicy');
 
