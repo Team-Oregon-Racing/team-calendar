@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Card, Eyebrow, Heading, TextLink } from "@/components/ui";
+import { Card, Heading, Logo, TextLink } from "@/components/ui";
 import { openToTesters, testLoginEnabled } from "@/lib/test-login";
 import { LoginForm } from "./LoginForm";
 import { TesterWelcome } from "./TesterWelcome";
@@ -15,7 +15,7 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-4 py-10">
       <header className="flex flex-col gap-2">
-        <Eyebrow>Team Oregon members</Eyebrow>
+        <Logo layout="stacked" className="mb-6 h-16 self-start" />
         <Heading level={1}>Sign in</Heading>
         <p className="text-weak">Rides, races and events for Team Oregon members.</p>
       </header>

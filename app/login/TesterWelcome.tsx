@@ -1,5 +1,5 @@
 import { PersonaButtons } from "@/app/test-as/PersonaButtons";
-import { Alert, Card, Eyebrow, Heading } from "@/components/ui";
+import { Alert, Card, Eyebrow, Heading, Logo } from "@/components/ui";
 import { PERSONAS } from "@/lib/test-login";
 
 /**
@@ -10,6 +10,7 @@ export function TesterWelcome() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-4 py-10">
       <header className="flex flex-col gap-2">
+        <Logo layout="stacked" className="mb-6 h-16 self-start" />
         <Eyebrow>Early preview</Eyebrow>
         <Heading level={1}>Try the Team Oregon Calendar</Heading>
         <p className="text-weak">

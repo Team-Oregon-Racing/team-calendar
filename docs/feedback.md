@@ -32,7 +32,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 ## Round 2: getting around and replying
 
 - [ ] 7, 40. Navigation bar at the bottom on phones and tabs at the top on computers. Settings moved to a Profile page, admin tools to an Admin page
-- [ ] 39. Team Oregon logo in the header (waiting for the logo file)
+- [ ] 39. Team Oregon logo in the header, and on the sign-in page
 - [ ] 14. Picking a calendar day opens a drawer
 - [ ] 26. Filters sit behind a button that says how many are on
 - [ ] 27, 41. Your reply is a short summary; choosing to reply or edit opens the form in a drawer

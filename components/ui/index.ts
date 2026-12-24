@@ -28,6 +28,7 @@ export {
   WarningIcon,
   XIcon,
 } from "./icons";
+export { Logo } from "./Logo";
 export { Tabs } from "./Tabs";
 export { FilterTag, Tag } from "./Tag";
 export { ArrowLink, Divider, ExternalLink, Eyebrow, Heading, TextLink } from "./Text";

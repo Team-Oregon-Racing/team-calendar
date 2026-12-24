@@ -18,6 +18,7 @@ import {
   Heading,
   NavBadge,
   InfoIcon,
+  Logo,
   Radio,
   Select,
   ShieldLockIcon,
@@ -87,6 +88,11 @@ export default function DesignPage() {
             </div>
           ))}
         </div>
+      </Section>
+
+      <Section title="Logo">
+        <Logo className="h-6 self-start" />
+        <Logo layout="stacked" className="h-16 self-start" />
       </Section>
 
       <Section title="Type">
