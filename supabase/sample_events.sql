@@ -259,7 +259,7 @@ from (values
 insert into public.pace_groups (id, event_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, sort) values
   ('b0000000-0000-0000-0000-000000000005', 'e0000000-0000-0000-0000-000000000016', 'Climbers', 12.9, 16.1, 'Few stops.',
    'a0000000-0000-0000-0000-000000000004', null, 1),
-  ('b0000000-0000-0000-0000-000000000006', 'e0000000-0000-0000-0000-000000000016', 'Explorers', 8.0, 11.3, 'Stops at every junction.',
+  ('b0000000-0000-0000-0000-000000000006', 'e0000000-0000-0000-0000-000000000016', 'Explorers', 8.0, 11.3, 'Regroups at every junction.',
    'a0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000006', 2);
 
 insert into public.event_links (event_id, kind, label, url, sort) values
