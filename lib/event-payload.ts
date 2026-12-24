@@ -57,15 +57,9 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
   if (times.endTime && !startTime) return { error: "Add a time it starts as well, or clear the end time." };
 
   const url = (value: string, what: string) => {
-    const v = value.trim();
-    if (!v) return { ok: "" };
-    const withScheme = /^https?:\/\//i.test(v) ? v : `https://${v}`;
-    try {
-      new URL(withScheme);
-      return { ok: withScheme };
-    } catch {
-      return { error: `Check the ${what}: it doesn't look like a web address.` };
-    }
+    if (!value.trim()) return { ok: "" };
+    const ok = webAddress(value);
+    return ok ? { ok } : { error: `Check the ${what}: it doesn't look like a web address.` };
   };
   const number = (value: string, what: string) => {
     const v = value.trim();
@@ -209,4 +203,12 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
       links,
     },
   };
+}
+
+/** A web address as typed, with https:// added when it's missing. Null when it isn't one. */
+export function webAddress(value: string): string | null {
+  const v = value.trim();
+  if (!v) return null;
+  const address = /^https?:\/\//i.test(v) ? v : `https://${v}`;
+  return URL.canParse(address) ? address : null;
 }

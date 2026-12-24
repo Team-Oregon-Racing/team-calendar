@@ -7,6 +7,7 @@ import { EventDetail } from "@/components/EventDetail";
 import { MarkSeen } from "@/components/MarkSeen";
 import { AddPeople } from "@/components/admin/AddPeople";
 import { AdminBar } from "@/components/admin/AdminBar";
+import { EditPastEvent } from "@/components/admin/EditPastEvent";
 import { LeadsButton } from "@/components/admin/LeadsDrawer";
 import { ButtonLink, ArrowLink } from "@/components/ui";
 import { getAfterEvent } from "@/lib/after-event";
@@ -92,7 +93,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   if (!event) notFound();
   const schedule = event.type === "camp" ? await getCampSchedule(id) : undefined;
   const after = event.ended && !event.canceled ? await getAfterEvent(event) : undefined;
-  const spots = admin && event.ledByTeam && !event.canceled && !event.ended ? leadSpots(event) : [];
+  const spots = admin && event.ledByTeam && !event.canceled ? leadSpots(event) : [];
   const leadPeople = spots.length > 0 ? await getLeadPeople([id]) : {};
   const peopleToAdd = admin && after ? await getPeopleToAdd(id) : null;
   const calendar = calendarEvent && {
@@ -103,7 +104,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
     <>
       {admin && (
         <AdminBar>
-          {event.type === "camp" && !event.canceled && (
+          {event.type === "camp" && !event.canceled && !event.ended && (
             <ButtonLink as={Link} href={`/admin/events/new?camp=${id}`} size="sm">
               Add to the schedule
             </ButtonLink>
@@ -112,8 +113,9 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
             <LeadsButton
               event={`${event.title} · ${formatShortDate(event.startsAt)}`}
               spots={spots}
-              people={leadPeople[id] ?? []}
-              seriesHref={event.series ? `/admin/events/${id}/leads` : undefined}
+              people={(leadPeople[id] ?? []).filter((p) => !event.absent.includes(p.id))}
+              past={event.ended}
+              seriesHref={event.series && !event.ended ? `/admin/events/${id}/leads` : undefined}
             />
           )}
           {peopleToAdd && (
@@ -122,9 +124,13 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
           <ButtonLink as={Link} href={`/admin/events/new?copy=${id}`} variant="secondary" size="sm">
             Duplicate
           </ButtonLink>
-          <ButtonLink as={Link} href={`/admin/events/${id}/edit`} size="sm">
-            Edit event
-          </ButtonLink>
+          {event.locked ? (
+            <EditPastEvent event={{ id, title: event.title, description: event.description, links: event.links }} />
+          ) : (
+            <ButtonLink as={Link} href={`/admin/events/${id}/edit`} size="sm">
+              Edit event
+            </ButtonLink>
+          )}
         </AdminBar>
       )}
       <MarkSeen event={id} />

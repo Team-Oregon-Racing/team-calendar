@@ -19,6 +19,7 @@ export function LeadsDrawer({
   spots,
   people,
   seriesHref,
+  past,
 }: {
   open: boolean;
   onClose: () => void;
@@ -30,6 +31,8 @@ export function LeadsDrawer({
   people: LeadPerson[];
   /** For a recurring event: where to choose for all of its dates. */
   seriesHref?: string;
+  /** The event is over, so this says who really led and swept. */
+  past?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
@@ -65,7 +68,7 @@ export function LeadsDrawer({
       <form onSubmit={submit} className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">
           <p className="font-semibold text-strong">{event}</p>
-          <p className="text-small text-weak">Anyone you choose is signed up as going.</p>
+          <p className="text-small text-weak">{past ? "Say who really led and swept. They're listed under who was there." : "Anyone you choose is signed up as going."}</p>
           {seriesHref && (
             <TextLink as={Link} href={seriesHref} className="self-start text-small">
               Choose for every date instead
@@ -131,11 +134,13 @@ export function LeadsButton({
   spots,
   people,
   seriesHref,
+  past,
 }: {
   event: string;
   spots: LeadSpot[];
   people: LeadPerson[];
   seriesHref?: string;
+  past?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -151,6 +156,7 @@ export function LeadsButton({
         spots={spots}
         people={people}
         seriesHref={seriesHref}
+        past={past}
       />
     </>
   );

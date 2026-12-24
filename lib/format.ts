@@ -101,6 +101,15 @@ export function eventEnd(start: Date, end: Date | null) {
   return new Date(start.getTime() + 4 * 3600_000);
 }
 
+/**
+ * Whether most of an event can't change any more, because it's over. One added
+ * after it took place can. The database has the same rule (event_locked).
+ */
+export function eventLocked(start: Date, end: Date | null, created: Date) {
+  const over = eventEnd(start, end).getTime();
+  return over < Date.now() && created.getTime() < over;
+}
+
 /** "9:00 – 11:30 AM" style range on one day, just the start time, "All day" or "Time TBD". */
 export function formatTimeRange(start: Date, end: Date | null, timesTbd = false) {
   if (timesTbd) return "Time TBD";

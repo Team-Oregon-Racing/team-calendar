@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { NO_SUBTYPE, type EventForm, type FormChoices, type LinkKind, type SeriesInfo } from "@/lib/event-form";
 import type { Audience, EventType, GroupVibe, Vibe } from "@/lib/event-types";
-import { clockTime, dayKey, fromKm, isDistanceName, paceFromKph, type Units } from "@/lib/format";
+import { clockTime, dayKey, eventLocked, fromKm, isDistanceName, paceFromKph, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
@@ -137,6 +137,7 @@ type EventRow = {
   description: string;
   starts_at: string;
   ends_at: string | null;
+  created_at: string;
   location_type: "in_person" | "virtual";
   location_name: string | null;
   address: string | null;
@@ -189,7 +190,7 @@ type EventRow = {
 const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
   virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, vibe, no_drop, cafe_stop, cafe_name, cafe_address,
   audience, ride_area, rollout_time, times_tbd, end_name, end_address, series_id, series:event_series (rrule),
-  registration_url, website_url, wtfnb_only, camp_id, canceled_at, updated_at,
+  registration_url, website_url, wtfnb_only, camp_id, canceled_at, created_at, updated_at,
   source, pinned_fields, sync_flag, obra_values,
   options:event_options (id, name, distance_km, womens_specific, event_day, sort),
   pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, vibe, sort),
@@ -199,7 +200,7 @@ const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, locatio
 export async function getEventForm(
   id: string,
   units: Units,
-): Promise<{ form: EventForm; canceled: boolean; title: string; version: string; obra: ObraInfo | null; series: SeriesInfo | null } | null> {
+): Promise<{ form: EventForm; canceled: boolean; locked: boolean; title: string; version: string; obra: ObraInfo | null; series: SeriesInfo | null } | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   await io();
   const supabase = await createClient();
@@ -241,6 +242,7 @@ export async function getEventForm(
   return {
     title: data.title,
     canceled: data.canceled_at !== null,
+    locked: eventLocked(new Date(data.starts_at), data.ends_at ? new Date(data.ends_at) : null, new Date(data.created_at)),
     // Leads can change without the event form (on the Admin page, or by stepping
     // down), and a form left open must not put the old ones back.
     version: [data.updated_at, ...data.pace_groups.map((g) => `${g.id}:${g.lead_id}:${g.sweep_id}`).sort()].join(" "),

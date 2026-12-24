@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AddSeriesDate } from "@/components/admin/AddSeriesDate";
 import { EventDangerZone } from "@/components/admin/EventDangerZone";
@@ -30,6 +30,8 @@ async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edi
   if (!choices) notFound();
   const event = await getEventForm(id, choices.units);
   if (!event) notFound();
+  // Once it's over, the few things that can still change are on its own page.
+  if (event.locked) redirect(`/events/${id}`);
 
   return (
     <>

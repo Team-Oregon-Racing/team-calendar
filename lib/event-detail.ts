@@ -1,7 +1,7 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
 import { dateChangedLately, type Audience, type Camp, type EventType, type GroupVibe, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
-import { addDays, dayKey, eventEnd, type Units } from "@/lib/format";
+import { addDays, dayKey, eventEnd, eventLocked, type Units } from "@/lib/format";
 import { describeRule, repeatsText } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
 import type { LeadRole, OfferStatus } from "@/lib/offers";
@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 export type Person = { id: string; name: string; photo: string | null; isMe: boolean; former?: boolean };
 
 /** `site` names the route service, when it is one we know. */
-export type Link = { label: string; url: string; site: string | null };
+export type Link = { id: string; label: string; url: string; site: string | null };
 
 export type PaceGroup = {
   id: string;
@@ -107,6 +107,8 @@ export type EventDetail = {
   repeats: string | null;
   /** Over: replies close, and ratings open (see lib/after-event.ts). */
   ended: boolean;
+  /** Over, so admins can change only its words, links, attendees and leads. */
+  locked: boolean;
   /** Once it's over: who had replied but couldn't make it. */
   absent: string[];
   /** Once it's over: who was there without having said they'd come. */
@@ -161,6 +163,7 @@ type Row = {
   description: string;
   starts_at: string;
   ends_at: string | null;
+  created_at: string;
   location_type: "in_person" | "virtual";
   location_name: string | null;
   address: string | null;
@@ -213,7 +216,7 @@ type Row = {
     vibe: GroupVibe | null;
     sort: number;
   }[];
-  event_links: { option_id: string | null; kind: string; label: string; url: string; sort: number }[];
+  event_links: { id: string; option_id: string | null; kind: string; label: string; url: string; sort: number }[];
   rsvps: {
     id: string;
     member_id: string;
@@ -260,14 +263,14 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
        virtual_platform, join_url, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
-       series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
+       created_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
        website_url, date_changed_at, moved_from, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team, ridewithgps_url),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
        event_options (id, name, distance_km, womens_specific, event_day, sort, discipline:disciplines (name)),
        pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, vibe, sort),
-       event_links (option_id, kind, label, url, sort),
+       event_links (id, option_id, kind, label, url, sort),
        rsvps (id, member_id, response, option_id, pace_group_id, racing, volunteering, spectating,
               volunteer_note, camp_days, created_at, rsvp_categories (option_id))`,
     )
@@ -345,7 +348,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       .sort((a, b) => a.sort - b.sort)
       .map((l) => {
         const site = linkSite(l.url, l.kind);
-        return { url: l.url, label: l.label || (site ? "Route" : "Link"), site };
+        return { id: l.id, url: l.url, label: l.label || (site ? "Route" : "Link"), site };
       });
 
   const isRace = row.type === "race";
@@ -477,6 +480,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
     repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
     ended,
+    locked: eventLocked(new Date(row.starts_at), row.ends_at ? new Date(row.ends_at) : null, new Date(row.created_at)),
     absent: [...absent],
     cameToo: [...cameToo].map(person).sort(byName),
     links: links(null),

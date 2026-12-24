@@ -465,3 +465,7 @@ insert into public.lead_ratings (event_id, member_id, rated_id, stars, praise, c
   ('e0000000-0000-0000-0000-000000000030', 'a0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000002', 5, '{spice}', 'Perfect pace-line calls.'),
   ('e0000000-0000-0000-0000-000000000030', 'a0000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000002', 4, '{spice,route}', 'Clear about the plan from the start.'),
   ('e0000000-0000-0000-0000-000000000030', 'a0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000003', 5, '{together}', '');
+
+-- Past events were added before they took place, which is what locks them (see event_locked)
+update public.events set created_at = starts_at - interval '14 days'
+where id::text like 'e0000000-0000-0000-0000-%' and starts_at < now();

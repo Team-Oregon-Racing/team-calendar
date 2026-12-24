@@ -174,7 +174,9 @@ async function setCanceled(id: string, scope: Scope, canceledAt: string | null):
   // A team camp takes its schedule with it. Restoring brings back only what
   // was canceled along with the camp, which has the same time on it.
   if (before?.type === "camp") {
-    const schedule = supabase.from("events").update({ canceled_at: canceledAt }).eq("camp_id", id);
+    // What's already over on it stays as it was.
+    const now = new Date().toISOString();
+    const schedule = supabase.from("events").update({ canceled_at: canceledAt }).eq("camp_id", id).gte("starts_at", now);
     const { error: scheduleError } = await (canceledAt
       ? schedule.is("canceled_at", null)
       : schedule.eq("canceled_at", before.canceled_at ?? ""));
@@ -189,6 +191,7 @@ async function setCanceled(id: string, scope: Scope, canceledAt: string | null):
     .in("id", await idsFor(id, scope))
     .select("id");
   if (error || !data?.length) {
+    if (error?.code === "P0001") return { status: "error", message: error.message };
     if (error) console.error("Cancel or restore failed", error.code, error.message);
     return { status: "error", message: "Couldn't change the event. Only admins can cancel events." };
   }
@@ -200,6 +203,7 @@ export async function deleteEvent(id: string, scope: Scope): Promise<SaveState> 
   const supabase = await createClient();
   const { data, error } = await supabase.from("events").delete().in("id", await idsFor(id, scope)).select("id");
   if (error || !data?.length) {
+    if (error?.code === "P0001") return { status: "error", message: error.message };
     if (error) console.error("Delete failed", error.code, error.message);
     return { status: "error", message: "Couldn't delete the event. Only admins can delete events." };
   }
