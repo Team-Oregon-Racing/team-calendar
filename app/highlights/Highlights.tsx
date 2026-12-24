@@ -124,7 +124,7 @@ export function Highlights() {
           <Heading>Where it stands</Heading>
           <Columns>
             <Column title="Ready to try now">
-              <List items={["Everything above, on a phone or computer", "Adding events to your Google, Apple or Outlook calendar", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
+              <List items={["Everything above, on a phone or computer", "Adding events or the full team calendar to your Google, Apple or Outlook calendar", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
             </Column>
             <Column title="Being tested">
               <List items={["Slack posts for new, changed and canceled events", "A weekly Slack roundup, including rides that need a lead or sweep"]} />
@@ -174,7 +174,7 @@ export function Highlights() {
           </p>
           <p>
             It&apos;s all sample data that everyone testing shares, so change whatever you like. Please keep the test link
-            within the board, and don&apos;t enter real members&apos; details. Emails don&apos;t work here yet. You can add single events to your own calendar, but the links that keep it in sync only work once the calendar is live.
+            within the board, and don&apos;t enter real members&apos; details. Emails don&apos;t work here yet. You can add single events to your own calendar, but adding the full team calendar only works once this site is live.
           </p>
         </div>
       </Band>
