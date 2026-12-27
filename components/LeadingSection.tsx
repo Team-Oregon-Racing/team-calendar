@@ -13,16 +13,18 @@ type Props = {
   /** Whose page it is, for who else sees the rating. */
   name: string;
   isMe: boolean;
+  /** Part of a bigger card, under a dividing line, rather than a card of its own. */
+  divided?: boolean;
 };
 
 /** How riders find them as a lead or sweep: badges for everyone, and the rating and quotes for themselves and admins. */
-export function LeadingSection({ earned, leading, name, isMe }: Props) {
+export function LeadingSection({ earned, leading, name, isMe, divided = false }: Props) {
   const shown = praiseBadges
     .filter((b) => earned.includes(b.praise))
     .map(({ kind, name, text }) => ({ key: kind, kind, name, text, earned: true }));
   if (shown.length === 0 && !leading) return null;
-  return (
-    <Card className="flex flex-col gap-6">
+  const content = (
+    <>
       <Heading level={2} size={4}>
         Leading and sweeping
       </Heading>
@@ -34,7 +36,7 @@ export function LeadingSection({ earned, leading, name, isMe }: Props) {
           </div>
         )}
         {leading && (
-          <div className={cn("flex min-w-0 flex-1 flex-col gap-4", shown.length > 0 && "border-stroke-weak max-sm:border-t max-sm:pt-6 sm:border-l sm:pl-8")}>
+          <div className={cn("flex min-w-0 flex-1 flex-col gap-4", shown.length > 0 && "border-stroke-weak sm:border-l sm:pl-8")}>
             {leading.ready ? (
               <>
                 <p className="text-small text-weak">
@@ -57,6 +59,11 @@ export function LeadingSection({ earned, leading, name, isMe }: Props) {
           </div>
         )}
       </div>
-    </Card>
+    </>
+  );
+  return divided ? (
+    <section className="flex flex-col gap-6 border-t border-stroke-weak pt-6 sm:pt-8">{content}</section>
+  ) : (
+    <Card className="flex flex-col gap-6">{content}</Card>
   );
 }

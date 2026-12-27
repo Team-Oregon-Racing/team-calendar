@@ -56,16 +56,16 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
   );
 }
 
-/** What a member has earned, on their profile. Nothing at all until there's one. */
+/** What a member has earned, as the last part of their profile's card. Nothing at all until there's one. */
 export function EarnedBadges({ earned }: { earned: Achievements }) {
   const theirs = badges(earned).filter((b) => b.earned);
   if (theirs.length === 0) return null;
   return (
-    <Card className="flex flex-col gap-6">
+    <section className="flex flex-col gap-6 border-t border-stroke-weak pt-6 sm:pt-8">
       <Heading level={2} size={4}>
         Achievements
       </Heading>
       <BadgeGrid badges={theirs} />
-    </Card>
+    </section>
   );
 }

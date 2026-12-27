@@ -43,45 +43,47 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
           </ArrowLink>
         )
       )}
-      <Card className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-center gap-6">
-          <Avatar name={member.name} src={member.photo} size="lg" />
-          <div className="flex flex-col gap-3">
-            <Heading level={1} size={2}>
-              {member.name}
-            </Heading>
-            {(member.admin || member.wtfnb) && (
-              <div className="flex flex-wrap gap-2">
-                {member.admin && <Badge size="sm">Admin</Badge>}
-                {member.wtfnb && (
-                  <Badge size="sm" tone="brand">
-                    {member.wtfnb === "admins" && <ShieldLockIcon className="size-4 shrink-0" />}
-                    {member.wtfnb === "admins" ? "WTFNB+ · only admins see this" : "WTFNB+"}
-                  </Badge>
-                )}
-              </div>
-            )}
+      <Card className="flex flex-col gap-6 sm:gap-8">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-center gap-6">
+            <Avatar name={member.name} src={member.photo} size="lg" />
+            <div className="flex flex-col gap-3">
+              <Heading level={1} size={2}>
+                {member.name}
+              </Heading>
+              {(member.admin || member.wtfnb) && (
+                <div className="flex flex-wrap gap-2">
+                  {member.admin && <Badge size="sm">Admin</Badge>}
+                  {member.wtfnb && (
+                    <Badge size="sm" tone="brand">
+                      {member.wtfnb === "admins" && <ShieldLockIcon className="size-4 shrink-0" />}
+                      {member.wtfnb === "admins" ? "WTFNB+ · only admins see this" : "WTFNB+"}
+                    </Badge>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
+          {member.slackUrl ? (
+            <p>
+              <ExternalLink url={member.slackUrl}>{member.isMe ? "Your Slack profile" : "Message on Slack"}</ExternalLink>
+            </p>
+          ) : (
+            <p className="text-small text-weak">
+              {member.isMe ? "You haven't added your Slack profile yet." : "No Slack profile added yet."}
+            </p>
+          )}
+          {member.isMe && (
+            <div>
+              <ButtonLink as={Link} href="/profile" size="sm">
+                Edit your profile
+              </ButtonLink>
+            </div>
+          )}
         </div>
-        {member.slackUrl ? (
-          <p>
-            <ExternalLink url={member.slackUrl}>{member.isMe ? "Your Slack profile" : "Message on Slack"}</ExternalLink>
-          </p>
-        ) : (
-          <p className="text-small text-weak">
-            {member.isMe ? "You haven't added your Slack profile yet." : "No Slack profile added yet."}
-          </p>
-        )}
-        {member.isMe && (
-          <div>
-            <ButtonLink as={Link} href="/profile" size="sm">
-              Edit your profile
-            </ButtonLink>
-          </div>
-        )}
+        <LeadingSection earned={earned.praise} leading={member.leading} name={member.name} isMe={member.isMe} divided />
+        <EarnedBadges earned={earned} />
       </Card>
-      <LeadingSection earned={earned.praise} leading={member.leading} name={member.name} isMe={member.isMe} />
-      <EarnedBadges earned={earned} />
     </>
   );
 }
