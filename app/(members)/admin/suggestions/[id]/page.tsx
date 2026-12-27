@@ -45,13 +45,22 @@ async function Review({ params, searchParams }: Pick<PageProps<"/admin/suggestio
   const { form, by, note, status } = suggestion;
   const waiting = status === "waiting";
 
-  const from = (
-    <Card size="sm" className="flex flex-col gap-1">
-      <p className="text-tiny font-semibold text-weak">
-        Suggested by {by} on {formatShortDate(suggestion.createdAt)}
-      </p>
-      {note && <p className="whitespace-pre-line text-strong">{note}</p>}
-    </Card>
+  const top = (title: string) => (
+    <>
+      <div className="flex flex-col gap-3">
+        <Heading level={1}>{title}</Heading>
+        <p className="text-weak">
+          Suggested by {by} on {formatShortDate(suggestion.createdAt)}.
+          {waiting && " It isn't on the calendar yet."}
+        </p>
+      </div>
+      {note && (
+        <Card size="sm" className="flex flex-col gap-1">
+          <p className="text-tiny font-semibold text-weak">Note from {by}</p>
+          <p className="whitespace-pre-line text-strong">{note}</p>
+        </Card>
+      )}
+    </>
   );
 
   if (waiting && edit) {
@@ -60,8 +69,7 @@ async function Review({ params, searchParams }: Pick<PageProps<"/admin/suggestio
         <ArrowLink as={Link} href={`/admin/suggestions/${id}`}>
           Back to the suggestion
         </ArrowLink>
-        <Heading level={1}>Edit {form.title}</Heading>
-        {from}
+        {top("Edit suggested event")}
         <EventForm
           initial={form}
           choices={choices}
@@ -81,9 +89,11 @@ async function Review({ params, searchParams }: Pick<PageProps<"/admin/suggestio
       <ArrowLink as={Link} href="/admin/suggestions">
         Suggested events
       </ArrowLink>
+      {top(waiting ? "Review suggested event" : "Suggested event")}
       {!waiting && <Alert tone="info" title={status === "approved" ? "This was already added" : "This was declined"} />}
-      {from}
-      {event ? <EventDetail event={event} preview /> : <Heading level={1}>{form.title}</Heading>}
+      <div className="border-t border-stroke-weak pt-8">
+        {event ? <EventDetail event={event} preview /> : <Heading level={2}>{form.title}</Heading>}
+      </div>
       {waiting && <DecideSuggestion id={id} name={by} form={form} missing={whatsMissing(form)} />}
     </>
   );

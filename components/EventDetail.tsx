@@ -63,7 +63,8 @@ export function EventDetail({
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
         <p className="text-small font-semibold text-weak">{when}</p>
-        <Heading level={1}>
+        {/* A preview sits under its page's own title. */}
+        <Heading level={preview ? 2 : 1} size={preview ? 2 : 1}>
           {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
         </Heading>
         <EventTags

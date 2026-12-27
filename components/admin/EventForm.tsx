@@ -489,7 +489,7 @@ export function EventForm({
         <Select
           label="Organizer"
           optional={form.fromObra}
-          missing="Please select an organizer from the list"
+          missing="Please select an organizer"
           value={form.organizerId}
           onChange={(e) => set({ organizerId: e.target.value })}
         >
