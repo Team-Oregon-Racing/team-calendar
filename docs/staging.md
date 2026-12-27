@@ -213,9 +213,12 @@ in Slack. It uses our own small Slack app, which can only post.
 
 Staging posts every event, Admins only and WTFNB+ only ones included. The live
 site leaves those two out until they have a channel of their own. On the live
-site the roundup goes out by itself on Mondays, with the daily job below.
+site the roundup goes out by itself on Sundays between 5 and 6 AM Portland time,
+all year. It needs `CRON_SECRET` and `SUPABASE_SECRET_KEY` below, and a
+`SLACK_WEBHOOK_URL` for **Production**. Vercel doesn't run it on staging, so use
+**Post roundup now** there.
 
-## Later: the daily OBRA sync (at launch)
+## Later: the scheduled jobs (at launch)
 
 The site reads OBRA's race schedule once a day. Vercel only runs daily jobs on
 the live site, so on staging use **Sync now** on the OBRA races page instead.
@@ -223,7 +226,7 @@ the live site, so on staging use **Sync now** on the OBRA races page instead.
 At launch, add two settings in Vercel for **Production** only, both as Secret:
 
 - `CRON_SECRET`: a long random text, for example from a password manager. It
-  stops anyone but Vercel starting the job.
+  stops anyone but Vercel starting the jobs.
 - `SUPABASE_SECRET_KEY`: from the live Supabase project, not staging.
 
 Until then Vercel still tries once a day and is turned away. That's harmless.

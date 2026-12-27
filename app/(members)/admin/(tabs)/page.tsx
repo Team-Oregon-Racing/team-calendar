@@ -62,7 +62,7 @@ async function ToDo() {
             </Heading>
             <p className="text-small text-weak">
               New events, cancellations, and changes to the time or place are posted by themselves. The roundup lists the next
-              seven days and rides that need a lead or sweep.
+              seven days and rides that need a lead or sweep. {process.env.VERCEL_ENV === "production" && "It goes out on Sundays around 5 AM."}
             </p>
           </div>
           <ObraButton action={postRoundupNow} busyLabel="Posting…" variant="secondary" size="sm">
