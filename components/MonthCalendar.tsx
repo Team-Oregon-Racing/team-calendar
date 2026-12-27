@@ -33,7 +33,7 @@ export function MonthCalendar({
   /** The day to open on, when coming back from an event. */
   initialDay?: string;
 }) {
-  const { matches, filtered, chosen, clear, bar } = useEventFilters(
+  const { matches, filtered, chosen, clear, bar, hiddenNote } = useEventFilters(
     filterChoices,
     <>
       <ButtonLink as={Link} href="/calendar" variant="tertiary" size="sm">
@@ -123,6 +123,8 @@ export function MonthCalendar({
           ))}
         </ol>
       </div>
+
+      {hiddenNote(events)}
 
       <Drawer
         open={openDay !== null}

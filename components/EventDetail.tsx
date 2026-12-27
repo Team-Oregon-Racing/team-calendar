@@ -4,6 +4,7 @@ import { AfterEvent, type Rated } from "@/components/AfterEvent";
 import { EventDayGroups } from "@/components/EventDayGroups";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
+import { HiddenNotice, HideEvent } from "@/components/HideEvent";
 import { LeadSweepPlate, MemberLink } from "@/components/MemberLink";
 import { TeamOnly } from "@/components/TeamOnly";
 import { Volunteer } from "@/components/Volunteer";
@@ -77,6 +78,8 @@ export function EventDetail({
         </p>
       </header>
 
+      {event.hidden && !event.ended && <HiddenNotice id={event.id} how={event.hidden} camp={event.camp} />}
+
       {event.canceled && (
         <Alert tone="error" title="This event is canceled">
           It stays on the calendar so everyone who replied sees the change.
@@ -111,8 +114,15 @@ export function EventDetail({
       ) : (
         <RideRosters event={event} />
       )}
+
+      {canHide(event) && <HideEvent id={event.id} repeats={!!event.series} camp={event.type === "camp"} />}
     </article>
   );
+}
+
+/** Anything coming up can be hidden, unless they said yes to it or lead it. */
+function canHide({ ended, hidden, my }: Detail) {
+  return !ended && !hidden && (my === null || (my.kind === "rsvp" && my.response === "not_going"));
 }
 
 /** Its leads and sweeps who made it, each once, for rating them. */

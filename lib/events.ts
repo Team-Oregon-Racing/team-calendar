@@ -200,12 +200,13 @@ export async function getCampSchedule(campId: string): Promise<{ events: EventSu
   await io();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  const [{ data, error }, fresh] = await Promise.all([
+  const [{ data, error }, fresh, hidden] = await Promise.all([
     supabase.from("events").select(COLUMNS).eq("camp_id", campId).order("starts_at").returns<Row[]>(),
     getNewEventIds(supabase),
+    getHiddenIds(supabase),
   ]);
   if (error) throw new Error(`Could not load the camp's schedule: ${error.message}`);
-  return { events: (data ?? []).map((row) => toSummary(row, auth?.claims?.sub, fresh)), todayKey: dayKey(new Date()) };
+  return { events: (data ?? []).map((row) => toSummary(row, auth?.claims?.sub, fresh, hidden)), todayKey: dayKey(new Date()) };
 }
 
 /**
@@ -217,7 +218,7 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;
 
-  const [{ data, error }, fresh] = await Promise.all([
+  const [{ data, error }, fresh, hidden] = await Promise.all([
     supabase
     .from("events")
     .select(COLUMNS)
@@ -226,11 +227,12 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
     .order("starts_at")
     .returns<Row[]>(),
     getNewEventIds(supabase),
+    getHiddenIds(supabase),
   ]);
 
   if (error) throw new Error(`Could not load events: ${error.message}`);
 
-  return (data ?? []).map((row) => toSummary(row, me, fresh, earliestDay));
+  return (data ?? []).map((row) => toSummary(row, me, fresh, hidden, earliestDay));
 }
 
 /** Events added lately that the member hasn't opened. If it can't tell, nothing is marked. */
@@ -240,8 +242,15 @@ export async function getNewEventIds(supabase: Awaited<ReturnType<typeof createC
   return new Set((data as string[] | null) ?? []);
 }
 
+/** Events the member chose to hide. If it can't tell, everything shows. */
+async function getHiddenIds(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Set<string>> {
+  const { data, error } = await supabase.rpc("my_hidden_events").returns<{ event_id: string }[]>();
+  if (error) console.error("Could not look for hidden events", error.code, error.message);
+  return new Set(((data as { event_id: string }[] | null) ?? []).map((h) => h.event_id));
+}
+
 /** One event as lists show it, for the signed-in member. */
-function toSummary(row: Row, me: string | undefined, fresh: Set<string>, earliestDay = ""): EventSummary {
+function toSummary(row: Row, me: string | undefined, fresh: Set<string>, hidden: Set<string>, earliestDay = ""): EventSummary {
   const startsAt = new Date(row.starts_at);
   const startKey = dayKey(startsAt);
   const mine = row.rsvps.find((r) => r.member_id === me);
@@ -274,6 +283,7 @@ function toSummary(row: Row, me: string | undefined, fresh: Set<string>, earlies
     repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
     // Nobody needs pointing to an event that's over.
     isNew: fresh.has(row.id) && !ended,
+    hidden: hidden.has(row.id),
     ended,
     camp: row.camp,
     counts: {

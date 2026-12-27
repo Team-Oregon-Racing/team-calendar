@@ -1,6 +1,6 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
-import { dateChangedLately, type Audience, type Camp, type EventType, type GroupVibe, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
+import { dateChangedLately, type Audience, type Camp, type EventType, type GroupVibe, type Hidden, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
 import { addDays, dayKey, eventEnd, eventLocked, type Units } from "@/lib/format";
 import { describeRule, repeatsText } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
@@ -131,6 +131,8 @@ export type EventDetail = {
   /** `absent` is how many of those going couldn't make it, once it's over. */
   counts: { going: number; maybe: number; notGoing: number; absent: number };
   my: MyStatus;
+  /** Whether the member hid it, and how. */
+  hidden: Hidden | null;
   /** My own reply, to fill in the RSVP form. */
   myRsvp: MyRsvp | null;
   /** Whether I have said I identify as WTFNB+ (needed for WTFNB+ only events). */
@@ -426,6 +428,9 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     if (days.length > 0) daysOf[r.member_id] = days;
   }
 
+  const hiddenRow = await supabase.rpc("my_hidden_events").eq("event_id", row.id).maybeSingle<{ how: Hidden }>();
+  if (hiddenRow.error) console.error("Could not tell if the event is hidden", hiddenRow.error.code, hiddenRow.error.message);
+
   const mine = row.rsvps.find((r) => r.member_id === me);
   const my: MyStatus = row.pace_groups.some((g) => g.lead_id === me)
     ? { kind: "lead" }
@@ -517,6 +522,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       absent: row.rsvps.filter((r) => isGoing(r) && absent.has(r.member_id)).length,
     },
     my,
+    hidden: hiddenRow.data?.how ?? null,
     myRsvp: mine
       ? {
           response: mine.response,

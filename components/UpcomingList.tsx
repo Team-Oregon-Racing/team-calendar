@@ -27,7 +27,7 @@ export function UpcomingList({
       {admin ? "Add event" : "Suggest an event"}
     </ButtonLink>
   );
-  const { matches, filtered, chosen, clear, bar } = useEventFilters(filterChoices, addButton);
+  const { matches, filtered, chosen, clear, bar, hiddenNote } = useEventFilters(filterChoices, addButton);
   const shown = events.filter(matches);
   // Noon UTC is the same day in Oregon.
   const until = formatFullDate(new Date(`${lastDay}T12:00:00Z`));
@@ -49,6 +49,7 @@ export function UpcomingList({
       )}
 
       <div className="flex flex-col items-center gap-3 border-t border-stroke-weak pt-6 text-center">
+        {hiddenNote(events)}
         <p className="text-small text-weak" role="status">
           {later ? `Showing events through ${until}.` : "That's everything on the calendar so far."}
         </p>

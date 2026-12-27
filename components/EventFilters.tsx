@@ -19,6 +19,8 @@ type Group = {
 
 const EXTRAS = { noDrop: NO_DROP, cafe: CAFE_STOP, wtfnb: "WTFNB+ only", virtual: "Virtual", obra: "OBRA" };
 
+const HIDDEN = "Hidden by you";
+
 const CANCELED = "Canceled";
 const RESCHEDULED = "Rescheduled";
 
@@ -45,8 +47,9 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
       e.wtfnbOnly && EXTRAS.wtfnb,
       e.locationType === "virtual" && EXTRAS.virtual,
       e.fromObra && EXTRAS.obra,
+      e.hidden && HIDDEN,
     ],
-    options: Object.values(EXTRAS),
+    options: [...Object.values(EXTRAS), HIDDEN],
     every: true,
     icon: (o) => o === EXTRAS.virtual && <ScreenIcon className="size-4 shrink-0" />,
   },
@@ -60,6 +63,8 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
  * leave out, since it's the usual). Every one is always offered, even
  * when no event on the page has it, so none seem to be missing.
  *
+ * Events the member hid only show when they ask for them with "Hidden by you".
+ *
  * The tags stay hidden behind a "Filter by" button, which says how many are on.
  * `beside` goes at the other end of that button's row. "Clear filters" comes
  * last, so choosing a tag doesn't move the others.
@@ -72,14 +77,17 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
   const groups = filterGroups(choices);
   const chosen = (g: Group) => selected[g.label] ?? [];
 
+  const allChosen = groups.flatMap(chosen);
+  const showingHidden = allChosen.includes(HIDDEN);
+
   const matches = (e: EventSummary) =>
+    (showingHidden || !e.hidden) &&
     groups.every((g) => {
       const wanted = chosen(g);
       const has = (option: string) => g.of(e).includes(option);
       return wanted.length === 0 || (g.every ? wanted.every(has) : wanted.some(has));
     });
 
-  const allChosen = groups.flatMap(chosen);
   const count = allChosen.length;
   const filtered = count > 0;
   const clear = () => setSelected({});
@@ -122,7 +130,21 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
     </div>
   );
 
-  return { matches, filtered, chosen: allChosen, clear, bar };
+  /** How many of these events are hidden, with a way to see them. */
+  const hiddenNote = (events: EventSummary[]) => {
+    const hidden = events.filter((e) => e.hidden).length;
+    if (hidden === 0 || filtered) return null;
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-x-2 text-small text-weak">
+        {hidden === 1 ? "1 event you've hidden isn't shown." : `${hidden} events you've hidden aren't shown.`}
+        <Button variant="tertiary" size="sm" onClick={() => setSelected({ More: [HIDDEN] })}>
+          {hidden === 1 ? "See it" : "See them"}
+        </Button>
+      </div>
+    );
+  };
+
+  return { matches, filtered, chosen: allChosen, clear, bar, hiddenNote };
 }
 
 /** Shown when the filters leave nothing: names them, and offers to clear them. */

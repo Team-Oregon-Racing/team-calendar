@@ -94,6 +94,9 @@ export function rescheduledText({ movedFrom, startsAt }: { movedFrom: Date | nul
 /** A team camp, as named on the events in its schedule. */
 export type Camp = { id: string; title: string };
 
+/** Why the member doesn't see an event: they hid it, its series, or the camp it's part of. */
+export type Hidden = "event" | "series" | "camp";
+
 export type EventSummary = {
   id: string;
   type: EventType;
@@ -125,6 +128,8 @@ export type EventSummary = {
   repeats: string | null;
   /** Added lately, and the member hasn't opened it yet. */
   isNew: boolean;
+  /** The member isn't interested, so lists leave it out. */
+  hidden: boolean;
   ended: boolean;
   /** The team camp it's part of. */
   camp: Camp | null;

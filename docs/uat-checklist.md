@@ -157,7 +157,7 @@ to refresh them (see `docs/staging.md`).
       next seven days and the rides that need a lead or sweep. Add an event: it's posted.
       Change its time or place: posted, with what it was before. Change only its
       description: nothing is posted. Cancel, restore and delete it: each is posted.
-- [ ] **Highlights:** in the strip at the top, tap **About this test**. The page says what the
+- [ ] **Highlights:** in the strip at the top, tap **About this prototype**. The page says what the
       calendar does and what to try, and **Test as** there switches person. On staging, it's
       also the first page someone new sees.
 - [ ] **Missing answers:** edit an event, clear the title and date, and save. They
@@ -352,6 +352,10 @@ Claude to refresh the sample events.
 - [ ] **No matches:** pick **Race** and **No-drop** together, on the home page and
       the calendar. A message says nothing matches and names both filters.
       **Clear filters** brings the events back.
+- [ ] **Hide an event:** as Morgan, open Winter Social and tap **Hide this event** at the bottom. It
+      leaves Upcoming and Calendar, and both say how many events are hidden, with **See them**.
+      On Tuesday No-Drop, choose **Hide every date**. **Show it again** on the event's page
+      brings it back. Nobody else sees any change, and events you're going to can't be hidden.
 - [ ] **Navigation:** at the bottom of the screen on a phone, at the top on a
       computer. The page you're on is marked.
 - [ ] **Dark mode:** text is readable everywhere, and nothing disappears.
