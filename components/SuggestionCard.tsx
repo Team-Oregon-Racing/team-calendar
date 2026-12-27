@@ -27,17 +27,24 @@ export function SuggestionCard({
   return (
     <Card size="sm" className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <p className="text-small font-semibold text-weak">
-          {[form.startDate && formatShortDay(form.startDate), time && formatClock(time)].filter(Boolean).join(" · ")}
-        </p>
+        {/* As on event cards, the status keeps the right corner and a long date wraps beside it. */}
+        <div className="flex items-start justify-between gap-2">
+          <p className="pt-0.5 text-tiny font-semibold text-weak">
+            {form.startDate && formatShortDay(form.startDate)}
+            {form.startDate && time && " · "}
+            {time && <span className="whitespace-nowrap">{formatClock(time)}</span>}
+          </p>
+          <div className="flex shrink-0">
+            <Badge size="sm" tone={status.tone}>
+              {status.label}
+            </Badge>
+          </div>
+        </div>
         <Heading level={3} size={4}>
           {form.title}
         </Heading>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Badge size="sm" tone={status.tone}>
-          {status.label}
-        </Badge>
         <Tag size="sm">
           <EventTypeIcon type={form.type} />
           {eventTypeLabels[form.type]}
