@@ -43,9 +43,9 @@ export const raceBadges: CountedBadge[] = [
 /** Badges for trying different things. */
 export const mixBadges: CountedBadge[] = [
   { kind: "allround", name: "All-rounder", text: "A ride, run, race and off-bike event", count: "kinds", needed: 4 },
-  { kind: "weather", name: "Rain or shine", text: "An event in all 12 months", count: "months", needed: 12 },
+  { kind: "evergreen", name: "Evergreen", text: "An event in all 12 months", count: "months", needed: 12 },
   { kind: "hattrick", name: "Hat trick", text: "3 events in one week", count: "bestWeek", needed: 3 },
-  { kind: "camper", name: "Happy camper", text: "Went to a camp", count: "camps", needed: 1 },
+  { kind: "camper", name: "Happy camper", text: "Went to a team camp", count: "camps", needed: 1 },
   { kind: "idea", name: "Bright idea", text: "Suggested an event we added", count: "ideas", needed: 1 },
 ];
 
