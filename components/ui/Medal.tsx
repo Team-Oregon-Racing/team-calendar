@@ -338,36 +338,30 @@ const medals: Record<MedalKind, Art> = {
       </g>
     ),
   },
-  // A loaded bike in the Painted Hills
+  // A loaded bike in front of the sun. Kept plain, so the bags stand out.
   loaded: {
-    blends: { rim: ["#ffd3a1", "#8a3a24"], sky: ["#2b8fb8", "#9fdcd8", "#ffe2a8"], hill: ["#e8b75a", "#c9803a"] },
+    blends: { rim: ["#ffe3a6", "#1c6f78"], sky: ["#1f8f9c", "#7fd0c4"], sun: ["#fffdf0", "#ffe7a3"], bag: ["#ff5a3c", "#d42a1e"] },
     scene: (c) => (
       <>
-        <circle cx="82" cy="38" r="9" fill="#fff6cf" />
-        <path d="M30 34h18a4 4 0 0 0-5-5 7 7 0 0 0-11 2z" fill="#fff" opacity="0.85" />
-        <path d="M6 74q18-30 36-18t24-6 26 2 22 20v48H6z" fill={c("hill")} />
-        <path d="M8 70q18-24 34-13t24-4 26 3 22 18v6q-14-16-24-18t-24 5-26 3-32 12z" fill="#b8432f" />
-        <path d="M8 82q18-15 34-8t26-4 24 2 20 12v5q-12-11-22-12t-22 5-26 3-34 8z" fill="#8f2f2a" />
-        <path d="M6 90q28-6 54-1t54-2v33H6z" fill="#5b4a2a" />
+        <circle cx="60" cy="55" r="37" fill={c("sun")} />
+        <path d="M6 87q28-5 54-1t54-1v36H6z" fill="#14555c" />
       </>
     ),
-    front: () => (
+    front: (c) => (
       <>
-        <g fill="none" stroke="#161b2b" strokeWidth="3.5">
-          <circle cx="39" cy="77" r="13" />
-          <circle cx="82" cy="77" r="13" />
+        <g fill="#fff" stroke="#141a2e" strokeWidth="4.5">
+          <circle cx="37.5" cy="74" r="13.5" />
+          <circle cx="82.5" cy="74" r="13.5" />
         </g>
-        <path d="M39 65v24M27 77h24M30.5 68.5l17 17M47.5 68.5l-17 17M82 65v24M70 77h24M73.5 68.5l17 17M90.5 68.5l-17 17" stroke="#e8eefb" strokeWidth="0.8" />
-        <path d="M53 58h20L59 75z" fill="#ffb52e" />
-        <path d="M53 58h20l-2.5 3H54z" fill="#ffe08a" />
-        <path d="M39 77l13-20h22L59 77zM59 77l-8.5-26M82 77l-9-27" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M46 50h9" stroke="#161b2b" strokeWidth="3.5" strokeLinecap="round" />
-        <path d="M50 52l-3 7-17-4q-4-2-2-6 2-3 6-2z" fill="#e0452f" />
-        <path d="M37 48l-3 7M43 50l-3 7" stroke="#7d1d14" strokeWidth="1.8" />
-        <path d="M73 50l-1-4h7" fill="none" stroke="#161b2b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="75" y="47" width="13" height="12" rx="6" fill="#1fa37a" />
-        <path d="M79 47.5v11M84 47.5v11" stroke="#0b5a42" strokeWidth="1.8" />
-        <circle cx="59" cy="77" r="3.5" fill="#161b2b" />
+        <path d="M51 51h22L58 74z" fill={c("bag")} />
+        <path d="M37.5 74L51 51h22L58 74zM58 74L49 45M82.5 74L71 41" fill="none" stroke="#141a2e" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M44 43.5h11" stroke="#141a2e" strokeWidth="5" strokeLinecap="round" />
+        <path d="M70 40h9" stroke="#141a2e" strokeWidth="4.5" strokeLinecap="round" />
+        <path d="M48 47l-3 10-20-5a6 6 0 0 1 3-12z" fill={c("bag")} />
+        <path d="M36 43l-3 10.5" stroke="#fff" strokeWidth="2.5" />
+        <rect x="74.5" y="42" width="17" height="16" rx="7" fill={c("bag")} />
+        <path d="M83 42v16" stroke="#fff" strokeWidth="2.5" />
+        <circle cx="58" cy="74" r="4" fill="#141a2e" />
       </>
     ),
   },
