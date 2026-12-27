@@ -1,153 +1,446 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "./cn";
 
-// Achievement badges drawn for this app: a chainring with a picture inside.
+// Achievement badges illustrated for this app. Like the logo, they're pictures,
+// so they have colors of their own that stay the same in dark mode.
 
 export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "placed" | "hunter" | "podium" | "champagne" | "topstep";
 
-const medals: Record<MedalKind, { color: string; art: ReactNode }> = {
-  // A road heading for the hills
+type Art = {
+  /** Color blends, top to bottom. `rim` and `sky` are the frame and background. */
+  blends: Record<string, string[]> & { rim: string[]; sky: string[] };
+  /** Drawn inside the frame. `c` gives a blend's color. */
+  scene: (c: (blend: string) => string) => ReactNode;
+  /** Drawn on top, where it may stick out of the frame. */
+  front?: (c: (blend: string) => string) => ReactNode;
+  ribbon?: { text: string; color: string; fold: string };
+};
+
+const OUTER = "M60 5l47.6 27.5v55L60 115 12.4 87.5v-55z";
+const INNER = "M60 11l42.4 24.5v49L60 109 17.6 84.5v-49z";
+
+const n = (v: number) => Math.round(v * 10) / 10;
+
+/** Rays spreading out from a point. */
+function Rays({ x, y, count, color, opacity }: { x: number; y: number; count: number; color: string; opacity: number }) {
+  const at = (a: number) => `${n(x + 100 * Math.cos(a))} ${n(y + 100 * Math.sin(a))}`;
+  const step = (2 * Math.PI) / count;
+  const d = Array.from({ length: count }, (_, i) => `M${x} ${y}L${at(i * step)}L${at((i + 0.5) * step)}z`).join("");
+  return <path d={d} fill={color} opacity={opacity} />;
+}
+
+/** Four-pointed twinkles, each as [x, y, size]. */
+function Sparkles({ at, color = "#fff" }: { at: [number, number, number][]; color?: string }) {
+  const d = at.map(([x, y, s]) => {
+    const i = n(s * 0.25);
+    return `M${x} ${n(y - s)}L${n(x + i)} ${n(y - i)}L${n(x + s)} ${y}L${n(x + i)} ${n(y + i)}L${x} ${n(y + s)}L${n(x - i)} ${n(y + i)}L${n(x - s)} ${y}L${n(x - i)} ${n(y - i)}z`;
+  });
+  return <path d={d.join("")} fill={color} />;
+}
+
+const medals: Record<MedalKind, Art> = {
+  // The road to Mt. Hood
   first: {
-    color: "text-fill-info",
-    art: (
+    blends: {
+      rim: ["#7fe3ff", "#1c6fb0"],
+      sky: ["#1b7fc4", "#8fdcf0", "#ffe9b8"],
+      snow: ["#ffffff", "#cfe6f7"],
+      hill: ["#2fa66a", "#0f5e4a"],
+      road: ["#5b6478", "#2b3142"],
+    },
+    scene: (c) => (
       <>
-        <path d="M17 33l8-10 6 7 5-6 11 9" />
-        <path d="M27 46l3-13M37 46l-3-13M32 45v-3M32 38v-2" />
+        <circle cx="86" cy="36" r="9" fill="#fff3c4" />
+        <path d="M10 82L60 24l50 58z" fill="#5b7fa8" />
+        <path d="M60 24l50 58H66l4-24z" fill="#3f5f8a" />
+        <path d="M60 24L39 48l7-2 5 7 7-6 6 8 5-7 7 3 4-2z" fill={c("snow")} />
+        <path d="M60 24l20 25-4 2-7-3-3 4z" fill="#a9c8e4" />
+        <path d="M10 74q24-12 48 0t54-4v44H10z" fill="#1f8a63" />
+        <path d="M10 84q28-14 52-2t50-4v36H10z" fill={c("hill")} />
+        <path d="M61 79c14 4 2 8-5 13-6 5-7 10-8 18h30c0-9-5-12-1-18 4-5 6-11-16-13z" fill={c("road")} />
+        <path d="M65 83q3 2-2 5M58 93q-4 5-3 14" fill="none" stroke="#ffd84d" strokeWidth="1.6" strokeDasharray="4 3" />
+        <path d="M27 66l8 14H19zM27 74l10 16H17zM94 62l8 14H86zM94 70l10 17H84z" fill="#0b4638" />
+        <path d="M27 66l8 14h-8zM27 76l10 14H27zM94 62l8 14h-8zM94 72l10 15H94z" fill="#14604b" />
       </>
     ),
   },
   // A wheel at speed
   rolling: {
-    color: "text-fill-success",
-    art: (
+    blends: {
+      rim: ["#a4f0b8", "#0b7a63"],
+      sky: ["#0c8f7c", "#0a4f5c"],
+      tire: ["#3b4256", "#141824"],
+      rimmed: ["#f4f8ff", "#8fa2bf"],
+    },
+    scene: () => (
       <>
-        <circle cx="36" cy="32" r="11" />
-        <path d="M36 21v22M25 32h22M28.2 24.2l15.6 15.6M43.8 24.2L28.2 39.8" strokeWidth="1.5" />
-        <path d="M16 26h6M14 32h7M16 38h6" />
+        <path d="M0 70L120 10v24L0 94z" fill="#fff" opacity="0.08" />
+        <path d="M12 38h30M4 50h26M10 62h22" stroke="#7ff0c0" strokeWidth="4" strokeLinecap="round" />
+        <path d="M22 44h16M16 56h12" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+        <ellipse cx="68" cy="79" rx="28" ry="4" fill="#052f38" opacity="0.6" />
       </>
     ),
+    front: (c) => (
+      <>
+        <circle cx="68" cy="47" r="30" fill={c("tire")} />
+        <circle cx="68" cy="47" r="30" fill="none" stroke="#565f78" strokeWidth="1.5" strokeDasharray="3 3" />
+        <circle cx="68" cy="47" r="24" fill="#0d6d6a" stroke={c("rimmed")} strokeWidth="4.5" />
+        <path d="M68 25v44M46 47h44M52.4 31.4l31.2 31.2M83.6 31.4L52.4 62.6M59.6 26.7l16.8 40.6M76.4 26.7L59.6 67.3M47.7 38.6l40.6 16.8M47.7 55.4l40.6-16.8" stroke="#dce8f8" strokeWidth="1" />
+        <circle cx="68" cy="47" r="5.5" fill="#ff9f43" />
+        <circle cx="66.5" cy="45.5" r="2" fill="#ffe0b0" />
+        <path d="M44 33a28 28 0 0 1 20-13" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.5" />
+      </>
+    ),
+    ribbon: { text: "5", color: "#19b36b", fold: "#0a6e45" },
   },
+  // A flame
   warm: {
-    color: "text-fill-error",
-    art: (
+    blends: {
+      rim: ["#ffc07a", "#a51f4d"],
+      sky: ["#5a1846", "#2a0d2e"],
+      outer: ["#ff4d4d", "#e0214f"],
+      middle: ["#ffb02e", "#ff6b2b"],
+      core: ["#fff6c9", "#ffd23f"],
+    },
+    scene: () => (
       <>
-        <path d="M33 17c1 7 10 10 10 19a11 11 0 0 1-22 0c0-5 3-7 4-11 3 1 4 3 4 5 3-3 5-7 4-13z" />
-        <path d="M32 46c-3 0-5-2-5-5 0-3 3-4 5-7 2 3 5 4 5 7 0 3-2 5-5 5z" />
+        <circle cx="60" cy="52" r="40" fill="#ff5a3c" opacity="0.18" />
+        <circle cx="60" cy="54" r="29" fill="#ff8a3c" opacity="0.22" />
+        <path d="M30 48l2-4 2 4-2 4zM88 38l2-4 2 4-2 4zM36 28l1.5-3 1.5 3-1.5 3zM92 62l1.5-3 1.5 3-1.5 3zM26 68l1.5-3 1.5 3-1.5 3z" fill="#ffb02e" />
       </>
     ),
+    front: (c) => (
+      <>
+        <path d="M63 6c3 14 24 25 24 47a27 27 0 0 1-54 0c0-13 9-18 11-29 7 3 9 8 9 13 7-7 13-18 10-31z" fill={c("outer")} />
+        <path d="M63 6c3 14 24 25 24 47a27 27 0 0 1-27 27c14-8 20-20 16-36-3-13-14-22-13-38z" fill="#b3134a" opacity="0.55" />
+        <path d="M61 30c1 10 15 15 15 30a16 16 0 0 1-32 0c0-8 5-11 7-18 4 2 6 5 6 8 3-4 6-11 4-20z" fill={c("middle")} />
+        <path d="M60 52c4 6 8 8 8 15a8 8 0 0 1-16 0c0-7 5-9 8-15z" fill={c("core")} />
+      </>
+    ),
+    ribbon: { text: "10", color: "#f0503c", fold: "#94203a" },
   },
-  // A bolt
-  regular: { color: "text-fill-brand", art: <path d="M35 16L21 35h10l-2 13 14-19H33z" fill="currentColor" /> },
-  // A chainring with its crank arm
+  // Lightning, for someone who keeps the lights on
+  regular: {
+    blends: {
+      rim: ["#c9b6ff", "#3b2fb0"],
+      sky: ["#2a1f7a", "#5a4be0", "#9a7bff"],
+      bolt: ["#fff27a", "#ffb300"],
+      cloud: ["#ffffff", "#b9b4f5"],
+    },
+    scene: (c) => (
+      <>
+        <Rays x={60} y={46} count={14} color="#fff" opacity={0.08} />
+        <path d="M14 74a11 11 0 0 1 15-14 14 14 0 0 1 25 4 10 10 0 0 1 9 18H14z" fill={c("cloud")} opacity="0.9" />
+        <path d="M58 80a11 11 0 0 1 11-15 13 13 0 0 1 23-6 12 12 0 0 1 16 12v14H58z" fill={c("cloud")} opacity="0.65" />
+        <Sparkles at={[[32, 38, 5], [90, 40, 6], [82, 26, 3]]} />
+      </>
+    ),
+    front: (c) => (
+      <>
+        <path d="M71 7L36 48h19l-9 33 38-45H64z" fill="#1c1259" opacity="0.35" transform="translate(3 3)" />
+        <path d="M71 7L36 48h19l-9 33 38-45H64z" fill={c("bolt")} />
+        <path d="M71 7L58 42h20L46 81l38-45H64z" fill="#ff9800" opacity="0.6" />
+        <path d="M66 15L42 45" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
+      </>
+    ),
+    ribbon: { text: "25", color: "#ff9d1e", fold: "#a85600" },
+  },
+  // A chainring with its crank and pedal
   bigring: {
-    color: "text-fill-strong",
-    art: (
+    blends: {
+      rim: ["#b8c7dc", "#29364f"],
+      sky: ["#22456b", "#0d1b30"],
+      steel: ["#ffffff", "#8b9db8"],
+      arm: ["#59667f", "#1d2536"],
+    },
+    scene: () => (
       <>
-        <circle cx="29" cy="30" r="13" pathLength={28} strokeWidth="4" strokeDasharray="1 1" strokeLinecap="butt" />
-        <circle cx="29" cy="30" r="10.5" />
-        <circle cx="29" cy="30" r="3" />
-        <path d="M31.5 32.5L44 45M40 48l7-6" strokeWidth="4" />
+        <Rays x={56} y={46} count={12} color="#4fb3ff" opacity={0.14} />
+        <Sparkles at={[[28, 34, 4], [92, 30, 5]]} />
       </>
     ),
+    front: (c) => (
+      <>
+        <circle cx="56" cy="45" r="31" fill="none" stroke={c("steel")} strokeWidth="6" pathLength="64" strokeDasharray="1.1 0.9" />
+        <circle cx="56" cy="45" r="25" fill="none" stroke={c("steel")} strokeWidth="9" />
+        <circle cx="56" cy="45" r="25" fill="none" stroke="#5c6f8d" strokeWidth="3" pathLength="20" strokeDasharray="0.8 1.2" />
+        <path d="M56 45l0-24M56 45l22.8-7.4M56 45l14.1 19.4M56 45L41.9 64.4M56 45l-22.8-7.4" stroke={c("arm")} strokeWidth="6" />
+        <path d="M51 41l37 29 6-8-34-25z" fill={c("arm")} />
+        <path d="M53 38l38 28" stroke="#93a4c0" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="56" cy="45" r="9" fill={c("arm")} />
+        <circle cx="56" cy="45" r="4" fill="#ff7a45" />
+        <rect x="82" y="60" width="24" height="11" rx="3" fill="#ff7a45" />
+        <rect x="82" y="66" width="24" height="5" rx="2.5" fill="#c2431f" />
+      </>
+    ),
+    ribbon: { text: "50", color: "#2f8fe0", fold: "#124b80" },
   },
-  // A crown over the number
+  // A crown
   century: {
-    color: "text-fill-yellow",
-    art: (
+    blends: {
+      rim: ["#ffe488", "#b3700a"],
+      sky: ["#2b0f5c", "#6d1f8f", "#c23a8a"],
+      gold: ["#fff0a0", "#ffc21f", "#e08a00"],
+    },
+    scene: () => (
       <>
-        <path d="M23 28l-2-11 7 5 4-7 4 7 7-5-2 11z" fill="currentColor" />
-        <path d="M21 35v11M18.5 37l2.5-2" strokeWidth="3" />
-        <rect x="26" y="35" width="8" height="11" rx="4" strokeWidth="3" />
-        <rect x="38" y="35" width="8" height="11" rx="4" strokeWidth="3" />
+        <Rays x={60} y={50} count={16} color="#ffd34d" opacity={0.16} />
+        <Sparkles at={[[30, 40, 4], [94, 44, 5], [44, 22, 3], [78, 20, 4]]} color="#fff3c0" />
+      </>
+    ),
+    front: (c) => (
+      <>
+        <path d="M30 70l-7-36 20 14 17-29 17 29 20-14-7 36z" fill={c("gold")} />
+        <path d="M60 19l17 29 20-14-7 36H60z" fill="#c76f00" opacity="0.35" />
+        <path d="M43 48l17 22H30zM77 48l13 22H60z" fill="#fff" opacity="0.16" />
+        <rect x="29" y="66" width="62" height="10" rx="3" fill="#e39100" />
+        <rect x="29" y="66" width="62" height="4" rx="2" fill="#ffdf70" />
+        <circle cx="23" cy="33" r="4.5" fill="#ff5d8f" />
+        <circle cx="60" cy="17" r="5.5" fill="#4fd0ff" />
+        <circle cx="97" cy="33" r="4.5" fill="#ff5d8f" />
+        <path d="M60 50l6 8-6 8-6-8z" fill="#ff3f6e" />
+        <path d="M60 50l6 8h-12z" fill="#ff9ab5" />
+      </>
+    ),
+    ribbon: { text: "100", color: "#e0327c", fold: "#7d0f4a" },
+  },
+  // Sunrise over the hills
+  dayone: {
+    blends: {
+      rim: ["#ffd98a", "#c2410c"],
+      sky: ["#e2447a", "#ff8a4c", "#ffd76b"],
+      sun: ["#fffbe0", "#ffc531"],
+      far: ["#a8579f", "#6d3b8f"],
+      near: ["#4b2a7b", "#221650"],
+    },
+    scene: (c) => (
+      <>
+        <Rays x={60} y={66} count={18} color="#fff3b0" opacity={0.3} />
+        <circle cx="60" cy="64" r="29" fill="#fff0a8" opacity="0.35" />
+        <circle cx="60" cy="64" r="21" fill={c("sun")} />
+        <path d="M24 40h18a4 4 0 0 0-5-5 7 7 0 0 0-12 2zM78 32h20a4 4 0 0 0-5-5 8 8 0 0 0-13 2z" fill="#fff" opacity="0.75" />
+        <path d="M10 76l18-14 16 12 16-10 18 12 14-12 20 14v40H10z" fill={c("far")} />
+        <path d="M10 86q20-12 42 0t60-6v36H10z" fill={c("near")} />
+        <path d="M10 98q26-12 50-2t52-4v26H10z" fill="#160e38" />
+        <path d="M42 28q4-4 7 0 3-4 7 0M54 38q3-3 5 0 2-3 5 0" fill="none" stroke="#5a1d58" strokeWidth="1.8" strokeLinecap="round" />
       </>
     ),
   },
-  // A race number
+  // A race number, pinned on
   placed: {
-    color: "text-fill-brand",
-    art: (
+    blends: { rim: ["#8fd0ff", "#1c3fa8"], sky: ["#2f7bff", "#142a7a"], paper: ["#ffffff", "#dbe4f5"] },
+    scene: () => (
       <>
-        <rect x="17" y="21" width="30" height="23" rx="3" />
-        <path d="M22 26h.01M42 26h.01" strokeWidth="3" />
-        <path d="M27 29l-3 10M34 29l-3 10M23 32h12M22 36h12M41 30v9M39 32l2-2" strokeWidth="2" />
+        <path d="M0 96L96 0h30L0 126z" fill="#fff" opacity="0.08" />
+        <path d="M28 80h76L74 116H28z" fill="#0b1a57" opacity="0.4" />
       </>
     ),
+    front: (c) => (
+      <g transform="rotate(-6 60 60)">
+        <path d="M22 36q38-5 76 0l2 48q-40 5-80 0z" fill={c("paper")} />
+        <path d="M72 34.3q14 .4 26 1.7l2 48q-10 1.3-20 1.8z" fill="#9fb2d6" opacity="0.35" />
+        <path d="M20.5 72.5q39.5 5 79 0L100 84q-40 5-80 0z" fill="#ff5a3c" />
+        <text x="60" y="68" textAnchor="middle" fontSize="31" fontWeight="800" fill="#16213e">327</text>
+        <path d="M44 80.5h32" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
+        {/* Safety pins */}
+        {[[27, 41, -35], [93, 41, 35], [26, 79, 35], [94, 79, -35]].map(([x, y, a]) => (
+          <g key={`${x} ${y}`} transform={`translate(${x} ${y}) rotate(${a})`} fill="none" strokeLinecap="round">
+            <path d="M-8 -2H6a2.5 2.5 0 0 1 0 5H-6" stroke="#26345c" strokeWidth="3.5" />
+            <path d="M-8 -2H6a2.5 2.5 0 0 1 0 5H-6" stroke="#f3f6fc" strokeWidth="1.6" />
+            <circle cx="-8" cy="0" r="2.6" fill="#ffd84d" stroke="#26345c" strokeWidth="1" />
+          </g>
+        ))}
+      </g>
+    ),
   },
-  // Points jersey
+  // A green sprinter's jersey
   hunter: {
-    color: "text-fill-success",
-    art: (
+    blends: { rim: ["#d6ff8f", "#3a7d0a"], sky: ["#1b4d3e", "#07261f"], cloth: ["#5fe07a", "#12a150"] },
+    scene: () => (
       <>
-        <path d="M25 18l-9 6 4 7 4-2v17h16V29l4 2 4-7-9-6c-1 3-3 4-7 4s-6-1-7-4z" />
-        <path d="M29 28h.01M36 31h.01M29 35h.01M36 38h.01M29 41h.01" strokeWidth="4" />
+        <Rays x={60} y={46} count={14} color="#b8ff6a" opacity={0.13} />
+        <Sparkles at={[[28, 62, 4], [93, 60, 5], [92, 24, 3]]} color="#eaffb0" />
       </>
     ),
+    front: (c) => (
+      <>
+        <path d="M46 14L25 27l10 21 9-5v36h32V43l9 5 10-21-21-13c-2 7-7 9-14 9s-12-2-14-9z" fill={c("cloth")} />
+        <path d="M74 14l21 13-10 21-9-5v36H60V23c7 0 12-2 14-9z" fill="#067a3c" opacity="0.45" />
+        <path d="M44 48h32v11H44z" fill="#fff" />
+        <path d="M60 48h16v11H60z" fill="#c9e9d3" />
+        <path d="M29.8 37l10 -5.5 4 8.5-9 5zM90.2 37l-10-5.5-4 8.5 9 5z" fill="#fff" opacity="0.9" />
+        <path d="M46 14c2 7 7 9 14 9s12-2 14-9l-4-2c-2 4-5 6-10 6s-8-2-10-6z" fill="#0b6b39" />
+        <path d="M60 23v24" stroke="#eaffea" strokeWidth="1.5" strokeDasharray="2 1.5" />
+      </>
+    ),
+    ribbon: { text: "10", color: "#7bbf1e", fold: "#3f6b08" },
   },
+  // The podium, with a medal overhead
   podium: {
-    color: "text-fill-warning",
-    art: <path d="M26 45V27h12v18M26 34H15v11h34v-8H38M30 17l2.5-2v7" />,
+    blends: {
+      rim: ["#ffcf9a", "#8a4a12"],
+      sky: ["#0f5f73", "#083142"],
+      top: ["#ffd666", "#f0a010"],
+      left: ["#e8eef7", "#a8b6cb"],
+      right: ["#f0a878", "#b8683a"],
+      medal: ["#fff3a8", "#ffb71f"],
+    },
+    scene: (c) => (
+      <>
+        <path d="M60 0L20 110h80z" fill="#8ff0ff" opacity="0.16" />
+        <path d="M30 44l4 2-2 4-4-2zM88 40l4-2 2 4-4 2zM38 30l3-1 1 3-3 1zM82 26l3 2-2 3-3-2z" fill="#ff6b8a" />
+        <path d="M24 56l3-2 2 3-3 2zM94 56l4 1-1 4-4-1zM74 20l3 0 0 3-3 0z" fill="#ffd84d" />
+        <path d="M46 62h28v48H46z" fill={c("top")} />
+        <path d="M20 74h26v40H20z" fill={c("left")} />
+        <path d="M74 80h28v34H74z" fill={c("right")} />
+        <path d="M46 62h28v5H46z" fill="#fff2bd" />
+        <path d="M20 74h26v4H20z" fill="#fff" />
+        <path d="M74 80h28v4H74z" fill="#ffd3b5" />
+        <text x="60" y="87" textAnchor="middle" fontSize="18" fontWeight="800" fill="#8a4a00">1</text>
+        <text x="36" y="90" textAnchor="middle" fontSize="11" fontWeight="800" fill="#50607d">2</text>
+        <text x="83" y="94" textAnchor="middle" fontSize="11" fontWeight="800" fill="#6b3212">3</text>
+      </>
+    ),
+    front: (c) => (
+      <>
+        <path d="M48 8h10l5 22h-7z" fill="#ff4f6d" />
+        <path d="M72 8H62l-5 22h7z" fill="#c9254b" />
+        <circle cx="60" cy="41" r="14" fill={c("medal")} />
+        <circle cx="60" cy="41" r="10" fill="none" stroke="#d98a00" strokeWidth="1.5" />
+        <path d="M60 33.5l2.3 4.9 5.2.6-3.9 3.6 1.1 5.2-4.7-2.7-4.7 2.7 1.1-5.2-3.9-3.6 5.2-.6z" fill="#d98a00" />
+      </>
+    ),
   },
   // A bottle, popped
   champagne: {
-    color: "text-fill-strong",
-    art: (
+    blends: {
+      rim: ["#ffb3dc", "#8a1560"],
+      sky: ["#d62f86", "#5c0f4e"],
+      glass: ["#3fae6a", "#0d4f33"],
+      foil: ["#ffe28a", "#d99a1a"],
+    },
+    scene: () => (
       <>
-        <path d="M30 23h5v6c0 3 4 4 4 8v11H26V37c0-4 4-5 4-8zM26 38h13" />
-        <path d="M32.5 18v-2M25 20l-3-3M40 20l3-3M21 26h-3M44 26h3" />
+        <Rays x={76} y={26} count={14} color="#fff" opacity={0.12} />
+        <g fill="#ffe9f5" opacity="0.75">
+          <circle cx="32" cy="34" r="3" />
+          <circle cx="42" cy="24" r="2" />
+          <circle cx="28" cy="50" r="2" />
+          <circle cx="94" cy="58" r="3" />
+          <circle cx="88" cy="70" r="2" />
+        </g>
       </>
     ),
+    front: (c) => (
+      <>
+        <g transform="rotate(28 56 50)">
+          <path d="M51 20h10v16c0 6 9 8 9 18v31H42V54c0-10 9-12 9-18z" fill={c("glass")} />
+          <path d="M57 20h4v16c0 6 9 8 9 18v31H60V54c0-9-3-12-3-18z" fill="#062f1f" opacity="0.4" />
+          <path d="M50 17h12v15H50z" fill={c("foil")} />
+          <path d="M42 56h28v17H42z" fill="#fff6dc" />
+          <path d="M42 56h28v3H42zM42 70h28v3H42z" fill={c("foil")} />
+          <path d="M46 50v32" stroke="#b8ffd2" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
+        </g>
+        <g fill="#fff">
+          <circle cx="73" cy="19" r="6" />
+          <circle cx="80" cy="23" r="5" />
+          <circle cx="79" cy="14" r="5" />
+          <circle cx="87" cy="17" r="4" />
+          <circle cx="87" cy="27" r="2.5" />
+          <circle cx="71" cy="10" r="2.5" />
+        </g>
+        <g transform="rotate(35 97 9)">
+          <rect x="92" y="4" width="10" height="11" rx="2" fill="#d9a066" />
+          <rect x="91" y="3" width="12" height="5" rx="2.5" fill="#f0c48f" />
+        </g>
+      </>
+    ),
+    ribbon: { text: "5", color: "#f08a1d", fold: "#8f4300" },
   },
-  // A cup
+  // A cup in laurels
   topstep: {
-    color: "text-fill-yellow",
-    art: (
+    blends: {
+      rim: ["#fff0a8", "#c47f00"],
+      sky: ["#c8102e", "#5a0620"],
+      gold: ["#fff6bf", "#ffc929", "#e08f00"],
+      leaf: ["#ffe07a", "#d99200"],
+    },
+    scene: (c) => (
       <>
-        <path d="M24 18h16v9a8 8 0 0 1-16 0z" fill="currentColor" />
-        <path d="M24 21h-6c0 6 2 9 7 9M40 21h6c0 6-2 9-7 9M32 35v7M25 46h14M28 42h8" />
+        <Rays x={60} y={52} count={16} color="#ffb347" opacity={0.2} />
+        <g fill={c("leaf")}>
+          {[1, -1].map((side) => (
+            <g key={side} transform={side === 1 ? undefined : "translate(120 0) scale(-1 1)"}>
+              <path d="M50 101C28 94 20 72 28 46" fill="none" stroke="#d99200" strokeWidth="2" />
+              {([[28, 48, 10], [25, 60, -10], [26, 72, -28], [32, 84, -46], [42, 94, -64]] as const).map(([x, y, a]) => (
+                <path key={y} d="M0 0q-7-5-4-13 8 4 4 13zM1 1q6-6 11-2-3 6-11 2z" transform={`translate(${x} ${y}) rotate(${a})`} />
+              ))}
+            </g>
+          ))}
+        </g>
       </>
     ),
-  },
-  // Sunrise
-  dayone: {
-    color: "text-fill-warning",
-    art: (
+    front: (c) => (
       <>
-        <path d="M23 38a9 9 0 0 1 18 0" fill="currentColor" />
-        <path d="M15 38h34M21 44h22M32 19v5M18.5 24.5l3.5 3.5M45.5 24.5L42 28" />
+        <path d="M43 32H30c0 16 6 24 18 25M77 32h13c0 16-6 24-18 25" fill="none" stroke="#f0a800" strokeWidth="5" strokeLinecap="round" />
+        <path d="M40 24h40v18c0 15-9 23-20 23s-20-8-20-23z" fill={c("gold")} />
+        <path d="M60 24h20v18c0 15-9 23-20 23z" fill="#b86a00" opacity="0.35" />
+        <rect x="37" y="21" width="46" height="6" rx="3" fill="#fff0a0" />
+        <path d="M56 64h8l2 14H54z" fill="#e09a00" />
+        <path d="M46 78h28v7H46z" fill="#ffd34d" />
+        <path d="M42 85h36v9H42z" fill="#3a1420" />
+        <path d="M42 85h36v3H42z" fill="#6b2a3c" />
+        <path d="M47 31v12" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+        <path d="M60 32l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.5-6.2 3.5 1.4-7L50 39.3l7-.8z" fill="#fff8d6" />
+        <Sparkles at={[[84, 18, 6], [36, 15, 4]]} />
       </>
     ),
   },
 };
 
-/** An achievement's picture. Not earned yet, it's only an outline. Always say its name beside it. */
+/** An achievement's picture. Not earned yet, it's gray and faded. Always say its name beside it. */
 export function Medal({ kind, earned = true, className }: { kind: MedalKind; earned?: boolean; className?: string }) {
-  const { color, art } = medals[kind];
+  // Each badge's own names for its blends, so one on a hidden tab can't affect another.
+  const id = useId();
+  const { blends, scene, front, ribbon } = medals[kind];
+  const c = (blend: string) => `url(#${id}${blend})`;
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 120 120"
       aria-hidden
       focusable="false"
-      className={cn("size-16 shrink-0", earned ? color : "text-weak opacity-60", className)}
+      className={cn("size-16 shrink-0 overflow-visible", !earned && "opacity-40 grayscale", className)}
     >
-      {earned ? (
-        <>
-          <circle cx="32" cy="32" r="28.5" fill="none" stroke="currentColor" strokeWidth="5" pathLength={40} strokeDasharray="1.1 0.9" />
-          <circle cx="32" cy="32" r="27.5" fill="currentColor" />
-        </>
-      ) : (
-        <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-      )}
-      <g
-        className={earned ? (color === "text-fill-yellow" ? "on-yellow" : "text-on-fill") : undefined}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {earned && <circle cx="32" cy="32" r="24" strokeWidth="1" opacity="0.5" />}
-        {art}
+      <defs>
+        {Object.entries(blends).map(([name, colors]) => (
+          <linearGradient key={name} id={id + name} x1="0" y1="0" x2="0" y2="1">
+            {colors.map((color, i) => (
+              <stop key={color} offset={i / (colors.length - 1)} stopColor={color} />
+            ))}
+          </linearGradient>
+        ))}
+        <clipPath id={`${id}frame`}>
+          <path d={INNER} />
+        </clipPath>
+      </defs>
+      <path d={OUTER} fill={c("rim")} strokeLinejoin="round" />
+      <g clipPath={c("frame")}>
+        <path d={INNER} fill={c("sky")} />
+        {scene(c)}
       </g>
+      <path d={INNER} fill="none" stroke="#000" strokeWidth="1.5" opacity="0.25" />
+      {front?.(c)}
+      {ribbon && (
+        <>
+          <path d="M26 87H8l5 8.5-5 8.5h18zM94 87h18l-5 8.5 5 8.5H94z" fill={ribbon.fold} />
+          <path d="M18 81h84v18H18z" fill={ribbon.color} />
+          <path d="M18 81h84v3H18z" fill="#fff" opacity="0.35" />
+          <path d="M18 99h8v5zM102 99h-8v5z" fill="#000" opacity="0.5" />
+          <text x="60" y="96" textAnchor="middle" fontSize="16" fontWeight="800" fill="#fff" stroke="#000" strokeOpacity="0.35" strokeWidth="2" paintOrder="stroke">
+            {ribbon.text}
+          </text>
+        </>
+      )}
     </svg>
   );
 }

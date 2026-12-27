@@ -173,7 +173,7 @@ to refresh them (see `docs/staging.md`).
       "Needs a lead · B group" on Rocket Ride, or "2 or more pace groups". As Alex, **Feature** on an event's page adds the strip, and **Stop
       featuring** removes it. A canceled or rescheduled event says that instead.
 - [ ] **Achievements:** **Profile** > **Achievements** counts the past events you've been to, and shows
-      earned badges in color and the rest as outlines. On a past event, **I couldn't make it**
+      earned badges in color and the rest in gray. On a past event, **I couldn't make it**
       takes it off the count. Your member page shows only what you've earned, to everyone.
       WTFNB+ only and Admins only events count for you, but not in what others see.
 - [ ] **Race places:** as Riley, rate Pumpkin Patch CX #1 (or any race from the last 14 days), and tick **I placed** to add your

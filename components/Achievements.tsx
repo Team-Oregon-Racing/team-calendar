@@ -131,7 +131,7 @@ const Grid = ({ children }: { children: ReactNode }) => (
 function Item({ kind, name, text, earned }: { kind: MedalKind; name: string; text: string; earned: boolean }) {
   return (
     <li className="flex flex-col items-center gap-2 text-center">
-      <Medal kind={kind} earned={earned} className="size-20" />
+      <Medal kind={kind} earned={earned} className="size-24" />
       <span className="flex flex-col">
         <span className={earned ? "font-semibold text-strong" : "font-semibold text-weak"}>
           {name}

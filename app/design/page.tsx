@@ -153,7 +153,7 @@ export default function DesignPage() {
         {[true, false].map((earned) => (
           <div key={String(earned)} className="flex flex-wrap gap-4">
             {(["first", "rolling", "warm", "regular", "bigring", "century", "dayone", "placed", "hunter", "podium", "champagne", "topstep"] as const).map((kind) => (
-              <Medal key={kind} kind={kind} earned={earned} className="size-20" />
+              <Medal key={kind} kind={kind} earned={earned} className="size-24" />
             ))}
           </div>
         ))}
