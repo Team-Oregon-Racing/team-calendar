@@ -23,7 +23,7 @@ export async function TestBanner() {
         </p>
         <p className="flex gap-4">
           <Link href="/highlights" className="font-semibold text-strong underline underline-offset-2 hover:decoration-2">
-            About this test
+            About this prototype
           </Link>
           <Link href="/test-as" className="font-semibold text-strong underline underline-offset-2 hover:decoration-2">
             Switch person

@@ -147,7 +147,7 @@ Vercel can make a link that opens staging without a Vercel account.
    each staging update, in case it still shows the older build.
 
 Testers land on a highlights page: what the calendar does, where it stands, and
-the sample people to try it as. **About this test**, in the strip at the top of
+the sample people to try it as. **About this prototype**, in the strip at the top of
 every page, leads back to it. Its words are in `app/highlights/Highlights.tsx`;
 keep "Where it stands" up to date. The live site doesn't have this page.
 
