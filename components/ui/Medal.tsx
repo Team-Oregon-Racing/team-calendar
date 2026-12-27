@@ -854,7 +854,7 @@ const medals: Record<MedalKind, Art> = {
           <circle cx="87" cy="27" r="2.5" />
           <circle cx="71" cy="10" r="2.5" />
         </g>
-        <g transform="rotate(35 97 9)">
+        <g transform="rotate(52 97 9)">
           <rect x="92" y="4" width="10" height="11" rx="2" fill="#d9a066" />
           <rect x="91" y="3" width="12" height="5" rx="2.5" fill="#f0c48f" />
         </g>
