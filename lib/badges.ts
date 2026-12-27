@@ -81,8 +81,9 @@ export type Achievements = {
 type Raw<T> = { [K in keyof T]: T[K] extends { startsAt: Date }[] ? (Omit<T[K][number], "startsAt"> & { startsAt: string })[] : T[K] };
 
 /**
- * What a member has earned. `asOthers` leaves out what would tell the team
- * about WTFNB+ only or Admins only events, even on your own page.
+ * What a member has earned. `asOthers` gives what the team sees, even on your
+ * own page: WTFNB+ only events count, but Admins only events are left out, and
+ * so is the list of race results.
  */
 export async function getAchievements(member: string, asOthers: boolean): Promise<Achievements> {
   await io();

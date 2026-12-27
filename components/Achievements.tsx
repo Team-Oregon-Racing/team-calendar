@@ -17,8 +17,8 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
     <div className="flex flex-col gap-4">
       <p className="text-small text-weak">
         Badges count past events you said you were going to, led, swept or were added to. If you couldn&apos;t make it, say
-        so on the event&apos;s page. Everyone on the team can see your badges, but WTFNB+ only and Admins only events are
-        left out of what they see.
+        so on the event&apos;s page. Everyone on the team can see your badges and totals, including from WTFNB+ only
+        events. Admins only events are left out of what they see.
       </p>
       <Card className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">

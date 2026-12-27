@@ -49,33 +49,33 @@ set local session_replication_role = origin;
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c9","role":"authenticated"}', true);
-select is(pg_temp.events(), 2, 'Others see events they went to, not maybes or ones to come');
-select is(pg_temp.firsts(), 'Test Loop', 'Being at the first date earns one, but not when a series was only split');
-select is(pg_temp.events(false), 2, 'Asking for everything about someone else doesn''t give away WTFNB+ events');
-select is(pg_temp.firsts(false), 'Test Loop', 'Nor their names');
+select is(pg_temp.events(), 3, 'Others see how many events they went to, WTFNB+ ones too, but not maybes or ones to come');
+select is(pg_temp.firsts(), 'Test Loop, Test WTFNB Loop', 'And their first dates, but not when a series was only split');
+select is(pg_temp.events(false), 3, 'Asking for everything about someone else gets the same number');
+select is(pg_temp.firsts(false), 'Test Loop, Test WTFNB Loop', 'And the same first dates');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b9","role":"authenticated"}', true);
 select is(pg_temp.events(false), 3, 'Your own count has them all');
 select is(pg_temp.firsts(false), 'Test Loop, Test WTFNB Loop', 'And so do your own first dates');
-select is(pg_temp.events(), 2, 'Your profile shows what others see');
+select is(pg_temp.events(), 3, 'Your profile shows what others see');
 
 reset role;
 insert into public.attendance (event_id, member_id, attended) values
   (pg_temp.id(2), pg_temp.max(), true), (pg_temp.id(1), pg_temp.max(), false);
 set local role authenticated;
-select is(pg_temp.events(), 2, 'Saying you were there counts, and saying you couldn''t make it doesn''t');
-select is(pg_temp.firsts(), null, 'No first date without being there');
+select is(pg_temp.events(), 3, 'Saying you were there counts, and saying you couldn''t make it doesn''t');
+select is(pg_temp.firsts(), 'Test WTFNB Loop', 'No first date without being there');
 
 reset role;
 delete from public.attendance where event_id = pg_temp.id(1);
 update public.events set canceled_at = now() where id = pg_temp.id(6);
 set local role authenticated;
-select is(pg_temp.events(), 2, 'Canceled events don''t count');
+select is(pg_temp.events(), 3, 'Canceled events don''t count');
 
 reset role;
 update public.events set audience = 'admins' where id = pg_temp.id(2);
 set local role authenticated;
-select is(pg_temp.events(), 1, 'Admins only events aren''t given away');
+select is(pg_temp.events(), 2, 'Admins only events aren''t given away');
 
 reset role;
 insert into public.events (id, type, title, starts_at, ends_at) values
@@ -87,7 +87,7 @@ insert into public.rsvps (event_id, member_id, response) values
   (pg_temp.id(20), pg_temp.max(), 'going'), (pg_temp.id(21), pg_temp.max(), 'going');
 set local session_replication_role = origin;
 set local role authenticated;
-select is(pg_temp.events(), 2, 'A camp and its rides count once');
+select is(pg_temp.events(), 3, 'A camp and its rides count once');
 
 -- Leading and sweeping
 create function pg_temp.helped(as_others boolean default true) returns text language sql as
@@ -105,8 +105,8 @@ insert into public.attendance (event_id, member_id, attended) values (pg_temp.id
 set local session_replication_role = origin;
 set local role authenticated;
 select is(pg_temp.helped(false), '2 1', 'Leading two groups at once counts once, and not if you couldn''t make it');
-select is(pg_temp.helped(), '1 1', 'WTFNB+ rides you led aren''t given away');
-select is(pg_temp.events(), 4, 'Leading or sweeping says you were there');
+select is(pg_temp.helped(), '2 1', 'WTFNB+ rides you led count for others too');
+select is(pg_temp.events(), 6, 'Leading or sweeping says you were there');
 reset role;
 delete from public.events where id in (pg_temp.id(50), pg_temp.id(51), pg_temp.id(52), pg_temp.id(53));
 set local role authenticated;
@@ -130,7 +130,7 @@ insert into public.attendance (event_id, member_id, attended)
 select pg_temp.id(n), '00000000-0000-0000-0000-0000000000c9', true from generate_series(60, 64) n;
 set local role authenticated;
 select is(pg_temp.mix(), '4 2 3 0 0', 'All four kinds, months and weeks by the clock here');
-select is(pg_temp.mix(true), '3 2 3 0 0', 'A WTFNB+ race isn''t given away');
+select is(pg_temp.mix(true), '4 2 3 0 0', 'And a WTFNB+ race counts for others');
 reset role;
 insert into public.attendance (event_id, member_id, attended) values
   (pg_temp.id(20), '00000000-0000-0000-0000-0000000000c9', true), (pg_temp.id(21), '00000000-0000-0000-0000-0000000000c9', true);
@@ -148,7 +148,7 @@ insert into public.event_suggestions (member_id, form, status, decided_at, event
 insert into public.event_suggestions (member_id, form) values ('00000000-0000-0000-0000-0000000000c9', '{"title":"Four"}');
 set local role authenticated;
 select is(split_part(pg_temp.mix(), ' ', 5), '2', 'Suggestions on the calendar count, not declined or waiting ones');
-select is(split_part(pg_temp.mix(true), ' ', 5), '1', 'One for a WTFNB+ event isn''t given away');
+select is(split_part(pg_temp.mix(true), ' ', 5), '2', 'One for a WTFNB+ event counts for others too');
 reset role;
 update public.events set canceled_at = now() where id = pg_temp.id(3);
 set local role authenticated;
@@ -192,7 +192,7 @@ select lives_ok($$ select pg_temp.race(30, jsonb_build_array(
   'A result in each category');
 select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": true, "place": 3}]') $$, 'Or one with no category');
 select is(pg_temp.tally(false), '3 2 1 3', 'Finishes, podiums, wins and the list');
-select is(pg_temp.events(), 4, 'A result says you were there');
+select is(pg_temp.events(), 5, 'A result says you were there');
 select throws_ok($$ select public.set_attendance(pg_temp.id(31), false) $$, 'P0001', 'You rated this event, so you were there.', 'So you can''t also have missed it');
 select throws_ok($$ select pg_temp.race(31, jsonb_build_array(jsonb_build_object('option', pg_temp.id(40), 'finished', true, 'place', 1))) $$,
   'P0001', 'That category isn''t part of this race any more. Reload the page and try again.', 'Not a category from another race');
@@ -203,14 +203,14 @@ select throws_ok($$ insert into public.race_results (event_id, member_id, finish
   '42501', null, 'And only through the app''s rules');
 select lives_ok($$ select pg_temp.race(33, '[{"option": null, "finished": true, "place": 2}]') $$, 'A WTFNB+ race');
 select is(pg_temp.tally(false), '4 3 1 4', 'Counts for yourself');
-select is(pg_temp.tally(), '3 2 1 0', 'But not in what others see');
+select is(pg_temp.tally(), '4 3 1 0', 'And in what others see, without the list');
 select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": false, "place": 1}]') $$, 'Not finishing');
 select is(pg_temp.tally(false), '3 2 1 4', 'Is in your own list, but isn''t a finish or a win');
 select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": true, "place": null}]') $$, 'Finishing without knowing the place');
 select is(pg_temp.tally(false), '4 2 1 4', 'Counts as a finish');
 select lives_ok($$ select pg_temp.race(31, '[]') $$, 'A result can be taken back');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c9","role":"authenticated"}', true);
-select is(pg_temp.tally(false), '2 1 1 0', 'Others see only the counts, whatever they ask for');
+select is(pg_temp.tally(false), '3 2 1 0', 'Others see only the counts, whatever they ask for');
 select is((select count(*)::int from public.race_results), 0, 'And can''t read the results themselves');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d9","role":"authenticated"}', true);
