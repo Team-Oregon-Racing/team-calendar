@@ -22,7 +22,7 @@ import {
   NavBadge,
   InfoIcon,
   Logo,
-  Medal,
+  LabeledMedal,
   Radio,
   RatingInput,
   RatingMarks,
@@ -165,12 +165,8 @@ export default function DesignPage() {
             </Heading>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
               {achievementBadges.map(({ kind, name, text }) => (
-                <li key={kind} className="flex flex-col items-center gap-2 text-center">
-                  <Medal kind={kind} earned={earned} className="size-24" />
-                  <span className="flex flex-col">
-                    <span className="text-small font-semibold text-strong">{name}</span>
-                    <span className="text-tiny text-weak">{text}</span>
-                  </span>
+                <li key={kind}>
+                  <LabeledMedal kind={kind} name={name} text={text} earned={earned} />
                 </li>
               ))}
             </ul>

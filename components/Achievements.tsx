@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Card, Heading, Medal, type MedalKind } from "@/components/ui";
+import type { ComponentProps, ReactNode } from "react";
+import { Card, Heading, LabeledMedal } from "@/components/ui";
 import { levels, raceBadges, type Achievements } from "@/lib/badges";
 import { formatPlace, formatShortDate } from "@/lib/format";
 
@@ -128,17 +128,10 @@ const Grid = ({ children }: { children: ReactNode }) => (
   <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">{children}</ul>
 );
 
-function Item({ kind, name, text, earned }: { kind: MedalKind; name: string; text: string; earned: boolean }) {
+function Item(props: ComponentProps<typeof LabeledMedal>) {
   return (
-    <li className="flex flex-col items-center gap-2 text-center">
-      <Medal kind={kind} earned={earned} className="size-24" />
-      <span className="flex flex-col">
-        <span className={earned ? "font-semibold text-strong" : "font-semibold text-weak"}>
-          {name}
-          {!earned && <span className="sr-only">, not earned yet</span>}
-        </span>
-        <span className="text-tiny text-weak">{text}</span>
-      </span>
+    <li>
+      <LabeledMedal {...props} />
     </li>
   );
 }

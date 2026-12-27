@@ -42,7 +42,8 @@ export {
   XIcon,
 } from "./icons";
 export { Logo, LogoMark } from "./Logo";
-export { Medal, type MedalKind } from "./Medal";
+export { LabeledMedal } from "./LabeledMedal";
+export { type MedalKind } from "./Medal";
 export { PartnerLogo } from "./PartnerLogo";
 export { RatingInput, RatingMarks } from "./Rating";
 export { RolePlate } from "./RolePlate";

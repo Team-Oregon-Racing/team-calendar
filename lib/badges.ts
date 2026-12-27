@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 /** Badges for how many events someone has been to. */
 export const levels: { events: number; kind: MedalKind; name: string }[] = [
-  { events: 1, kind: "first", name: "First ride out" },
+  { events: 1, kind: "first", name: "Out the door" },
   { events: 5, kind: "rolling", name: "Rolling along" },
   { events: 10, kind: "warm", name: "Warmed up" },
   { events: 25, kind: "regular", name: "Regular" },
@@ -14,9 +14,9 @@ export const levels: { events: number; kind: MedalKind; name: string }[] = [
 
 /** Badges for races: any place, the top 3, and winning. */
 export const raceBadges: { kind: MedalKind; name: string; text: string; count: "places" | "podiums" | "wins"; needed: number }[] = [
-  { kind: "placed", name: "In the results", text: "Placed in a race", count: "places", needed: 1 },
-  { kind: "hunter", name: "Points hunter", text: "10 places", count: "places", needed: 10 },
-  { kind: "podium", name: "On the podium", text: "Top 3 in a race", count: "podiums", needed: 1 },
+  { kind: "placed", name: "Pinned it", text: "Placed in a race", count: "places", needed: 1 },
+  { kind: "hunter", name: "Podium hunter", text: "10 places", count: "places", needed: 10 },
+  { kind: "podium", name: "Three's company", text: "Top 3 in a race", count: "podiums", needed: 1 },
   { kind: "champagne", name: "Champagne shower", text: "5 podiums", count: "podiums", needed: 5 },
   { kind: "topstep", name: "Top step", text: "Won a race", count: "wins", needed: 1 },
 ];

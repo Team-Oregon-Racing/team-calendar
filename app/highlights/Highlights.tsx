@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { Suspense, type ReactNode } from "react";
 import { PersonaButtons } from "@/app/test-as/PersonaButtons";
 import { EventCardFace } from "@/components/EventCard";
-import { Alert, ButtonLink, Card, Heading, Logo, Medal, NavBadge, RolePlate, Tag, TextLink } from "@/components/ui";
+import { Alert, ButtonLink, Card, Heading, LabeledMedal, Logo, NavBadge, RolePlate, Tag, TextLink } from "@/components/ui";
 import { vibeLabels, type EventSummary } from "@/lib/event-types";
 import { NEXT_PATH_COOKIE } from "@/lib/auth";
 import { PERSONAS } from "@/lib/test-login";
@@ -55,21 +55,15 @@ export function Highlights() {
                 <RolePlate role="sweep" name="Wren WTFNB" />
               </PaceGroup>
             </Card>
-            <Card size="sm" className="grid grid-cols-3 gap-4 text-center">
+            <Card size="sm" className="grid grid-cols-3 gap-4">
               {(
                 [
                   ["regular", "Regular", "25 events"],
                   ["dayone", "Day one", "Rocket Ride"],
-                  ["podium", "On the podium", "Top 3 in a race"],
+                  ["podium", "Three’s company", "Top 3 in a race"],
                 ] as const
               ).map(([kind, name, text]) => (
-                <span key={kind} className="flex flex-col items-center gap-2">
-                  <Medal kind={kind} />
-                  <span className="flex flex-col">
-                    <strong className="text-small">{name}</strong>
-                    <span className="text-tiny text-weak">{text}</span>
-                  </span>
-                </span>
+                <LabeledMedal key={kind} kind={kind} name={name} text={text} size="sm" />
               ))}
             </Card>
           </Sample>
