@@ -66,7 +66,7 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
           </div>
           {member.slackUrl ? (
             <p>
-              <ExternalLink url={member.slackUrl}>{member.isMe ? "Your Slack profile" : "Message on Slack"}</ExternalLink>
+              <ExternalLink url={member.slackUrl}>{member.isMe ? "Slack profile" : "Message on Slack"}</ExternalLink>
             </p>
           ) : (
             <p className="text-small text-weak">
