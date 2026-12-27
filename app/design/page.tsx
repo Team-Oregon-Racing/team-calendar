@@ -38,6 +38,7 @@ import {
   WarningIcon,
   XIcon,
 } from "@/components/ui";
+import { levels, raceBadges } from "@/lib/badges";
 import { spiceLabels, starLabels } from "@/lib/ratings";
 import { CAFE_STOP, vibeLabels } from "@/lib/event-types";
 import { FilterTagDemo } from "./FilterTagDemo";
@@ -70,6 +71,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     </section>
   );
 }
+
+/** Every achievement badge, with its name and how it's earned. */
+const achievementBadges = [
+  ...levels.map(({ kind, name, events }) => ({ kind, name, text: `${events} ${events === 1 ? "event" : "events"}` })),
+  { kind: "dayone" as const, name: "Day one", text: "First date of a series" },
+  ...raceBadges,
+];
 
 /**
  * A page that shows every component in components/ui, so the look can be
@@ -151,10 +159,21 @@ export default function DesignPage() {
 
       <Section title="Achievement badges">
         {[true, false].map((earned) => (
-          <div key={String(earned)} className="flex flex-wrap gap-4">
-            {(["first", "rolling", "warm", "regular", "bigring", "century", "dayone", "placed", "hunter", "podium", "champagne", "topstep"] as const).map((kind) => (
-              <Medal key={kind} kind={kind} earned={earned} className="size-24" />
-            ))}
+          <div key={String(earned)} className="flex flex-col gap-4">
+            <Heading level={3} size={4}>
+              {earned ? "Earned" : "Not earned yet"}
+            </Heading>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
+              {achievementBadges.map(({ kind, name, text }) => (
+                <li key={kind} className="flex flex-col items-center gap-2 text-center">
+                  <Medal kind={kind} earned={earned} className="size-24" />
+                  <span className="flex flex-col">
+                    <span className="text-small font-semibold text-strong">{name}</span>
+                    <span className="text-tiny text-weak">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </Section>
