@@ -23,6 +23,7 @@ export {
   ExternalIcon,
   FilterIcon,
   GravelIcon,
+  GroupIcon,
   InfoIcon,
   ListIcon,
   MountainIcon,

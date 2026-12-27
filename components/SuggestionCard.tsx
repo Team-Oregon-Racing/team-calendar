@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Badge, Card, Heading, Tag } from "@/components/ui";
 import type { Suggestion, SuggestionStatus } from "@/lib/suggestions";
+import { EventTypeIcon } from "@/components/EventTypeIcon";
 import { eventTypeLabels } from "@/lib/event-types";
 import { formatClock, formatShortDate, formatShortDay } from "@/lib/format";
 
@@ -37,7 +38,10 @@ export function SuggestionCard({
         <Badge size="sm" tone={status.tone}>
           {status.label}
         </Badge>
-        <Tag size="sm">{eventTypeLabels[form.type]}</Tag>
+        <Tag size="sm">
+          <EventTypeIcon type={form.type} />
+          {eventTypeLabels[form.type]}
+        </Tag>
         {form.repeat && <Tag size="sm">Recurring</Tag>}
       </div>
       <p className="text-small text-weak">

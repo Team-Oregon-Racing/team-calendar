@@ -32,6 +32,7 @@ import {
   type FormPaceGroup,
   type SeriesInfo,
 } from "@/lib/event-form";
+import { EventTypeIcon } from "@/components/EventTypeIcon";
 import { NO_DROP, eventTypeLabels, hasAudience, isRideOrRun, vibeHints, vibeLabels, type EventType, type GroupVibe, type Vibe } from "@/lib/event-types";
 import { addDays, formatShortDay, fromKm, kphFromPace, paceFromKph, toKm, type Units } from "@/lib/format";
 import { noRepeat } from "@/lib/recurrence";
@@ -564,7 +565,12 @@ export function EventForm({
               key={type}
               name="kind"
               value={type}
-              label={eventTypeLabels[type]}
+              label={
+                <span className="inline-flex items-center gap-1">
+                  <EventTypeIcon type={type} />
+                  {eventTypeLabels[type]}
+                </span>
+              }
               checked={kindChosen && form.type === type}
               hint={type === "camp" ? "Several days away, with its own schedule. Add its rides and meals after saving." : undefined}
               onChange={() => {

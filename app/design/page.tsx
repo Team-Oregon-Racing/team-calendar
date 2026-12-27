@@ -1,5 +1,6 @@
 import { HighlightIcon } from "@/components/HighlightIcon";
 import { DisciplineIcon } from "@/components/DisciplineIcon";
+import { EventTypeIcon } from "@/components/EventTypeIcon";
 import { DrawerExample } from "./DrawerExample";
 import { EmptyStateExample } from "./EmptyStateExample";
 import type { Metadata } from "next";
@@ -208,6 +209,10 @@ export default function DesignPage() {
           <Tag>45 mi</Tag>
           <Tag>{CAFE_STOP}</Tag>
           <Tag size="sm">Small tag</Tag>
+          <Tag>
+            <EventTypeIcon type="ride" />
+            Group ride
+          </Tag>
           {["Road", "Gravel", "Mountain", "Cyclocross (CX)", "Track", "E-bike", "Bikepacking"].map((name) => (
             <Tag key={name}>
               <DisciplineIcon name={name} />

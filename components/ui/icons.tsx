@@ -115,6 +115,18 @@ export function PersonIcon(props: IconProps) {
   );
 }
 
+/** Two people side by side, for a group ride. As thin as the bikes, since it's beside them. */
+export function GroupIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth={1.6} {...props}>
+      <circle cx="8.5" cy="8" r="3.75" />
+      <path d="M1.5 19.5c.4-3.9 3.1-5.75 7-5.75s6.6 1.85 7 5.75z" />
+      {/* The one behind stops short of the one in front. */}
+      <path d="M14.75 4.6a3.75 3.75 0 1 1 0 6.8M17.25 13.9c3.1.3 5 2.2 5.25 5.6h-3.75" />
+    </Icon>
+  );
+}
+
 export function ShieldIcon(props: IconProps) {
   return (
     <Icon {...props}>

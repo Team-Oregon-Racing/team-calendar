@@ -1,4 +1,5 @@
 import { DisciplineIcon } from "@/components/DisciplineIcon";
+import { EventTypeIcon } from "@/components/EventTypeIcon";
 import { Badge, ShieldLockIcon, Tag } from "@/components/ui";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import {
@@ -49,7 +50,10 @@ export function EventTags({
     <div className="flex flex-wrap items-center gap-2">
       {status && <MyStatusBadge status={status} size={size} />}
 
-      <Tag size={size}>{eventTypeLabels[event.type]}</Tag>
+      <Tag size={size}>
+        <EventTypeIcon type={event.type} />
+        {eventTypeLabels[event.type]}
+      </Tag>
       {inCamp && <Tag size={size}>{eventTypeLabels.camp}</Tag>}
       {discipline && (
         <Tag size={size}>
