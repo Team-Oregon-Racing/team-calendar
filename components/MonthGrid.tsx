@@ -1,53 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { EventCard } from "@/components/EventCard";
-import { ArrowLink, Drawer, Heading, cn } from "@/components/ui";
+import { Drawer, cn } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
-import { addDays, dayKey, formatDayHeading, formatMonth, formatMonthName, formatShortDay } from "@/lib/format";
+import { addDays, dayKey, formatDayHeading, formatShortDay } from "@/lib/format";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-/** The month's name, between links to the ones either side. Leave out a link where the calendar ends. */
-export function MonthNav({ month, prev, next }: { month: string; prev?: MonthLink; next?: MonthLink }) {
-  return (
-    <nav aria-label="Months" className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-      <span>
-        {prev && (
-          <ArrowLink
-            as={Link}
-            href={prev.href}
-            scroll={false}
-            aria-label={`Previous month, ${formatMonth(prev.month)}`}
-            className="whitespace-nowrap"
-          >
-            <MonthName month={prev.month} />
-          </ArrowLink>
-        )}
-      </span>
-      <Heading level={2} size={3} className="whitespace-nowrap">
-        {formatMonth(month)}
-      </Heading>
-      <span className="text-right">
-        {next && (
-          <ArrowLink
-            as={Link}
-            arrow="next"
-            href={next.href}
-            scroll={false}
-            aria-label={`Next month, ${formatMonth(next.month)}`}
-            className="whitespace-nowrap"
-          >
-            <MonthName month={next.month} />
-          </ArrowLink>
-        )}
-      </span>
-    </nav>
-  );
-}
-
-type MonthLink = { month: string; href: string };
 
 /** Which events are on each day of a month. A multi-day event shows on every day it covers. */
 export function eventsByDay(month: string, events: EventSummary[]) {
@@ -140,17 +99,6 @@ export function MonthGrid({
           </ul>
         )}
       </Drawer>
-    </>
-  );
-}
-
-/** "Nov" on phones, "November" on wider screens. */
-function MonthName({ month }: { month: string }) {
-  const name = formatMonthName(month);
-  return (
-    <>
-      <span className="sm:hidden">{name.slice(0, 3)}</span>
-      <span className="hidden sm:inline">{name}</span>
     </>
   );
 }

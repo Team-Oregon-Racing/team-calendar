@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
-import { addDays, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
+import { addDays, addMonths, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
 import { CAFE_STOP, NO_DROP, dateChangedLately, eventTypeLabels, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
@@ -252,13 +252,6 @@ export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info:
     ]),
   );
   return { events, info, todayKey };
-}
-
-/** "2027-01" plus or minus whole months. */
-export function addMonths(month: string, n: number) {
-  const [y, m] = month.split("-").map(Number);
-  const d = new Date(Date.UTC(y, m - 1 + n, 1));
-  return d.toISOString().slice(0, 7);
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,

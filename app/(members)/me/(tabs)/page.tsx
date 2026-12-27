@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
-import { MonthGrid, MonthNav } from "@/components/MonthGrid";
+import { MonthGrid } from "@/components/MonthGrid";
+import { MonthNav } from "@/components/MonthNav";
 import { Accordion, BookmarkIcon, CalendarIcon, EmptyState, ListIcon, TextLink, ViewSwitch } from "@/components/ui";
-import { addMonths, getMyEvents, type EventSummary } from "@/lib/events";
+import { getMyEvents, type EventSummary } from "@/lib/events";
 import { dayKey, formatShortDate } from "@/lib/format";
 import { getMyOffers, type Offer } from "@/lib/offers";
 
@@ -85,10 +86,9 @@ function MyMonth({
     typeof askedMonth === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(askedMonth) && askedMonth >= first && askedMonth <= last
       ? askedMonth
       : first;
-  const link = (m: string) => (m >= first && m <= last ? { month: m, href: `/me?view=calendar&month=${m}` } : undefined);
   return (
     <>
-      <MonthNav month={month} prev={link(addMonths(month, -1))} next={link(addMonths(month, 1))} />
+      <MonthNav month={month} thisMonth={first} base="/me?view=calendar&month=" first={first} last={last} />
       <MonthGrid
         key={month}
         month={month}

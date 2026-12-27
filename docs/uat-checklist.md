@@ -212,6 +212,8 @@ to refresh them (see `docs/staging.md`).
 - [ ] **My events as a calendar:** as Morgan, open My events and tap **Calendar**. Only your own upcoming
       events are marked. Tap a day to see them, open one, and the way back returns to that day. **List**
       goes back to the list.
+- [ ] **Jump to a month:** on Calendar, tap the month's name. Change the year with the arrows, then tap a
+      month to go there. My events' calendar has the same, from this month to the last one you have plans in.
 - [ ] **Hide an event:** as Morgan, open Winter Social and tap **Hide this event** at the bottom. It
       leaves Upcoming and Calendar, and both say how many events are hidden, with **See them**.
       On Tuesday No-Drop, choose **Hide every date**. **Show it again** on the event's page

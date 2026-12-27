@@ -47,6 +47,13 @@ export function addDays(key: string, days: number) {
   return d.toISOString().slice(0, 10);
 }
 
+/** "2027-01" plus or minus whole months. */
+export function addMonths(month: string, n: number) {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+}
+
 /** Midnight at the start of an Oregon calendar date, as a UTC moment. */
 export function startOfDay(key: string) {
   // Try both possible offsets (PST -8, PDT -7) and keep the one that lands on that date.

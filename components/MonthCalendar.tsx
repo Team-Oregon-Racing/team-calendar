@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { FoundEvents, useEventSearch } from "@/components/EventSearch";
 import { NoMatches, useEventFilters, type FilterChoices } from "@/components/EventFilters";
-import { MonthGrid, MonthNav, eventsByDay } from "@/components/MonthGrid";
+import { MonthGrid, eventsByDay } from "@/components/MonthGrid";
+import { MonthNav } from "@/components/MonthNav";
 import { ButtonLink, CalendarIcon, EmptyState } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import type { SearchResults } from "@/lib/events";
@@ -16,8 +17,6 @@ import { formatMonth } from "@/lib/format";
  */
 export function MonthCalendar({
   month,
-  prevMonth,
-  nextMonth,
   events,
   todayKey,
   filterChoices,
@@ -26,8 +25,6 @@ export function MonthCalendar({
   results,
 }: {
   month: string;
-  prevMonth: string;
-  nextMonth: string;
   events: EventSummary[];
   todayKey: string;
   filterChoices: FilterChoices;
@@ -60,11 +57,7 @@ export function MonthCalendar({
       {search.box}
 
       {!search.searching && (
-        <MonthNav
-          month={month}
-          prev={{ month: prevMonth, href: `/calendar?month=${prevMonth}` }}
-          next={{ month: nextMonth, href: `/calendar?month=${nextMonth}` }}
-        />
+        <MonthNav month={month} thisMonth={todayKey.slice(0, 7)} base="/calendar?month=" />
       )}
 
       {bar}

@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import { Heading } from "@/components/ui";
-import { addMonths, getFilterChoices, getMonthEvents, searchEvents } from "@/lib/events";
+import { getFilterChoices, getMonthEvents, searchEvents } from "@/lib/events";
 import { cleanSearch } from "@/lib/search";
 
 export const metadata: Metadata = {
@@ -36,8 +36,6 @@ async function Month({ searchParams }: { searchParams: PageProps<"/calendar">["s
   return (
       <MonthCalendar
         month={month}
-        prevMonth={addMonths(month, -1)}
-        nextMonth={addMonths(month, 1)}
         events={events}
         todayKey={todayKey}
         filterChoices={filterChoices}

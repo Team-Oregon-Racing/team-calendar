@@ -72,7 +72,7 @@ export function Highlights() {
             <Points
               title="Members know what they’re signing up for"
               points={[
-                ["Find the right ride", "Search by name, place or day, or filter by road, gravel, mountain and more. Tags show whether a ride is social, spicy or no-drop, and whether there’s a café stop. Recurring ones say how often they are and when they end."],
+                ["Find the right ride", "Search by name, place or day, or filter by road, gravel, mountain and more. On the calendar, jump to any month. Tags show whether a ride is social, spicy or no-drop, and whether there’s a café stop. Recurring ones say how often they are and when they end."],
                 ["See what stands out", "Cards point out featured and popular events, and rides and runs that still need a lead."],
                 ["Hide what you’re not into", "Hide one event or a whole weekly series. Only you know, and you can bring it back any time."],
                 ["Pick a pace group", "Each group shows its speed and who’s leading and sweeping. Members choose miles or kilometers."],
