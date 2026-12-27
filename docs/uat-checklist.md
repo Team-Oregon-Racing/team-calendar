@@ -171,7 +171,7 @@ to refresh them (see `docs/staging.md`).
       stops the suggestion. Both can be undone, under **Grouped** and **Kept separate**. If OBRA adds
       a date later, it asks to **Add to series**.
 - [ ] **Highlights:** some cards have a strip across the top, each with its own color and icon:
-      "Featured", "Needs a lead" or "Popular". All three are under **Filter by**, in "More". "Popular" is the three events with
+      "Featured", "Needs a lead" or "Popular". All three are under **Filter**, in "More". "Popular" is the three events with
       the most people going, if at least four are. "Needs a lead" is Team Oregon rides and runs in
       the next 7 days; when another pace group has a lead, it says which one needs one, such as
       "Needs a lead · B group" on Rocket Ride, or "2 or more pace groups". As Alex, **Feature** on an event's page adds the strip, and **Stop
@@ -204,6 +204,9 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Strava link:** after a ride, run or race you were at, paste a link to your Strava activity
       where you rate it or add your result. The event then links to it, for you only. Anything that
       isn't a Strava activity is turned down, and nothing else you filled in is lost.
+- [ ] **Search:** on Upcoming, type "mossy". Everything coming up at Mossy Log shows, even months away. Try a
+      name, a kind of ride or a day too, such as "gravel" or "january 9". **Filter** narrows what's found. Open
+      an event, and **Search results** goes back to the search. On Calendar, search finds past events too.
 - [ ] **Your suggestions:** they have their own tab, **Suggestions**, on My events. It says **New** when an
       admin has answered one, until you open it.
 - [ ] **My events as a calendar:** as Morgan, open My events and tap **Calendar**. Only your own upcoming

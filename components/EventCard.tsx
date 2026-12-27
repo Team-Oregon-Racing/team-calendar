@@ -12,13 +12,14 @@ import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 /**
  * One event in a list. The whole card links to the event page. `from` says
  * where the member is, so the event page can offer the way back: "me", or a
- * calendar day such as "2027-03-13" ("me-2027-03-13" on My events), or the id of the team camp whose schedule
+ * calendar day such as "2027-03-13" ("me-2027-03-13" on My events), or a
+ * search such as "search:coffee" ("calendar-search:coffee" on the calendar), or the id of the team camp whose schedule
  * this is in. `past` is what they said about an event that's over.
  */
 export function EventCard(props: CardProps) {
   const { event, from } = props;
   return (
-    <Link href={`/events/${event.id}${from ? `?from=${from}` : ""}`} className="block rounded-lg">
+    <Link href={`/events/${event.id}${from ? `?from=${encodeURIComponent(from)}` : ""}`} className="block rounded-lg">
       <EventCardFace {...props} interactive />
     </Link>
   );

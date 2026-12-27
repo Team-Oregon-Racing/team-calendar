@@ -32,6 +32,7 @@ export {
   RepeatIcon,
   RoadIcon,
   ScreenIcon,
+  SearchIcon,
   ShieldIcon,
   ShieldLockIcon,
   SignOutIcon,
@@ -48,6 +49,7 @@ export { type MedalKind } from "./Medal";
 export { PartnerLogo } from "./PartnerLogo";
 export { RatingInput, RatingMarks } from "./Rating";
 export { RolePlate } from "./RolePlate";
+export { SearchInput } from "./SearchInput";
 export { TabLinks, Tabs } from "./Tabs";
 export { FilterTag, Tag } from "./Tag";
 export { ViewSwitch } from "./ViewSwitch";

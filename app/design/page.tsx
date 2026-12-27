@@ -46,6 +46,7 @@ import { helperBadges, levels, mixBadges, praiseBadges, raceBadges } from "@/lib
 import { spiceLabels, starLabels } from "@/lib/ratings";
 import { CAFE_STOP, vibeLabels } from "@/lib/event-types";
 import { FilterTagDemo } from "./FilterTagDemo";
+import { SearchInputDemo } from "./SearchInputDemo";
 
 export const metadata: Metadata = {
   title: "Design reference · Team Oregon Calendar",
@@ -307,6 +308,10 @@ export default function DesignPage() {
         <Accordion title="Needs a lead or sweep" count={2}>
           <p className="text-small text-weak">What&apos;s inside shows when it&apos;s open.</p>
         </Accordion>
+      </Section>
+
+      <Section title="Search">
+        <SearchInputDemo />
       </Section>
 
       <Section title="View switch">

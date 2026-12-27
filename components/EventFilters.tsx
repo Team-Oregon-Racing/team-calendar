@@ -72,7 +72,7 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
  *
  * Events the member hid only show when they ask for them with "Hidden by you".
  *
- * The tags stay hidden behind a "Filter by" button, which says how many are on.
+ * The tags stay hidden behind a "Filter" button, which says how many are on.
  * `beside` goes at the other end of that button's row. "Clear filters" comes
  * last, so choosing a tag doesn't move the others.
  */
@@ -103,7 +103,7 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={rowsId} onClick={() => setOpen(!open)}>
-          {filtered ? `Filter by (${count})` : "Filter by"}
+          {filtered ? `Filter (${count})` : "Filter"}
           <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
         </Button>
         {beside && <div className="ml-auto flex items-center gap-3">{beside}</div>}

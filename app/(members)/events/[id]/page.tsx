@@ -65,6 +65,8 @@ async function Back({ searchParams }: { searchParams: PageProps<"/events/[id]">[
     const month = from.slice(0, 7);
     return <BackLink href={`/calendar?month=${month}&day=${from}`}>{`Calendar, ${formatMonth(month)}`}</BackLink>;
   }
+  const search = typeof from === "string" && /^(calendar-)?search:(.+)$/.exec(from);
+  if (search) return <BackLink href={`${search[1] ? "/calendar" : "/"}?q=${encodeURIComponent(search[2])}`}>Search results</BackLink>;
   // From the schedule of a team camp, by its id.
   if (typeof from === "string" && /^[0-9a-f-]{36}$/i.test(from)) return <BackLink href={`/events/${from}`}>Team camp</BackLink>;
   return <BackLink href="/">Upcoming</BackLink>;

@@ -1,9 +1,10 @@
 import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
 import { addDays, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
-import { dateChangedLately, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Highlight, type Response, type Vibe } from "@/lib/event-types";
+import { CAFE_STOP, NO_DROP, dateChangedLately, eventTypeLabels, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
+import { matchesSearch } from "@/lib/search";
 import { endWorthSaying, repeatsText, withEnd } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,7 +33,7 @@ type Row = {
   series: { rrule: string | null } | null;
   source: "manual" | "obra";
   featured: boolean;
-  organizer: { is_team: boolean } | null;
+  organizer: { is_team: boolean; name: string } | null;
   discipline: { id: string; name: string } | null;
   subdiscipline: { name: string } | null;
   camp: Camp | null;
@@ -112,6 +113,54 @@ export async function getMonthEvents(
   const monthStart = startOfDay(first);
   const events = await loadEvents(monthStart, startOfDay(`${addMonths(month, 1)}-01`), monthStart, first);
   return { month, events, todayKey };
+}
+
+/** How far a search looks: ahead, past next season's races, and back on the calendar. */
+const SEARCH_AHEAD_DAYS = 400;
+const SEARCH_BACK_DAYS = 365;
+
+/** What a search found: what's coming up, soonest first, and what's over, latest first. */
+export type SearchResults = { coming: EventSummary[]; past: EventSummary[]; todayKey: string };
+
+/** Events matching a search, however far ahead they are. The calendar's looks back too. */
+export async function searchEvents(q: string, lookBack: boolean): Promise<SearchResults> {
+  await io();
+  const todayKey = dayKey(new Date());
+  const today = startOfDay(todayKey);
+  const found = (row: Row) => matchesSearch(q, searchText(row));
+  const [coming, before] = await Promise.all([
+    loadEvents(today, startOfDay(addDays(todayKey, SEARCH_AHEAD_DAYS + 1)), new Date(), todayKey, found),
+    lookBack ? loadEvents(startOfDay(addDays(todayKey, -SEARCH_BACK_DAYS)), today, today, "", found) : [],
+  ]);
+  // One still going is already in the first list.
+  const listed = new Set(coming.map((e) => e.id));
+  return { coming, past: before.filter((e) => !listed.has(e.id)).reverse(), todayKey };
+}
+
+const dayWordsFormat = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", weekday: "long", month: "long", day: "numeric" });
+
+/** What a search looks in: what an event's card says, who organizes it, and its day. */
+function searchText(row: Row) {
+  return [
+    row.title,
+    row.location_name,
+    row.ride_area,
+    row.virtual_platform,
+    row.organizer?.name,
+    row.discipline?.name,
+    row.subdiscipline?.name,
+    row.camp?.title,
+    eventTypeLabels[row.type],
+    row.vibe && vibeLabels[row.vibe],
+    row.no_drop && NO_DROP,
+    row.cafe_stop && CAFE_STOP,
+    row.wtfnb_only && "WTFNB+",
+    row.location_type === "virtual" && "Virtual",
+    row.source === "obra" && "OBRA",
+    dayWordsFormat.format(new Date(row.starts_at)),
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** How far ahead "My events" looks: far enough for next season's races. */
@@ -214,7 +263,7 @@ export function addMonths(month: string, n: number) {
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
   vibe, no_drop, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, source, featured,
-  organizer:organizers (is_team),
+  organizer:organizers (is_team, name),
   series_id, series:event_series (rrule),
   discipline:disciplines!events_discipline_id_fkey (id, name),
   subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
@@ -237,9 +286,9 @@ export async function getCampSchedule(campId: string): Promise<{ events: EventSu
 
 /**
  * Events starting in [from, until), plus earlier ones still going at
- * `ongoingAt`. An earlier one is listed under `earliestDay`.
+ * `ongoingAt`. An earlier one is listed under `earliestDay`. `only` picks some of them.
  */
-async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay: string): Promise<EventSummary[]> {
+async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay: string, only: (row: Row) => boolean = () => true): Promise<EventSummary[]> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;
@@ -257,7 +306,7 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
 
   if (error) throw new Error(`Could not load events: ${error.message}`);
 
-  return (data ?? []).map((row) => toSummary(row, me, marks, earliestDay));
+  return (data ?? []).filter(only).map((row) => toSummary(row, me, marks, earliestDay));
 }
 
 /** Events added lately that the member hasn't opened. If it can't tell, nothing is marked. */
