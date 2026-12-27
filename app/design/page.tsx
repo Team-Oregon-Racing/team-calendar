@@ -155,7 +155,7 @@ export default function DesignPage() {
           <Badge tone="success">Going</Badge>
           <Badge tone="warning">Maybe</Badge>
           <Badge tone="error">Canceled</Badge>
-          <Badge tone="info">From OBRA</Badge>
+          <Badge tone="info">OBRA</Badge>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge size="sm">Small</Badge>

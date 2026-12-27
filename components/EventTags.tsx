@@ -74,7 +74,7 @@ export function EventTags({
           WTFNB+ only
         </Badge>
       )}
-      {event.fromObra && <Tag size={size}>From OBRA</Tag>}
+      {event.fromObra && <Tag size={size}>OBRA</Tag>}
     </div>
   );
 }
