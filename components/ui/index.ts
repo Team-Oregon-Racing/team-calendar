@@ -35,6 +35,7 @@ export {
   SearchIcon,
   ShieldIcon,
   ShieldLockIcon,
+  ShoeIcon,
   SignOutIcon,
   StarIcon,
   SuccessIcon,

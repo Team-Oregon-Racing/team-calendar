@@ -5,7 +5,7 @@ import { HighlightIcon } from "@/components/HighlightIcon";
 import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { EventTypeIcon } from "@/components/EventTypeIcon";
 import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, LogoMark, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
-import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, highlightLabels, vibeLabels, type EventSummary, type Highlight } from "@/lib/event-types";
+import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, highlightLabels, vibeLabels, type EventSummary, type EventType, type Highlight } from "@/lib/event-types";
 
 type Group = {
   label: string;
@@ -31,7 +31,7 @@ export type FilterChoices = { disciplines: string[]; admin: boolean };
 
 // Everything on a camp's schedule counts as Team camp too.
 const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
-  { label: "Kind of event", of: (e) => [eventTypeLabels[e.type], e.camp && eventTypeLabels.camp], options: Object.values(eventTypeLabels), icon: (o) => o === eventTypeLabels.ride && <EventTypeIcon type="ride" /> },
+  { label: "Kind of event", of: (e) => [eventTypeLabels[e.type], e.camp && eventTypeLabels.camp], options: Object.values(eventTypeLabels), icon: (o) => <EventTypeIcon type={(Object.keys(eventTypeLabels) as EventType[]).find((t) => eventTypeLabels[t] === o)!} /> },
   { label: "Vibe", of: (e) => [e.vibe && vibeLabels[e.vibe]], options: Object.values(vibeLabels) },
   {
     label: "Open to",

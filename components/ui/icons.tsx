@@ -136,6 +136,18 @@ export function GroupIcon(props: IconProps) {
   );
 }
 
+/** A running shoe, heel up, for a group run. As thin as the bikes. One path, so the lines don't darken where they meet. */
+export function ShoeIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth={1.6} {...props}>
+      <path
+        transform="rotate(14 12 12)"
+        d="M2.5 7.5C4.4 9.4 7.4 9 9 5.2l2.4-.4c1 3.8 4 6 7.6 6.8 2.2.5 3.2 1.8 3.2 3.6S21 18 19.4 18h-15c-1.2 0-1.9-.8-1.9-2zM2.6 14.6c4.4 0 6 .4 8.4.4h11M10.8 9.8l2-1.3M13 12l1.7-1.7"
+      />
+    </Icon>
+  );
+}
+
 export function ShieldIcon(props: IconProps) {
   return (
     <Icon {...props}>

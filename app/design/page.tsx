@@ -217,6 +217,10 @@ export default function DesignPage() {
             <EventTypeIcon type="ride" />
             Group ride
           </Tag>
+          <Tag>
+            <EventTypeIcon type="run" />
+            Group run
+          </Tag>
           {["Road", "Gravel", "Mountain", "Cyclocross (CX)", "Track", "E-bike", "Bikepacking"].map((name) => (
             <Tag key={name}>
               <DisciplineIcon name={name} />
