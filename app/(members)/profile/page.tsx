@@ -8,10 +8,11 @@ import { LeadingSection } from "@/components/LeadingSection";
 import { MyDetailsForm } from "@/components/MyDetailsForm";
 import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { SignOutButton } from "@/components/SignOutButton";
-import { Card, Heading, Tabs, ArrowLink, TextLink } from "@/components/ui";
+import { Alert, Card, Heading, Tabs, ArrowLink, TextLink } from "@/components/ui";
 import { getAchievements } from "@/lib/badges";
 import { getMyProfile } from "@/lib/me";
 import { getLeading } from "@/lib/members";
+import { testLoginEnabled } from "@/lib/test-login";
 
 export const metadata: Metadata = {
   title: "Profile · Team Oregon Calendar",
@@ -90,6 +91,11 @@ async function Profile() {
             label: "Calendar links",
             content: (
               <div className="flex flex-col gap-4">
+                {testLoginEnabled() && (
+                  <Alert title="These links don't work in the prototype">
+                    You can still add one event at a time: open the event and look for &ldquo;Add to calendar&rdquo;.
+                  </Alert>
+                )}
                 <p className="text-small text-weak">
                   Add one of these to Google Calendar, Apple Calendar or Outlook, and club events appear there and
                   stay up to date. Each link is private to you: anyone who has it can see the calendar, so don&apos;t

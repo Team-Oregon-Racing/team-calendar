@@ -140,13 +140,13 @@ export function Highlights() {
           <Heading>Where it stands</Heading>
           <Columns>
             <Column title="Ready to try now">
-              <List items={["Everything above, on a phone or computer", "Adding events or the full team calendar to your Google, Apple or Outlook calendar", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
+              <List items={["Everything above, on a phone or computer", "Adding an event to your Google, Apple or Outlook calendar", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
             </Column>
             <Column title="Being tested">
               <List items={["General Slack posts to the whole channel when events are added, changed or canceled", "A weekly Slack roundup, including rides that need a lead or sweep"]} />
             </Column>
             <Column title="Still to come">
-              <List items={["Personalized email reminders and notices, just for the events you’re going to or leading", "Inviting and managing real members", "Generating participation reports for the board", "Opening it to the whole team"]} />
+              <List items={["Personalized email reminders and notices, just for the events you’re going to or leading", "The full team calendar in your own calendar app, kept up to date", "Inviting and managing real members", "Generating participation reports for the board", "Opening it to the whole team"]} />
             </Column>
           </Columns>
         </div>
