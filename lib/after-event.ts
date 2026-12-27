@@ -4,6 +4,9 @@ import { eventEnd } from "@/lib/format";
 import { RATING_DAYS, type Praise } from "@/lib/ratings";
 import { createClient } from "@/lib/supabase/server";
 
+/** How a race went. `place` is null if they don't know it, or didn't finish. */
+export type RaceResult = { finished: boolean; place: number | null };
+
 export type LeadRating = { stars: number; praise: Praise[]; comment: string };
 
 /** What the signed-in member said after an event. */
@@ -14,8 +17,8 @@ export type MyFeedback = {
   comment: string;
   /** Their ratings of its leads and sweeps, by member. */
   leads: Record<string, LeadRating>;
-  /** The places they came in, by category ("" for none). Races only. */
-  places: Record<string, number>;
+  /** Their results, by category ("" for none). Races only. */
+  results: Record<string, RaceResult>;
 };
 
 /** What a past event's page shows besides the event itself. */
@@ -40,7 +43,7 @@ export async function getAfterEvent(event: EventDetail): Promise<AfterEvent> {
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub ?? "";
   // Row-level security returns only the member's own rows, but admins see everyone's attendance.
-  const [attendance, rating, leads, average, comments, note, places] = await Promise.all([
+  const [attendance, rating, leads, average, comments, note, results] = await Promise.all([
     supabase.from("attendance").select("attended").eq("event_id", event.id).eq("member_id", me).maybeSingle<{ attended: boolean }>(),
     supabase
       .from("event_ratings")
@@ -55,9 +58,9 @@ export async function getAfterEvent(event: EventDetail): Promise<AfterEvent> {
     supabase.rpc("event_rating", { event: event.id }).maybeSingle<{ ratings: number; stars: number | null; spice: number | null }>(),
     supabase.rpc("event_comments", { event: event.id }).returns<string[]>(),
     supabase.from("event_notes").select("note").eq("event_id", event.id).maybeSingle<{ note: string }>(),
-    supabase.from("race_results").select("option_id, place").eq("event_id", event.id).returns<{ option_id: string | null; place: number }[]>(),
+    supabase.from("race_results").select("option_id, finished, place").eq("event_id", event.id).returns<({ option_id: string | null } & RaceResult)[]>(),
   ]);
-  for (const r of [attendance, rating, leads, average, comments, note, places]) {
+  for (const r of [attendance, rating, leads, average, comments, note, results]) {
     if (r.error) throw new Error(`Could not load ratings: ${r.error.message}`);
   }
   const closesAt = new Date(eventEnd(event.startsAt, event.endsAt).getTime() + RATING_DAYS * 86_400_000);
@@ -70,7 +73,7 @@ export async function getAfterEvent(event: EventDetail): Promise<AfterEvent> {
       spice: rating.data?.spice ?? null,
       comment: rating.data?.comment ?? "",
       leads: Object.fromEntries((leads.data ?? []).map(({ rated_id, ...r }) => [rated_id, r])),
-      places: Object.fromEntries((places.data ?? []).map((p) => [p.option_id ?? "", p.place])),
+      results: Object.fromEntries((results.data ?? []).map(({ option_id, ...r }) => [option_id ?? "", r])),
     },
     ratings: average.data?.ratings ?? 0,
     stars: average.data?.stars ?? null,

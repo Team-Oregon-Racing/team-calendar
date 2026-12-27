@@ -1,11 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Card, Heading, LabeledMedal } from "@/components/ui";
 import { levels, raceBadges, type Achievements } from "@/lib/badges";
-import { formatPlace, formatShortDate } from "@/lib/format";
+import { formatResult, formatShortDate } from "@/lib/format";
 
-const count = (n: number, thing: string) => `${n} ${thing}${n === 1 ? "" : "s"}`;
+const count = (n: number, thing: string, things = `${thing}s`) => `${n} ${n === 1 ? thing : things}`;
 const eventCount = (n: number) => count(n, "event");
-const raceCounts = (a: Achievements) => [count(a.places, "place"), count(a.podiums, "podium"), count(a.wins, "win")].join(" · ");
+const raceCounts = (a: Achievements) => [count(a.finishes, "finish", "finishes"), count(a.podiums, "podium"), count(a.wins, "win")].join(" · ");
 
 /** Your own badges in Profile: earned ones, and what's next. */
 export function MyAchievements({ mine }: { mine: Achievements }) {
@@ -39,9 +39,9 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
             Racing
           </Heading>
           <p className="text-small text-weak">
-            {mine.places > 0
+            {mine.results.length > 0
               ? raceCounts(mine)
-              : "When you rate a race you were at, add the place you came in. The top 3 is a podium."}
+              : "When you rate a race you were at, say if you finished and what place you came in. The top 3 is a podium."}
           </p>
         </div>
         <Grid>
@@ -58,7 +58,7 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
             <ul className="flex flex-col gap-2 text-small">
               {mine.results.map((r) => (
                 <li key={`${r.title} ${r.startsAt.getTime()} ${r.category}`}>
-                  <strong className="font-semibold text-strong">{formatPlace(r.place)}</strong>{" "}
+                  <strong className="font-semibold text-strong">{formatResult(r)}</strong>{" "}
                   <span className="text-weak">
                     {[r.title, r.category, formatShortDate(r.startsAt)].filter(Boolean).join(" · ")}
                   </span>
@@ -96,7 +96,7 @@ export function EarnedBadges({ earned }: { earned: Achievements }) {
           Achievements
         </Heading>
         <p className="text-small text-weak">
-          {[eventCount(earned.events), earned.places > 0 && raceCounts(earned)].filter(Boolean).join(" · ")}
+          {[eventCount(earned.events), earned.finishes > 0 && raceCounts(earned)].filter(Boolean).join(" · ")}
         </p>
       </div>
       <Grid>

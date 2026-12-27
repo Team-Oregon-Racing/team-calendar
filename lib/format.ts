@@ -224,7 +224,10 @@ const monthFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "
 const monthNameFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long" });
 
 /** "January 2027" for "2027-01" */
-export function formatPlace(place: number) {
+/** "2nd", "Finished" when the place isn't known, or "DNF". */
+export function formatResult({ finished, place }: { finished: boolean; place: number | null }) {
+  if (!finished) return "DNF";
+  if (place === null) return "Finished";
   const suffix = { one: "st", two: "nd", few: "rd" }[new Intl.PluralRules("en-US", { type: "ordinal" }).select(place) as string] ?? "th";
   return `${place}${suffix}`;
 }

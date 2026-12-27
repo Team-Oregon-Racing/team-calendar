@@ -4,7 +4,7 @@ import { cn } from "./cn";
 // Achievement badges illustrated for this app. Like the logo, they're pictures,
 // so they have colors of their own that stay the same in dark mode.
 
-export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "placed" | "hunter" | "podium" | "champagne" | "topstep";
+export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "finish" | "finishes" | "hunter" | "podium" | "champagne" | "topstep";
 
 type Art = {
   /** Color blends, top to bottom. `rim` and `sky` are the frame and background. */
@@ -232,7 +232,7 @@ const medals: Record<MedalKind, Art> = {
     ),
   },
   // A race number, pinned on
-  placed: {
+  finish: {
     blends: { rim: ["#8fd0ff", "#1c3fa8"], sky: ["#2f7bff", "#142a7a"], paper: ["#ffffff", "#dbe4f5"] },
     scene: () => (
       <>
@@ -257,6 +257,26 @@ const medals: Record<MedalKind, Art> = {
         ))}
       </g>
     ),
+  },
+  // A checkered flag
+  finishes: {
+    blends: { rim: ["#ffd0a0", "#b23a12"], sky: ["#ff8a3c", "#c4281f"], pole: ["#fff3d0", "#c9a25a"], cloth: ["#ffffff", "#e3e8f2"] },
+    scene: () => (
+      <>
+        <Rays x={60} y={44} count={16} color="#fff" opacity={0.12} />
+        <path d="M39 17L42.6 18.9L46.1 20.6L49.7 21.7L53.2 22.2L56.8 22.1L60.4 21.3L63.9 20L67.5 18.5L71.1 17L74.6 15.7L78.2 14.9L81.8 14.8L85.3 15.3L88.9 16.4L92.4 18.1L96 20L96 58L92.4 56.1L88.9 54.4L85.3 53.3L81.8 52.8L78.2 52.9L74.6 53.7L71.1 55L67.5 56.5L63.9 58L60.4 59.3L56.8 60.1L53.2 60.2L49.7 59.7L46.1 58.6L42.6 56.9L39 55z" fill="#5c0f12" opacity="0.35" transform="translate(3 4)" />
+      </>
+    ),
+    front: (c) => (
+      <>
+        <rect x="35" y="10" width="4.5" height="66" rx="2" fill={c("pole")} />
+        <circle cx="37.2" cy="9" r="4" fill="#ffd84d" />
+        <path d="M39 17L42.6 18.9L46.1 20.6L49.7 21.7L53.2 22.2L56.8 22.1L60.4 21.3L63.9 20L67.5 18.5L71.1 17L74.6 15.7L78.2 14.9L81.8 14.8L85.3 15.3L88.9 16.4L92.4 18.1L96 20L96 58L92.4 56.1L88.9 54.4L85.3 53.3L81.8 52.8L78.2 52.9L74.6 53.7L71.1 55L67.5 56.5L63.9 58L60.4 59.3L56.8 60.1L53.2 60.2L49.7 59.7L46.1 58.6L42.6 56.9L39 55z" fill={c("cloth")} />
+        <path d="M39 17L41.9 18.5L44.7 19.9L47.5 21.1L50.4 21.9L50.4 31.4L47.5 30.6L44.7 29.4L41.9 28L39 26.5zM39 36L41.9 37.5L44.7 38.9L47.5 40.1L50.4 40.9L50.4 50.4L47.5 49.6L44.7 48.4L41.9 47L39 45.5zM50.4 31.4L53.2 31.8L56.1 31.7L59 31.2L61.8 30.3L61.8 39.8L59 40.7L56.1 41.2L53.2 41.2L50.4 40.9zM50.4 50.4L53.2 50.8L56.1 50.7L59 50.2L61.8 49.3L61.8 58.8L59 59.7L56.1 60.2L53.2 60.2L50.4 59.9zM61.8 20.8L64.7 19.7L67.5 18.5L70.3 17.3L73.2 16.2L73.2 25.7L70.3 26.8L67.5 28L64.7 29.2L61.8 30.3zM61.8 39.8L64.7 38.7L67.5 37.5L70.3 36.3L73.2 35.2L73.2 44.7L70.3 45.8L67.5 47L64.7 48.2L61.8 49.3zM73.2 25.7L76.1 24.8L78.9 24.3L81.8 24.2L84.6 24.6L84.6 34.1L81.8 33.8L78.9 33.8L76.1 34.3L73.2 35.2zM73.2 44.7L76.1 43.8L78.9 43.3L81.8 43.2L84.6 43.6L84.6 53.1L81.8 52.8L78.9 52.8L76.1 53.3L73.2 54.2zM84.6 15.1L87.5 15.9L90.3 17.1L93.2 18.5L96 20L96 29.5L93.2 28L90.3 26.6L87.5 25.4L84.6 24.6zM84.6 34.1L87.5 34.9L90.3 36.1L93.2 37.5L96 39L96 48.5L93.2 47L90.3 45.6L87.5 44.4L84.6 43.6z" fill="#1b2233" />
+        <path d="M50.4 21.9L53.2 22.2L56.1 22.2L59 21.7L61.8 20.8L64.7 19.7L67.5 18.5L67.5 56.5L64.7 57.7L61.8 58.8L59 59.7L56.1 60.2L53.2 60.2L50.4 59.9zM84.6 15.1L87.5 15.9L90.3 17.1L93.2 18.5L96 20L96 58L93.2 56.5L90.3 55.1L87.5 53.9L84.6 53.1z" fill="#0b1020" opacity="0.14" />
+      </>
+    ),
+    band: { text: "10", color: "#26354d" },
   },
   // An arrow in the bullseye
   hunter: {

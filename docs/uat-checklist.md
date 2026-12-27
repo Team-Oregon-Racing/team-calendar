@@ -176,9 +176,11 @@ to refresh them (see `docs/staging.md`).
       earned badges in color and the rest in gray. On a past event, **I couldn't make it**
       takes it off the count. Your member page shows only what you've earned, to everyone.
       WTFNB+ only and Admins only events count for you, but not in what others see.
-- [ ] **Race places:** as Riley, rate Pumpkin Patch CX #1 (or any race from the last 14 days), and tick **I placed** to add your
-      place, one for each category you raced. Achievements then counts places, podiums (top 3) and
-      wins, with a badge for each, and lists your results. Others see the counts, not the races.
+- [ ] **Race results:** as Riley, rate Pumpkin Patch CX #1 (or any race from the last 14 days), and
+      choose **I finished**, **I didn't finish (DNF)** or **I didn't race**, once for each category
+      you raced. If you finished you can add your place. Achievements then counts finishes, podiums
+      (top 3) and wins, with their badges, and lists your results. Others see the counts, but not
+      which races, and nothing about a DNF.
 - [ ] **Hide an event:** as Morgan, open Winter Social and tap **Hide this event** at the bottom. It
       leaves Upcoming and Calendar, and both say how many events are hidden, with **See them**.
       On Tuesday No-Drop, choose **Hide every date**. **Show it again** on the event's page

@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(30);
+select plan(34);
 
 insert into public.invites (email, full_name, role) values
   ('max@example.com', 'Max Member', 'member'),
@@ -102,27 +102,31 @@ insert into public.event_options (id, event_id, name) values
 create function pg_temp.race(n int, places jsonb) returns void language sql as
 $$ select public.save_race_feedback(pg_temp.id(n), null, '', '[]', places) $$;
 create function pg_temp.tally(as_others boolean default true) returns text language sql as
-$$ select concat_ws(' ', b->>'places', b->>'podiums', b->>'wins', jsonb_array_length(b->'results'))
+$$ select concat_ws(' ', b->>'finishes', b->>'podiums', b->>'wins', jsonb_array_length(b->'results'))
    from public.member_badges(pg_temp.max(), as_others) b $$;
 set local role authenticated;
 select lives_ok($$ select pg_temp.race(30, jsonb_build_array(
-  jsonb_build_object('option', pg_temp.id(40), 'place', 1), jsonb_build_object('option', pg_temp.id(41), 'place', 12))) $$,
-  'A place in each category');
-select lives_ok($$ select pg_temp.race(31, '[{"option": null, "place": 3}]') $$, 'Or one with no category');
-select is(pg_temp.tally(false), '3 2 1 3', 'Places, podiums, wins and the list');
+  jsonb_build_object('option', pg_temp.id(40), 'finished', true, 'place', 1), jsonb_build_object('option', pg_temp.id(41), 'finished', true, 'place', 12))) $$,
+  'A result in each category');
+select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": true, "place": 3}]') $$, 'Or one with no category');
+select is(pg_temp.tally(false), '3 2 1 3', 'Finishes, podiums, wins and the list');
 select is(pg_temp.events(), 4, 'A result says you were there');
 select throws_ok($$ select public.set_attendance(pg_temp.id(31), false) $$, 'P0001', 'You rated this event, so you were there.', 'So you can''t also have missed it');
-select throws_ok($$ select pg_temp.race(31, jsonb_build_array(jsonb_build_object('option', pg_temp.id(40), 'place', 1))) $$,
+select throws_ok($$ select pg_temp.race(31, jsonb_build_array(jsonb_build_object('option', pg_temp.id(40), 'finished', true, 'place', 1))) $$,
   'P0001', 'That category isn''t part of this race any more. Reload the page and try again.', 'Not a category from another race');
-select throws_ok($$ select pg_temp.race(31, '[{"option": null, "place": 0}]') $$, 'P0001', 'A place is a number from 1 to 999.', 'No place 0');
-select throws_ok($$ select pg_temp.race(32, '[{"option": null, "place": 1}]') $$, 'P0001', 'Ratings close 14 days after an event.', 'Not once ratings have closed');
-select throws_ok($$ select pg_temp.race(20, '[{"option": null, "place": 1}]') $$, 'P0001', 'Only races have places.', 'Only for races');
-select throws_ok($$ insert into public.race_results (event_id, member_id, place) values (pg_temp.id(31), pg_temp.max(), 2) $$,
+select throws_ok($$ select pg_temp.race(31, '[{"option": null, "finished": true, "place": 0}]') $$, 'P0001', 'A place is a number from 1 to 999.', 'No place 0');
+select throws_ok($$ select pg_temp.race(32, '[{"option": null, "finished": true, "place": 1}]') $$, 'P0001', 'Ratings close 14 days after an event.', 'Not once ratings have closed');
+select throws_ok($$ select pg_temp.race(20, '[{"option": null, "finished": true, "place": 1}]') $$, 'P0001', 'Only races have results.', 'Only for races');
+select throws_ok($$ insert into public.race_results (event_id, member_id, finished) values (pg_temp.id(31), pg_temp.max(), true) $$,
   '42501', null, 'And only through the app''s rules');
-select lives_ok($$ select pg_temp.race(33, '[{"option": null, "place": 2}]') $$, 'A WTFNB+ race');
+select lives_ok($$ select pg_temp.race(33, '[{"option": null, "finished": true, "place": 2}]') $$, 'A WTFNB+ race');
 select is(pg_temp.tally(false), '4 3 1 4', 'Counts for yourself');
 select is(pg_temp.tally(), '3 2 1 0', 'But not in what others see');
-select lives_ok($$ select pg_temp.race(31, '[]') $$, 'A place can be taken back');
+select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": false, "place": 1}]') $$, 'Not finishing');
+select is(pg_temp.tally(false), '3 2 1 4', 'Is in your own list, but isn''t a finish or a win');
+select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": true, "place": null}]') $$, 'Finishing without knowing the place');
+select is(pg_temp.tally(false), '4 2 1 4', 'Counts as a finish');
+select lives_ok($$ select pg_temp.race(31, '[]') $$, 'A result can be taken back');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c9","role":"authenticated"}', true);
 select is(pg_temp.tally(false), '2 1 1 0', 'Others see only the counts, whatever they ask for');
 select is((select count(*)::int from public.race_results), 0, 'And can''t read the results themselves');

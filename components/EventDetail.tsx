@@ -125,11 +125,11 @@ function canHide({ ended, hidden, my }: Detail) {
   return !ended && !hidden && (my === null || (my.kind === "rsvp" && my.response === "not_going"));
 }
 
-/** The race categories to ask a place for: the ones they raced, or one place with no category. */
+/** The race categories to ask a result for: the ones they raced, or one result with no category. */
 function categoriesFor({ options, myRsvp }: Detail, { mine }: After) {
-  const theirs = options.filter((o) => myRsvp?.categoryIds.includes(o.id) || mine?.places[o.id]);
+  const theirs = options.filter((o) => myRsvp?.categoryIds.includes(o.id) || mine?.results[o.id]);
   const named = theirs.map((o) => ({ id: o.id, name: o.name }));
-  return named.length === 0 || mine?.places[""] ? [...named, { id: "", name: "" }] : named;
+  return named.length === 0 || mine?.results[""] ? [...named, { id: "", name: "" }] : named;
 }
 
 /** Its leads and sweeps who made it, each once, for rating them. */

@@ -12,24 +12,25 @@ export const levels: { events: number; kind: MedalKind; name: string }[] = [
   { events: 100, kind: "century", name: "Century" },
 ];
 
-/** Badges for races: any place, the top 3, and winning. */
-export const raceBadges: { kind: MedalKind; name: string; text: string; count: "places" | "podiums" | "wins"; needed: number }[] = [
-  { kind: "placed", name: "Pinned it", text: "Placed in a race", count: "places", needed: 1 },
-  { kind: "hunter", name: "Podium hunter", text: "10 places", count: "places", needed: 10 },
+/** Badges for races: finishing, the top 3, and winning. */
+export const raceBadges: { kind: MedalKind; name: string; text: string; count: "finishes" | "podiums" | "wins"; needed: number }[] = [
+  { kind: "finish", name: "Pinned it", text: "Finished a race", count: "finishes", needed: 1 },
+  { kind: "finishes", name: "Checkered past", text: "10 finishes", count: "finishes", needed: 10 },
   { kind: "podium", name: "Three's company", text: "Top 3 in a race", count: "podiums", needed: 1 },
   { kind: "champagne", name: "Champagne shower", text: "5 podiums", count: "podiums", needed: 5 },
+  { kind: "hunter", name: "Podium hunter", text: "10 podiums", count: "podiums", needed: 10 },
   { kind: "topstep", name: "Top step", text: "Won a race", count: "wins", needed: 1 },
 ];
 
 export type Achievements = {
   /** How many past events they've been to. */
   events: number;
-  /** Race places, how many of those were in the top 3, and how many were 1st. */
-  places: number;
+  /** Races finished, how many of those were in the top 3, and how many were 1st. */
+  finishes: number;
   podiums: number;
   wins: number;
-  /** Each race place, newest first. Only for the member themselves. */
-  results: { title: string; startsAt: Date; category: string | null; place: number }[];
+  /** Each race result, newest first. Only for the member themselves. */
+  results: { title: string; startsAt: Date; category: string | null; finished: boolean; place: number | null }[];
   /** Recurring events they were at from the very first date, newest first. */
   firsts: { title: string; startsAt: Date }[];
 };
@@ -50,7 +51,7 @@ export async function getAchievements(member: string, asOthers: boolean): Promis
   // Only decoration, so the page still works without them.
   if (error) console.error("Could not load achievements", error.code, error.message);
   const found = data as Raw<Achievements> | null;
-  if (!found) return { events: 0, places: 0, podiums: 0, wins: 0, results: [], firsts: [] };
+  if (!found) return { events: 0, finishes: 0, podiums: 0, wins: 0, results: [], firsts: [] };
   return {
     ...found,
     results: found.results.map((r) => ({ ...r, startsAt: new Date(r.startsAt) })),
