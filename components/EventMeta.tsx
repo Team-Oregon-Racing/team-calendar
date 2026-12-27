@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { RepeatIcon, ScreenIcon, cn } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 
-type Described = Pick<EventSummary, "locationType" | "virtualPlatform" | "fromObra"> & {
+type Described = Pick<EventSummary, "locationType" | "virtualPlatform"> & {
   /** How it repeats, such as "Every Tuesday". */
   repeats: string | null;
 };
@@ -13,7 +13,6 @@ export function EventMeta({ event, size = "sm" }: { event: Described; size?: "sm
   const facts: [string, ReactNode][] = [];
   if (event.locationType === "virtual") facts.push([virtual, <ScreenIcon key="i" className="size-4 shrink-0" />]);
   if (event.repeats) facts.push([event.repeats, <RepeatIcon key="i" className="size-4 shrink-0" />]);
-  if (event.fromObra) facts.push(["From OBRA", null]);
   if (facts.length === 0) return null;
   return (
     <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-weak", size === "sm" ? "text-tiny" : "text-small")}>

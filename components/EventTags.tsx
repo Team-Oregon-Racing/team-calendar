@@ -20,12 +20,13 @@ type Tagged = Pick<
   | "vibe"
   | "noDrop"
   | "cafeStop"
+  | "fromObra"
 >;
 
 /**
  * An event's tags, for its card and its page, so they always come in the same
- * order: what it is, what it's like, then who it's for if that's limited. The
- * rest is small print (see EventMeta).
+ * order: what it is, what it's like, who it's for if that's limited, then
+ * whether it's OBRA's. The rest is small print (see EventMeta).
  */
 export function EventTags({
   event,
@@ -73,6 +74,7 @@ export function EventTags({
           WTFNB+ only
         </Badge>
       )}
+      {event.fromObra && <Tag size={size}>From OBRA</Tag>}
     </div>
   );
 }
