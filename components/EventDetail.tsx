@@ -76,10 +76,12 @@ export function EventDetail({
           size="md"
         />
         <EventMeta event={event} size="md" />
-        <p className="text-small text-weak">
-          {preview ? "No replies yet" : countText(event)}
-          <TeamOnly audience={event.audience} />
-        </p>
+        {(!preview || event.audience === "team") && (
+          <p className="text-small text-weak">
+            {!preview && countText(event)}
+            <TeamOnly audience={event.audience} alone={preview} />
+          </p>
+        )}
       </header>
 
       {event.hidden && !event.ended && <HiddenNotice id={event.id} how={event.hidden} camp={event.camp} />}
