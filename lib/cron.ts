@@ -1,15 +1,22 @@
 import { timingSafeEqual } from "node:crypto";
 import { siteOrigin } from "@/lib/site";
 
-/** Whether a scheduled job was really started by Vercel, which proves it by sending CRON_SECRET. */
-export function isFromVercel(request: Request) {
-  const secret = process.env.CRON_SECRET;
+const isLiveSite = () => process.env.VERCEL_ENV === "production";
+
+/**
+ * Whether a scheduled job was started by our own schedule, which proves it with a secret.
+ * On the live site that's Vercel, sending CRON_SECRET. Vercel has no schedules on
+ * staging, so staging's database does it (supabase/staging_roundup.sql), sending the
+ * same secret that lets it past Vercel's sign-in.
+ */
+export function isScheduled(request: Request) {
+  const secret = isLiveSite() ? process.env.CRON_SECRET : process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
   return Boolean(secret) && matches(request.headers.get("authorization") ?? "", `Bearer ${secret}`);
 }
 
-/** Links in a job's posts go to the site's own address, not the one Vercel gives each build. */
+/** Links in a job's posts go to the live site's own address, not the one Vercel gives each build. */
 export async function jobOrigin() {
-  const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const site = isLiveSite() && process.env.VERCEL_PROJECT_PRODUCTION_URL;
   return site ? `https://${site}` : siteOrigin();
 }
 
