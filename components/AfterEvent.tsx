@@ -185,6 +185,7 @@ function RatingForm({
 }: Props & { busy: boolean; error: string | null; onSend: (f: Feedback) => void; onClose: () => void }) {
   const mine = after.mine;
   const asksStrava = event.type === "race" || isRideOrRun(event.type);
+  const answered = !!mine && (!!mine.stars || !!mine.comment || Object.keys(mine.leads).length > 0 || Object.keys(mine.results).length > 0 || !!after.strava);
   const others = leads.filter((l) => !l.person.isMe && !l.person.former);
 
   // Not a form action: React would clear the answers after an error.
@@ -248,6 +249,7 @@ function RatingForm({
               key={c.id}
               category={c}
               result={mine?.results[c.id]}
+              answered={answered}
               hint={
                 // Once is enough, after the last one.
                 i === categories.length - 1
@@ -294,12 +296,23 @@ function RatingForm({
 const LAST_PLACE = 200;
 
 /** How a race went, in one category. The top 3 take one tap, and other places come from a list. */
-function ResultFields({ category: { id, name }, result, hint }: { category: Category; result?: RaceResult; hint?: string }) {
+function ResultFields({
+  category: { id, name },
+  result,
+  answered,
+  hint,
+}: {
+  category: Category;
+  result?: RaceResult;
+  /** They've saved this form before, so having no result means they didn't race. */
+  answered: boolean;
+  hint?: string;
+}) {
   const [went, setWent] = useState(
-    result && (!result.finished ? "dnf" : result.place && result.place <= 3 ? String(result.place) : "finished"),
+    !result ? (answered ? "none" : undefined) : (!result.finished ? "dnf" : result.place && result.place <= 3 ? String(result.place) : "finished"),
   );
   const option = (value: string, label: string) => (
-    <Radio name={`result-${id}`} value={value} label={label} checked={went === value} onChange={() => setWent(value)} />
+    <Radio name={`result-${id}`} value={value} label={label} required checked={went === value} onChange={() => setWent(value)} />
   );
   // One saved before there was a list could be lower.
   const lower = result?.place && result.place > 3 ? result.place : null;
@@ -307,7 +320,7 @@ function ResultFields({ category: { id, name }, result, hint }: { category: Cate
   if (lower && lower > LAST_PLACE) places.push(lower);
   return (
     <div className="flex flex-col gap-4">
-      <ChoiceGroup legend={name ? `Your result in ${name}` : "Your result"} optional hint={hint}>
+      <ChoiceGroup legend={name ? `Your result in ${name}` : "Your result"} missing="Please choose your result" hint={hint}>
         {option("1", "1st place")}
         {option("2", "2nd place")}
         {option("3", "3rd place")}

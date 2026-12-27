@@ -196,7 +196,8 @@ to refresh them (see `docs/staging.md`).
       suggested was added to the calendar).
 - [ ] **Race results:** as Riley, open Pumpkin Patch CX #1 (or any race from the last 14 days), tap
       **Yes, I was there** or **Add your result**, and choose how you did, once for each category you raced. The top 3 take one tap, and **Finished, 4th or
-      lower** opens a list of places. You can pick your time too, and the event then says something
+      lower** opens a list of places. That's the only question you have to answer, and **I didn't race**
+      is fine. You can pick your time too, and the event then says something
       like "2nd place in 1:02:45". Achievements then shows badges for finishes, podiums
       (top 3) and wins, and lists your results. The whole team sees results, times and
       DNFs too: under **Results** on the race's page, and on your member page. Your rating stays anonymous.
