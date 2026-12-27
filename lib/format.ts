@@ -149,6 +149,13 @@ export function formatShortDay(key: string) {
   return shortDateFormat.format(new Date(`${key}T12:00:00Z`));
 }
 
+const monthDayFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, month: "short", day: "numeric" });
+
+/** "May 24", from "2027-05-24" */
+export function formatMonthDay(key: string) {
+  return monthDayFormat.format(new Date(`${key}T12:00:00Z`));
+}
+
 /** Some of a camp's days: "Fri, Sat". With the date when the camp is longer than a week. */
 export function formatCampDays(days: string[], allDays: string[]) {
   return days.map((d) => (allDays.length > 7 ? formatShortDay(d) : formatShortDay(d).split(",")[0])).join(allDays.length > 7 ? " · " : ", ");

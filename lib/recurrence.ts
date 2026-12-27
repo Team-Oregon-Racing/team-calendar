@@ -1,7 +1,7 @@
 // Repeating events: which dates a pattern falls on, and how to say it in
 // words. Dates are Oregon dates such as "2027-01-09". No database access here.
 
-import { addDays, formatWeekday } from "@/lib/format";
+import { addDays, formatMonthDay, formatWeekday } from "@/lib/format";
 
 export type Repeat = {
   pattern: "none" | "weekly" | "monthly_date" | "monthly_weekday" | "custom";
@@ -146,6 +146,19 @@ export function describeRule(rule: string | null) {
 export function repeatsText(rule: string | null) {
   const words = describeRule(rule);
   return words === "On chosen dates" ? "Recurring" : words;
+}
+
+/** Set up for about a year, the most the app allows: it goes on, rather than ending then. */
+const ONGOING_DAYS = 330;
+
+/** The last date worth mentioning, or null when an event goes on all year. Both are Oregon dates. */
+export function endWorthSaying(start: string, last: string | undefined) {
+  return last && daysFrom(start, last) < ONGOING_DAYS ? last : null;
+}
+
+/** "Every Monday through May 24" */
+export function withEnd(words: string, last: string | null | undefined) {
+  return last ? `${words} through ${formatMonthDay(last)}` : words;
 }
 
 export function ordinal(n: number) {

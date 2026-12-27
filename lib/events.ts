@@ -4,7 +4,7 @@ import { addDays, dayKey, eventEnd, formatDistance, isDistanceName, startOfDay, 
 import { dateChangedLately, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
-import { repeatsText } from "@/lib/recurrence";
+import { endWorthSaying, repeatsText, withEnd } from "@/lib/recurrence";
 import { createClient } from "@/lib/supabase/server";
 
 export * from "@/lib/event-types";
@@ -287,17 +287,47 @@ function leadlessGroups(row: Row, units: Units): string[] {
     });
 }
 
-type Marks = { fresh: Set<string>; hidden: Set<string>; popular: Set<string>; units: Units };
+/**
+ * The last date of each recurring event that has a clear end, by series. It's
+ * the last one still on, since dates may have been canceled or deleted after it was set up.
+ */
+export async function getSeriesEnds(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Map<string, string>> {
+  const { data, error } = await supabase
+    .from("event_series")
+    .select("id, start_date, dates:events!events_series_id_fkey (starts_at)")
+    .is("dates.canceled_at", null)
+    .order("starts_at", { referencedTable: "dates", ascending: false })
+    .limit(1, { referencedTable: "dates" })
+    // Newest first, so older seasons are what's left out if there are ever very many.
+    .order("start_date", { ascending: false })
+    .returns<{ id: string; start_date: string; dates: { starts_at: string }[] }[]>();
+  if (error) console.error("Could not look up when recurring events end", error.code, error.message);
+  const ends = new Map<string, string>();
+  for (const { id, start_date, dates } of data ?? []) {
+    const end = endWorthSaying(start_date, dates[0] && dayKey(new Date(dates[0].starts_at)));
+    if (end) ends.set(id, end);
+  }
+  return ends;
+}
+
+type Marks = {
+  fresh: Set<string>;
+  hidden: Set<string>;
+  popular: Set<string>;
+  units: Units;
+  seriesEnds: Map<string, string>;
+};
 
 /** What lists mark on events, looked up once for all of them. */
 async function getMarks(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Marks> {
-  const [fresh, hidden, popular, units] = await Promise.all([
+  const [fresh, hidden, popular, units, seriesEnds] = await Promise.all([
     getNewEventIds(supabase),
     getHiddenIds(supabase),
     getPopularIds(supabase),
     getUnits(supabase),
+    getSeriesEnds(supabase),
   ]);
-  return { fresh, hidden, popular, units };
+  return { fresh, hidden, popular, units, seriesEnds };
 }
 
 /** How soon a Team Oregon ride or run without a lead says so to everyone. */
@@ -313,7 +343,7 @@ function highlightsOf(row: Row, popular: Set<string>): Highlight[] {
 }
 
 /** One event as lists show it, for the signed-in member. */
-function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, units }: Marks, earliestDay = ""): EventSummary {
+function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, units, seriesEnds }: Marks, earliestDay = ""): EventSummary {
   const startsAt = new Date(row.starts_at);
   const startKey = dayKey(startsAt);
   const mine = row.rsvps.find((r) => r.member_id === me);
@@ -343,7 +373,7 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, u
     fromObra: row.source === "obra",
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
-    repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
+    repeats: row.series_id ? withEnd(repeatsText(row.series?.rrule ?? null), seriesEnds.get(row.series_id)) : null,
     // Nobody needs pointing to an event that's over.
     isNew: fresh.has(row.id) && !ended,
     hidden: hidden.has(row.id),

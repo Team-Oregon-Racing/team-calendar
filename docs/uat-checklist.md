@@ -157,6 +157,10 @@ to refresh them (see `docs/staging.md`).
       next seven days and the rides that need a lead or sweep. Add an event: it's posted.
       Change its time or place: posted, with what it was before. Change only its
       description: nothing is posted. Cancel, restore and delete it: each is posted.
+- [ ] **When recurring events end:** Tuesday No-Drop says "Every Tuesday through" its last date, on its
+      card and its page. Cancel the last date, and it says the one before. An event set up for a
+      whole year, such as Rocket Ride on staging, only says how often it is.
+- [ ] **From OBRA:** on staging, races from OBRA have a "From OBRA" tag, last in the row.
 - [ ] **OBRA races that repeat (staging only):** **Admin** > **OBRA sync** lists races with the same
       name on a regular schedule, such as Monday PIR. **Group them**: each one's page now says
       "Every Monday" with the next dates, and members can hide them all at once. **Keep separate**

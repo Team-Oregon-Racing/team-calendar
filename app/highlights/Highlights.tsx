@@ -61,7 +61,7 @@ export function Highlights() {
             <Points
               title="Members know what they’re signing up for"
               points={[
-                ["Find the right ride", "Filter by road, gravel, mountain and more. Tags show whether a ride is social, spicy or no-drop, and whether there’s a café stop."],
+                ["Find the right ride", "Filter by road, gravel, mountain and more. Tags show whether a ride is social, spicy or no-drop, and whether there’s a café stop. Recurring ones say how often they are and when they end."],
                 ["See what stands out", "Cards point out featured and popular events, and rides and runs that still need a lead."],
                 ["Hide what you’re not into", "Hide one event or a whole weekly series. Only you know, and you can bring it back any time."],
                 ["Pick a pace group", "Each group shows its speed and who’s leading and sweeping. Members choose miles or kilometers."],
@@ -323,6 +323,7 @@ const rocketRide: EventSummary = {
 const coffeeRide: EventSummary = {
   ...ride,
   title: "Saturday Coffee Ride",
+  repeats: "Every Saturday through Mar 27",
   startsAt: new Date("2027-01-09T09:00:00-08:00"),
   endsAt: new Date("2027-01-09T11:30:00-08:00"),
   locationName: "River City Bicycles on SE MLK",

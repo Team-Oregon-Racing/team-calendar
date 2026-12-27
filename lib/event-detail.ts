@@ -2,7 +2,8 @@ import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
 import { dateChangedLately, type Audience, type Camp, type EventType, type GroupVibe, type Hidden, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
 import { addDays, dayKey, eventEnd, eventLocked, type Units } from "@/lib/format";
-import { describeRule, repeatsText } from "@/lib/recurrence";
+import { getSeriesEnds } from "@/lib/events";
+import { describeRule, repeatsText, withEnd } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
 import { organizerLogo, type OrganizerLogo } from "@/lib/organizer-logo";
 import type { LeadRole, OfferStatus } from "@/lib/offers";
@@ -291,7 +292,9 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
 
   // The next few other dates of a recurring event.
   let nextDates: { id: string; startsAt: Date }[] = [];
+  let seriesEnd: string | undefined;
   if (row.series_id) {
+    seriesEnd = (await getSeriesEnds(supabase)).get(row.series_id);
     const { data: dates } = await supabase
       .from("events")
       .select("id, starts_at")
@@ -480,7 +483,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     timesTbd: row.times_tbd,
     endName: row.end_name,
     endAddress: row.end_address,
-    series: row.series_id ? { summary: describeRule(row.series?.rrule ?? null), next: nextDates } : null,
+    series: row.series_id ? { summary: withEnd(describeRule(row.series?.rrule ?? null), seriesEnd), next: nextDates } : null,
     camp: row.camp,
     campDays,
     daysOf,
@@ -492,7 +495,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     fromObra: row.source === "obra",
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
-    repeats: row.series_id ? repeatsText(row.series?.rrule ?? null) : null,
+    repeats: row.series_id ? withEnd(repeatsText(row.series?.rrule ?? null), seriesEnd) : null,
     ended,
     updatedAt: row.updated_at,
     locked: eventLocked(new Date(row.starts_at), row.ends_at ? new Date(row.ends_at) : null, new Date(row.created_at)),
