@@ -298,6 +298,7 @@ const ride: EventSummary = {
   isNew: false,
   hidden: false,
   highlights: [],
+  leadlessGroups: [],
   ended: false,
   camp: null,
   counts: { going: 0, maybe: 0 },

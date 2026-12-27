@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
-import { addDays, dayKey, eventEnd, startOfDay } from "@/lib/format";
+import { addDays, dayKey, eventEnd, formatDistance, isDistanceName, startOfDay, type Units } from "@/lib/format";
 import { dateChangedLately, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
@@ -37,7 +37,13 @@ type Row = {
   subdiscipline: { name: string } | null;
   camp: Camp | null;
   rsvps: { member_id: string; response: Response; racing: boolean; volunteering: boolean; spectating: boolean }[];
-  pace_groups: { lead_id: string | null; sweep_id: string | null }[];
+  pace_groups: {
+    name: string;
+    sort: number;
+    lead_id: string | null;
+    sweep_id: string | null;
+    option: { id: string; name: string; distance_km: number | null; sort: number } | null;
+  }[];
 };
 
 /** How far ahead the home page looks at first. "Show more" adds as much again, up to a year. */
@@ -196,7 +202,7 @@ const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_na
   subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
   camp:camp_id (id, title),
   rsvps (member_id, response, racing, volunteering, spectating),
-  pace_groups (lead_id, sweep_id)`;
+  pace_groups (name, sort, lead_id, sweep_id, option:event_options (id, name, distance_km, sort))`;
 
 /** Everything on a team camp's schedule, in order. */
 export async function getCampSchedule(campId: string): Promise<{ events: EventSummary[]; todayKey: string }> {
@@ -257,12 +263,41 @@ async function getPopularIds(supabase: Awaited<ReturnType<typeof createClient>>)
   return new Set((data as string[] | null) ?? []);
 }
 
-type Marks = { fresh: Set<string>; hidden: Set<string>; popular: Set<string> };
+/** The member's own units, for distances in lists. */
+async function getUnits(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Units> {
+  const { data: auth } = await supabase.auth.getClaims();
+  const { data } = await supabase.from("members").select("units").eq("id", auth?.claims?.sub ?? "").maybeSingle<{ units: Units }>();
+  return data?.units ?? "mph";
+}
+
+/**
+ * Which pace groups need a lead, when others have one: someone who leads one
+ * group would otherwise read "Needs a lead" as a mistake. Says the distance
+ * too when there are several.
+ */
+function leadlessGroups(row: Row, units: Units): string[] {
+  if (!row.pace_groups.some((g) => g.lead_id !== null)) return [];
+  const many = new Set(row.pace_groups.map((g) => g.option?.id)).size > 1;
+  return row.pace_groups
+    .filter((g) => g.lead_id === null)
+    .sort((a, b) => (a.option?.sort ?? 0) - (b.option?.sort ?? 0) || a.sort - b.sort)
+    .map(({ name, option }) => {
+      if (!many || !option) return name;
+      return `${name} (${isDistanceName(option.name, option.distance_km) ? formatDistance(option.distance_km!, units) : option.name})`;
+    });
+}
+
+type Marks = { fresh: Set<string>; hidden: Set<string>; popular: Set<string>; units: Units };
 
 /** What lists mark on events, looked up once for all of them. */
 async function getMarks(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Marks> {
-  const [fresh, hidden, popular] = await Promise.all([getNewEventIds(supabase), getHiddenIds(supabase), getPopularIds(supabase)]);
-  return { fresh, hidden, popular };
+  const [fresh, hidden, popular, units] = await Promise.all([
+    getNewEventIds(supabase),
+    getHiddenIds(supabase),
+    getPopularIds(supabase),
+    getUnits(supabase),
+  ]);
+  return { fresh, hidden, popular, units };
 }
 
 /** How soon a Team Oregon ride or run without a lead says so to everyone. */
@@ -278,7 +313,7 @@ function highlightsOf(row: Row, popular: Set<string>): Highlight[] {
 }
 
 /** One event as lists show it, for the signed-in member. */
-function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular }: Marks, earliestDay = ""): EventSummary {
+function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, units }: Marks, earliestDay = ""): EventSummary {
   const startsAt = new Date(row.starts_at);
   const startKey = dayKey(startsAt);
   const mine = row.rsvps.find((r) => r.member_id === me);
@@ -313,6 +348,7 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular }:
     isNew: fresh.has(row.id) && !ended,
     hidden: hidden.has(row.id),
     highlights: highlightsOf(row, popular),
+    leadlessGroups: leadlessGroups(row, units),
     ended,
     camp: row.camp,
     counts: {

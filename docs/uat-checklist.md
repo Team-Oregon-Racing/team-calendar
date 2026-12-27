@@ -160,7 +160,8 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Highlights:** some cards have a strip across the top, each with its own color and icon:
       "Featured", "Needs a lead" or "Popular". All three are under **Filter by**, in "More". "Popular" is the three events with
       the most people going, if at least four are. "Needs a lead" is Team Oregon rides and runs in
-      the next 7 days. As Alex, **Feature** on an event's page adds the strip, and **Stop
+      the next 7 days; when another pace group has a lead, it says which one needs one, such as
+      "Needs a lead · pace group: B group" on Rocket Ride. As Alex, **Feature** on an event's page adds the strip, and **Stop
       featuring** removes it. A canceled or rescheduled event says that instead.
 - [ ] **Hide an event:** as Morgan, open Winter Social and tap **Hide this event** at the bottom. It
       leaves Upcoming and Calendar, and both say how many events are hidden, with **See them**.

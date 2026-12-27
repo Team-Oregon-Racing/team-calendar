@@ -88,6 +88,12 @@ export function EventCardFace({ event, from, past, interactive }: CardProps & { 
   );
 }
 
+/** "Needs a lead", or "Needs a lead · pace group: Steady" when another group has one. */
+function needsLeadText({ leadlessGroups }: EventSummary) {
+  if (leadlessGroups.length === 0) return highlightLabels.needs_lead;
+  return `${highlightLabels.needs_lead} · pace group${leadlessGroups.length > 1 ? "s" : ""}: ${leadlessGroups.join(", ")}`;
+}
+
 const highlightTones = { featured: "brand", needs_lead: "info", popular: "success" } as const;
 
 /** A canceled, rescheduled or highlighted event says so across the top of its card. News comes before highlights. */
@@ -109,7 +115,7 @@ function stripFor(event: EventSummary) {
       <span className="flex flex-wrap items-center gap-x-4">
         {event.highlights.map((h) => (
           <span key={h} className="flex items-center gap-2">
-            <HighlightIcon kind={h} /> {highlightLabels[h]}
+            <HighlightIcon kind={h} /> {h === "needs_lead" ? needsLeadText(event) : highlightLabels[h]}
           </span>
         ))}
       </span>

@@ -136,6 +136,8 @@ export type EventSummary = {
   hidden: boolean;
   /** Said across the top of its card. None once it's canceled or over. */
   highlights: Highlight[];
+  /** The pace groups that need a lead, when another one already has one. */
+  leadlessGroups: string[];
   ended: boolean;
   /** The team camp it's part of. */
   camp: Camp | null;
