@@ -100,7 +100,7 @@ export type EventDetail = {
   websiteUrl: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
-  /** An admin put it in the highlights. */
+  /** An admin made its card stand out. */
   featured: boolean;
   /** Imported from OBRA's schedule. */
   fromObra: boolean;

@@ -290,7 +290,7 @@ values ('e0000000-0000-0000-0000-000000000020', 'camp', 'Team Camp',
   'A long weekend of riding, food and good company. Come for all of it or just a day.',
   pg_temp.at(pg_temp.next(5) + 35, '00:00'), pg_temp.at(pg_temp.next(5) + 37, '23:59'), 'Foxglove Lodge', 'Foxglove, OR',
   pg_temp.org('Team Oregon'), 'team', 'a0000000-0000-0000-0000-000000000001');
--- In the highlights at the top of Upcoming
+-- Its card stands out
 update public.events set featured = true where id = 'e0000000-0000-0000-0000-000000000020';
 
 insert into public.events (id, type, title, description, starts_at, ends_at, location_name, address, rollout_time,

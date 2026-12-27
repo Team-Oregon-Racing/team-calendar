@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type FeatureState = { status: "idle" } | { status: "error"; message: string };
 
-/** Puts an event in the highlights, or takes it out. The database only lets admins change events. */
+/** Features an event, or stops. The database only lets admins change events. */
 export async function featureEvent(id: string, featured: boolean): Promise<FeatureState> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("events").update({ featured }).eq("id", id).select("id");

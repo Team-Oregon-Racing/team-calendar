@@ -252,6 +252,9 @@ export default function DesignPage() {
         <Card size="sm" strip={{ tone: "warning", content: "Rescheduled · was Sat, Jan 9" }}>
           <p className="text-small">A yellow strip, when something changed.</p>
         </Card>
+        <Card size="sm" strip={{ tone: "brand", content: "Featured" }}>
+          <p className="text-small">A blue strip, when an event should stand out.</p>
+        </Card>
       </Section>
 
       <Section title="Accordion">

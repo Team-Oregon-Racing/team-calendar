@@ -7,17 +7,18 @@ const padding = {
   sm: "p-4 sm:p-6",
 };
 
-// The strip across the top: solid red for bad news, soft yellow for a change.
+// The strip across the top: solid red for bad news, soft yellow for a change, soft blue to stand out.
 const strips = {
   error: { card: "border-stroke-error-strong", strip: "bg-fill-error text-on-fill" },
   warning: { card: "border-stroke-warning-strong", strip: "bg-fill-warning-weak text-warning" },
+  brand: { card: "border-stroke-brand-strong", strip: "bg-fill-brand-weak text-brand" },
 };
 
 /**
  * Raised surface with the kit's border, corner radius and shadow.
  * Set `interactive` when the whole card is a link, for the kit's hover tint.
  * `strip` runs across the top, for something that changes the whole card,
- * such as "Canceled".
+ * such as "Canceled" or "Featured".
  */
 export function Card({
   className,

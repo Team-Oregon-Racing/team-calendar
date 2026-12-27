@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { featureEvent, type FeatureState } from "@/app/(members)/events/[id]/feature-actions";
 import { Alert, Button, StarIcon } from "@/components/ui";
 
-/** Adds an event to the highlights at the top of Upcoming, or takes it off. */
+/** Makes an event's card stand out as "Featured", or stops it. */
 export function FeatureButton({ id, featured }: { id: string; featured: boolean }) {
   const [state, setState] = useState<FeatureState>({ status: "idle" });
   const [busy, start] = useTransition();

@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
-import { HighlightBadge } from "@/components/HighlightBadge";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { TeamOnly } from "@/components/TeamOnly";
-import { Badge, CalendarIcon, Card, ErrorIcon, Heading, RatingMarks } from "@/components/ui";
-import { rescheduledText, type EventSummary } from "@/lib/event-types";
+import { Badge, CalendarIcon, Card, ErrorIcon, Heading, RatingMarks, StarIcon } from "@/components/ui";
+import { highlightLabels, rescheduledText, type EventSummary } from "@/lib/event-types";
 import type { PastInfo } from "@/lib/events";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
@@ -47,8 +46,6 @@ export function EventCardFace({ event, from, past, interactive }: CardProps & { 
           <p className="pt-0.5 text-tiny font-semibold text-weak">{when}</p>
           <div className="flex shrink-0 items-center gap-2">
             {event.hidden && <Badge size="sm">Hidden</Badge>}
-            {/* Once they've replied, their own status is what matters. */}
-            {event.my === null && event.highlights[0] && <HighlightBadge kind={event.highlights[0]} />}
             {event.isNew && (
               <Badge size="sm" tone="brand">
                 New
@@ -90,15 +87,21 @@ export function EventCardFace({ event, from, past, interactive }: CardProps & { 
   );
 }
 
-/** A canceled or rescheduled event says so across the top of its card. */
+/** A canceled, rescheduled or highlighted event says so across the top of its card. News comes before highlights. */
 function stripFor(event: EventSummary) {
   if (event.canceled) {
     return { tone: "error" as const, content: <><ErrorIcon className="size-4 shrink-0" /> Canceled</> };
   }
-  if (!event.dateChanged) return undefined;
+  if (event.dateChanged) {
+    return {
+      tone: "warning" as const,
+      content: <><CalendarIcon className="size-4 shrink-0" /> {rescheduledText(event)}</>,
+    };
+  }
+  if (event.highlights.length === 0) return undefined;
   return {
-    tone: "warning" as const,
-    content: <><CalendarIcon className="size-4 shrink-0" /> {rescheduledText(event)}</>,
+    tone: "brand" as const,
+    content: <><StarIcon className="size-4 shrink-0" /> {event.highlights.map((h) => highlightLabels[h]).join(" · ")}</>,
   };
 }
 

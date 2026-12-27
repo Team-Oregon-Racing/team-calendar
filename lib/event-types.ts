@@ -134,7 +134,7 @@ export type EventSummary = {
   isNew: boolean;
   /** The member isn't interested, so lists leave it out. */
   hidden: boolean;
-  /** Cards show only the first. None once it's canceled or over. */
+  /** Said across the top of its card. None once it's canceled or over. */
   highlights: Highlight[];
   ended: boolean;
   /** The team camp it's part of. */

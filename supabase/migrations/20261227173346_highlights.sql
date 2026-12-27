@@ -3,7 +3,7 @@
 
 -- Only admins can change events, so only they can feature one.
 alter table public.events add column featured boolean not null default false;
-comment on column public.events.featured is 'An admin wants members to notice it. Shown at the top of Upcoming.';
+comment on column public.events.featured is 'An admin wants members to notice it, so its card stands out.';
 
 -- The three events in the next 60 days with the most people going, if at least
 -- four are. The same three for everyone, so Admins only events never count.
