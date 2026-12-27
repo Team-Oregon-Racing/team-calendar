@@ -135,6 +135,10 @@ to refresh them (see `docs/staging.md`).
       the address says "Event not found".
 - [ ] **Admin** is in the navigation, with **Add event** and four tabs: **To do**,
       **Suggestions**, **OBRA sync** and **Organizers**. Other people don't see it.
+- [ ] **Reviewing a suggestion:** on **Suggestions**, tap **Review**. It looks like the event's page,
+      with **Add to calendar**, **Edit** and **Decline…** below. **Edit** opens the form, and
+      **Discard changes** goes back. If something needed is missing, it says so instead of
+      offering **Add to calendar**.
 - [ ] **The form opens as you go:** a new event first asks only for its kind. The rest opens
       as you answer, and **Add event** appears once everything is open. Less common
       fields, such as an end date or a map link, are behind "Add …" buttons.

@@ -448,6 +448,12 @@ insert into public.event_suggestions (id, member_id, form, note, status, created
    jsonb_build_object('type', 'off_bike', 'title', 'Bike Movie Night', 'startDate', pg_temp.day(pg_temp.next(5) + 21), 'timing', 'tbd', 'audience', 'team'),
    '', 'waiting', now() - interval '20 minutes');
 
+-- Everyone who suggests an event has to choose an organizer
+update public.event_suggestions s set form = s.form || jsonb_build_object('organizerId', o.id)
+from public.organizers o
+where s.id::text like '50000000-0000-0000-0000-%'
+  and o.name = case when s.form->>'type' = 'race' then 'Unknown' else 'Team Oregon' end;
+
 -- Made-up Slack links, for people who haven't added their own
 update public.members set slack_url = 'https://example.slack.com/team/U000LEE'
 where id = 'a0000000-0000-0000-0000-000000000002' and slack_url is null;

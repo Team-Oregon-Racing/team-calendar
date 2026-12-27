@@ -244,7 +244,7 @@ type Row = {
 };
 
 /** The route service a link goes to: from its address, or how it was saved. */
-function linkSite(url: string, kind: string) {
+export function linkSite(url: string, kind: string) {
   let host = "";
   try {
     host = new URL(url).hostname;

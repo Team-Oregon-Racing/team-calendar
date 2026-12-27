@@ -42,6 +42,7 @@ export function EventDetail({
   schedule,
   after,
   manage,
+  preview = false,
 }: {
   event: Detail;
   calendar?: CalendarLinks;
@@ -50,6 +51,8 @@ export function EventDetail({
   after?: After;
   /** For admins: fills empty lead and sweep spots. */
   manage?: ManageLeads;
+  /** Not on the calendar yet: only what the event is, with nothing to reply to. */
+  preview?: boolean;
 }) {
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
@@ -73,7 +76,7 @@ export function EventDetail({
         />
         <EventMeta event={event} size="md" />
         <p className="text-small text-weak">
-          {countText(event)}
+          {preview ? "No replies yet" : countText(event)}
           <TeamOnly audience={event.audience} />
         </p>
       </header>
@@ -92,7 +95,7 @@ export function EventDetail({
         </Alert>
       )}
 
-      {event.ended ? (
+      {preview ? null : event.ended ? (
         after ? (
           <AfterEvent event={{ id: event.id, title: event.title, type: event.type, cafeStop: event.cafeStop }} after={after} leads={ledBy(event)} categories={categoriesFor(event, after)} />
         ) : (
@@ -107,7 +110,7 @@ export function EventDetail({
 
       {event.type === "camp" && schedule && <CampSchedule camp={event.id} schedule={schedule} />}
 
-      {event.type === "race" ? (
+      {preview ? null : event.type === "race" ? (
         <RaceRosters event={event} />
       ) : event.type === "camp" ? (
         <CampRosters event={event} />
@@ -115,7 +118,7 @@ export function EventDetail({
         <RideRosters event={event} />
       )}
 
-      {canHide(event) && <HideEvent id={event.id} repeats={!!event.series} camp={event.type === "camp"} />}
+      {!preview && canHide(event) && <HideEvent id={event.id} repeats={!!event.series} camp={event.type === "camp"} />}
     </article>
   );
 }

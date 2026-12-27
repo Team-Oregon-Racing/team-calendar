@@ -57,6 +57,15 @@ export function startOfDay(key: string) {
   return new Date(`${key}T00:00:00-08:00`);
 }
 
+/** A clock time ("18:00") on an Oregon calendar date, as a UTC moment. */
+export function atTime(key: string, clock: string) {
+  for (const offset of ["-08:00", "-07:00"]) {
+    const d = new Date(`${key}T${clock}:00${offset}`);
+    if (dayKey(d) === key && clockTime(d) === clock) return d;
+  }
+  return new Date(`${key}T${clock}:00-08:00`);
+}
+
 const weekdayFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" });
 
 /** "Tuesday" for 2; 0 is Sunday. */
