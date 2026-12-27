@@ -41,7 +41,7 @@ export const praiseBadges: { kind: MedalKind; name: string; text: string; praise
   { kind: "shepherd", name: "Good shepherd", text: "Praised for keeping the group together", praise: "together" },
   { kind: "spiciest", name: "Spiciest lead", text: "Praised for bringing the spice", praise: "spice" },
   { kind: "pace", name: "Smoothest pace", text: "Praised for a steady pace", praise: "pace" },
-  { kind: "navigator", name: "Best navigator", text: "Praised for knowing the route", praise: "route" },
+  { kind: "navigator", name: "Human GPS", text: "Praised for knowing the route", praise: "route" },
   { kind: "cafe", name: "Café connoisseur", text: "Praised for a great café stop", praise: "cafe" },
 ];
 

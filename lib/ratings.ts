@@ -18,7 +18,7 @@ export const praises: Record<Praise, { label: string; title: string; fits: (ride
   together: { label: "Kept everyone together", title: "🐑\u00a0 Good shepherd", fits: (r) => r.noDrop },
   spice: { label: "Brought the spice", title: "🌶️\u00a0 Spiciest", fits: (r) => r.vibe === "spicy" || r.vibe === "extra_spicy" },
   pace: { label: "Held a steady pace", title: "🎯\u00a0 Smoothest pace", fits: () => true },
-  route: { label: "Knew the route", title: "🧭\u00a0 Best navigator", fits: () => true },
+  route: { label: "Knew the route", title: "🧭\u00a0 Human GPS", fits: () => true },
   cafe: { label: "Great café stop", title: "☕\u00a0 Café connoisseur", fits: (r) => r.cafeStop },
 };
 
