@@ -88,7 +88,7 @@ export type Achievements = {
   finishes: number;
   podiums: number;
   wins: number;
-  /** Each race result, newest first. Only for the member themselves. */
+  /** Each race result, newest first. The whole team sees these. */
   results: { title: string; startsAt: Date; category: string | null; finished: boolean; place: number | null; seconds: number | null }[];
   /** Recurring events they were at from the very first date, newest first. */
   firsts: { title: string; startsAt: Date }[];
@@ -97,16 +97,12 @@ export type Achievements = {
 /** The same, with dates as text the way the database sends them. */
 type Raw<T> = { [K in keyof T]: T[K] extends { startsAt: Date }[] ? (Omit<T[K][number], "startsAt"> & { startsAt: string })[] : T[K] };
 
-/**
- * What a member has earned. `asOthers` gives what the team sees, even on your
- * own page: the same, without the list of race results. WTFNB+ only events
- * count, and Admins only events never do.
- */
-export async function getAchievements(member: string, asOthers: boolean): Promise<Achievements> {
+/** What a member has earned. WTFNB+ only events count, and Admins only events never do. */
+export async function getAchievements(member: string): Promise<Achievements> {
   await io();
   const supabase = await createClient();
   const [{ data, error }, titles] = await Promise.all([
-    supabase.rpc("member_badges", { member, as_others: asOthers }).returns<Omit<Raw<Achievements>, "praise"> | null>(),
+    supabase.rpc("member_badges", { member }).returns<Omit<Raw<Achievements>, "praise"> | null>(),
     praiseByMember(supabase, [member]),
   ]);
   const praise = titles[member] ?? [];

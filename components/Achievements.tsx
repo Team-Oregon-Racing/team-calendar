@@ -29,29 +29,32 @@ const badges = (a: Achievements) => [
     : []),
 ];
 
+/** How their races went, newest first. */
+function Results({ of, title }: { of: Achievements; title: string }) {
+  if (of.results.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2 border-t border-stroke-weak pt-4">
+      <Heading level={2} size={4}>
+        {title}
+      </Heading>
+      <ul className="flex flex-col gap-2 text-small">
+        {of.results.map((r) => (
+          <li key={`${r.title} ${r.startsAt.getTime()} ${r.category}`}>
+            <strong className="font-semibold text-strong">{formatResult(r)}</strong>{" "}
+            <span className="text-weak">{[r.title, r.category, formatShortDate(r.startsAt)].filter(Boolean).join(" · ")}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Your own badges in Profile: earned ones first, then the rest in gray. */
 export function MyAchievements({ mine }: { mine: Achievements }) {
   return (
     <Card className="flex flex-col gap-6">
       <BadgeGrid badges={badges(mine)} />
-      {mine.results.length > 0 && (
-        <div className="flex flex-col gap-2 border-t border-stroke-weak pt-4">
-          <Heading level={2} size={4}>
-            Your results
-          </Heading>
-          <p className="text-tiny text-weak">Only you see this list.</p>
-          <ul className="flex flex-col gap-2 text-small">
-            {mine.results.map((r) => (
-              <li key={`${r.title} ${r.startsAt.getTime()} ${r.category}`}>
-                <strong className="font-semibold text-strong">{formatResult(r)}</strong>{" "}
-                <span className="text-weak">
-                  {[r.title, r.category, formatShortDate(r.startsAt)].filter(Boolean).join(" · ")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <Results of={mine} title="Your results" />
     </Card>
   );
 }
@@ -59,13 +62,14 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
 /** What a member has earned, as the last part of their profile's card. Nothing at all until there's one. */
 export function EarnedBadges({ earned }: { earned: Achievements }) {
   const theirs = badges(earned).filter((b) => b.earned);
-  if (theirs.length === 0) return null;
+  if (theirs.length === 0 && earned.results.length === 0) return null;
   return (
     <section className="flex flex-col gap-6 border-t border-stroke-weak pt-6 sm:pt-8">
       <Heading level={2} size={4}>
         Achievements
       </Heading>
       <BadgeGrid badges={theirs} />
+      <Results of={earned} title="Race results" />
     </section>
   );
 }

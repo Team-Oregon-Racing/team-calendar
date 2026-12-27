@@ -183,6 +183,7 @@ export async function previewSuggestion(id: string, f: EventForm, choices: FormC
     racingNoCategory: { registered: [], racersGoing: [], considering: [] },
     volunteers: [],
     spectators: [],
+    results: [],
     counts: { going: 0, maybe: 0, notGoing: 0, absent: 0 },
     my: null,
     hidden: null,

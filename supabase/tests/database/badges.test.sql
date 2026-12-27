@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(58);
+select plan(60);
 
 insert into public.invites (email, full_name, role) values
   ('max@example.com', 'Max Member', 'member'),
@@ -219,7 +219,7 @@ select throws_ok($$ insert into public.race_results (event_id, member_id, finish
   '42501', null, 'And only through the app''s rules');
 select lives_ok($$ select pg_temp.race(33, '[{"option": null, "finished": true, "place": 2}]') $$, 'A WTFNB+ race');
 select is(pg_temp.tally(false), '4 3 1 4', 'Counts for yourself');
-select is(pg_temp.tally(), '4 3 1 0', 'And in what others see, without the list');
+select is(pg_temp.tally(), '4 3 1 4', 'And in what others see');
 select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": false, "place": 1}]') $$, 'Not finishing');
 select is(pg_temp.tally(false), '3 2 1 4', 'Is in your own list, but isn''t a finish or a win');
 select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": true, "place": null}]') $$, 'Finishing without knowing the place');
@@ -231,11 +231,13 @@ select is((select seconds from public.race_results where event_id = pg_temp.id(3
 select throws_ok($$ select pg_temp.race(31, '[{"option": null, "finished": true, "seconds": 400000}]') $$, 'P0001', 'That time isn''t possible. Check the hours, minutes and seconds.', 'No endless races');
 select lives_ok($$ select pg_temp.race(31, '[]') $$, 'A result can be taken back');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c9","role":"authenticated"}', true);
-select is(pg_temp.tally(false), '3 2 1 0', 'Others see only the counts, whatever they ask for');
-select is((select count(*)::int from public.race_results), 0, 'And can''t read the results themselves');
+select is(pg_temp.tally(), '3 2 1 3', 'Teammates see the results too');
+select is((select count(*)::int from public.race_results where member_id = pg_temp.max()), 3, 'And each one on its race');
+select is((select count(*)::int from public.event_ratings where member_id = pg_temp.max()), 0, 'But never someone''s rating');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d9","role":"authenticated"}', true);
 select is(public.member_badges(pg_temp.max()), null, 'Someone who isn''t a member sees nothing');
+select is((select count(*)::int from public.race_results), 0, 'Nor any results');
 set local role anon;
 select throws_ok($$ select public.member_badges(gen_random_uuid()) $$, '42501', null, 'Nor does anyone signed out');
 

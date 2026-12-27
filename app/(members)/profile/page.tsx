@@ -51,7 +51,7 @@ async function BackToEvent({ searchParams }: { searchParams: PageProps<"/profile
 
 async function Profile() {
   const profile = await getMyProfile();
-  const [achievements, leading] = await Promise.all([getAchievements(profile.id, false), getLeading(profile.id)]);
+  const [achievements, leading] = await Promise.all([getAchievements(profile.id), getLeading(profile.id)]);
   const praise = <LeadingSection key="praise" earned={achievements.praise} leading={leading} name={profile.name} isMe />;
   // First for people who lead or sweep, and last for everyone else.
   const helps = !!leading || achievements.praise.length > 0 || achievements.leads + achievements.sweeps > 0;

@@ -251,7 +251,7 @@ function RatingForm({
               hint={
                 // Once is enough, after the last one.
                 i === categories.length - 1
-                  ? "Only you see your results. The team sees just the badges you earn."
+                  ? "The team sees your results, but never your rating."
                   : undefined
               }
             />

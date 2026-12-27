@@ -165,13 +165,14 @@ export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info:
   const me = auth?.claims?.sub ?? "";
   const [all, attendance, ratings, notes, results, wtfnb] = await Promise.all([
     loadEvents(from, now, now, ""),
-    // Admins can read everyone's attendance, so ask for the member's own.
+    // Admins can read everyone's attendance, and everyone can read results, so ask for the member's own.
     supabase.from("attendance").select("event_id, attended, added_by").eq("member_id", me).returns<{ event_id: string; attended: boolean; added_by: string | null }[]>(),
     supabase.from("event_ratings").select("event_id, stars").returns<{ event_id: string; stars: number | null }[]>(),
     supabase.from("event_notes").select("event_id").returns<{ event_id: string }[]>(),
     supabase
       .from("race_results")
       .select("event_id, finished, place, seconds")
+      .eq("member_id", me)
       .order("place")
       .returns<{ event_id: string; finished: boolean; place: number | null; seconds: number | null }[]>(),
     getWtfnbIds(supabase),

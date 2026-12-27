@@ -46,7 +46,8 @@ export async function getAfterEvent(event: EventDetail): Promise<AfterEvent> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub ?? "";
-  // Row-level security returns only the member's own rows, but admins see everyone's attendance.
+  // Row-level security returns only the member's own rows, except that everyone
+  // sees race results, and admins see everyone's attendance.
   const [attendance, rating, leads, average, comments, note, results, strava] = await Promise.all([
     supabase.from("attendance").select("attended, added_by").eq("event_id", event.id).eq("member_id", me).maybeSingle<{ attended: boolean; added_by: string | null }>(),
     supabase
@@ -62,7 +63,7 @@ export async function getAfterEvent(event: EventDetail): Promise<AfterEvent> {
     supabase.rpc("event_rating", { event: event.id }).maybeSingle<{ ratings: number; stars: number | null; spice: number | null }>(),
     supabase.rpc("event_comments", { event: event.id }).returns<string[]>(),
     supabase.from("event_notes").select("note").eq("event_id", event.id).maybeSingle<{ note: string }>(),
-    supabase.from("race_results").select("option_id, finished, place, seconds").eq("event_id", event.id).returns<({ option_id: string | null } & RaceResult)[]>(),
+    supabase.from("race_results").select("option_id, finished, place, seconds").eq("event_id", event.id).eq("member_id", me).returns<({ option_id: string | null } & RaceResult)[]>(),
     supabase.from("activity_links").select("url").eq("event_id", event.id).maybeSingle<{ url: string }>(),
   ]);
   for (const r of [attendance, rating, leads, average, comments, note, results, strava]) {

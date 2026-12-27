@@ -27,7 +27,7 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
   const [{ id }, { event }] = await Promise.all([params, searchParams]);
   const member = await getMember(id);
   if (!member) notFound();
-  const earned = await getAchievements(id, true);
+  const earned = await getAchievements(id);
   const fromEvent = typeof event === "string" && /^[0-9a-f-]{36}$/i.test(event) ? event : null;
 
   return (

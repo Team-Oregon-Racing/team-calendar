@@ -1,7 +1,7 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
 import { dateChangedLately, type Audience, type Camp, type EventType, type GroupVibe, type Hidden, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
-import { addDays, dayKey, eventEnd, eventLocked, type Units } from "@/lib/format";
+import { addDays, dayKey, eventEnd, eventLocked, formatResult, type Units } from "@/lib/format";
 import { getSeriesEnds } from "@/lib/events";
 import { describeRule, repeatsText, withEnd } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
@@ -130,6 +130,8 @@ export type EventDetail = {
   /** Races: racing but no category picked yet. */
   racingNoCategory: { registered: Person[]; racersGoing: Person[]; considering: Person[] };
   volunteers: (Person & { note: string | null })[];
+  /** Races, once over: how teammates did, by category, best first. */
+  results: { category: string | null; people: (Person & { note: string })[] }[];
   spectators: Person[];
   /** `absent` is how many of those going couldn't make it, once it's over. */
   counts: { going: number; maybe: number; notGoing: number; absent: number };
@@ -163,6 +165,8 @@ export type MyRsvp = {
   /** Team camps: the days I'm there. Null means all of it. */
   campDays: string[] | null;
 };
+
+type ResultRow = { member_id: string; option_id: string | null; finished: boolean; place: number | null; seconds: number | null };
 
 type Row = {
   id: string;
@@ -323,8 +327,19 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     cameToo = new Set(c.data as string[]);
   }
 
+  let raceResults: ResultRow[] = [];
+  if (ended && row.type === "race") {
+    const { data, error: resultsError } = await supabase
+      .from("race_results")
+      .select("member_id, option_id, finished, place, seconds")
+      .eq("event_id", row.id)
+      .returns<ResultRow[]>();
+    if (resultsError) throw new Error(`Could not load the results: ${resultsError.message}`);
+    raceResults = data;
+  }
+
   // Names for everyone on the page, plus my own distance unit.
-  const memberIds = new Set<string>([...row.rsvps.map((r) => r.member_id), ...cameToo]);
+  const memberIds = new Set<string>([...row.rsvps.map((r) => r.member_id), ...cameToo, ...raceResults.map((r) => r.member_id)]);
   for (const g of row.pace_groups) {
     if (g.lead_id) memberIds.add(g.lead_id);
     if (g.sweep_id) memberIds.add(g.sweep_id);
@@ -421,6 +436,18 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       }),
     );
   const optionIds = new Set(options.map((o) => o.id));
+
+  // Places first, then those who finished without giving one, then DNFs.
+  const rank = (r: ResultRow) => (r.finished ? (r.place ?? 1000) : 1001);
+  const results = [...options, null]
+    .map((o) => ({
+      category: o?.name ?? null,
+      people: raceResults
+        .filter((r) => r.option_id === (o?.id ?? null))
+        .sort((a, b) => rank(a) - rank(b) || (a.seconds ?? Infinity) - (b.seconds ?? Infinity) || 0)
+        .map((r) => ({ ...person(r.member_id), note: formatResult(r) })),
+    }))
+    .filter((c) => c.people.length > 0);
 
   // A team camp's days. If it moved since someone replied, days it no longer covers are left out.
   const campDays: string[] = [];
@@ -522,6 +549,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       .map((r) => ({ ...person(r.member_id), note: r.volunteer_note }))
       .sort(byName),
     spectators: people(replies.filter((r) => r.spectating)),
+    results,
     counts: {
       going: row.rsvps.filter(isGoing).length,
       maybe: row.rsvps.filter((r) => r.response === "maybe" || r.response === "considering").length,

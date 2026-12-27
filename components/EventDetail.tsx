@@ -626,6 +626,19 @@ function RaceRosters({ event }: { event: Detail }) {
   const anyWithout = Object.values(noCategory).some((people) => people.length > 0);
   return (
     <>
+      {event.results.length > 0 && (
+        <section className="flex flex-col gap-6" aria-labelledby="results">
+          <Heading level={2} size={3}>
+            <span id="results">Results</span>
+          </Heading>
+          {event.results.map(({ category, people }) => (
+            <Card key={category} size="sm">
+              <Roster title={category ?? (event.options.length > 0 ? "No category" : "Team Oregon")} people={people} notes />
+            </Card>
+          ))}
+        </section>
+      )}
+
       <section className="flex flex-col gap-6" aria-labelledby="racing">
         <Heading level={2} size={3}>
           <span id="racing">{event.ended ? "Who was racing" : "Who's racing"}</span>
