@@ -153,7 +153,8 @@ function searchText(row: Row) {
     eventTypeLabels[row.type],
     row.vibe && vibeLabels[row.vibe],
     row.no_drop && NO_DROP,
-    row.cafe_stop && CAFE_STOP,
+    // People look for "coffee" as much as "café".
+    row.cafe_stop && `${CAFE_STOP} coffee`,
     row.wtfnb_only && "WTFNB+",
     row.location_type === "virtual" && "Virtual",
     row.source === "obra" && "OBRA",

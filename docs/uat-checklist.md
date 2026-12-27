@@ -205,7 +205,8 @@ to refresh them (see `docs/staging.md`).
       where you rate it or add your result. The event then links to it, for you only. Anything that
       isn't a Strava activity is turned down, and nothing else you filled in is lost.
 - [ ] **Search:** on Upcoming, type "mossy". Everything coming up at Mossy Log shows, even months away. Try a
-      name, a kind of ride or a day too, such as "gravel" or "january 9". **Filter** narrows what's found. Open
+      name, a kind of ride or a day too, such as "gravel" or "january 9". "Coffee" finds
+      everything with a café stop. **Filter** narrows what's found. Open
       an event, and **Search results** goes back to the search. On Calendar, search finds past events too.
 - [ ] **Your suggestions:** they have their own tab, **Suggestions**, on My events. It says **New** when an
       admin has answered one, until you open it.
