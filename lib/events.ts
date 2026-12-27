@@ -138,7 +138,7 @@ export async function getMyEvents(): Promise<{ events: EventSummary[]; todayKey:
 const isMine = (e: EventSummary) => e.my !== null && !(e.my.kind === "rsvp" && e.my.response === "not_going");
 
 /** What the member said about a past event, for its card. */
-export type PastInfo = { attended: boolean | null; stars: number | null; hasNote: boolean; canRate: boolean };
+export type PastInfo = { attended: boolean | null; confirmed: boolean; stars: number | null; hasNote: boolean; canRate: boolean };
 
 /** How far back "Past" goes. */
 const PAST_DAYS = 730;
@@ -158,7 +158,7 @@ export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info:
   const [all, attendance, ratings, notes, wtfnb] = await Promise.all([
     loadEvents(from, now, now, ""),
     // Admins can read everyone's attendance, so ask for the member's own.
-    supabase.from("attendance").select("event_id, attended").eq("member_id", me).returns<{ event_id: string; attended: boolean }[]>(),
+    supabase.from("attendance").select("event_id, attended, added_by").eq("member_id", me).returns<{ event_id: string; attended: boolean; added_by: string | null }[]>(),
     supabase.from("event_ratings").select("event_id, stars").returns<{ event_id: string; stars: number | null }[]>(),
     supabase.from("event_notes").select("event_id").returns<{ event_id: string }[]>(),
     getWtfnbIds(supabase),
@@ -167,6 +167,8 @@ export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info:
     if (r.error) throw new Error(`Could not load your past events: ${r.error.message}`);
   }
   const attended = new Map((attendance.data ?? []).map((a) => [a.event_id, a.attended]));
+  // Said so themselves, rather than an admin adding them.
+  const confirmed = new Set((attendance.data ?? []).filter((a) => a.added_by === null).map((a) => a.event_id));
   const stars = new Map((ratings.data ?? []).map((r) => [r.event_id, r.stars]));
   const noted = new Set((notes.data ?? []).map((n) => n.event_id));
   const events = all
@@ -177,6 +179,7 @@ export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info:
       e.id,
       {
         attended: attended.get(e.id) ?? null,
+        confirmed: confirmed.has(e.id),
         stars: stars.get(e.id) ?? null,
         hasNote: noted.has(e.id),
         canRate:

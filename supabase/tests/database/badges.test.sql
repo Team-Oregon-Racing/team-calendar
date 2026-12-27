@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(50);
+select plan(53);
 
 insert into public.invites (email, full_name, role) values
   ('max@example.com', 'Max Member', 'member'),
@@ -49,7 +49,16 @@ set local session_replication_role = origin;
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c9","role":"authenticated"}', true);
-select is(pg_temp.events(), 3, 'Others see how many events they went to, WTFNB+ ones too, but not maybes or ones to come');
+select is(pg_temp.events(), 0, 'Saying you''ll go doesn''t count');
+reset role;
+insert into public.attendance (event_id, member_id, attended, added_by) values (pg_temp.id(1), pg_temp.max(), true, '00000000-0000-0000-0000-0000000000c9');
+set local role authenticated;
+select is(pg_temp.events(), 0, 'Nor does being added by an admin');
+reset role;
+update public.attendance set added_by = null where event_id = pg_temp.id(1);
+insert into public.attendance (event_id, member_id, attended) values (pg_temp.id(4), pg_temp.max(), true), (pg_temp.id(6), pg_temp.max(), true);
+set local role authenticated;
+select is(pg_temp.events(), 3, 'Others see how many events they went to, WTFNB+ ones too, but once they confirm');
 select is(pg_temp.firsts(), 'Test Loop, Test WTFNB Loop', 'And their first dates, but not when a series was only split');
 select is(pg_temp.events(false), 3, 'Asking for everything about someone else gets the same number');
 select is(pg_temp.firsts(false), 'Test Loop, Test WTFNB Loop', 'And the same first dates');
@@ -61,13 +70,14 @@ select is(pg_temp.events(), 3, 'Your profile shows what others see');
 
 reset role;
 insert into public.attendance (event_id, member_id, attended) values
-  (pg_temp.id(2), pg_temp.max(), true), (pg_temp.id(1), pg_temp.max(), false);
+  (pg_temp.id(2), pg_temp.max(), true), (pg_temp.id(1), pg_temp.max(), false)
+on conflict (event_id, member_id) do update set attended = excluded.attended;
 set local role authenticated;
 select is(pg_temp.events(), 3, 'Saying you were there counts, and saying you couldn''t make it doesn''t');
 select is(pg_temp.firsts(), 'Test WTFNB Loop', 'No first date without being there');
 
 reset role;
-delete from public.attendance where event_id = pg_temp.id(1);
+update public.attendance set attended = true where event_id = pg_temp.id(1);
 update public.events set canceled_at = now() where id = pg_temp.id(6);
 set local role authenticated;
 select is(pg_temp.events(), 3, 'Canceled events don''t count');
@@ -86,6 +96,7 @@ insert into public.events (id, type, title, starts_at, camp_id) values
 set local session_replication_role = replica;
 insert into public.rsvps (event_id, member_id, response) values
   (pg_temp.id(20), pg_temp.max(), 'going'), (pg_temp.id(21), pg_temp.max(), 'going');
+insert into public.attendance (event_id, member_id, attended) values (pg_temp.id(20), pg_temp.max(), true), (pg_temp.id(21), pg_temp.max(), true);
 set local session_replication_role = origin;
 set local role authenticated;
 select is(pg_temp.events(), 3, 'A camp and its rides count once');
@@ -105,9 +116,13 @@ insert into public.pace_groups (event_id, name, lead_id, sweep_id) values
 insert into public.attendance (event_id, member_id, attended) values (pg_temp.id(53), pg_temp.max(), false);
 set local session_replication_role = origin;
 set local role authenticated;
+select is(pg_temp.helped(false), '0 0', 'Leading and sweeping need confirming too');
+reset role;
+insert into public.attendance (event_id, member_id, attended) select pg_temp.id(n), pg_temp.max(), true from generate_series(50, 52) n;
+set local role authenticated;
 select is(pg_temp.helped(false), '2 1', 'Leading two groups at once counts once, and not if you couldn''t make it');
 select is(pg_temp.helped(), '2 1', 'WTFNB+ rides you led count for others too');
-select is(pg_temp.events(), 6, 'Leading or sweeping says you were there');
+select is(pg_temp.events(), 6, 'And count as events once confirmed');
 reset role;
 delete from public.events where id in (pg_temp.id(50), pg_temp.id(51), pg_temp.id(52), pg_temp.id(53));
 set local role authenticated;

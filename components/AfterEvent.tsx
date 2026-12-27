@@ -36,6 +36,17 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
 
   const answer = (attended: boolean) => send(() => setAttendance(event.id, attended));
 
+  /** Saves that they were there right away, then offers the rating. */
+  function confirm() {
+    setError(null);
+    start(async () => {
+      const result = await setAttendance(event.id, true);
+      if (result.status === "error") return setError(result.message);
+      setOpen(true);
+    });
+  }
+  const confirmed = !!mine?.confirmed;
+
   function rate() {
     setError(null);
     setOpen(true);
@@ -54,7 +65,15 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
 
         <div className="flex flex-col gap-3 border-t border-stroke-weak pt-4">
           <p className="font-semibold text-strong">
-            {mine ? (mine.attended ? "You were there" : "You couldn't make it") : after.canRate ? "Did you make it?" : "Ratings are closed."}
+            {confirmed
+              ? mine.attended
+                ? "You were there"
+                : "You couldn't make it"
+              : mine
+                ? `An admin added you.${after.canRate ? " Were you there?" : ""}`
+                : after.canRate
+                  ? "Did you make it?"
+                  : "Ratings are closed."}
           </p>
           {categories
             .filter((c) => mine?.results[c.id])
@@ -79,19 +98,27 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
                   <Button variant="secondary" size="sm" disabled={busy} onClick={() => answer(true)}>
                     I was there after all
                   </Button>
+                ) : confirmed ? (
+                  <Button variant="secondary" size="sm" onClick={rate}>
+                    {hasRated ? "Edit your rating" : "Rate it"}
+                  </Button>
                 ) : (
-                  <Button variant={mine ? "secondary" : "primary"} size="sm" onClick={rate}>
-                    {!mine ? "Yes, rate it" : hasRated ? "Edit your rating" : "Rate it"}
+                  <Button size="sm" disabled={busy} onClick={confirm}>
+                    Yes, I was there
                   </Button>
                 )}
                 {/* A rating already says they were there. */}
                 {mine?.attended !== false && !hasRated && (
-                  <Button variant={mine ? "tertiary" : "secondary"} size="sm" disabled={busy} onClick={() => answer(false)}>
-                    {mine ? "I couldn't make it after all" : "I couldn't make it"}
+                  <Button variant={confirmed ? "tertiary" : "secondary"} size="sm" disabled={busy} onClick={() => answer(false)}>
+                    {confirmed ? "I couldn't make it after all" : "I couldn't make it"}
                   </Button>
                 )}
               </div>
-              <p className="text-tiny text-weak">You can change this until {formatShortDate(after.closesAt)}.</p>
+              <p className="text-tiny text-weak">
+                {confirmed
+                  ? `You can change this until ${formatShortDate(after.closesAt)}.`
+                  : `Confirm by ${formatShortDate(after.closesAt)} for it to count toward your badges.`}
+              </p>
             </>
           )}
           {error && !open && <Alert tone="error" title={error} />}
@@ -195,7 +222,7 @@ function RatingForm({
               hint={
                 // Once is enough, after the last one.
                 i === categories.length - 1
-                  ? "The team sees how many races you've finished and your podiums, but not which races. A DNF is only for you."
+                  ? "The team sees the badges you earn, but not which races they came from. A DNF is only for you."
                   : undefined
               }
             />
@@ -276,7 +303,7 @@ function LeadFields({ lead: { person, role }, mine, cafeStop }: { lead: Rated; m
       />
       {stars !== null && (
         <>
-          <ChoiceGroup legend="What did they do well?" optional hint="Praise can earn them a title that shows with their name.">
+          <ChoiceGroup legend="What did they do well?" optional hint="Praise can earn them a badge, and a title that shows with their name.">
             {(Object.keys(praises) as Praise[]).filter((p) => p !== "cafe" || cafeStop).map((p) => (
               <Checkbox key={p} name={`praise-${person.id}`} value={p} label={praises[p].label} defaultChecked={mine?.praise.includes(p)} />
             ))}

@@ -172,21 +172,28 @@ to refresh them (see `docs/staging.md`).
       the next 7 days; when another pace group has a lead, it says which one needs one, such as
       "Needs a lead · B group" on Rocket Ride, or "2 or more pace groups". As Alex, **Feature** on an event's page adds the strip, and **Stop
       featuring** removes it. A canceled or rescheduled event says that instead.
-- [ ] **Achievements:** **Profile** > **Achievements** shows every badge in one grid under your totals:
-      the ones you've earned first, in color, then the rest in gray. On a past event, **I couldn't make it**
-      takes it off the count. Your member page shows only what you've earned, to everyone.
+- [ ] **Achievements:** **Profile** > **Achievements** shows every badge in one grid:
+      the ones you've earned first, in color, then the rest in gray. An event counts only once you open
+      it afterwards and tap **Yes, I was there** (or rate it), within 14 days. Saying you'd go, leading
+      it or being added by an admin isn't enough. Your member page shows only what you've earned, to everyone.
       WTFNB+ only events count there too. Admins only events don't count for
       anyone.
-- [ ] **Lead and sweep badges:** as Lee, Achievements counts how many past rides and runs you've led
-      and swept, with badges at 1, 5 and 10 times for each. Leading two groups on one ride counts once.
+- [ ] **Lead and sweep badges:** as Lee, there are badges for past rides and runs you've led
+      and swept, once you confirm you were there, at 1, 5 and 10 times for each. Leading two groups on one ride counts once.
+- [ ] **Praise badges:** six round badges for leads and sweeps, such as Good shepherd and Spiciest lead.
+      Each has one holder at a time, the same as its title: whoever the most people praise for it, with
+      at least 3 people and a 4.5 star average. A tie goes to the better average. If someone overtakes
+      them, it moves. They have their own **Leading and sweeping** section in Achievements and
+      on member pages, with the rating and quotes, which only that person and admins see. Lee has
+      Spiciest lead.
 - [ ] **More badges:** Achievements also has All-rounder (a ride, run, race and off-bike
       event), Evergreen (an event in all 12 months, in any year), Hat trick (3 events in one
       week, Monday to Sunday), Happy camper (a team camp, or a ride at one), Carried away (a bikepacking trip) and Bright idea (an event you
       suggested was added to the calendar).
 - [ ] **Race results:** as Riley, rate Pumpkin Patch CX #1 (or any race from the last 14 days), and
       choose **I finished**, **I didn't finish (DNF)** or **I didn't race**, once for each category
-      you raced. If you finished you can add your place. Achievements then counts finishes, podiums
-      (top 3) and wins, with their badges, and lists your results. Others see the counts, but not
+      you raced. If you finished you can add your place. Achievements then shows badges for finishes, podiums
+      (top 3) and wins, and lists your results. Others see the badges, but not
       which races, and nothing about a DNF.
 - [ ] **Hide an event:** as Morgan, open Winter Social and tap **Hide this event** at the bottom. It
       leaves Upcoming and Calendar, and both say how many events are hidden, with **See them**.

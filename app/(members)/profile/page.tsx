@@ -4,12 +4,14 @@ import { Suspense } from "react";
 import { MyAchievements } from "@/components/Achievements";
 import { AppearanceChoice } from "@/components/AppearanceChoice";
 import { CalendarLinks } from "@/components/CalendarLinks";
+import { LeadingSection } from "@/components/LeadingSection";
 import { MyDetailsForm } from "@/components/MyDetailsForm";
 import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { SignOutButton } from "@/components/SignOutButton";
 import { Card, Heading, Tabs, ArrowLink, TextLink } from "@/components/ui";
 import { getAchievements } from "@/lib/badges";
 import { getMyProfile } from "@/lib/me";
+import { getLeading } from "@/lib/members";
 
 export const metadata: Metadata = {
   title: "Profile · Team Oregon Calendar",
@@ -48,7 +50,10 @@ async function BackToEvent({ searchParams }: { searchParams: PageProps<"/profile
 
 async function Profile() {
   const profile = await getMyProfile();
-  const achievements = await getAchievements(profile.id, false);
+  const [achievements, leading] = await Promise.all([getAchievements(profile.id, false), getLeading(profile.id)]);
+  const praise = <LeadingSection key="praise" earned={achievements.praise} leading={leading} name={profile.name} isMe showAll />;
+  // First for people who lead or sweep, and last for everyone else.
+  const helps = !!leading || achievements.praise.length > 0 || achievements.leads + achievements.sweeps > 0;
   return (
     <>
       <Tabs
@@ -72,7 +77,14 @@ async function Profile() {
               </Card>
             ),
           },
-          { id: "achievements", label: "Achievements", content: <MyAchievements mine={achievements} /> },
+          { id: "achievements", label: "Achievements", content: (
+              <div className="flex flex-col gap-6">
+                {helps && praise}
+                <MyAchievements mine={achievements} />
+                {!helps && praise}
+              </div>
+            ),
+          },
           {
             id: "calendar-links",
             label: "Calendar links",

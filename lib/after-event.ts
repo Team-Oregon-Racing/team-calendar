@@ -12,6 +12,8 @@ export type LeadRating = { stars: number; praise: Praise[]; comment: string };
 /** What the signed-in member said after an event. */
 export type MyFeedback = {
   attended: boolean;
+  /** Whether they said so themselves. If not, an admin added them. */
+  confirmed: boolean;
   stars: number | null;
   spice: number | null;
   comment: string;
@@ -44,7 +46,7 @@ export async function getAfterEvent(event: EventDetail): Promise<AfterEvent> {
   const me = auth?.claims?.sub ?? "";
   // Row-level security returns only the member's own rows, but admins see everyone's attendance.
   const [attendance, rating, leads, average, comments, note, results] = await Promise.all([
-    supabase.from("attendance").select("attended").eq("event_id", event.id).eq("member_id", me).maybeSingle<{ attended: boolean }>(),
+    supabase.from("attendance").select("attended, added_by").eq("event_id", event.id).eq("member_id", me).maybeSingle<{ attended: boolean; added_by: string | null }>(),
     supabase
       .from("event_ratings")
       .select("stars, spice, comment")
@@ -69,6 +71,7 @@ export async function getAfterEvent(event: EventDetail): Promise<AfterEvent> {
     closesAt,
     mine: attendance.data && {
       attended: attendance.data.attended,
+      confirmed: attendance.data.added_by === null,
       stars: rating.data?.stars ?? null,
       spice: rating.data?.spice ?? null,
       comment: rating.data?.comment ?? "",

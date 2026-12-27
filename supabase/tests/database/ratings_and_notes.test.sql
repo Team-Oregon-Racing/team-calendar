@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(35);
+select plan(40);
 
 -- Made-up people (never real members): Amy is an admin, Lou leads
 insert into public.invites (email, full_name, role) values ('p1@example.com', 'Amy Admin', 'admin');
@@ -67,6 +67,45 @@ select is((select stars || '/' || spice from event_rating(pg_temp.ev(1))), '4.0/
 select is_empty('select * from event_comments(pg_temp.ev(1))', 'Comments are for admins');
 select is(lead_rating(pg_temp.who(2)), null, 'Members can not see a lead''s rating');
 select results_eq('select praise, votes from lead_titles(array[pg_temp.who(2)])', $$ values ('together'::text, 3) $$, 'But they see an earned title');
+reset role;
+set local session_replication_role = replica;
+update public.events set audience = 'admins' where id = pg_temp.ev(1);
+set local role authenticated;
+select is_empty('select * from lead_titles(array[pg_temp.who(2)])', 'But not for an Admins only event');
+reset role;
+update public.events set audience = 'team' where id = pg_temp.ev(1);
+set local session_replication_role = origin;
+set local role authenticated;
+
+-- Only one person holds a title at a time
+create function pg_temp.holder() returns text language sql as
+$$ select string_agg(right(member_id::text, 1), ',') from lead_titles(array[pg_temp.who(2), pg_temp.who(5)]) where praise = 'together' $$;
+reset role;
+set local session_replication_role = replica;
+insert into public.pace_groups (event_id, name, lead_id) values (pg_temp.ev(6), 'A', pg_temp.who(5));
+insert into public.lead_ratings (event_id, member_id, rated_id, stars, praise) select pg_temp.ev(6), pg_temp.who(n), pg_temp.who(5), 5, '{together}' from generate_series(1, 4) n;
+set local role authenticated;
+select is(pg_temp.holder(), '5', 'Whoever the most people praise takes it over');
+reset role;
+delete from public.lead_ratings where rated_id = pg_temp.who(5) and member_id = pg_temp.who(4);
+set local role authenticated;
+select is(pg_temp.holder(), '5', 'A tie goes to the better average');
+reset role;
+update public.lead_ratings set stars = 4 where rated_id = pg_temp.who(5);
+set local role authenticated;
+select is(pg_temp.holder(), '2', 'But nobody under 4.5 stars can hold it');
+reset role;
+update public.lead_ratings set stars = 5 where rated_id = pg_temp.who(5);
+update public.members set removed_at = now() where id = pg_temp.who(5);
+set local role authenticated;
+select pg_temp.become(1);
+select is(pg_temp.holder(), '2', 'Nor can someone who has left');
+reset role;
+update public.members set removed_at = null where id = pg_temp.who(5);
+delete from public.lead_ratings where rated_id = pg_temp.who(5);
+delete from public.pace_groups where event_id = pg_temp.ev(6);
+set local session_replication_role = origin;
+set local role authenticated;
 
 select pg_temp.become(2);
 select is((lead_rating(auth.uid())->>'stars')::numeric, 4.7, 'The lead now sees their average');

@@ -15,7 +15,7 @@ type Fits = { vibe: Vibe | null; noDrop: boolean; cafeStop: boolean };
 /** Each praise as asked in the form, the title it earns, and the rides that title fits. */
 export const praises: Record<Praise, { label: string; title: string; fits: (ride: Fits) => boolean }> = {
   welcome: { label: "Made everyone feel welcome", title: "🤙\u00a0 Warmest welcome", fits: (r) => r.vibe === "social" || r.vibe === "mixed" },
-  together: { label: "Kept everyone together", title: "🐑\u00a0 Best shepherd", fits: (r) => r.noDrop },
+  together: { label: "Kept everyone together", title: "🐑\u00a0 Good shepherd", fits: (r) => r.noDrop },
   spice: { label: "Brought the spice", title: "🌶️\u00a0 Spiciest", fits: (r) => r.vibe === "spicy" || r.vibe === "extra_spicy" },
   pace: { label: "Held a steady pace", title: "🎯\u00a0 Smoothest pace", fits: () => true },
   route: { label: "Knew the route", title: "🧭\u00a0 Best navigator", fits: () => true },
@@ -34,7 +34,7 @@ export function titleFor(earned: Praise[] | undefined, ride: Fits) {
 export const spiceLabels = ["Mild", "Spicy", "Extra spicy"];
 export const starLabels = ["Not for me", "Could be better", "Good", "Great", "Loved it"];
 
-/** What each of these members has earned a title for, most praised first. */
+/** What each of these members holds the title for, most praised first. Only one member holds each. */
 export async function praiseByMember(
   supabase: Awaited<ReturnType<typeof createClient>>,
   ids: string[],

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLink, Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, RatingMarks, ShieldLockIcon, Tag } from "@/components/ui";
+import { ArrowLink, Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon, Tag } from "@/components/ui";
 import { EarnedBadges } from "@/components/Achievements";
+import { LeadingSection } from "@/components/LeadingSection";
 import { getAchievements } from "@/lib/badges";
-import { getMember, type LeadingRating, type MemberProfile } from "@/lib/members";
-import { praises, type Praise } from "@/lib/ratings";
+import { getMember } from "@/lib/members";
+import { praises } from "@/lib/ratings";
 
 export const metadata: Metadata = {
   title: "Member · Team Oregon Calendar",
@@ -89,55 +90,8 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
           </div>
         )}
       </Card>
+      <LeadingSection earned={earned.praise} leading={member.leading} name={member.name} isMe={member.isMe} />
       <EarnedBadges earned={earned} />
-      {member.leading && <Leading member={member} leading={member.leading} />}
     </>
-  );
-}
-
-/** How they do as a lead or sweep, for themselves and admins. */
-function Leading({ member, leading }: { member: MemberProfile; leading: LeadingRating }) {
-  return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Heading level={2} size={4}>
-          As a lead and sweep
-        </Heading>
-        <p className="text-tiny text-weak">
-          {member.isMe ? "Only you and admins see this" : `Only ${member.name} and admins see this`}, and never who said it.
-        </p>
-      </div>
-      {!leading.ready ? (
-        <p className="text-small text-weak">Your ratings show once 3 people have rated you.</p>
-      ) : (
-        <>
-          <p className="text-small text-weak">
-            <RatingMarks value={leading.stars} max={5} /> <span className="font-semibold text-strong">{leading.stars}</span> from{" "}
-            {leading.people} {leading.people === 1 ? "person" : "people"}
-          </p>
-          {Object.keys(leading.praise).length > 0 && (
-            <ul className="flex flex-col gap-1 text-small text-strong">
-              {(Object.keys(praises) as Praise[])
-                .filter((p) => leading.praise[p])
-                .sort((a, b) => leading.praise[b]! - leading.praise[a]!)
-                .map((p) => (
-                  <li key={p}>
-                    {praises[p].label} <span className="text-weak">({leading.praise[p]})</span>
-                  </li>
-                ))}
-            </ul>
-          )}
-          {leading.comments.length > 0 && (
-            <ul className="flex flex-col gap-2 border-t border-stroke-weak pt-4">
-              {leading.comments.map((c, i) => (
-                <li key={i} className="text-small whitespace-pre-line text-strong">
-                  &ldquo;{c}&rdquo;
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
-    </Card>
   );
 }

@@ -5,9 +5,11 @@ import { markShape } from "./Logo";
 // Achievement badges illustrated for this app. Like the logo, they're pictures,
 // so they have colors of their own that stay the same in dark mode.
 
-export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "allround" | "evergreen" | "hattrick" | "camper" | "loaded" | "idea" | "follow" | "wind" | "piper" | "back" | "broom" | "angel" | "finish" | "finishes" | "hunter" | "podium" | "champagne" | "topstep";
+export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "allround" | "evergreen" | "hattrick" | "camper" | "loaded" | "idea" | "follow" | "wind" | "piper" | "back" | "broom" | "angel" | "welcome" | "shepherd" | "spiciest" | "pace" | "navigator" | "cafe" | "finish" | "finishes" | "hunter" | "podium" | "champagne" | "topstep";
 
 type Art = {
+  /** A round rosette, for praise from other members. Everything else is a hexagon. */
+  round?: boolean;
   /** Color blends, top to bottom. `rim` and `sky` are the frame and background. Don't name one `frame`: that's the shape everything is trimmed to. */
   blends: Record<string, string[]> & { rim: string[]; sky: string[] };
   /** Drawn inside the frame. `c` gives a blend's color. */
@@ -22,6 +24,14 @@ const OUTER = "M60 5l47.6 27.5v55L60 115 12.4 87.5v-55z";
 const INNER = "M60 11l42.4 24.5v49L60 109 17.6 84.5v-49z";
 
 const n = (v: number) => Math.round(v * 10) / 10;
+
+// The rosette: 16 scallops around a circle.
+const SCALLOPS = Array.from({ length: 16 }, (_, i) => {
+  const a = ((i + 1) * Math.PI) / 8;
+  return `A10.5 10.5 0 0 1 ${n(60 + 50 * Math.cos(a))} ${n(60 + 50 * Math.sin(a))}`;
+});
+const ROUND_OUTER = `M110 60${SCALLOPS.join("")}z`;
+const ROUND_INNER = "M60 15.5a44.5 44.5 0 0 1 0 89a44.5 44.5 0 0 1 0 -89z";
 
 /** Rays spreading out from a point. */
 function Rays({ x, y, count, color, opacity }: { x: number; y: number; count: number; color: string; opacity: number }) {
@@ -380,8 +390,8 @@ const medals: Record<MedalKind, Art> = {
         <path d="M71.5 43q5-2 8.5 0t1 5" fill="none" stroke="#1b2233" strokeWidth="3.5" strokeLinecap="round" />
         <path d="M49 48l-3 10-20-5q-5-2-3.5-7 2-4.5 7-3.500z" fill={c("bag")} />
         <path d="M47.5 53l-1.5 5-20-5q-3.5-1.5-3.7-4.500z" fill="#b85a08" opacity="0.4" />
-        <path d="M28 44.500l14 3.3" stroke="#fff6cf" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M34 44.500l-2.7 9.800M41 46.200l-2.7 9.8" stroke="#5a3a1c" strokeWidth="2" />
+        <path d="M28 44.5l14 3.3" stroke="#fff6cf" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M34 44.5l-2.7 9.800M41 46.200l-2.7 9.8" stroke="#5a3a1c" strokeWidth="2" />
         <rect x="75.5" y="46" width="16" height="15" rx="6.5" fill={c("bag")} />
         <path d="M75.5 54h16v.5a6.5 6.5 0 0 1-6.5 6.500h-3a6.5 6.5 0 0 1-6.5-6.500z" fill="#b85a08" opacity="0.4" />
         <path d="M79 49h8" stroke="#fff6cf" strokeWidth="1.6" strokeLinecap="round" />
@@ -561,6 +571,140 @@ const medals: Record<MedalKind, Art> = {
       </g>
     ),
     band: { text: "10", color: "#5a53c9" },
+  },
+  // A wave in a cycling glove
+  welcome: {
+    round: true,
+    blends: { rim: ["#ffe08a", "#e0702a"], sky: ["#ff9a4d", "#ffd27a"], skin: ["#ffd9a8", "#f0a868"], glove: ["#3f8cff", "#1c3fa8"] },
+    scene: (c) => (
+      <>
+        <Rays x={60} y={62} count={16} color="#fff" opacity={0.22} />
+        <path d="M25 45q1-7 6-12M32 48q1-5 4-8M95 52q4 9 1 18M88 55q2 6 0 12" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
+        <g transform="rotate(10 60 64)">
+          <g fill={c("skin")} stroke="#a85a2a" strokeWidth="1.5">
+            <rect x="42" y="33" width="9" height="28" rx="4.5" />
+            <rect x="51.5" y="27" width="9" height="32" rx="4.5" />
+            <rect x="61" y="29" width="9" height="32" rx="4.5" />
+            <rect x="70.5" y="36" width="8" height="26" rx="4" />
+            <rect x="29" y="54" width="9" height="26" rx="4.5" transform="rotate(-42 33 67)" />
+          </g>
+          <path d="M41.5 49h10v-4h9.500v2h9.500v4h8.500v22q0 17-15 18H56q-10-1-16-11L32 69l7-6 2.5 3z" fill={c("glove")} stroke="#142a7a" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M51.5 50v11M61 48v13M70.5 52v10" stroke="#142a7a" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
+          <path d="M60.5 82c-13-8-9-17-4-17 2 0 3.5 1.5 4 3 .5-1.5 2-3 4-3 5 0 9 9-4 17z" fill="#fff" />
+          <rect x="46" y="88" width="28" height="9" rx="3" fill="#ffd84d" stroke="#b8751a" strokeWidth="1.5" />
+        </g>
+      </>
+    ),
+  },
+  // A happy sheep
+  shepherd: {
+    round: true,
+    blends: { rim: ["#c4f29a", "#2f8a4a"], sky: ["#58b8ee", "#d5f3ff"], hill: ["#6cc65a", "#2c8a4a"], wool: ["#ffffff", "#d3dcef"], face: ["#56607c", "#2b3146"] },
+    scene: (c) => (
+      <>
+        <path d="M22 40a6 6 0 0 1 9-5 8 8 0 0 1 14 3 5 5 0 0 1 1 9H26a5 5 0 0 1-4-7z" fill="#fff" opacity="0.8" />
+        <path d="M10 80q26-16 52-8t50-6v50H10z" fill="#8bd873" />
+        <path d="M10 90q30-12 54-5t46-5v36H10z" fill={c("hill")} />
+        <g transform="translate(5 1)">
+          <ellipse cx="55" cy="97" rx="27" ry="4" fill="#14603a" opacity="0.5" />
+          <path d="M45 84v13M65 84v13" stroke="#2b3146" strokeWidth="6" strokeLinecap="round" />
+          <path d="M33 87a10 10 0 0 1-6-16 10 10 0 0 1 5-16 11 11 0 0 1 14-9 12 12 0 0 1 18 0 11 11 0 0 1 14 9 10 10 0 0 1 5 16 10 10 0 0 1-6 16 11 11 0 0 1-14 4 12 12 0 0 1-16 0 11 11 0 0 1-14-4z" fill={c("wool")} stroke="#8c9abb" strokeWidth="1.5" />
+          <path d="M42 61q-11-3-13 4 5 6 14 2zM68 61q11-3 13 4-5 6-14 2z" fill="#3a4259" />
+          <path d="M42 57h26v12q0 15-13 15T42 69z" fill={c("face")} />
+          <circle cx="49.5" cy="65" r="3.5" fill="#fff" />
+          <circle cx="60.5" cy="65" r="3.5" fill="#fff" />
+          <circle cx="50" cy="65.5" r="1.8" fill="#141824" />
+          <circle cx="60" cy="65.5" r="1.8" fill="#141824" />
+          <path d="M51.5 76q3.5 3 7 0" fill="none" stroke="#ffb3a8" strokeWidth="2" strokeLinecap="round" />
+          <path d="M41 60a7 7 0 0 1-1-12 8 8 0 0 1 9-7 8 8 0 0 1 12 0 8 8 0 0 1 9 7 7 7 0 0 1-1 12 7 7 0 0 1-9 1 7 7 0 0 1-10 0 7 7 0 0 1-9-1z" fill={c("wool")} stroke="#8c9abb" strokeWidth="1.5" />
+        </g>
+      </>
+    ),
+  },
+  // A chili pepper on fire
+  spiciest: {
+    round: true,
+    blends: { rim: ["#ffb35c", "#b0183a"], sky: ["#4a0f3a", "#a81e3c"], outer: ["#ff8a2b", "#ff4a2b"], middle: ["#ffe066", "#ffab2e"], chili: ["#ff6a5a", "#c40f2e"], stem: ["#7fe06a", "#1f8a3c"] },
+    scene: (c) => (
+      <>
+        <Rays x={60} y={66} count={16} color="#ffb35c" opacity={0.14} />
+        <path d="M60 110C32 110 20 92 24 72c3 5 6 7 10 8-3-16 4-28 12-36 0 8 3 12 7 14 0-14 6-24 15-31-1 12 4 18 9 25 2-4 3-8 2-13 10 9 18 22 17 37 2-1 4-4 5-7 4 22-10 41-41 41z" fill={c("outer")} />
+        <path d="M60 110c-18 0-27-12-24-26 3 4 6 5 9 5-2-12 4-20 10-25 1 6 4 9 7 10 1-7 4-12 9-16 0 10 13 16 13 31 2-1 3-2 4-4 1 15-10 25-28 25z" fill={c("middle")} />
+        <g transform="translate(-1 9) scale(0.94)">
+          <path d="M71 41c12-3 20 5 19 18-2 21-22 36-52 34-4 0-4-4-1-5 15-4 21-13 22-26 1-11 3-18 12-21z" fill={c("chili")} stroke="#7a0a24" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M81 48c5 6 3 18-6 27-5 5-11 9-18 11" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" opacity="0.55" />
+          <path d="M67 45c1-7 7-10 13-9 7 0 11 5 11 12-4-3-7-3-10-1-4-4-9-5-14-2z" fill={c("stem")} stroke="#0f5a2a" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M80 37q0-8 7-11" fill="none" stroke="#1f8a3c" strokeWidth="5" strokeLinecap="round" />
+        </g>
+        <Sparkles at={[[32, 50, 4], [47, 32, 3]]} color="#ffe066" />
+      </>
+    ),
+  },
+  // A metronome, keeping time
+  pace: {
+    round: true,
+    blends: { rim: ["#a8f0e4", "#1f6f9a"], sky: ["#0f5c7a", "#2fb0b0"], wood: ["#f0a860", "#a8562a"], panel: ["#fff6e0", "#f0d8a8"], weight: ["#ff7a5c", "#d42a4a"] },
+    scene: (c) => (
+      <>
+        <circle cx="60" cy="86" r="62" fill="none" stroke="#fff" strokeWidth="10" opacity="0.08" />
+        <path d="M28 46q9-14 22-19M92 46q-9-14-22-19" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="7 7" opacity="0.8" />
+        <ellipse cx="60" cy="96" rx="33" ry="4" fill="#083447" opacity="0.5" />
+        <path d="M51 34h18l17 60H34z" fill={c("wood")} stroke="#6b3216" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M54 41h12l8.5 34h-29z" fill={c("panel")} />
+        <path d="M60 46h4M60 53h5.500M60 60h7M60 67h8.5" stroke="#b8803c" strokeWidth="2" strokeLinecap="round" />
+        <path d="M37 82h46l3.5 12h-53z" fill="#7a3a1c" />
+        <circle cx="60" cy="88" r="3" fill="#ffd84d" />
+        <path d="M60 80L80 31" stroke="#26345c" strokeWidth="4" strokeLinecap="round" />
+        <path d="M60 80L80 31" stroke="#e8eefb" strokeWidth="2" strokeLinecap="round" />
+        <path d="M-7.5 -6h15l-2.5 12h-10z" transform="translate(74 46) rotate(22)" fill={c("weight")} stroke="#8a1538" strokeWidth="1.5" strokeLinejoin="round" />
+      </>
+    ),
+  },
+  // A compass on a map
+  navigator: {
+    round: true,
+    blends: { rim: ["#ffe9a8", "#a8762a"], sky: ["#a5dba0", "#5fb58a"], brass: ["#ffe08a", "#b8751a"], dial: ["#ffffff", "#dbe6f5"] },
+    scene: (c) => (
+      <>
+        <path d="M10 44q22 8 34-6t30-28h40v26q-22 2-32 20T10 74z" fill="#7cc8f0" />
+        <path d="M10 88q30-14 50 4t54-10M80 10q8 30 34 40" fill="none" stroke="#fff" strokeWidth="4" opacity="0.7" />
+                <circle cx="61" cy="65" r="32" fill="#1c4a3a" opacity="0.35" />
+        <circle cx="60" cy="25.5" r="5" fill="none" stroke="#b8751a" strokeWidth="3.5" />
+        <circle cx="60" cy="61" r="31" fill={c("brass")} stroke="#7a4a12" strokeWidth="1.5" />
+        <circle cx="60" cy="61" r="24.5" fill={c("dial")} stroke="#7a4a12" strokeWidth="1.5" />
+        <path d="M60 39.500v5M60 77.500v5M38.5 61h5M76.5 61h5" stroke="#26345c" strokeWidth="3" strokeLinecap="round" />
+        <g transform="rotate(35 60 61)">
+          <path d="M60 41l6.5 20h-13z" fill="#ff5a3c" />
+          <path d="M60 41l6.5 20H60z" fill="#c4203a" />
+          <path d="M60 81l6.5-20h-13z" fill="#5b7fe0" />
+          <path d="M60 81l6.5-20H60z" fill="#2b3f9a" />
+        </g>
+        <circle cx="60" cy="61" r="3.5" fill="#ffd84d" stroke="#7a4a12" strokeWidth="1.5" />
+        <path d="M37 50a26 26 0 0 1 14-13" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+      </>
+    ),
+  },
+  // Coffee with a heart of steam
+  cafe: {
+    round: true,
+    blends: { rim: ["#f5c99a", "#8a4a2a"], sky: ["#7a3f2a", "#d98a5a"], cup: ["#ffffff", "#cfdcf0"], sleeve: ["#4fc4b0", "#1c7f86"], table: ["#a85f38", "#6b341c"] },
+    scene: (c) => (
+      <>
+        <Rays x={60} y={56} count={16} color="#ffe0b0" opacity={0.12} />
+        <path d="M10 86h100v30H10z" fill={c("table")} />
+        <path d="M10 86h100" stroke="#e0a070" strokeWidth="2" />
+        <path d="M55 46C38 35 43 23 49.5 23c3 0 5 2 5.5 4 .5-2 2.5-4 5.5-4C67 23 72 35 55 46z" fill="#fff" opacity="0.92" />
+        <ellipse cx="57" cy="92" rx="30" ry="5" fill="#3f1c0e" opacity="0.5" />
+        <ellipse cx="56" cy="90" rx="27" ry="5" fill={c("cup")} stroke="#8c9abb" strokeWidth="1.5" />
+        <path d="M78 60h5a9.5 9.5 0 0 1 0 19h-8" fill="none" stroke="#8c9abb" strokeWidth="8" />
+        <path d="M78 60h5a9.5 9.5 0 0 1 0 19h-8" fill="none" stroke="#f4f8ff" strokeWidth="5" />
+        <path d="M30 54h50v14q0 21-17 21H47q-17 0-17-21z" fill={c("cup")} stroke="#8c9abb" strokeWidth="1.5" />
+        <path d="M30.5 65h49q0 6-1.5 11H32q-1.5-5-1.5-11z" fill={c("sleeve")} />
+        <ellipse cx="55" cy="54" rx="25" ry="5.5" fill="#f4f8ff" stroke="#8c9abb" strokeWidth="1.5" />
+        <ellipse cx="55" cy="54.5" rx="21" ry="3.5" fill="#6b341c" />
+        <path d="M36 61v12" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+      </>
+    ),
   },
   // A race number, pinned on
   finish: {
@@ -760,7 +904,8 @@ const medals: Record<MedalKind, Art> = {
 export function Medal({ kind, earned = true, className }: { kind: MedalKind; earned?: boolean; className?: string }) {
   // Each badge's own names for its blends, so one on a hidden tab can't affect another.
   const id = useId();
-  const { blends, scene, front, band } = medals[kind];
+  const { round, blends, scene, front, band } = medals[kind];
+  const [outer, inner] = round ? [ROUND_OUTER, ROUND_INNER] : [OUTER, INNER];
   const c = (blend: string) => `url(#${id}${blend})`;
   // Room for the band: the picture sits a little lower.
   const shift = band ? "translate(0 7)" : undefined;
@@ -780,15 +925,15 @@ export function Medal({ kind, earned = true, className }: { kind: MedalKind; ear
           </linearGradient>
         ))}
         <clipPath id={`${id}frame`}>
-          <path d={INNER} />
+          <path d={inner} />
         </clipPath>
       </defs>
-      <path d={OUTER} fill={c("rim")} strokeLinejoin="round" />
+      <path d={outer} fill={c("rim")} strokeLinejoin="round" />
       <g clipPath={c("frame")}>
-        <path d={INNER} fill={c("sky")} />
+        <path d={inner} fill={c("sky")} />
         <g transform={shift}>{scene(c)}</g>
       </g>
-      <path d={INNER} fill="none" stroke="#000" strokeWidth="1.5" opacity="0.25" />
+      <path d={inner} fill="none" stroke="#000" strokeWidth="1.5" opacity="0.25" />
       {front && <g transform={shift}>{front(c)}</g>}
       {band && (
         <g clipPath={c("frame")}>

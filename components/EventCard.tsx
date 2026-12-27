@@ -75,7 +75,7 @@ export function EventCardFace({ event, from, past, interactive }: CardProps & { 
       {(past?.attended !== false || past.hasNote) && (
         <p className="text-tiny text-weak">
           {past ? (
-            <PastText past={past} led={event.my?.kind === "lead" || event.my?.kind === "sweep"} />
+            <PastText past={past} />
           ) : (
             <>
               {countText(event)}
@@ -131,7 +131,7 @@ function PastBadge({ event, past }: { event: EventSummary; past: PastInfo }) {
   return past.attended ? <Badge size="sm" tone="success">You were there</Badge> : null;
 }
 
-function PastText({ past, led }: { past: PastInfo; led: boolean }) {
+function PastText({ past }: { past: PastInfo }) {
   const note = past.hasNote && "Has your private note";
   if (past.stars) {
     return (
@@ -141,7 +141,7 @@ function PastText({ past, led }: { past: PastInfo; led: boolean }) {
       </>
     );
   }
-  const rate = past.canRate && past.attended !== false && (past.attended || led ? "Not rated yet" : "Did you make it? Open it to say so and rate it");
+  const rate = past.canRate && past.attended !== false && (past.confirmed ? "Not rated yet" : "Did you make it? Open it to confirm");
   return [rate, note].filter(Boolean).join(" · ") || "Not rated";
 }
 

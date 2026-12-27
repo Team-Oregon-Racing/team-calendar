@@ -38,7 +38,7 @@ import {
   WarningIcon,
   XIcon,
 } from "@/components/ui";
-import { helperBadges, levels, mixBadges, raceBadges } from "@/lib/badges";
+import { helperBadges, levels, mixBadges, praiseBadges, raceBadges } from "@/lib/badges";
 import { spiceLabels, starLabels } from "@/lib/ratings";
 import { CAFE_STOP, vibeLabels } from "@/lib/event-types";
 import { FilterTagDemo } from "./FilterTagDemo";
@@ -77,6 +77,7 @@ const achievementBadges = [
   ...levels.map(({ kind, name, events }) => ({ kind, name, text: `${events} ${events === 1 ? "event" : "events"}` })),
   { kind: "dayone" as const, name: "Day one", text: "First date of a series" },
   ...helperBadges,
+  ...praiseBadges,
   ...raceBadges,
   ...mixBadges,
 ];

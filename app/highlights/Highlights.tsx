@@ -51,7 +51,7 @@ export function Highlights() {
                 <RolePlate role="sweep" name={null} />
               </PaceGroup>
               <PaceGroup name="Explorers" speed="5–7 mph" vibe={vibeLabels.social}>
-                <RolePlate role="lead" name="Sam Sweep" title="🐑&nbsp; Best shepherd" />
+                <RolePlate role="lead" name="Sam Sweep" title="🐑&nbsp; Good shepherd" />
                 <RolePlate role="sweep" name="Wren WTFNB" />
               </PaceGroup>
             </Card>
@@ -78,8 +78,8 @@ export function Highlights() {
                 ["Pick a pace group", "Each group shows its speed and who’s leading and sweeping. Members choose miles or kilometers."],
                 ["Reply in a few taps", "Going, maybe or not going. For races, say whether you’re racing or spectating."],
                 ["Step up to help", "Anyone can volunteer to lead or sweep, or suggest an event. An admin gives the final yes."],
-                ["Earn badges", "Collect them for going to events, being there on day one of a weekly ride, leading and sweeping, finishing races and trying something new. They’re in Profile, under Achievements, and on your member page."],
-                ["Keep a history", "Past events hold private notes and ratings. Well-rated leads and sweeps earn a fun title beside their name, such as “Best shepherd”."],
+                ["Earn badges", "Say you were at an event and it counts toward your badges. There are some for showing up, leading and sweeping, racing and trying something new, and leads and sweeps compete for more, such as “Good shepherd”, from riders’ praise. They’re in Profile, under Achievements, and on your member page."],
+                ["Keep a history", "Past events hold private notes and ratings. Well-rated leads and sweeps earn a badge, and a fun title beside their name, such as “Good shepherd”."],
               ]}
             />
           </div>
