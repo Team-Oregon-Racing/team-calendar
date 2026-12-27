@@ -110,7 +110,7 @@ to refresh them (see `docs/staging.md`).
 
 - [ ] On Upcoming, tap **Suggest an event**. Fill in a title, date and a note for the
       admins, then **Send to admins**. It's listed as "Waiting for an admin" and
-      isn't on Upcoming or Calendar. **Change it** works.
+      isn't on Upcoming or Calendar. **Edit** works.
 - [ ] On an event, pick someone's name under "Who's going". Their profile opens,
       and **Back to the event** returns you.
 

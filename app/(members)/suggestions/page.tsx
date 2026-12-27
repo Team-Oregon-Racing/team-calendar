@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { MarkSeen } from "@/components/MarkSeen";
 import { SuggestionCard } from "@/components/SuggestionCard";
 import { WithdrawSuggestion } from "@/components/WithdrawSuggestion";
-import { ArrowLink, ButtonLink, CalendarIcon, EmptyState, Heading, TextLink } from "@/components/ui";
+import { ArrowLink, ButtonLink, CalendarIcon, EmptyState, Heading } from "@/components/ui";
 import { ANSWERED_DAYS, getMySuggestions } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
@@ -52,16 +52,16 @@ async function Suggestions() {
             <SuggestionCard suggestion={s}>
               {s.status === "waiting" ? (
                 <>
-                  <TextLink as={Link} href={`/suggestions/${s.id}`} className="text-small">
-                    Change it
-                  </TextLink>
+                  <ButtonLink as={Link} href={`/suggestions/${s.id}`} variant="secondary" size="sm">
+                    Edit
+                  </ButtonLink>
                   <WithdrawSuggestion id={s.id} />
                 </>
               ) : (
                 s.eventId && (
-                  <TextLink as={Link} href={`/events/${s.eventId}`} className="text-small">
+                  <ButtonLink as={Link} href={`/events/${s.eventId}`} variant="tertiary" size="sm">
                     See the event
-                  </TextLink>
+                  </ButtonLink>
                 )
               )}
             </SuggestionCard>

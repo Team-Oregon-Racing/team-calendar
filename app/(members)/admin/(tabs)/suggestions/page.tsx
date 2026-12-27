@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SuggestionCard } from "@/components/SuggestionCard";
-import { ButtonLink, CheckIcon, EmptyState, Heading, TextLink } from "@/components/ui";
+import { ButtonLink, CheckIcon, EmptyState, Heading } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
 import { getAllSuggestions } from "@/lib/suggestions";
 
@@ -52,9 +52,9 @@ async function Suggestions() {
               <li key={s.id}>
                 <SuggestionCard suggestion={s} showWho>
                   {s.eventId && (
-                    <TextLink as={Link} href={`/events/${s.eventId}`} className="text-small">
+                    <ButtonLink as={Link} href={`/events/${s.eventId}`} variant="tertiary" size="sm">
                       See the event
-                    </TextLink>
+                    </ButtonLink>
                   )}
                 </SuggestionCard>
               </li>

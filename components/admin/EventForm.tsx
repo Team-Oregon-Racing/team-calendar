@@ -7,6 +7,7 @@ import { saveEvent, type SaveState } from "@/app/(members)/admin/events/actions"
 import {
   Alert,
   Button,
+  ButtonLink,
   Card,
   Checkbox,
   ChoiceGroup,
@@ -16,7 +17,6 @@ import {
   Switch,
   TextArea,
   TextInput,
-  TextLink,
 } from "@/components/ui";
 import {
   EVENT_PAGES,
@@ -1048,9 +1048,9 @@ export function EventForm({
               {saving ? "Saving…" : (submitLabel ?? (form.id ? "Save changes" : "Add event"))}
             </Button>
           )}
-          <TextLink as={Link} href={cancelHref} className="text-small">
+          <ButtonLink as={Link} href={cancelHref} variant="tertiary">
             {cancelLabel ?? (form.id ? "Discard changes" : "Discard event")}
-          </TextLink>
+          </ButtonLink>
         </div>
       </div>
     </form>
