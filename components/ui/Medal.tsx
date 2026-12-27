@@ -58,8 +58,8 @@ const medals: Record<MedalKind, Art> = {
         <path d="M60 24l20 25-4 2-7-3-3 4z" fill="#a9c8e4" />
         <path d="M10 74q24-12 48 0t54-4v44H10z" fill="#1f8a63" />
         <path d="M10 84q28-14 52-2t50-4v36H10z" fill={c("hill")} />
-        <path d="M61 79c14 4 2 8-5 13-6 5-7 10-8 18h30c0-9-5-12-1-18 4-5 6-11-16-13z" fill={c("road")} />
-        <path d="M65 83q3 2-2 5M58 93q-4 5-3 14" fill="none" stroke="#ffd84d" strokeWidth="1.6" strokeDasharray="4 3" />
+        <path d="M44 77L45.1 79.2L47 81.4L49.5 83.6L52.2 85.8L54.7 87.9L56.7 90.1L58 92.3L58.4 94.5L58 96.7L56.7 98.9L54.9 101.1L52.7 103.2L50.4 105.4L48.2 107.6L46.4 109.8L45 112L75 112L74.2 109.8L73.9 107.6L74 105.4L74.2 103.2L74.4 101.1L74.3 98.9L73.6 96.7L72.2 94.5L70 92.3L66.9 90.1L63.3 87.9L59.2 85.8L55 83.6L51.1 81.4L48 79.2L46 77z" fill={c("road")} />
+        <path d="M50.5 82.6L51.9 83.5L53.3 84.5L54.8 85.4L55.5 85.4L54 84.5L52.5 83.5L51.1 82.6zM58.9 88.2L60.5 89.5L61.9 90.8L63.1 92L64.4 92L63.1 90.8L61.6 89.5L59.8 88.2zM64.8 95.2L64.9 96.8L64.7 98.5L64.1 100.1L66.1 100.1L66.6 98.5L66.7 96.8L66.3 95.2zM62.1 103.6L60.6 105.8L59.4 108L58.6 110.2L61.7 110.2L62.3 108L63.3 105.8L64.5 103.6z" fill="#ffd84d" />
         <path d="M27 66l8 14H19zM27 74l10 16H17zM94 62l8 14H86zM94 70l10 17H84z" fill="#0b4638" />
         <path d="M27 66l8 14h-8zM27 76l10 14H27zM94 62l8 14h-8zM94 72l10 15H94z" fill="#14604b" />
       </>
@@ -150,31 +150,35 @@ const medals: Record<MedalKind, Art> = {
   bigring: {
     blends: {
       rim: ["#b8c7dc", "#29364f"],
-      sky: ["#22456b", "#0d1b30"],
-      steel: ["#ffffff", "#8b9db8"],
-      arm: ["#59667f", "#1d2536"],
+      sky: ["#2f7fb8", "#123a63"],
+      steel: ["#ffffff", "#b4c3d8"],
+      crank: ["#ffb03a", "#f0701c"],
     },
     scene: () => (
       <>
-        <Rays x={56} y={46} count={12} color="#4fb3ff" opacity={0.14} />
-        <Sparkles at={[[28, 34, 4], [92, 30, 5]]} />
+        <Rays x={54} y={44} count={12} color="#fff" opacity={0.07} />
+        <Sparkles at={[[93, 38, 5]]} />
       </>
     ),
     front: (c) => (
       <>
-        <circle cx="56" cy="45" r="31" fill="none" stroke={c("steel")} strokeWidth="6" pathLength="64" strokeDasharray="1.1 0.9" />
-        <circle cx="56" cy="45" r="25" fill="none" stroke={c("steel")} strokeWidth="9" />
-        <circle cx="56" cy="45" r="25" fill="none" stroke="#5c6f8d" strokeWidth="3" pathLength="20" strokeDasharray="0.8 1.2" />
-        <path d="M56 45l0-24M56 45l22.8-7.4M56 45l14.1 19.4M56 45L41.9 64.4M56 45l-22.8-7.4" stroke={c("arm")} strokeWidth="6" />
-        <path d="M51 41l37 29 6-8-34-25z" fill={c("arm")} />
-        <path d="M53 38l38 28" stroke="#93a4c0" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="56" cy="45" r="9" fill={c("arm")} />
-        <circle cx="56" cy="45" r="4" fill="#ff7a45" />
-        <rect x="82" y="60" width="24" height="11" rx="3" fill="#ff7a45" />
-        <rect x="82" y="66" width="24" height="5" rx="2.5" fill="#c2431f" />
+        <path d="M80.9 41.3L86.5 42.7L86.5 45.3L80.9 46.7L80.4 49.7L85.3 52.8L84.5 55.3L78.7 54.9L77.3 57.6L81.1 62L79.5 64.2L74.1 62L72 64.1L74.2 69.5L72 71.1L67.6 67.3L64.9 68.7L65.3 74.5L62.8 75.3L59.7 70.4L56.7 70.9L55.3 76.5L52.7 76.5L51.3 70.9L48.3 70.4L45.2 75.3L42.7 74.5L43.1 68.7L40.4 67.3L36 71.1L33.8 69.5L36 64.1L33.9 62L28.5 64.2L26.9 62L30.7 57.6L29.3 54.9L23.5 55.3L22.7 52.8L27.6 49.7L27.1 46.7L21.5 45.3L21.5 42.7L27.1 41.3L27.6 38.3L22.7 35.2L23.5 32.7L29.3 33.1L30.7 30.4L26.9 26L28.5 23.8L33.9 26L36 23.9L33.8 18.5L36 16.9L40.4 20.7L43.1 19.3L42.7 13.5L45.2 12.7L48.3 17.6L51.3 17.1L52.7 11.5L55.3 11.5L56.7 17.1L59.7 17.6L62.8 12.7L65.3 13.5L64.9 19.3L67.6 20.7L72 16.9L74.2 18.5L72 23.9L74.1 26L79.5 23.8L81.1 26L77.3 30.4L78.7 33.1L84.5 32.7L85.3 35.2L80.4 38.3zM74 44a20 20 0 1 0 -40 0a20 20 0 1 0 40 0z" fill={c("steel")} fillRule="evenodd" />
+        <path d="M54 44L54 23M54 44L74 37.5M54 44L66.3 61M54 44L41.7 61M54 44L34 37.5" stroke="#8fa3bf" strokeWidth="6" />
+        <g fill="#3c5270">
+          {[[54, 21], [75.9, 36.9], [67.5, 62.6], [40.5, 62.6], [32.1, 36.9]].map(([x, y]) => (
+            <circle key={`${x} ${y}`} cx={x} cy={y} r="2" />
+          ))}
+        </g>
+        <path d="M54 44L90 68" stroke="#0d2743" strokeWidth="14" strokeLinecap="round" opacity="0.35" transform="translate(1 2.5)" />
+        <path d="M54 44L90 68" stroke="#f58220" strokeWidth="11" strokeLinecap="round" />
+        <path d="M54 41L88 63.7" stroke="#ffd08a" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="54" cy="44" r="9" fill={c("crank")} />
+        <circle cx="54" cy="44" r="4" fill="#26354d" />
+        <rect x="78" y="62" width="25" height="13" rx="3" fill="#26354d" />
+        <path d="M82 66h17M82 71h17" stroke="#93a7c4" strokeWidth="2" strokeLinecap="round" />
       </>
     ),
-    band: { text: "50", color: "#2f8fe0" },
+    band: { text: "50", color: "#1d6fd1" },
   },
   // A crown
   century: {
@@ -186,7 +190,7 @@ const medals: Record<MedalKind, Art> = {
     scene: () => (
       <>
         <Rays x={60} y={50} count={16} color="#ffd34d" opacity={0.16} />
-        <Sparkles at={[[30, 40, 4], [94, 44, 5], [44, 22, 3], [78, 20, 4]]} color="#fff3c0" />
+        <Sparkles at={[[41, 31, 4], [79, 31, 4]]} color="#fff3c0" />
       </>
     ),
     front: (c) => (
@@ -254,27 +258,30 @@ const medals: Record<MedalKind, Art> = {
       </g>
     ),
   },
-  // A green sprinter's jersey
+  // An arrow in the bullseye
   hunter: {
-    blends: { rim: ["#d6ff8f", "#3a7d0a"], sky: ["#1b4d3e", "#07261f"], cloth: ["#5fe07a", "#12a150"] },
-    scene: () => (
-      <>
-        <Rays x={60} y={46} count={14} color="#b8ff6a" opacity={0.13} />
-        <Sparkles at={[[28, 62, 4], [93, 60, 5], [92, 24, 3]]} color="#eaffb0" />
-      </>
-    ),
+    blends: {
+      rim: ["#d6ff8f", "#3a7d0a"],
+      sky: ["#1f7a55", "#07302a"],
+      ring: ["#ff6a5c", "#d92b45"],
+      paper: ["#ffffff", "#dfe8ee"],
+    },
+    scene: () => <Rays x={60} y={44} count={16} color="#d8ff8a" opacity={0.12} />,
     front: (c) => (
       <>
-        <path d="M46 14L25 27l10 21 9-5v36h32V43l9 5 10-21-21-13c-2 7-7 9-14 9s-12-2-14-9z" fill={c("cloth")} />
-        <path d="M74 14l21 13-10 21-9-5v36H60V23c7 0 12-2 14-9z" fill="#067a3c" opacity="0.45" />
-        <path d="M44 48h32v11H44z" fill="#fff" />
-        <path d="M60 48h16v11H60z" fill="#c9e9d3" />
-        <path d="M29.8 37l10 -5.5 4 8.5-9 5zM90.2 37l-10-5.5-4 8.5 9 5z" fill="#fff" opacity="0.9" />
-        <path d="M46 14c2 7 7 9 14 9s12-2 14-9l-4-2c-2 4-5 6-10 6s-8-2-10-6z" fill="#0b6b39" />
-        <path d="M60 23v24" stroke="#eaffea" strokeWidth="1.5" strokeDasharray="2 1.5" />
+        <circle cx="61" cy="47" r="31" fill="#04211c" opacity="0.35" />
+        <circle cx="60" cy="44" r="31" fill={c("ring")} />
+        <circle cx="60" cy="44" r="24" fill={c("paper")} />
+        <circle cx="60" cy="44" r="17" fill={c("ring")} />
+        <circle cx="60" cy="44" r="10" fill={c("paper")} />
+        <circle cx="60" cy="44" r="4.5" fill={c("ring")} />
+        <path d="M62 47l27-27" stroke="#4a0f1c" strokeWidth="4" strokeLinecap="round" opacity="0.3" />
+        <path d="M60 44l26-26" stroke="#26354d" strokeWidth="4" strokeLinecap="round" />
+        <path d="M82 22V11l9-9v11z" fill="#ffd84d" />
+        <path d="M82 22h11l9-9H91z" fill="#f5a80f" />
       </>
     ),
-    band: { text: "10", color: "#7bbf1e" },
+    band: { text: "10", color: "#5f9e14" },
   },
   // The podium, with a medal overhead
   podium: {
@@ -393,7 +400,6 @@ const medals: Record<MedalKind, Art> = {
         <path d="M42 85h36v3H42z" fill="#6b2a3c" />
         <path d="M47 31v12" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
         <path d="M60 32l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.5-6.2 3.5 1.4-7L50 39.3l7-.8z" fill="#fff8d6" />
-        <Sparkles at={[[84, 18, 6], [36, 15, 4]]} />
       </>
     ),
   },
@@ -405,8 +411,8 @@ export function Medal({ kind, earned = true, className }: { kind: MedalKind; ear
   const id = useId();
   const { blends, scene, front, band } = medals[kind];
   const c = (blend: string) => `url(#${id}${blend})`;
-  // Room for the band: the picture sits a little lower and to the right.
-  const shift = band ? "translate(3 7)" : undefined;
+  // Room for the band: the picture sits a little lower.
+  const shift = band ? "translate(0 7)" : undefined;
   return (
     <svg
       viewBox="0 0 120 120"
@@ -438,7 +444,7 @@ export function Medal({ kind, earned = true, className }: { kind: MedalKind; ear
           <g transform="translate(38.8 96.8) rotate(30)">
             <path d="M-50 -21H60V10H-50z" fill={band.color} />
             <path d="M-50 -21H60v2H-50z" fill="#fff" opacity="0.5" />
-            <text x="3" y="-4" textAnchor="middle" fontSize="17" fontWeight="800" fill="#fff" stroke="#000" strokeOpacity="0.3" strokeWidth="2" paintOrder="stroke">
+            <text x="0" y="-3.5" textAnchor="middle" fontSize="17" fontWeight="800" fill="#fff" stroke="#000" strokeOpacity="0.3" strokeWidth="2" paintOrder="stroke">
               {band.text}
             </text>
           </g>
