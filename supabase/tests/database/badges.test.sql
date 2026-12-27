@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(47);
+select plan(49);
 
 insert into public.invites (email, full_name, role) values
   ('max@example.com', 'Max Member', 'member'),
@@ -155,6 +155,21 @@ set local role authenticated;
 select is(split_part(pg_temp.mix(), ' ', 5), '1', 'Nor a canceled one');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b9","role":"authenticated"}', true);
 select is(pg_temp.mix(false), pg_temp.mix(true), 'Someone else asking for everything gets no more');
+
+-- Bikepacking, as Max
+create function pg_temp.trips() returns text language sql as
+$$ select public.member_badges(pg_temp.max(), false)->>'bikepacking' $$;
+select is(pg_temp.trips(), '0', 'No bikepacking yet');
+reset role;
+insert into public.events (id, type, title, starts_at, ends_at, discipline_id)
+select pg_temp.id(70), 'ride', 'Test Overnighter', now() - interval '40 days', now() - interval '39 days', id
+from public.disciplines where name = 'Bikepacking' and parent_id is null;
+insert into public.attendance (event_id, member_id, attended) values (pg_temp.id(70), pg_temp.max(), true);
+set local role authenticated;
+select is(pg_temp.trips(), '1', 'A bikepacking trip counts');
+reset role;
+delete from public.events where id = pg_temp.id(70);
+set local role authenticated;
 
 -- Races, as Max
 reset role;

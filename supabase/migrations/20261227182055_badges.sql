@@ -102,7 +102,7 @@ security definer
 set search_path = ''
 as $$
   with been as (
-    select e.id, e.type, coalesce(e.camp_id, e.id) as counts_as, e.camp_id, e.series_id, e.title, e.starts_at
+    select e.id, e.type, e.discipline_id, coalesce(e.camp_id, e.id) as counts_as, e.camp_id, e.series_id, e.title, e.starts_at
     from public.events e
     where e.canceled_at is null
       and public.event_end(e.starts_at, e.ends_at) < now()
@@ -151,6 +151,7 @@ as $$
     'months', (select count(distinct extract(month from starts_at at time zone 'America/Los_Angeles')) from been),
     'bestWeek', (select coalesce(max(events), 0) from weeks),
     'camps', (select count(distinct counts_as) from been where type = 'camp' or camp_id is not null),
+    'bikepacking', (select count(*) from been b join public.disciplines d on d.id = b.discipline_id where d.name = 'Bikepacking'),
     -- Suggestions that are on the calendar, whether or not they've happened yet.
     'ideas', (select count(*) from public.event_suggestions s join public.events e on e.id = s.event_id
       where s.member_id = member and s.status = 'approved' and e.canceled_at is null

@@ -5,7 +5,7 @@ import { stackedShapes } from "./Logo";
 // Achievement badges illustrated for this app. Like the logo, they're pictures,
 // so they have colors of their own that stay the same in dark mode.
 
-export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "allround" | "evergreen" | "hattrick" | "camper" | "idea" | "follow" | "wind" | "piper" | "back" | "broom" | "angel" | "finish" | "finishes" | "hunter" | "podium" | "champagne" | "topstep";
+export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "allround" | "evergreen" | "hattrick" | "camper" | "loaded" | "idea" | "follow" | "wind" | "piper" | "back" | "broom" | "angel" | "finish" | "finishes" | "hunter" | "podium" | "champagne" | "topstep";
 
 type Art = {
   /** Color blends, top to bottom. `rim` and `sky` are the frame and background. */
@@ -336,6 +336,39 @@ const medals: Record<MedalKind, Art> = {
           {stackedShapes}
         </svg>
       </g>
+    ),
+  },
+  // A loaded bike in the Painted Hills
+  loaded: {
+    blends: { rim: ["#ffd3a1", "#8a3a24"], sky: ["#2b8fb8", "#9fdcd8", "#ffe2a8"], hill: ["#e8b75a", "#c9803a"] },
+    scene: (c) => (
+      <>
+        <circle cx="82" cy="38" r="9" fill="#fff6cf" />
+        <path d="M30 34h18a4 4 0 0 0-5-5 7 7 0 0 0-11 2z" fill="#fff" opacity="0.85" />
+        <path d="M6 74q18-30 36-18t24-6 26 2 22 20v48H6z" fill={c("hill")} />
+        <path d="M8 70q18-24 34-13t24-4 26 3 22 18v6q-14-16-24-18t-24 5-26 3-32 12z" fill="#b8432f" />
+        <path d="M8 82q18-15 34-8t26-4 24 2 20 12v5q-12-11-22-12t-22 5-26 3-34 8z" fill="#8f2f2a" />
+        <path d="M6 90q28-6 54-1t54-2v33H6z" fill="#5b4a2a" />
+      </>
+    ),
+    front: () => (
+      <>
+        <g fill="none" stroke="#161b2b" strokeWidth="3.5">
+          <circle cx="39" cy="77" r="13" />
+          <circle cx="82" cy="77" r="13" />
+        </g>
+        <path d="M39 65v24M27 77h24M30.5 68.5l17 17M47.5 68.5l-17 17M82 65v24M70 77h24M73.5 68.5l17 17M90.5 68.5l-17 17" stroke="#e8eefb" strokeWidth="0.8" />
+        <path d="M53 58h20L59 75z" fill="#ffb52e" />
+        <path d="M53 58h20l-2.5 3H54z" fill="#ffe08a" />
+        <path d="M39 77l13-20h22L59 77zM59 77l-8.5-26M82 77l-9-27" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M46 50h9" stroke="#161b2b" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M50 52l-3 7-17-4q-4-2-2-6 2-3 6-2z" fill="#e0452f" />
+        <path d="M37 48l-3 7M43 50l-3 7" stroke="#7d1d14" strokeWidth="1.8" />
+        <path d="M73 50l-1-4h7" fill="none" stroke="#161b2b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="75" y="47" width="13" height="12" rx="6" fill="#1fa37a" />
+        <path d="M79 47.5v11M84 47.5v11" stroke="#0b5a42" strokeWidth="1.8" />
+        <circle cx="59" cy="77" r="3.5" fill="#161b2b" />
+      </>
     ),
   },
   // A light bulb

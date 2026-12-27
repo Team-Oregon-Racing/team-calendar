@@ -16,7 +16,7 @@ type CountedBadge = {
   kind: MedalKind;
   name: string;
   text: string;
-  count: "leads" | "sweeps" | "finishes" | "podiums" | "wins" | "kinds" | "months" | "bestWeek" | "camps" | "ideas";
+  count: "leads" | "sweeps" | "finishes" | "podiums" | "wins" | "kinds" | "months" | "bestWeek" | "camps" | "bikepacking" | "ideas";
   needed: number;
 };
 
@@ -46,6 +46,7 @@ export const mixBadges: CountedBadge[] = [
   { kind: "evergreen", name: "Evergreen", text: "An event in all 12 months", count: "months", needed: 12 },
   { kind: "hattrick", name: "Hat trick", text: "3 events in one week", count: "bestWeek", needed: 3 },
   { kind: "camper", name: "Happy camper", text: "Went to a team camp", count: "camps", needed: 1 },
+  { kind: "loaded", name: "Carried away", text: "Went bikepacking", count: "bikepacking", needed: 1 },
   { kind: "idea", name: "Bright idea", text: "Suggested an event we added", count: "ideas", needed: 1 },
 ];
 
@@ -62,6 +63,8 @@ export type Achievements = {
   /** The most events in one week, Monday to Sunday. */
   bestWeek: number;
   camps: number;
+  /** Bikepacking trips. */
+  bikepacking: number;
   /** Events they suggested that are on the calendar. */
   ideas: number;
   /** Races finished, how many of those were in the top 3, and how many were 1st. */
@@ -91,7 +94,7 @@ export async function getAchievements(member: string, asOthers: boolean): Promis
   if (error) console.error("Could not load achievements", error.code, error.message);
   const found = data as Raw<Achievements> | null;
   if (!found) {
-    const none = { events: 0, leads: 0, sweeps: 0, kinds: 0, months: 0, bestWeek: 0, camps: 0, ideas: 0 };
+    const none = { events: 0, leads: 0, sweeps: 0, kinds: 0, months: 0, bestWeek: 0, camps: 0, bikepacking: 0, ideas: 0 };
     return { ...none, finishes: 0, podiums: 0, wins: 0, results: [], firsts: [] };
   }
   return {
