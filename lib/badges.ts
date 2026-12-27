@@ -62,7 +62,7 @@ export const mixBadges: CountedBadge[] = [
   { kind: "hattrick", name: "Hat trick", text: "3 events in one week", count: "bestWeek", needed: 3 },
   { kind: "camper", name: "Happy camper", text: "Went to a team camp", count: "camps", needed: 1 },
   { kind: "loaded", name: "Carried away", text: "Went bikepacking", count: "bikepacking", needed: 1 },
-  { kind: "idea", name: "Bright idea", text: "Suggested an event we added", count: "ideas", needed: 1 },
+  { kind: "idea", name: "Bright idea", text: "Suggested an event that was added", count: "ideas", needed: 1 },
 ];
 
 export type Achievements = {
