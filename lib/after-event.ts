@@ -4,8 +4,8 @@ import { eventEnd } from "@/lib/format";
 import { RATING_DAYS, type Praise } from "@/lib/ratings";
 import { createClient } from "@/lib/supabase/server";
 
-/** How a race went. `place` is null if they don't know it, or didn't finish. */
-export type RaceResult = { finished: boolean; place: number | null };
+/** How a race went. `place` and the time in `seconds` are null if they don't say, or didn't finish. */
+export type RaceResult = { finished: boolean; place: number | null; seconds: number | null };
 
 export type LeadRating = { stars: number; praise: Praise[]; comment: string };
 
@@ -35,6 +35,8 @@ export type AfterEvent = {
   spice: number | null;
   /** For admins: what people wrote, without names. */
   comments: string[];
+  /** The member's own Strava activity for it. Nobody else sees it. */
+  strava: string | null;
   /** The member's own private note. */
   note: string | null;
 };
@@ -45,7 +47,7 @@ export async function getAfterEvent(event: EventDetail): Promise<AfterEvent> {
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub ?? "";
   // Row-level security returns only the member's own rows, but admins see everyone's attendance.
-  const [attendance, rating, leads, average, comments, note, results] = await Promise.all([
+  const [attendance, rating, leads, average, comments, note, results, strava] = await Promise.all([
     supabase.from("attendance").select("attended, added_by").eq("event_id", event.id).eq("member_id", me).maybeSingle<{ attended: boolean; added_by: string | null }>(),
     supabase
       .from("event_ratings")
@@ -60,9 +62,10 @@ export async function getAfterEvent(event: EventDetail): Promise<AfterEvent> {
     supabase.rpc("event_rating", { event: event.id }).maybeSingle<{ ratings: number; stars: number | null; spice: number | null }>(),
     supabase.rpc("event_comments", { event: event.id }).returns<string[]>(),
     supabase.from("event_notes").select("note").eq("event_id", event.id).maybeSingle<{ note: string }>(),
-    supabase.from("race_results").select("option_id, finished, place").eq("event_id", event.id).returns<({ option_id: string | null } & RaceResult)[]>(),
+    supabase.from("race_results").select("option_id, finished, place, seconds").eq("event_id", event.id).returns<({ option_id: string | null } & RaceResult)[]>(),
+    supabase.from("activity_links").select("url").eq("event_id", event.id).maybeSingle<{ url: string }>(),
   ]);
-  for (const r of [attendance, rating, leads, average, comments, note, results]) {
+  for (const r of [attendance, rating, leads, average, comments, note, results, strava]) {
     if (r.error) throw new Error(`Could not load ratings: ${r.error.message}`);
   }
   const closesAt = new Date(eventEnd(event.startsAt, event.endsAt).getTime() + RATING_DAYS * 86_400_000);
@@ -82,6 +85,7 @@ export async function getAfterEvent(event: EventDetail): Promise<AfterEvent> {
     stars: average.data?.stars ?? null,
     spice: average.data?.spice ?? null,
     comments: (comments.data as string[] | null) ?? [],
+    strava: strava.data?.url ?? null,
     note: note.data?.note ?? null,
   };
 }

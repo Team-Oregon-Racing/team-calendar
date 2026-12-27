@@ -223,15 +223,23 @@ export function formatGroupSpeed(g: { speedMinKph: number | null; speedMaxKph: n
 const monthFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
 const monthNameFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long" });
 
-/** "January 2027" for "2027-01" */
-/** "2nd", "Finished" when the place isn't known, or "DNF". */
-export function formatResult({ finished, place }: { finished: boolean; place: number | null }) {
-  if (!finished) return "DNF";
-  if (place === null) return "Finished";
-  const suffix = { one: "st", two: "nd", few: "rd" }[new Intl.PluralRules("en-US", { type: "ordinal" }).select(place) as string] ?? "th";
-  return `${place}${suffix}`;
+/** "1:02:45", or "42:05" under an hour. */
+export function formatDuration(seconds: number) {
+  const two = (n: number) => String(n).padStart(2, "0");
+  const [h, m, s] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+  return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
+/** "2nd", "Finished" when the place isn't known, or "DNF", with their time if there is one: "2nd in 42:05". */
+export function formatResult({ finished, place, seconds }: { finished: boolean; place: number | null; seconds?: number | null }) {
+  if (!finished) return "DNF";
+  const time = seconds ? ` in ${formatDuration(seconds)}` : "";
+  if (place === null) return `Finished${time}`;
+  const suffix = { one: "st", two: "nd", few: "rd" }[new Intl.PluralRules("en-US", { type: "ordinal" }).select(place) as string] ?? "th";
+  return `${place}${suffix}${time}`;
+}
+
+/** "January 2027" for "2027-01" */
 export function formatMonth(month: string) {
   return monthFormat.format(new Date(`${month}-15T12:00:00Z`));
 }

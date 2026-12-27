@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { saveFeedback, saveNote, setAttendance, type AfterState, type Feedback } from "@/app/(members)/events/[id]/after-actions";
-import { Alert, Button, Card, Checkbox, ChoiceGroup, Drawer, Heading, Radio, RatingInput, RatingMarks, Select, TextArea } from "@/components/ui";
+import { Alert, Button, Card, Checkbox, ChoiceGroup, Drawer, ExternalLink, Heading, Radio, RatingInput, RatingMarks, Select, TextArea, TextInput } from "@/components/ui";
 import type { AfterEvent as After, LeadRating, RaceResult } from "@/lib/after-event";
 import type { Person } from "@/lib/event-detail";
 import { isRideOrRun, type EventType } from "@/lib/event-types";
@@ -23,7 +23,7 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
   const { mine } = after;
-  const hasRated = !!mine && (!!mine.stars || !!mine.spice || !!mine.comment || Object.keys(mine.leads).length > 0 || Object.keys(mine.results).length > 0);
+  const hasRated = !!mine && (!!mine.stars || !!mine.spice || !!mine.comment || Object.keys(mine.leads).length > 0 || Object.keys(mine.results).length > 0 || !!after.strava);
 
   function send(action: () => Promise<AfterState>) {
     setError(null);
@@ -87,6 +87,11 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
           {mine?.stars && <p className="text-small text-weak">Your rating: <RatingMarks value={mine.stars} max={5} /></p>}
           {mine?.spice && <p className="text-small text-weak">How spicy it was: <RatingMarks kind="spice" value={mine.spice} max={3} /></p>}
           {mine?.comment && <p className="text-small whitespace-pre-line text-weak">&ldquo;{mine.comment}&rdquo;</p>}
+          {after.strava && (
+            <p className="text-small">
+              <ExternalLink url={after.strava}>Your Strava activity</ExternalLink>
+            </p>
+          )}
           {ratedLeads.map((l) => (
             <p key={l.person.id} className="text-small text-weak">
               {l.person.name}, {l.role}: <RatingMarks value={mine!.leads[l.person.id].stars} max={5} />
@@ -179,6 +184,7 @@ function RatingForm({
   onClose,
 }: Props & { busy: boolean; error: string | null; onSend: (f: Feedback) => void; onClose: () => void }) {
   const mine = after.mine;
+  const asksStrava = event.type === "race" || isRideOrRun(event.type);
   const others = leads.filter((l) => !l.person.isMe && !l.person.former);
 
   // Not a form action: React would clear the answers after an error.
@@ -202,12 +208,26 @@ function RatingForm({
               if (!went || went === "none") return [];
               // The top 3 are answers of their own.
               const place = went === "finished" ? number(`place-${id}`) : Number(went) || null;
-              return [{ option: id || null, finished: went !== "dnf", place }];
+              const seconds = 3600 * Number(form.get(`h-${id}`)) + 60 * Number(form.get(`m-${id}`)) + Number(form.get(`s-${id}`));
+              return [{ option: id || null, finished: went !== "dnf", place, seconds: seconds || null }];
             })
           : null,
+      strava: asksStrava ? text("strava") : null,
     });
   }
 
+  const strava = asksStrava && (
+    <TextInput
+      label="Your Strava activity"
+      name="strava"
+      inputMode="url"
+      autoComplete="off"
+      optional
+      maxLength={500}
+      defaultValue={after.strava ?? ""}
+      hint="Paste its link from Strava. Only you see it here."
+    />
+  );
   const privacy = (
     <p className="text-small text-weak">
       Your name is never shown with your rating, not even to admins. At a small event, people might still guess.
@@ -231,11 +251,12 @@ function RatingForm({
               hint={
                 // Once is enough, after the last one.
                 i === categories.length - 1
-                  ? "The team sees the badges you earn, but not which races they came from. A DNF is only for you."
+                  ? "Only you see your results. The team sees just the badges you earn."
                   : undefined
               }
             />
           ))}
+          {strava}
           <div className="border-t border-stroke-weak pt-6">{privacy}</div>
         </>
       )}
@@ -252,6 +273,7 @@ function RatingForm({
         defaultValue={mine?.comment}
         hint="Only admins see this."
       />
+      {event.type !== "race" && strava}
       {others.map((l) => (
         <LeadFields key={l.person.id} cafeStop={event.cafeStop} lead={l} mine={mine?.leads[l.person.id]} />
       ))}
@@ -298,12 +320,35 @@ function ResultFields({ category: { id, name }, result, hint }: { category: Cate
           <option value="">Not sure</option>
           {places.map((place) => (
             <option key={place} value={place}>
-              {formatResult({ finished: true, place })}
+              {formatResult({ finished: true, place, seconds: null })}
             </option>
           ))}
         </Select>
       )}
+      {went && went !== "dnf" && went !== "none" && <TimeFields name={name} id={id} seconds={result?.seconds ?? 0} />}
     </div>
+  );
+}
+
+/** A finish time, picked rather than typed. Left at zero, there's no time. */
+function TimeFields({ name, id, seconds }: Category & { seconds: number }) {
+  const part = (key: string, label: string, count: number, value: number) => (
+    <Select label={label} name={`${key}-${id}`} optional marker={false} defaultValue={value}>
+      {Array.from({ length: Math.max(count, value + 1) }, (_, n) => (
+        <option key={n} value={n}>
+          {n}
+        </option>
+      ))}
+    </Select>
+  );
+  return (
+    <ChoiceGroup legend={name ? `Your time in ${name}` : "Your time"} optional>
+      <div className="grid grid-cols-3 gap-4">
+        {part("h", "Hours", 25, Math.floor(seconds / 3600))}
+        {part("m", "Minutes", 60, Math.floor(seconds / 60) % 60)}
+        {part("s", "Seconds", 60, seconds % 60)}
+      </div>
+    </ChoiceGroup>
   );
 }
 

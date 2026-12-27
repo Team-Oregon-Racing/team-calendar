@@ -89,7 +89,7 @@ export type Achievements = {
   podiums: number;
   wins: number;
   /** Each race result, newest first. Only for the member themselves. */
-  results: { title: string; startsAt: Date; category: string | null; finished: boolean; place: number | null }[];
+  results: { title: string; startsAt: Date; category: string | null; finished: boolean; place: number | null; seconds: number | null }[];
   /** Recurring events they were at from the very first date, newest first. */
   firsts: { title: string; startsAt: Date }[];
 };

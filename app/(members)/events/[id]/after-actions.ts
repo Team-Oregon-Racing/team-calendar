@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import type { RaceResult } from "@/lib/after-event";
 import { isPraise, type Praise } from "@/lib/ratings";
+import { stravaActivity } from "@/lib/strava";
 import { createClient } from "@/lib/supabase/server";
 
 export type AfterState = { status: "saved" } | { status: "error"; message: string };
@@ -15,11 +16,19 @@ export type Feedback = {
   leads: { id: string; stars: number; praise: Praise[]; comment: string }[];
   /** For a race, how it went in each category (null for none). Otherwise null. */
   results: ({ option: string | null } & RaceResult)[] | null;
+  /** What they pasted to link their Strava activity. Null when it wasn't asked. */
+  strava: string | null;
 };
 
 /** Saves what a member says about a past event. The database checks the rules and keeps it anonymous. */
 export async function saveFeedback(eventId: string, f: Feedback): Promise<AfterState> {
+  const pasted = f.strava?.trim();
+  const url = pasted ? stravaActivity(pasted) : null;
+  if (pasted && !url) return { status: "error", message: "That doesn't look like a link to a Strava activity. In Strava, share the activity and copy its link." };
   const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const me = auth?.claims?.sub;
+  if (!me) return { status: "error", message: "You've been signed out. Sign in again, then try once more." };
   const said = {
     event: eventId,
     event_stars: f.stars,
@@ -30,6 +39,12 @@ export async function saveFeedback(eventId: string, f: Feedback): Promise<AfterS
     ? await supabase.rpc("save_race_feedback", { ...said, results: f.results })
     : await supabase.rpc("save_feedback", { ...said, was_there: true, event_spice: f.spice });
   if (error) return failed(error);
+  if (f.strava !== null) {
+    const { error } = url
+      ? await supabase.from("activity_links").upsert({ event_id: eventId, member_id: me, url })
+      : await supabase.from("activity_links").delete().eq("event_id", eventId).eq("member_id", me);
+    if (error) return failed(error);
+  }
   refresh();
   return { status: "saved" };
 }

@@ -184,17 +184,21 @@ to refresh them (see `docs/staging.md`).
       Each has one holder at a time, the same as its title: whoever the most people praise for it, with
       at least 3 people and a 4.5 star average. A tie goes to the better average. If someone overtakes
       them, it moves. They have their own **Leading and sweeping** section in Achievements and
-      on member pages, with the rating and quotes, which only that person and admins see. Lee has
-      Spiciest lead.
+      on member pages, with the rating and quotes, which only that person and admins see. Only the ones someone holds
+      show, never gray ones. Lee has Spiciest lead.
 - [ ] **More badges:** Achievements also has All-rounder (a ride, run, race and off-bike
       event), Evergreen (an event in all 12 months, in any year), Hat trick (3 events in one
       week, Monday to Sunday), Happy camper (a team camp, or a ride at one), Carried away (a bikepacking trip) and Bright idea (an event you
       suggested was added to the calendar).
 - [ ] **Race results:** as Riley, open Pumpkin Patch CX #1 (or any race from the last 14 days), tap
       **Yes, I was there** or **Add your result**, and choose how you did, once for each category you raced. The top 3 take one tap, and **Finished, 4th or
-      lower** opens a list of places. Achievements then shows badges for finishes, podiums
+      lower** opens a list of places. You can pick your time too, and the event then says something
+      like "2nd in 1:02:45". Achievements then shows badges for finishes, podiums
       (top 3) and wins, and lists your results. Others see the badges, but not
       which races, and nothing about a DNF.
+- [ ] **Strava link:** after a ride, run or race you were at, paste a link to your Strava activity
+      where you rate it or add your result. The event then links to it, for you only. Anything that
+      isn't a Strava activity is turned down, and nothing else you filled in is lost.
 - [ ] **Hide an event:** as Morgan, open Winter Social and tap **Hide this event** at the bottom. It
       leaves Upcoming and Calendar, and both say how many events are hidden, with **See them**.
       On Tuesday No-Drop, choose **Hide every date**. **Show it again** on the event's page

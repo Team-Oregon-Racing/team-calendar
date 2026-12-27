@@ -77,9 +77,10 @@ export function Highlights() {
                 ["Hide what you’re not into", "Hide one event or a whole weekly series. Only you know, and you can bring it back any time."],
                 ["Pick a pace group", "Each group shows its speed and who’s leading and sweeping. Members choose miles or kilometers."],
                 ["Reply in a few taps", "Going, maybe or not going. For races, say whether you’re racing or spectating."],
+                ["Say how it went", "After a race, add your place and time. After any ride, run or race, you can link your Strava activity. Only you see these."],
                 ["Step up to help", "Anyone can volunteer to lead or sweep, or suggest an event. An admin gives the final yes."],
                 ["Earn badges", "Say you were at an event and it counts toward your badges. There are some for showing up, leading and sweeping, racing and trying something new, and leads and sweeps compete for more, such as “Good shepherd”, from riders’ praise. They’re in Profile, under Achievements, and on your member page."],
-                ["Keep a history", "Past events hold private notes and ratings. Well-rated leads and sweeps earn a badge, and a fun title beside their name, such as “Good shepherd”."],
+                ["Keep a history", "Past events hold private notes and ratings. Well-rated leads and sweeps earn a badge, and a fun title beside their name on events, such as “Good shepherd”."],
               ]}
             />
           </div>

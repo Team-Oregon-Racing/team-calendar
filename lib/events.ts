@@ -141,7 +141,7 @@ const isMine = (e: EventSummary) => e.my !== null && !(e.my.kind === "rsvp" && e
 export type PastInfo = {
   attended: boolean | null;
   confirmed: boolean;
-  /** How their race went, such as "2nd", with one for each category. */
+  /** How their race went, such as "2nd in 42:05", with one for each category. */
   result: string | null;
   stars: number | null;
   hasNote: boolean;
@@ -171,9 +171,9 @@ export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info:
     supabase.from("event_notes").select("event_id").returns<{ event_id: string }[]>(),
     supabase
       .from("race_results")
-      .select("event_id, finished, place")
+      .select("event_id, finished, place, seconds")
       .order("place")
-      .returns<{ event_id: string; finished: boolean; place: number | null }[]>(),
+      .returns<{ event_id: string; finished: boolean; place: number | null; seconds: number | null }[]>(),
     getWtfnbIds(supabase),
   ]);
   for (const r of [attendance, ratings, notes, results]) {

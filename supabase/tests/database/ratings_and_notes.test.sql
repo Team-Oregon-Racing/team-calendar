@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(40);
+select plan(45);
 
 -- Made-up people (never real members): Amy is an admin, Lou leads
 insert into public.invites (email, full_name, role) values ('p1@example.com', 'Amy Admin', 'admin');
@@ -125,6 +125,15 @@ select pg_temp.become(1);
 select is_empty('select 1 from public.event_notes', 'Not even an admin can read a private note');
 select throws_ok($$ insert into public.event_notes (event_id, member_id, note) values (pg_temp.ev(1), pg_temp.who(3), 'x') $$, '42501', null, 'Or write one for someone else');
 select is((select count(*)::int from public.attendance where event_id = pg_temp.ev(1)), 3, 'Admins can see who was there');
+
+-- Strava links
+select pg_temp.become(3);
+select lives_ok($$ insert into public.activity_links (event_id, url) values (pg_temp.ev(1), 'https://www.strava.com/activities/123') $$, 'A member can link their activity');
+select throws_ok($$ insert into public.activity_links (event_id, url) values (pg_temp.ev(6), 'https://example.com/activities/123') $$, '23514', null, 'Only on Strava');
+select is((select count(*)::int from public.activity_links), 1, 'They see it');
+select pg_temp.become(1);
+select is_empty('select 1 from public.activity_links', 'Not even an admin can see someone else''s');
+select throws_ok($$ insert into public.activity_links (event_id, member_id, url) values (pg_temp.ev(1), pg_temp.who(4), 'https://www.strava.com/activities/5') $$, '42501', null, 'Or add one for them');
 
 select * from finish();
 rollback;

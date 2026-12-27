@@ -51,6 +51,8 @@ type FieldProps = {
   hint?: ReactNode;
   error?: string;
   optional?: boolean;
+  /** false: no star or "(optional)", for parts of a question that already says. */
+  marker?: boolean;
   children: (ids: { id: string; describedBy?: string; invalid: boolean }) => ReactNode;
 };
 
@@ -58,13 +60,13 @@ type FieldProps = {
  * Label above a form control, and a hint below it, so controls side by side
  * line up. An error takes the hint's place until it's fixed.
  */
-export function Field({ label, hint, error, optional, children }: FieldProps) {
+export function Field({ label, hint, error, optional, marker, children }: FieldProps) {
   const id = useId();
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className="flex w-full flex-col gap-1">
       <label htmlFor={id}>
-        <LabelText label={label} optional={optional} />
+        <LabelText label={label} optional={optional} marker={marker} />
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {error ? (
@@ -196,14 +198,15 @@ export function Select({
   hint,
   error,
   optional,
+  marker,
   missing,
   className,
   children,
   ...props
-}: Common & SelectHTMLAttributes<HTMLSelectElement>) {
+}: Common & { marker?: boolean } & SelectHTMLAttributes<HTMLSelectElement>) {
   const { errorFor, onInvalid, clear } = useFieldError(error, missing);
   return (
-    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional}>
+    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional} marker={marker}>
       {({ id, describedBy, invalid }) => (
         <div className="relative w-full">
           <select

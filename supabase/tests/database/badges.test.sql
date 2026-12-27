@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(53);
+select plan(58);
 
 insert into public.invites (email, full_name, role) values
   ('max@example.com', 'Max Member', 'member'),
@@ -224,6 +224,11 @@ select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": false,
 select is(pg_temp.tally(false), '3 2 1 4', 'Is in your own list, but isn''t a finish or a win');
 select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": true, "place": null}]') $$, 'Finishing without knowing the place');
 select is(pg_temp.tally(false), '4 2 1 4', 'Counts as a finish');
+select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": true, "place": 5, "seconds": 3765}]') $$, 'A result can have a time');
+select is((select r->>'seconds' from jsonb_array_elements(public.member_badges(pg_temp.max(), false)->'results') r where r->>'title' = 'Test Crit'), '3765', 'Which is in your own list');
+select lives_ok($$ select pg_temp.race(31, '[{"option": null, "finished": false, "seconds": 3765}]') $$, 'Not finishing');
+select is((select seconds from public.race_results where event_id = pg_temp.id(31)), null, 'Leaves no time');
+select throws_ok($$ select pg_temp.race(31, '[{"option": null, "finished": true, "seconds": 400000}]') $$, 'P0001', 'That time isn''t possible. Check the hours, minutes and seconds.', 'No endless races');
 select lives_ok($$ select pg_temp.race(31, '[]') $$, 'A result can be taken back');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c9","role":"authenticated"}', true);
 select is(pg_temp.tally(false), '3 2 1 0', 'Others see only the counts, whatever they ask for');
