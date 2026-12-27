@@ -172,14 +172,14 @@ to refresh them (see `docs/staging.md`).
       the next 7 days; when another pace group has a lead, it says which one needs one, such as
       "Needs a lead · B group" on Rocket Ride, or "2 or more pace groups". As Alex, **Feature** on an event's page adds the strip, and **Stop
       featuring** removes it. A canceled or rescheduled event says that instead.
-- [ ] **Achievements:** **Profile** > **Achievements** counts the past events you've been to, and shows
-      earned badges in color and the rest in gray. On a past event, **I couldn't make it**
+- [ ] **Achievements:** **Profile** > **Achievements** shows every badge in one grid under your totals:
+      the ones you've earned first, in color, then the rest in gray. On a past event, **I couldn't make it**
       takes it off the count. Your member page shows only what you've earned, to everyone.
       WTFNB+ only events count there too. Admins only events don't count for
       anyone.
 - [ ] **Lead and sweep badges:** as Lee, Achievements counts how many past rides and runs you've led
       and swept, with badges at 1, 5 and 10 times for each. Leading two groups on one ride counts once.
-- [ ] **Mix it up badges:** Achievements has six more: All-rounder (a ride, run, race and off-bike
+- [ ] **More badges:** Achievements also has All-rounder (a ride, run, race and off-bike
       event), Evergreen (an event in all 12 months, in any year), Hat trick (3 events in one
       week, Monday to Sunday), Happy camper (a team camp, or a ride at one), Carried away (a bikepacking trip) and Bright idea (an event you
       suggested was added to the calendar).
