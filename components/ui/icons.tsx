@@ -346,6 +346,17 @@ export function InfoIcon(props: IconProps) {
   );
 }
 
+/** A written note with a padlock on its corner, for notes only the member can see. */
+export function NoteLockIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M9.5 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M8 7.5h6M8 12h3" />
+      <path d="M15 16v-1.25a2 2 0 0 1 4 0V16" strokeWidth={1.75} />
+      <rect x="12.75" y="15.5" width="8.5" height="6.5" rx="1.25" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}
+
 /** A shield with a padlock inside, for things only admins can see. */
 export function ShieldLockIcon(props: IconProps) {
   return (

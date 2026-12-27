@@ -27,6 +27,7 @@ export {
   InfoIcon,
   ListIcon,
   MountainIcon,
+  NoteLockIcon,
   PersonAddIcon,
   PersonIcon,
   RepeatIcon,

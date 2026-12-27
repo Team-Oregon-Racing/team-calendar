@@ -4,7 +4,7 @@ import { EventTags } from "@/components/EventTags";
 import { HighlightIcon } from "@/components/HighlightIcon";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { TeamOnly } from "@/components/TeamOnly";
-import { Badge, CalendarIcon, Card, ErrorIcon, Heading, RatingMarks } from "@/components/ui";
+import { Badge, CalendarIcon, Card, ErrorIcon, Heading, NoteLockIcon, RatingMarks } from "@/components/ui";
 import { highlightLabels, rescheduledText, type EventSummary } from "@/lib/event-types";
 import type { PastInfo } from "@/lib/events";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
@@ -133,7 +133,20 @@ function PastBadge({ event, past }: { event: EventSummary; past: PastInfo }) {
 }
 
 function PastText({ past, race }: { past: PastInfo; race: boolean }) {
-  const note = past.hasNote && "Has your private note";
+  if (!past.hasNote) return <HowItWas past={past} race={race} />;
+  return (
+    <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <span className="empty:hidden">
+        <HowItWas past={past} race={race} />
+      </span>
+      <span className="whitespace-nowrap">
+        <NoteLockIcon className="inline size-5 align-middle" /> Private note
+      </span>
+    </span>
+  );
+}
+
+function HowItWas({ past, race }: { past: PastInfo; race: boolean }) {
   if (past.stars || past.result) {
     return (
       <>
@@ -144,12 +157,13 @@ function PastText({ past, race }: { past: PastInfo; race: boolean }) {
             Your rating: <RatingMarks value={past.stars} max={5} />
           </>
         )}
-        {note && ` · ${note}`}
       </>
     );
   }
-  const rate = past.canRate && past.attended !== false && (past.confirmed ? (race ? "Add your result" : "Not rated yet") : "Did you make it? Open it to confirm");
-  return [rate, note].filter(Boolean).join(" · ") || "Not rated";
+  if (past.canRate && past.attended !== false) {
+    return past.confirmed ? (race ? "Add your result" : "Not rated yet") : "Did you make it? Open it to confirm";
+  }
+  return past.hasNote ? null : "Not rated";
 }
 
 function countText({ counts, ended }: EventSummary) {
