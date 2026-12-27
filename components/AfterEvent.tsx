@@ -2,25 +2,28 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { saveFeedback, saveNote, setAttendance, type AfterState, type Feedback } from "@/app/(members)/events/[id]/after-actions";
-import { Alert, Button, Card, Checkbox, ChoiceGroup, Drawer, Heading, RatingInput, RatingMarks, TextArea } from "@/components/ui";
+import { Alert, Button, Card, Checkbox, ChoiceGroup, Drawer, Heading, RatingInput, RatingMarks, TextArea, TextInput } from "@/components/ui";
 import type { AfterEvent as After, LeadRating } from "@/lib/after-event";
 import type { Person } from "@/lib/event-detail";
 import { isRideOrRun, type EventType } from "@/lib/event-types";
-import { formatShortDate } from "@/lib/format";
+import { formatPlace, formatShortDate } from "@/lib/format";
 import { isPraise, praises, spiceLabels, starLabels, type Praise } from "@/lib/ratings";
 
 /** Someone to rate, and what they did. */
 export type Rated = { person: Person; role: string };
 
-type Props = { event: { id: string; title: string; type: EventType; cafeStop: boolean }; after: After; leads: Rated[] };
+type Props = { event: { id: string; title: string; type: EventType; cafeStop: boolean }; after: After; leads: Rated[]; categories: Category[] };
+
+/** A race category they can add a place for. Both are "" when there's none. */
+type Category = { id: string; name: string };
 
 /** In place of "Your reply" once an event is over: how it was, your own rating and your private note. */
-export function AfterEvent({ event, after, leads }: Props) {
+export function AfterEvent({ event, after, leads, categories }: Props) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
   const { mine } = after;
-  const hasRated = !!mine && (!!mine.stars || !!mine.spice || !!mine.comment || Object.keys(mine.leads).length > 0);
+  const hasRated = !!mine && (!!mine.stars || !!mine.spice || !!mine.comment || Object.keys(mine.leads).length > 0 || Object.keys(mine.places).length > 0);
 
   function send(action: () => Promise<AfterState>) {
     setError(null);
@@ -53,6 +56,13 @@ export function AfterEvent({ event, after, leads }: Props) {
           <p className="font-semibold text-strong">
             {mine ? (mine.attended ? "You were there" : "You couldn't make it") : after.canRate ? "Did you make it?" : "Ratings are closed."}
           </p>
+          {categories
+            .filter((c) => mine?.places[c.id])
+            .map((c) => (
+              <p key={c.id} className="text-small text-weak">
+                Your place{c.name && ` in ${c.name}`}: <span className="font-semibold text-strong">{formatPlace(mine!.places[c.id])}</span>
+              </p>
+            ))}
           {mine?.stars && <p className="text-small text-weak">Your rating: <RatingMarks value={mine.stars} max={5} /></p>}
           {mine?.spice && <p className="text-small text-weak">How spicy it was: <RatingMarks kind="spice" value={mine.spice} max={3} /></p>}
           {mine?.comment && <p className="text-small whitespace-pre-line text-weak">&ldquo;{mine.comment}&rdquo;</p>}
@@ -103,7 +113,7 @@ export function AfterEvent({ event, after, leads }: Props) {
       <PrivateNote eventId={event.id} title={event.title} note={after.note} />
 
       <Drawer open={open} onClose={() => setOpen(false)} title="How was it?">
-        <RatingForm event={event} after={after} leads={leads} busy={busy} error={error} onSend={(f) => send(() => saveFeedback(event.id, f))} onClose={() => setOpen(false)} />
+        <RatingForm event={event} after={after} leads={leads} categories={categories} busy={busy} error={error} onSend={(f) => send(() => saveFeedback(event.id, f))} onClose={() => setOpen(false)} />
       </Drawer>
     </>
   );
@@ -131,6 +141,7 @@ function RatingForm({
   event,
   after,
   leads,
+  categories,
   busy,
   error,
   onSend,
@@ -153,6 +164,13 @@ function RatingForm({
         const stars = number(`stars-${id}`);
         return stars ? [{ id, stars, praise: form.getAll(`praise-${id}`).filter(isPraise), comment: text(`comment-${id}`) }] : [];
       }),
+      places:
+        event.type === "race"
+          ? categories.flatMap(({ id }) => {
+              const place = number(`place-${id}`);
+              return place ? [{ option: id || null, place }] : [];
+            })
+          : null,
     });
   }
 
@@ -165,6 +183,13 @@ function RatingForm({
           Rating also lists you under who was there.
         </p>
       </div>
+      {event.type === "race" && (
+        <ChoiceGroup legend="Your result" optional hint="The team sees how many places and podiums you've had, but not which races.">
+          {categories.map((c) => (
+            <PlaceFields key={c.id} category={c} place={mine?.places[c.id]} />
+          ))}
+        </ChoiceGroup>
+      )}
       <RatingInput legend="The event" name="stars" labels={starLabels} defaultValue={mine?.stars} />
       {isRideOrRun(event.type) && (
         <RatingInput legend="How spicy was it really?" name="spice" kind="spice" labels={spiceLabels} defaultValue={mine?.spice} />
@@ -191,6 +216,30 @@ function RatingForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** Whether they placed in a category. The number opens once they say so. */
+function PlaceFields({ category: { id, name }, place }: { category: Category; place?: number }) {
+  const [placed, setPlaced] = useState(place !== undefined);
+  return (
+    <div className="flex flex-col gap-3">
+      <Checkbox label={name ? `I placed in ${name}` : "I placed"} checked={placed} onChange={(e) => setPlaced(e.target.checked)} />
+      {placed && (
+        <TextInput
+          label={name ? `Place in ${name}` : "What place?"}
+          name={`place-${id}`}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={999}
+          step={1}
+          defaultValue={place}
+          missing="Add your place, or untick “I placed”."
+          hint="1 for 1st, 2 for 2nd and so on."
+        />
+      )}
+    </div>
   );
 }
 

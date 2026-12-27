@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { MyAchievements } from "@/components/Achievements";
 import { AppearanceChoice } from "@/components/AppearanceChoice";
 import { CalendarLinks } from "@/components/CalendarLinks";
 import { MyDetailsForm } from "@/components/MyDetailsForm";
 import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { SignOutButton } from "@/components/SignOutButton";
 import { Card, Heading, Tabs, ArrowLink, TextLink } from "@/components/ui";
+import { getAchievements } from "@/lib/badges";
 import { getMyProfile } from "@/lib/me";
 
 export const metadata: Metadata = {
@@ -46,6 +48,7 @@ async function BackToEvent({ searchParams }: { searchParams: PageProps<"/profile
 
 async function Profile() {
   const profile = await getMyProfile();
+  const achievements = await getAchievements(profile.id, false);
   return (
     <>
       <Tabs
@@ -69,6 +72,7 @@ async function Profile() {
               </Card>
             ),
           },
+          { id: "achievements", label: "Achievements", content: <MyAchievements mine={achievements} /> },
           {
             id: "calendar-links",
             label: "Calendar links",

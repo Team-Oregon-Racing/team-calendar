@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { Suspense, type ReactNode } from "react";
 import { PersonaButtons } from "@/app/test-as/PersonaButtons";
 import { EventCardFace } from "@/components/EventCard";
-import { Alert, ButtonLink, Card, Heading, Logo, NavBadge, RolePlate, Tag, TextLink } from "@/components/ui";
+import { Alert, ButtonLink, Card, Heading, Logo, Medal, NavBadge, RolePlate, Tag, TextLink } from "@/components/ui";
 import { vibeLabels, type EventSummary } from "@/lib/event-types";
 import { NEXT_PATH_COOKIE } from "@/lib/auth";
 import { PERSONAS } from "@/lib/test-login";
@@ -55,6 +55,23 @@ export function Highlights() {
                 <RolePlate role="sweep" name="Wren WTFNB" />
               </PaceGroup>
             </Card>
+            <Card size="sm" className="grid grid-cols-3 gap-4 text-center">
+              {(
+                [
+                  ["regular", "Regular", "25 events"],
+                  ["dayone", "Day one", "Rocket Ride"],
+                  ["podium", "On the podium", "Top 3 in a race"],
+                ] as const
+              ).map(([kind, name, text]) => (
+                <span key={kind} className="flex flex-col items-center gap-2">
+                  <Medal kind={kind} />
+                  <span className="flex flex-col">
+                    <strong className="text-small">{name}</strong>
+                    <span className="text-tiny text-weak">{text}</span>
+                  </span>
+                </span>
+              ))}
+            </Card>
           </Sample>
           {/* Words before the sample on phones, as in the other sections. */}
           <div className="max-md:order-first">
@@ -67,6 +84,7 @@ export function Highlights() {
                 ["Pick a pace group", "Each group shows its speed and who’s leading and sweeping. Members choose miles or kilometers."],
                 ["Reply in a few taps", "Going, maybe or not going. For races, say whether you’re racing or spectating."],
                 ["Step up to help", "Anyone can volunteer to lead or sweep, or suggest an event. An admin gives the final yes."],
+                ["Earn badges", "Collect them for going to events, being there on day one of a weekly ride, and placing in races. They’re in Profile, under Achievements, and on your member page."],
                 ["Keep a history", "Past events hold private notes and ratings. Well-rated leads and sweeps earn a fun title beside their name, such as “Best shepherd”."],
               ]}
             />

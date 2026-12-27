@@ -88,7 +88,7 @@ insert into public.events (
    'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000009', 'race', 'Pumpkin Patch CX #1',
    'Season opener.',
-   pg_temp.at(pg_temp.next(0) - 35, '09:00'), pg_temp.at(pg_temp.next(0) - 35, '16:00'), 'Pumpkin Patch Farm', 'Foxglove, OR',
+   pg_temp.at(pg_temp.next(0) - 14, '09:00'), pg_temp.at(pg_temp.next(0) - 14, '16:00'), 'Pumpkin Patch Farm', 'Foxglove, OR',
    pg_temp.org('Unknown'), pg_temp.disc('Cyclocross (CX)'), null, null,
    'https://example.com/register/pumpkin-patch-cx', false, 'a0000000-0000-0000-0000-000000000001');
 

@@ -12,22 +12,27 @@ const tabClass = (on: boolean) =>
     on ? "border-stroke-selected font-semibold text-brand" : "border-transparent text-weak",
   );
 
+/** On a phone the row can be wider than the screen, so bring the open tab into view. */
+function useOpenTabInView<T extends HTMLElement>(open: string) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const row = ref.current;
+    const tab = row?.querySelector<HTMLElement>("[aria-current], [aria-selected=true]");
+    if (!row || !tab) return;
+    const [r, t] = [row.getBoundingClientRect(), tab.getBoundingClientRect()];
+    if (t.right > r.right) row.scrollLeft += t.right - r.right;
+    else if (t.left < r.left) row.scrollLeft -= r.left - t.left;
+  }, [open]);
+  return ref;
+}
+
 /**
  * Pages that belong together, looking like tabs. Each is a page of its own.
  * `count` is how many things on it wait for an answer.
  */
 export function TabLinks({ label, tabs }: { label: string; tabs: { href: string; label: string; count?: number }[] }) {
   const path = usePathname();
-  const row = useRef<HTMLElement>(null);
-
-  // On a phone the row can be wider than the screen, so bring the open tab into view.
-  useEffect(() => {
-    const nav = row.current;
-    const open = nav?.querySelector<HTMLElement>("[aria-current]");
-    if (!nav || !open) return;
-    const right = open.getBoundingClientRect().right - nav.getBoundingClientRect().right;
-    if (right > 0) nav.scrollLeft += right;
-  }, [path]);
+  const row = useOpenTabInView<HTMLElement>(path);
 
   return (
     // The padding leaves room for the focus ring, which scrolling would cut off.
@@ -60,6 +65,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: { id: string; label
   const path = usePathname();
   const params = useSearchParams();
   const current = tabs.find((t) => t.id === params.get("tab"))?.id ?? tabs[0].id;
+  const row = useOpenTabInView<HTMLDivElement>(current);
 
   function open(id: string) {
     const next = new URLSearchParams(params);
@@ -80,7 +86,9 @@ export function Tabs({ label, tabs }: { label: string; tabs: { id: string; label
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex border-b border-stroke-weak">
+      {/* The padding leaves room for the focus ring, which scrolling would cut off. */}
+      <div ref={row} className="-m-1 overflow-x-auto p-1 [scrollbar-width:none]">
+      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex w-max min-w-full border-b border-stroke-weak">
         {tabs.map((t) => {
           const on = t.id === current;
           return (
@@ -99,6 +107,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: { id: string; label
             </button>
           );
         })}
+      </div>
       </div>
       {tabs.map((t) => (
         <div

@@ -12,19 +12,22 @@ export type Feedback = {
   spice: number | null;
   comment: string;
   leads: { id: string; stars: number; praise: Praise[]; comment: string }[];
+  /** For a race, the places they came in, by category (null for none). Otherwise null. */
+  places: { option: string | null; place: number }[] | null;
 };
 
 /** Saves what a member says about a past event. The database checks the rules and keeps it anonymous. */
 export async function saveFeedback(eventId: string, f: Feedback): Promise<AfterState> {
   const supabase = await createClient();
-  const { error } = await supabase.rpc("save_feedback", {
+  const said = {
     event: eventId,
-    was_there: true,
     event_stars: f.stars,
-    event_spice: f.spice,
     event_comment: f.comment.slice(0, 1000),
     leads: f.leads.map((l) => ({ ...l, praise: l.praise.filter(isPraise), comment: l.comment.slice(0, 1000) })),
-  });
+  };
+  const { error } = f.places
+    ? await supabase.rpc("save_race_feedback", { ...said, places: f.places })
+    : await supabase.rpc("save_feedback", { ...said, was_there: true, event_spice: f.spice });
   if (error) return failed(error);
   refresh();
   return { status: "saved" };

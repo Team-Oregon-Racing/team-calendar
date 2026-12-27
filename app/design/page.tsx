@@ -22,6 +22,7 @@ import {
   NavBadge,
   InfoIcon,
   Logo,
+  Medal,
   Radio,
   RatingInput,
   RatingMarks,
@@ -146,6 +147,16 @@ export default function DesignPage() {
           </Button>
         </div>
         <Button fullWidth>Full-width button for phones</Button>
+      </Section>
+
+      <Section title="Achievement badges">
+        {[true, false].map((earned) => (
+          <div key={String(earned)} className="flex flex-wrap gap-4">
+            {(["first", "rolling", "warm", "regular", "bigring", "century", "dayone", "placed", "hunter", "podium", "champagne", "topstep"] as const).map((kind) => (
+              <Medal key={kind} kind={kind} earned={earned} className="size-20" />
+            ))}
+          </div>
+        ))}
       </Section>
 
       <Section title="Badges and tags">

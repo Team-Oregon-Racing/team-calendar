@@ -1,0 +1,144 @@
+import type { ReactNode } from "react";
+import { Card, Heading, Medal, type MedalKind } from "@/components/ui";
+import { levels, raceBadges, type Achievements } from "@/lib/badges";
+import { formatPlace, formatShortDate } from "@/lib/format";
+
+const count = (n: number, thing: string) => `${n} ${thing}${n === 1 ? "" : "s"}`;
+const eventCount = (n: number) => count(n, "event");
+const raceCounts = (a: Achievements) => [count(a.places, "place"), count(a.podiums, "podium"), count(a.wins, "win")].join(" · ");
+
+/** Your own badges in Profile: earned ones, and what's next. */
+export function MyAchievements({ mine }: { mine: Achievements }) {
+  const next = levels.find((l) => l.events > mine.events);
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-small text-weak">
+        Badges count past events you said you were going to, led, swept or were added to. If you couldn&apos;t make it, say
+        so on the event&apos;s page. Everyone on the team can see your badges, but WTFNB+ only and Admins only events are
+        left out of what they see.
+      </p>
+      <Card className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <Heading level={2} size={4}>
+            Events you&apos;ve been to: {mine.events}
+          </Heading>
+          <p className="text-small text-weak">
+            {next ? `${next.events - mine.events} more to earn ${next.name}.` : "You've earned every one."}
+          </p>
+        </div>
+        <Grid>
+          {levels.map((l) => {
+            const earned = mine.events >= l.events;
+            return <Item key={l.kind} kind={l.kind} name={l.name} earned={earned} text={eventCount(l.events)} />;
+          })}
+        </Grid>
+      </Card>
+      <Card className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <Heading level={2} size={4}>
+            Racing
+          </Heading>
+          <p className="text-small text-weak">
+            {mine.places > 0
+              ? raceCounts(mine)
+              : "When you rate a race you were at, add the place you came in. The top 3 is a podium."}
+          </p>
+        </div>
+        <Grid>
+          {raceBadges.map((b) => (
+            <Item key={b.kind} kind={b.kind} name={b.name} text={b.text} earned={mine[b.count] >= b.needed} />
+          ))}
+        </Grid>
+        {mine.results.length > 0 && (
+          <div className="flex flex-col gap-2 border-t border-stroke-weak pt-4">
+            <Heading level={3} size={4}>
+              Your results
+            </Heading>
+            <p className="text-tiny text-weak">Only you see this list. The team sees your counts and badges.</p>
+            <ul className="flex flex-col gap-2 text-small">
+              {mine.results.map((r) => (
+                <li key={`${r.title} ${r.startsAt.getTime()} ${r.category}`}>
+                  <strong className="font-semibold text-strong">{formatPlace(r.place)}</strong>{" "}
+                  <span className="text-weak">
+                    {[r.title, r.category, formatShortDate(r.startsAt)].filter(Boolean).join(" · ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Card>
+      <Card className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <Heading level={2} size={4}>
+            There from the start
+          </Heading>
+          <p className="text-small text-weak">Go to the very first date of a recurring event to earn Day one.</p>
+        </div>
+        <Grid>
+          {mine.firsts.length === 0 && <Item kind="dayone" name="Day one" earned={false} text="First in a series" />}
+          <Firsts firsts={mine.firsts} />
+        </Grid>
+      </Card>
+    </div>
+  );
+}
+
+/** What a member has earned, on their profile. Nothing at all until there's one. */
+export function EarnedBadges({ earned }: { earned: Achievements }) {
+  const top = levels.filter((l) => earned.events >= l.events);
+  const raced = raceBadges.filter((b) => earned[b.count] >= b.needed);
+  if (top.length === 0) return null;
+  return (
+    <Card className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <Heading level={2} size={4}>
+          Achievements
+        </Heading>
+        <p className="text-small text-weak">
+          {[eventCount(earned.events), earned.places > 0 && raceCounts(earned)].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+      <Grid>
+        {top.map((l) => (
+          <Item key={l.kind} kind={l.kind} name={l.name} earned text={eventCount(l.events)} />
+        ))}
+        {raced.map((b) => (
+          <Item key={b.kind} kind={b.kind} name={b.name} earned text={b.text} />
+        ))}
+        <Firsts firsts={earned.firsts} />
+      </Grid>
+    </Card>
+  );
+}
+
+function Firsts({ firsts }: { firsts: Achievements["firsts"] }) {
+  return firsts.map((f) => (
+    <Item
+      key={`${f.title} ${f.startsAt.getTime()}`}
+      kind="dayone"
+      name="Day one"
+      earned
+      text={`${f.title}, ${formatShortDate(f.startsAt)}`}
+    />
+  ));
+}
+
+const Grid = ({ children }: { children: ReactNode }) => (
+  <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">{children}</ul>
+);
+
+function Item({ kind, name, text, earned }: { kind: MedalKind; name: string; text: string; earned: boolean }) {
+  return (
+    <li className="flex flex-col items-center gap-2 text-center">
+      <Medal kind={kind} earned={earned} className="size-20" />
+      <span className="flex flex-col">
+        <span className={earned ? "font-semibold text-strong" : "font-semibold text-weak"}>
+          {name}
+          {!earned && <span className="sr-only">, not earned yet</span>}
+        </span>
+        <span className="text-tiny text-weak">{text}</span>
+      </span>
+    </li>
+  );
+}

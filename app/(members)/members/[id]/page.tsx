@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLink, Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, RatingMarks, ShieldLockIcon, Tag } from "@/components/ui";
+import { EarnedBadges } from "@/components/Achievements";
+import { getAchievements } from "@/lib/badges";
 import { getMember, type LeadingRating, type MemberProfile } from "@/lib/members";
 import { praises, type Praise } from "@/lib/ratings";
 
@@ -25,6 +27,7 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
   const [{ id }, { event }] = await Promise.all([params, searchParams]);
   const member = await getMember(id);
   if (!member) notFound();
+  const earned = await getAchievements(id, true);
   const fromEvent = typeof event === "string" && /^[0-9a-f-]{36}$/i.test(event) ? event : null;
 
   return (
@@ -86,6 +89,7 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
           </div>
         )}
       </Card>
+      <EarnedBadges earned={earned} />
       {member.leading && <Leading member={member} leading={member.leading} />}
     </>
   );

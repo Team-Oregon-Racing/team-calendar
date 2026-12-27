@@ -94,7 +94,7 @@ export function EventDetail({
 
       {event.ended ? (
         after ? (
-          <AfterEvent event={{ id: event.id, title: event.title, type: event.type, cafeStop: event.cafeStop }} after={after} leads={ledBy(event)} />
+          <AfterEvent event={{ id: event.id, title: event.title, type: event.type, cafeStop: event.cafeStop }} after={after} leads={ledBy(event)} categories={categoriesFor(event, after)} />
         ) : (
           <p className="text-small text-weak">This event is over, so replies are closed.</p>
         )
@@ -123,6 +123,13 @@ export function EventDetail({
 /** Anything coming up can be hidden, unless they said yes to it or lead it. */
 function canHide({ ended, hidden, my }: Detail) {
   return !ended && !hidden && (my === null || (my.kind === "rsvp" && my.response === "not_going"));
+}
+
+/** The race categories to ask a place for: the ones they raced, or one place with no category. */
+function categoriesFor({ options, myRsvp }: Detail, { mine }: After) {
+  const theirs = options.filter((o) => myRsvp?.categoryIds.includes(o.id) || mine?.places[o.id]);
+  const named = theirs.map((o) => ({ id: o.id, name: o.name }));
+  return named.length === 0 || mine?.places[""] ? [...named, { id: "", name: "" }] : named;
 }
 
 /** Its leads and sweeps who made it, each once, for rating them. */

@@ -224,6 +224,11 @@ const monthFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "
 const monthNameFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long" });
 
 /** "January 2027" for "2027-01" */
+export function formatPlace(place: number) {
+  const suffix = { one: "st", two: "nd", few: "rd" }[new Intl.PluralRules("en-US", { type: "ordinal" }).select(place) as string] ?? "th";
+  return `${place}${suffix}`;
+}
+
 export function formatMonth(month: string) {
   return monthFormat.format(new Date(`${month}-15T12:00:00Z`));
 }
