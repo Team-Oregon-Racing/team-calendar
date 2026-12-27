@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function ChangeSuggestionPage({ params }: PageProps<"/suggestions/[id]">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
-      <ArrowLink as={Link} href="/suggestions">
+      <ArrowLink as={Link} href="/me/suggestions">
         Your suggestions
       </ArrowLink>
       <Heading level={1}>Change your suggestion</Heading>

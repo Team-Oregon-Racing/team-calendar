@@ -57,6 +57,10 @@ async function Back({ searchParams }: { searchParams: PageProps<"/events/[id]">[
   const { from } = await searchParams;
   if (from === "past") return <BackLink href="/me/past">Past events</BackLink>;
   if (from === "me") return <BackLink href="/me">My events</BackLink>;
+  // A day on the calendar in My events.
+  if (typeof from === "string" && /^me-\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(from)) {
+    return <BackLink href={`/me?view=calendar&month=${from.slice(3, 10)}&day=${from.slice(3)}`}>My events</BackLink>;
+  }
   if (typeof from === "string" && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(from)) {
     const month = from.slice(0, 7);
     return <BackLink href={`/calendar?month=${month}&day=${from}`}>{`Calendar, ${formatMonth(month)}`}</BackLink>;

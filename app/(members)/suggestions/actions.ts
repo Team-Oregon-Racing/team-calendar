@@ -48,7 +48,7 @@ export async function saveSuggestion(_prev: SaveState, data: FormData): Promise<
     return { status: "error", message: "Something went wrong sending your suggestion. Try again in a minute." };
   }
   if (!saved.length) return { status: "error", message: DECIDED };
-  redirect("/suggestions");
+  redirect("/me/suggestions");
 }
 
 /** Takes back a suggestion that's still waiting. */
@@ -65,5 +65,5 @@ export async function withdrawSuggestion(id: string): Promise<SaveState> {
     return { status: "error", message: "Something went wrong. Try again in a minute." };
   }
   if (!data.length) return { status: "error", message: DECIDED };
-  redirect("/suggestions");
+  redirect("/me/suggestions");
 }

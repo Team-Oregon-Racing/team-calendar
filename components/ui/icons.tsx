@@ -3,7 +3,7 @@ import type { SVGProps } from "react";
 // Simple line icons drawn for this app (not taken from the design kit).
 // They use the text colour around them, so set colour with a text-* class.
 
-type IconProps = SVGProps<SVGSVGElement>;
+export type IconProps = SVGProps<SVGSVGElement>;
 
 function Icon({ children, ...props }: IconProps) {
   return (

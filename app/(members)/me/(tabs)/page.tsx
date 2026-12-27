@@ -2,38 +2,34 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
-import { Accordion, Badge, BookmarkIcon, Card, EmptyState, Heading, TextLink } from "@/components/ui";
-import { isAdmin } from "@/lib/admin-events";
-import { getMyEvents } from "@/lib/events";
-import { formatShortDate } from "@/lib/format";
+import { MonthGrid, MonthNav } from "@/components/MonthGrid";
+import { Accordion, BookmarkIcon, CalendarIcon, EmptyState, ListIcon, TextLink, ViewSwitch } from "@/components/ui";
+import { addMonths, getMyEvents, type EventSummary } from "@/lib/events";
+import { dayKey, formatShortDate } from "@/lib/format";
 import { getMyOffers, type Offer } from "@/lib/offers";
-import { getMySuggestions, type Suggestion } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
   title: "My events · Team Oregon Calendar",
 };
 
-/** The member's own upcoming events. */
-export default function MePage() {
+type Search = PageProps<"/me">["searchParams"];
+
+/** The member's own upcoming events, as a list or, at /me?view=calendar, a month at a time. */
+export default function MePage({ searchParams }: PageProps<"/me">) {
   return (
     <Suspense fallback={<p className="text-weak">Loading…</p>}>
-      <Me />
+      <Me searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Me() {
-  const [{ events, todayKey }, admin, suggestions, offers] = await Promise.all([
-    getMyEvents(),
-    isAdmin(),
-    getMySuggestions(),
-    getMyOffers(),
-  ]);
+async function Me({ searchParams }: { searchParams: Search }) {
+  const { view, month, day } = await searchParams;
+  const calendar = view === "calendar";
+  const [{ events, todayKey }, offers] = await Promise.all([getMyEvents(), getMyOffers()]);
 
   return (
     <>
-      {suggestions.length > 0 && <SuggestionsLink suggestions={suggestions} />}
-
       {offers.length > 0 && <MyOffers offers={offers} />}
 
       <section aria-label="Coming up" className="flex flex-col gap-6">
@@ -43,7 +39,20 @@ async function Me() {
             <TextLink as={Link} href="/calendar">calendar</TextLink>, and reply from its page.
           </EmptyState>
         ) : (
-          <EventDayGroups events={events} todayKey={todayKey} from="me" />
+          <>
+            <ViewSwitch
+              label="Show my events as"
+              views={[
+                { href: "/me", label: "List", icon: ListIcon, current: !calendar },
+                { href: "/me?view=calendar", label: "Calendar", icon: CalendarIcon, current: calendar },
+              ]}
+            />
+            {calendar ? (
+              <MyMonth events={events} todayKey={todayKey} askedMonth={month} askedDay={day} />
+            ) : (
+              <EventDayGroups events={events} todayKey={todayKey} from="me" />
+            )}
+          </>
         )}
       </section>
 
@@ -54,11 +63,45 @@ async function Me() {
         </TextLink>
         .
       </p>
-      {!admin && suggestions.length === 0 && (
-        <p className="text-small text-weak">
-          Know a good ride or race? <TextLink as={Link} href="/suggestions/new">Suggest an event</TextLink>.
-        </p>
-      )}
+    </>
+  );
+}
+
+/** A month of the member's events, from this month to the last one with anything in it. */
+function MyMonth({
+  events,
+  todayKey,
+  askedMonth,
+  askedDay,
+}: {
+  events: EventSummary[];
+  todayKey: string;
+  askedMonth: unknown;
+  askedDay: unknown;
+}) {
+  const first = todayKey.slice(0, 7);
+  const last = events.map((e) => dayKey(e.endsAt ?? e.startsAt).slice(0, 7)).reduce((a, b) => (b > a ? b : a), first);
+  const month =
+    typeof askedMonth === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(askedMonth) && askedMonth >= first && askedMonth <= last
+      ? askedMonth
+      : first;
+  const link = (m: string) => (m >= first && m <= last ? { month: m, href: `/me?view=calendar&month=${m}` } : undefined);
+  return (
+    <>
+      <MonthNav month={month} prev={link(addMonths(month, -1))} next={link(addMonths(month, 1))} />
+      <MonthGrid
+        key={month}
+        month={month}
+        events={events}
+        todayKey={todayKey}
+        initialDay={typeof askedDay === "string" && askedDay.startsWith(`${month}-`) ? askedDay : undefined}
+        mine
+        empty={
+          <EmptyState icon={CalendarIcon} title="Nothing coming up on this day">
+            Events that are over are under <TextLink as={Link} href="/me/past">Past</TextLink>.
+          </EmptyState>
+        }
+      />
     </>
   );
 }
@@ -85,32 +128,5 @@ function MyOffers({ offers }: { offers: Offer[] }) {
         ))}
       </ul>
     </Accordion>
-  );
-}
-
-/** The way to the member's suggestions, with where they stand. */
-function SuggestionsLink({ suggestions }: { suggestions: Suggestion[] }) {
-  const count = (status: Suggestion["status"]) => suggestions.filter((s) => s.status === status).length;
-  const parts = [
-    [count("waiting"), "waiting for an admin"],
-    [count("approved"), "added to the calendar"],
-    [count("declined"), "not added"],
-  ].flatMap(([n, words]) => (n ? [`${n} ${words}`] : []));
-  return (
-    <Link href="/suggestions" className="block rounded-lg">
-      <Card size="sm" interactive className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex flex-col gap-1">
-          <Heading level={2} size={4}>
-            Your suggestions
-          </Heading>
-          <p className="text-tiny text-weak">{parts.join(" · ")}</p>
-        </div>
-        {suggestions.some((s) => s.unseen) && (
-          <Badge size="sm" tone="brand">
-            New answer
-          </Badge>
-        )}
-      </Card>
-    </Link>
   );
 }

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { MarkSeen } from "@/components/MarkSeen";
 import { SuggestionCard } from "@/components/SuggestionCard";
 import { WithdrawSuggestion } from "@/components/WithdrawSuggestion";
-import { ArrowLink, ButtonLink, CalendarIcon, EmptyState, Heading } from "@/components/ui";
+import { ButtonLink, CalendarIcon, EmptyState } from "@/components/ui";
 import { ANSWERED_DAYS, getMySuggestions } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
@@ -14,12 +14,8 @@ export const metadata: Metadata = {
 /** Events this member has suggested, and what the admins decided. */
 export default function SuggestionsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
-      <ArrowLink as={Link} href="/me">
-        My events
-      </ArrowLink>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <Heading level={1}>Your suggestions</Heading>
+    <>
+      <div>
         <ButtonLink as={Link} href="/suggestions/new" size="sm">
           Suggest an event
         </ButtonLink>
@@ -27,7 +23,7 @@ export default function SuggestionsPage() {
       <Suspense fallback={<p className="text-weak">Loading…</p>}>
         <Suggestions />
       </Suspense>
-    </main>
+    </>
   );
 }
 

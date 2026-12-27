@@ -24,7 +24,7 @@ export function SuggestForm({
       choices={choices}
       action={saveSuggestion}
       suggesting
-      cancelHref={suggestion ? "/suggestions" : "/"}
+      cancelHref={suggestion ? "/me/suggestions" : "/"}
       submitLabel={suggestion ? "Save changes" : "Send to admins"}
       cancelLabel={suggestion ? "Discard changes" : "Discard suggestion"}
     >

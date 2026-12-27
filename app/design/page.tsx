@@ -11,6 +11,7 @@ import {
   Avatar,
   Badge,
   Button,
+  CalendarIcon,
   Card,
   CheckIcon,
   Checkbox,
@@ -24,6 +25,7 @@ import {
   InfoIcon,
   Logo,
   LabeledMedal,
+  ListIcon,
   Radio,
   RatingInput,
   RatingMarks,
@@ -36,6 +38,7 @@ import {
   TextArea,
   TextInput,
   TextLink,
+  ViewSwitch,
   WarningIcon,
   XIcon,
 } from "@/components/ui";
@@ -304,6 +307,16 @@ export default function DesignPage() {
         <Accordion title="Needs a lead or sweep" count={2}>
           <p className="text-small text-weak">What&apos;s inside shows when it&apos;s open.</p>
         </Accordion>
+      </Section>
+
+      <Section title="View switch">
+        <ViewSwitch
+          label="Example"
+          views={[
+            { href: "/design", label: "List", icon: ListIcon, current: true },
+            { href: "/design?view=calendar", label: "Calendar", icon: CalendarIcon, current: false },
+          ]}
+        />
       </Section>
 
       <Section title="Drawer">

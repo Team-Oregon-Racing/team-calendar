@@ -204,6 +204,11 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Strava link:** after a ride, run or race you were at, paste a link to your Strava activity
       where you rate it or add your result. The event then links to it, for you only. Anything that
       isn't a Strava activity is turned down, and nothing else you filled in is lost.
+- [ ] **Your suggestions:** they have their own tab, **Suggestions**, on My events. It says **New** when an
+      admin has answered one, until you open it.
+- [ ] **My events as a calendar:** as Morgan, open My events and tap **Calendar**. Only your own upcoming
+      events are marked. Tap a day to see them, open one, and the way back returns to that day. **List**
+      goes back to the list.
 - [ ] **Hide an event:** as Morgan, open Winter Social and tap **Hide this event** at the bottom. It
       leaves Upcoming and Calendar, and both say how many events are hidden, with **See them**.
       On Tuesday No-Drop, choose **Hide every date**. **Show it again** on the event's page

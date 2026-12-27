@@ -28,9 +28,10 @@ function useOpenTabInView<T extends HTMLElement>(open: string) {
 
 /**
  * Pages that belong together, looking like tabs. Each is a page of its own.
- * `count` is how many things on it wait for an answer.
+ * `count` is how many things on it wait for an answer. `isNew` marks one with
+ * something new on it, until it's opened.
  */
-export function TabLinks({ label, tabs }: { label: string; tabs: { href: string; label: string; count?: number }[] }) {
+export function TabLinks({ label, tabs }: { label: string; tabs: { href: string; label: string; count?: number; isNew?: boolean }[] }) {
   const path = usePathname();
   const row = useOpenTabInView<HTMLElement>(path);
 
@@ -45,6 +46,12 @@ export function TabLinks({ label, tabs }: { label: string; tabs: { href: string;
               <span className="ml-1 sm:ml-2">
                 <NavBadge tone="neutral">{t.count!}</NavBadge>
                 <span className="sr-only">, {t.count} waiting</span>
+              </span>
+            )}
+            {t.isNew && t.href !== path && (
+              <span className="ml-1 sm:ml-2">
+                <NavBadge tone="neutral">New</NavBadge>
+                <span className="sr-only">, new</span>
               </span>
             )}
           </Link>

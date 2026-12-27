@@ -50,4 +50,5 @@ export { RatingInput, RatingMarks } from "./Rating";
 export { RolePlate } from "./RolePlate";
 export { TabLinks, Tabs } from "./Tabs";
 export { FilterTag, Tag } from "./Tag";
+export { ViewSwitch } from "./ViewSwitch";
 export { ArrowLink, Divider, ExternalLink, Eyebrow, Heading, TextLink } from "./Text";
