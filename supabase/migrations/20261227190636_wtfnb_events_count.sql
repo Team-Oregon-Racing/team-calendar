@@ -1,6 +1,7 @@
 -- WTFNB+ only events now count in the achievements everyone sees, so people who
 -- mostly go to those don't look less active than they are. Day one names them too.
--- Admins only events stay left out.
+-- Admins only events no longer count for anyone, not even on your own page.
+-- as_others: leave out your own list of race results, as on your member page.
 create or replace function public.member_badges(member uuid, as_others boolean default true)
 returns jsonb
 language sql
@@ -20,8 +21,7 @@ as $$
         or exists (select 1 from public.attendance a where a.event_id = e.id and a.member_id = member and a.attended)
       )
       and not exists (select 1 from public.attendance a where a.event_id = e.id and a.member_id = member and not a.attended)
-      and ((member = (select auth.uid()) and not as_others)
-        or e.audience is distinct from 'admins')
+      and e.audience is distinct from 'admins'
   ),
   firsts as (
     select b.title, b.starts_at
@@ -62,8 +62,7 @@ as $$
     -- Suggestions that are on the calendar, whether or not they've happened yet.
     'ideas', (select count(*) from public.event_suggestions s join public.events e on e.id = s.event_id
       where s.member_id = member and s.status = 'approved' and e.canceled_at is null
-        and ((member = (select auth.uid()) and not as_others)
-          or e.audience is distinct from 'admins')),
+        and e.audience is distinct from 'admins'),
     'finishes', (select count(*) from results where finished),
     'podiums', (select count(*) from results where place <= 3),
     'wins', (select count(*) from results where place = 1),

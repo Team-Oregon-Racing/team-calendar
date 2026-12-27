@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(49);
+select plan(50);
 
 insert into public.invites (email, full_name, role) values
   ('max@example.com', 'Max Member', 'member'),
@@ -75,7 +75,8 @@ select is(pg_temp.events(), 3, 'Canceled events don''t count');
 reset role;
 update public.events set audience = 'admins' where id = pg_temp.id(2);
 set local role authenticated;
-select is(pg_temp.events(), 2, 'Admins only events aren''t given away');
+select is(pg_temp.events(), 2, 'Admins only events don''t count for others');
+select is(pg_temp.events(false), 2, 'Nor for yourself');
 
 reset role;
 insert into public.events (id, type, title, starts_at, ends_at) values

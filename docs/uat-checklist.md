@@ -175,8 +175,8 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Achievements:** **Profile** > **Achievements** counts the past events you've been to, and shows
       earned badges in color and the rest in gray. On a past event, **I couldn't make it**
       takes it off the count. Your member page shows only what you've earned, to everyone.
-      WTFNB+ only events count there too. Admins only events count for you, but not in what
-      others see.
+      WTFNB+ only events count there too. Admins only events don't count for
+      anyone.
 - [ ] **Lead and sweep badges:** as Lee, Achievements counts how many past rides and runs you've led
       and swept, with badges at 1, 5 and 10 times for each. Leading two groups on one ride counts once.
 - [ ] **Mix it up badges:** Achievements has six more: All-rounder (a ride, run, race and off-bike
