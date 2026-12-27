@@ -166,7 +166,7 @@ export function NoMatches({ title, chosen, onClear }: { title: string; chosen: s
       }
     >
       You&apos;re filtering by <strong className="font-semibold text-strong">{chosen.join(", ")}</strong>.{" "}
-      {chosen.length > 1 ? "Try taking one off, or clear them all." : "Clear it to see everything."}
+      {chosen.length > 1 ? "Try removing one, or clear them all." : "Clear it to see everything."}
     </EmptyState>
   );
 }
