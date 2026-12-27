@@ -13,7 +13,8 @@ type Art = {
   scene: (c: (blend: string) => string) => ReactNode;
   /** Drawn on top, where it may stick out of the frame. */
   front?: (c: (blend: string) => string) => ReactNode;
-  ribbon?: { text: string; color: string; fold: string };
+  /** How many it takes, in a band across the lower left corner. */
+  band?: { text: string; color: string };
 };
 
 const OUTER = "M60 5l47.6 27.5v55L60 115 12.4 87.5v-55z";
@@ -91,7 +92,7 @@ const medals: Record<MedalKind, Art> = {
         <path d="M44 33a28 28 0 0 1 20-13" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.5" />
       </>
     ),
-    ribbon: { text: "5", color: "#19b36b", fold: "#0a6e45" },
+    band: { text: "5", color: "#19b36b" },
   },
   // A flame
   warm: {
@@ -117,7 +118,7 @@ const medals: Record<MedalKind, Art> = {
         <path d="M60 52c4 6 8 8 8 15a8 8 0 0 1-16 0c0-7 5-9 8-15z" fill={c("core")} />
       </>
     ),
-    ribbon: { text: "10", color: "#f0503c", fold: "#94203a" },
+    band: { text: "10", color: "#f0503c" },
   },
   // Lightning, for someone who keeps the lights on
   regular: {
@@ -130,8 +131,8 @@ const medals: Record<MedalKind, Art> = {
     scene: (c) => (
       <>
         <Rays x={60} y={46} count={14} color="#fff" opacity={0.08} />
-        <path d="M14 74a11 11 0 0 1 15-14 14 14 0 0 1 25 4 10 10 0 0 1 9 18H14z" fill={c("cloud")} opacity="0.9" />
-        <path d="M58 80a11 11 0 0 1 11-15 13 13 0 0 1 23-6 12 12 0 0 1 16 12v14H58z" fill={c("cloud")} opacity="0.65" />
+        <path d="M14 74a11 11 0 0 1 15-14 14 14 0 0 1 25 4 10 10 0 0 1 9 18v40H14z" fill={c("cloud")} opacity="0.9" />
+        <path d="M58 80a11 11 0 0 1 11-15 13 13 0 0 1 23-6 12 12 0 0 1 16 12v50H58z" fill={c("cloud")} opacity="0.65" />
         <Sparkles at={[[32, 38, 5], [90, 40, 6], [82, 26, 3]]} />
       </>
     ),
@@ -143,7 +144,7 @@ const medals: Record<MedalKind, Art> = {
         <path d="M66 15L42 45" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
       </>
     ),
-    ribbon: { text: "25", color: "#ff9d1e", fold: "#a85600" },
+    band: { text: "25", color: "#ff9d1e" },
   },
   // A chainring with its crank and pedal
   bigring: {
@@ -173,7 +174,7 @@ const medals: Record<MedalKind, Art> = {
         <rect x="82" y="66" width="24" height="5" rx="2.5" fill="#c2431f" />
       </>
     ),
-    ribbon: { text: "50", color: "#2f8fe0", fold: "#124b80" },
+    band: { text: "50", color: "#2f8fe0" },
   },
   // A crown
   century: {
@@ -202,7 +203,7 @@ const medals: Record<MedalKind, Art> = {
         <path d="M60 50l6 8h-12z" fill="#ff9ab5" />
       </>
     ),
-    ribbon: { text: "100", color: "#e0327c", fold: "#7d0f4a" },
+    band: { text: "100", color: "#e0327c" },
   },
   // Sunrise over the hills
   dayone: {
@@ -273,7 +274,7 @@ const medals: Record<MedalKind, Art> = {
         <path d="M60 23v24" stroke="#eaffea" strokeWidth="1.5" strokeDasharray="2 1.5" />
       </>
     ),
-    ribbon: { text: "10", color: "#7bbf1e", fold: "#3f6b08" },
+    band: { text: "10", color: "#7bbf1e" },
   },
   // The podium, with a medal overhead
   podium: {
@@ -355,7 +356,7 @@ const medals: Record<MedalKind, Art> = {
         </g>
       </>
     ),
-    ribbon: { text: "5", color: "#f08a1d", fold: "#8f4300" },
+    band: { text: "5", color: "#f08a1d" },
   },
   // A cup in laurels
   topstep: {
@@ -402,8 +403,10 @@ const medals: Record<MedalKind, Art> = {
 export function Medal({ kind, earned = true, className }: { kind: MedalKind; earned?: boolean; className?: string }) {
   // Each badge's own names for its blends, so one on a hidden tab can't affect another.
   const id = useId();
-  const { blends, scene, front, ribbon } = medals[kind];
+  const { blends, scene, front, band } = medals[kind];
   const c = (blend: string) => `url(#${id}${blend})`;
+  // Room for the band: the picture sits a little lower and to the right.
+  const shift = band ? "translate(3 7)" : undefined;
   return (
     <svg
       viewBox="0 0 120 120"
@@ -426,20 +429,20 @@ export function Medal({ kind, earned = true, className }: { kind: MedalKind; ear
       <path d={OUTER} fill={c("rim")} strokeLinejoin="round" />
       <g clipPath={c("frame")}>
         <path d={INNER} fill={c("sky")} />
-        {scene(c)}
+        <g transform={shift}>{scene(c)}</g>
       </g>
       <path d={INNER} fill="none" stroke="#000" strokeWidth="1.5" opacity="0.25" />
-      {front?.(c)}
-      {ribbon && (
-        <>
-          <path d="M26 87H8l5 8.5-5 8.5h18zM94 87h18l-5 8.5 5 8.5H94z" fill={ribbon.fold} />
-          <path d="M18 81h84v18H18z" fill={ribbon.color} />
-          <path d="M18 81h84v3H18z" fill="#fff" opacity="0.35" />
-          <path d="M18 99h8v5zM102 99h-8v5z" fill="#000" opacity="0.5" />
-          <text x="60" y="96" textAnchor="middle" fontSize="16" fontWeight="800" fill="#fff" stroke="#000" strokeOpacity="0.35" strokeWidth="2" paintOrder="stroke">
-            {ribbon.text}
-          </text>
-        </>
+      {front && <g transform={shift}>{front(c)}</g>}
+      {band && (
+        <g clipPath={c("frame")}>
+          <g transform="translate(38.8 96.8) rotate(30)">
+            <path d="M-50 -21H60V10H-50z" fill={band.color} />
+            <path d="M-50 -21H60v2H-50z" fill="#fff" opacity="0.5" />
+            <text x="3" y="-4" textAnchor="middle" fontSize="17" fontWeight="800" fill="#fff" stroke="#000" strokeOpacity="0.3" strokeWidth="2" paintOrder="stroke">
+              {band.text}
+            </text>
+          </g>
+        </g>
       )}
     </svg>
   );
