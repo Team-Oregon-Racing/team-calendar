@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
-import { addDays, dayKey, eventEnd, formatDistance, isDistanceName, startOfDay, type Units } from "@/lib/format";
+import { addDays, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
 import { dateChangedLately, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
@@ -138,7 +138,15 @@ export async function getMyEvents(): Promise<{ events: EventSummary[]; todayKey:
 const isMine = (e: EventSummary) => e.my !== null && !(e.my.kind === "rsvp" && e.my.response === "not_going");
 
 /** What the member said about a past event, for its card. */
-export type PastInfo = { attended: boolean | null; confirmed: boolean; stars: number | null; hasNote: boolean; canRate: boolean };
+export type PastInfo = {
+  attended: boolean | null;
+  confirmed: boolean;
+  /** How their race went, such as "2nd", with one for each category. */
+  result: string | null;
+  stars: number | null;
+  hasNote: boolean;
+  canRate: boolean;
+};
 
 /** How far back "Past" goes. */
 const PAST_DAYS = 730;
@@ -155,15 +163,20 @@ export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info:
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub ?? "";
-  const [all, attendance, ratings, notes, wtfnb] = await Promise.all([
+  const [all, attendance, ratings, notes, results, wtfnb] = await Promise.all([
     loadEvents(from, now, now, ""),
     // Admins can read everyone's attendance, so ask for the member's own.
     supabase.from("attendance").select("event_id, attended, added_by").eq("member_id", me).returns<{ event_id: string; attended: boolean; added_by: string | null }[]>(),
     supabase.from("event_ratings").select("event_id, stars").returns<{ event_id: string; stars: number | null }[]>(),
     supabase.from("event_notes").select("event_id").returns<{ event_id: string }[]>(),
+    supabase
+      .from("race_results")
+      .select("event_id, finished, place")
+      .order("place")
+      .returns<{ event_id: string; finished: boolean; place: number | null }[]>(),
     getWtfnbIds(supabase),
   ]);
-  for (const r of [attendance, ratings, notes]) {
+  for (const r of [attendance, ratings, notes, results]) {
     if (r.error) throw new Error(`Could not load your past events: ${r.error.message}`);
   }
   const attended = new Map((attendance.data ?? []).map((a) => [a.event_id, a.attended]));
@@ -180,6 +193,7 @@ export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info:
       {
         attended: attended.get(e.id) ?? null,
         confirmed: confirmed.has(e.id),
+        result: (results.data ?? []).filter((r) => r.event_id === e.id).map(formatResult).join(", ") || null,
         stars: stars.get(e.id) ?? null,
         hasNote: noted.has(e.id),
         canRate:

@@ -190,9 +190,9 @@ to refresh them (see `docs/staging.md`).
       event), Evergreen (an event in all 12 months, in any year), Hat trick (3 events in one
       week, Monday to Sunday), Happy camper (a team camp, or a ride at one), Carried away (a bikepacking trip) and Bright idea (an event you
       suggested was added to the calendar).
-- [ ] **Race results:** as Riley, rate Pumpkin Patch CX #1 (or any race from the last 14 days), and
-      choose **I finished**, **I didn't finish (DNF)** or **I didn't race**, once for each category
-      you raced. If you finished you can add your place. Achievements then shows badges for finishes, podiums
+- [ ] **Race results:** as Riley, open Pumpkin Patch CX #1 (or any race from the last 14 days), tap
+      **Yes, I was there** or **Add your result**, and choose how you did, once for each category you raced. The top 3 take one tap, and **Finished, 4th or
+      lower** opens a list of places. Achievements then shows badges for finishes, podiums
       (top 3) and wins, and lists your results. Others see the badges, but not
       which races, and nothing about a DNF.
 - [ ] **Hide an event:** as Morgan, open Winter Social and tap **Hide this event** at the bottom. It

@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { saveFeedback, saveNote, setAttendance, type AfterState, type Feedback } from "@/app/(members)/events/[id]/after-actions";
-import { Alert, Button, Card, Checkbox, ChoiceGroup, Drawer, Heading, Radio, RatingInput, RatingMarks, TextArea, TextInput } from "@/components/ui";
+import { Alert, Button, Card, Checkbox, ChoiceGroup, Drawer, Heading, Radio, RatingInput, RatingMarks, Select, TextArea } from "@/components/ui";
 import type { AfterEvent as After, LeadRating, RaceResult } from "@/lib/after-event";
 import type { Person } from "@/lib/event-detail";
 import { isRideOrRun, type EventType } from "@/lib/event-types";
@@ -46,6 +46,7 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
     });
   }
   const confirmed = !!mine?.confirmed;
+  const race = event.type === "race";
 
   function rate() {
     setError(null);
@@ -100,7 +101,9 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
                   </Button>
                 ) : confirmed ? (
                   <Button variant="secondary" size="sm" onClick={rate}>
-                    {hasRated ? "Edit your rating" : "Rate it"}
+                    {race
+                      ? hasRated ? "Edit result and rating" : "Add your result"
+                      : hasRated ? "Edit your rating" : "Rate it"}
                   </Button>
                 ) : (
                   <Button size="sm" disabled={busy} onClick={confirm}>
@@ -140,7 +143,7 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
 
       <PrivateNote eventId={event.id} title={event.title} note={after.note} />
 
-      <Drawer open={open} onClose={() => setOpen(false)} title="How was it?">
+      <Drawer open={open} onClose={() => setOpen(false)} title={race ? "How did it go?" : "How was it?"}>
         <RatingForm event={event} after={after} leads={leads} categories={categories} busy={busy} error={error} onSend={(f) => send(() => saveFeedback(event.id, f))} onClose={() => setOpen(false)} />
       </Drawer>
     </>
@@ -196,21 +199,27 @@ function RatingForm({
         event.type === "race"
           ? categories.flatMap(({ id }) => {
               const went = form.get(`result-${id}`);
-              if (went !== "finished" && went !== "dnf") return [];
-              return [{ option: id || null, finished: went === "finished", place: number(`place-${id}`) }];
+              if (!went || went === "none") return [];
+              // The top 3 are answers of their own.
+              const place = went === "finished" ? number(`place-${id}`) : Number(went) || null;
+              return [{ option: id || null, finished: went !== "dnf", place }];
             })
           : null,
     });
   }
 
+  const privacy = (
+    <p className="text-small text-weak">
+      Your name is never shown with your rating, not even to admins. At a small event, people might still guess.
+      Rating also lists you under who was there.
+    </p>
+  );
+
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <p className="font-semibold text-strong">{event.title}</p>
-        <p className="text-small text-weak">
-          Your name is never shown with your rating, not even to admins. At a small event, people might still guess.
-          Rating also lists you under who was there.
-        </p>
+        {event.type !== "race" && privacy}
       </div>
       {event.type === "race" && (
         <>
@@ -227,6 +236,7 @@ function RatingForm({
               }
             />
           ))}
+          <div className="border-t border-stroke-weak pt-6">{privacy}</div>
         </>
       )}
       <RatingInput legend="The event" name="stars" labels={starLabels} defaultValue={mine?.stars} />
@@ -258,32 +268,40 @@ function RatingForm({
   );
 }
 
-/** How a race went, in one category. The place opens once they say they finished. */
+/** The lowest place in the list. Anyone further back can leave it out. */
+const LAST_PLACE = 200;
+
+/** How a race went, in one category. The top 3 take one tap, and other places come from a list. */
 function ResultFields({ category: { id, name }, result, hint }: { category: Category; result?: RaceResult; hint?: string }) {
-  const [went, setWent] = useState(result && (result.finished ? "finished" : "dnf"));
+  const [went, setWent] = useState(
+    result && (!result.finished ? "dnf" : result.place && result.place <= 3 ? String(result.place) : "finished"),
+  );
   const option = (value: string, label: string) => (
     <Radio name={`result-${id}`} value={value} label={label} checked={went === value} onChange={() => setWent(value)} />
   );
+  // One saved before there was a list could be lower.
+  const lower = result?.place && result.place > 3 ? result.place : null;
+  const places = Array.from({ length: LAST_PLACE - 3 }, (_, i) => i + 4);
+  if (lower && lower > LAST_PLACE) places.push(lower);
   return (
     <div className="flex flex-col gap-4">
       <ChoiceGroup legend={name ? `Your result in ${name}` : "Your result"} optional hint={hint}>
-        {option("finished", "I finished")}
-        {option("dnf", "I didn't finish (DNF)")}
+        {option("1", "1st place")}
+        {option("2", "2nd place")}
+        {option("3", "3rd place")}
+        {option("finished", "Finished, 4th or lower")}
+        {option("dnf", "Didn't finish (DNF)")}
         {option("none", "I didn't race")}
       </ChoiceGroup>
       {went === "finished" && (
-        <TextInput
-          label={name ? `Place in ${name}` : "What place?"}
-          name={`place-${id}`}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={999}
-          step={1}
-          optional
-          defaultValue={result?.place ?? undefined}
-          hint="1 for 1st, 2 for 2nd and so on. Leave it empty if you don't know."
-        />
+        <Select label={name ? `Place in ${name}` : "What place?"} name={`place-${id}`} optional defaultValue={lower ?? ""}>
+          <option value="">Not sure</option>
+          {places.map((place) => (
+            <option key={place} value={place}>
+              {formatResult({ finished: true, place })}
+            </option>
+          ))}
+        </Select>
       )}
     </div>
   );

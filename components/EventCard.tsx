@@ -75,7 +75,7 @@ export function EventCardFace({ event, from, past, interactive }: CardProps & { 
       {(past?.attended !== false || past.hasNote) && (
         <p className="text-tiny text-weak">
           {past ? (
-            <PastText past={past} />
+            <PastText past={past} race={event.type === "race"} />
           ) : (
             <>
               {countText(event)}
@@ -131,17 +131,23 @@ function PastBadge({ event, past }: { event: EventSummary; past: PastInfo }) {
   return past.attended ? <Badge size="sm" tone="success">You were there</Badge> : null;
 }
 
-function PastText({ past }: { past: PastInfo }) {
+function PastText({ past, race }: { past: PastInfo; race: boolean }) {
   const note = past.hasNote && "Has your private note";
-  if (past.stars) {
+  if (past.stars || past.result) {
     return (
       <>
-        Your rating: <RatingMarks value={past.stars} max={5} />
+        {past.result && `Your result: ${past.result}`}
+        {past.result && past.stars && " · "}
+        {past.stars && (
+          <>
+            Your rating: <RatingMarks value={past.stars} max={5} />
+          </>
+        )}
         {note && ` · ${note}`}
       </>
     );
   }
-  const rate = past.canRate && past.attended !== false && (past.confirmed ? "Not rated yet" : "Did you make it? Open it to confirm");
+  const rate = past.canRate && past.attended !== false && (past.confirmed ? (race ? "Add your result" : "Not rated yet") : "Did you make it? Open it to confirm");
   return [rate, note].filter(Boolean).join(" · ") || "Not rated";
 }
 
