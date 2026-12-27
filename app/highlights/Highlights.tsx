@@ -78,7 +78,7 @@ export function Highlights() {
                 ["Pick a pace group", "Each group shows its speed and who’s leading and sweeping. Members choose miles or kilometers."],
                 ["Reply in a few taps", "Going, maybe or not going. For races, say whether you’re racing or spectating."],
                 ["Step up to help", "Anyone can volunteer to lead or sweep, or suggest an event. An admin gives the final yes."],
-                ["Earn badges", "Collect them for going to events, being there on day one of a weekly ride, leading and sweeping, finishing races and reaching the podium. They’re in Profile, under Achievements, and on your member page."],
+                ["Earn badges", "Collect them for going to events, being there on day one of a weekly ride, leading and sweeping, finishing races and trying something new. They’re in Profile, under Achievements, and on your member page."],
                 ["Keep a history", "Past events hold private notes and ratings. Well-rated leads and sweeps earn a fun title beside their name, such as “Best shepherd”."],
               ]}
             />

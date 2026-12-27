@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Card, Heading, LabeledMedal } from "@/components/ui";
-import { helperBadges, levels, raceBadges, type Achievements } from "@/lib/badges";
+import { helperBadges, levels, mixBadges, raceBadges, type Achievements } from "@/lib/badges";
 import { formatResult, formatShortDate } from "@/lib/format";
 
 const count = (n: number, thing: string, things = `${thing}s`) => `${n} ${n === 1 ? thing : things}`;
@@ -91,6 +91,21 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
       <Card className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">
           <Heading level={2} size={4}>
+            Mix it up
+          </Heading>
+          <p className="text-small text-weak">
+            {mine.kinds} of 4 kinds of event and {mine.months} of 12 months so far. A week is Monday to Sunday.
+          </p>
+        </div>
+        <Grid>
+          {mixBadges.map((b) => (
+            <Item key={b.kind} kind={b.kind} name={b.name} text={b.text} earned={mine[b.count] >= b.needed} />
+          ))}
+        </Grid>
+      </Card>
+      <Card className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <Heading level={2} size={4}>
             There from the start
           </Heading>
           <p className="text-small text-weak">Go to the very first date of a recurring event to earn Day one.</p>
@@ -107,8 +122,8 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
 /** What a member has earned, on their profile. Nothing at all until there's one. */
 export function EarnedBadges({ earned }: { earned: Achievements }) {
   const top = levels.filter((l) => earned.events >= l.events);
-  const counted = [...helperBadges, ...raceBadges].filter((b) => earned[b.count] >= b.needed);
-  if (top.length === 0) return null;
+  const counted = [...helperBadges, ...raceBadges, ...mixBadges].filter((b) => earned[b.count] >= b.needed);
+  if (top.length + counted.length === 0) return null;
   return (
     <Card className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">

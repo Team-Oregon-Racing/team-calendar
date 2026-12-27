@@ -9,14 +9,14 @@ export const levels: { events: number; kind: MedalKind; name: string }[] = [
   { events: 10, kind: "warm", name: "Warmed up" },
   { events: 25, kind: "regular", name: "Regular" },
   { events: 50, kind: "bigring", name: "Big ring" },
-  { events: 100, kind: "century", name: "Century" },
+  { events: 100, kind: "century", name: "Centurion" },
 ];
 
 type CountedBadge = {
   kind: MedalKind;
   name: string;
   text: string;
-  count: "leads" | "sweeps" | "finishes" | "podiums" | "wins";
+  count: "leads" | "sweeps" | "finishes" | "podiums" | "wins" | "kinds" | "months" | "bestWeek" | "camps" | "ideas";
   needed: number;
 };
 
@@ -40,12 +40,30 @@ export const raceBadges: CountedBadge[] = [
   { kind: "topstep", name: "Top step", text: "Won a race", count: "wins", needed: 1 },
 ];
 
+/** Badges for trying different things. */
+export const mixBadges: CountedBadge[] = [
+  { kind: "allround", name: "All-rounder", text: "A ride, run, race and off-bike event", count: "kinds", needed: 4 },
+  { kind: "weather", name: "Rain or shine", text: "An event in all 12 months", count: "months", needed: 12 },
+  { kind: "hattrick", name: "Hat trick", text: "3 events in one week", count: "bestWeek", needed: 3 },
+  { kind: "camper", name: "Happy camper", text: "Went to a camp", count: "camps", needed: 1 },
+  { kind: "idea", name: "Bright idea", text: "Suggested an event we added", count: "ideas", needed: 1 },
+];
+
 export type Achievements = {
   /** How many past events they've been to. */
   events: number;
   /** How many rides and runs they've led, and swept. */
   leads: number;
   sweeps: number;
+  /** Of rides, runs, races and off-bike events, how many kinds they've been to. */
+  kinds: number;
+  /** Of the 12 months, how many they've been to an event in, in any year. */
+  months: number;
+  /** The most events in one week, Monday to Sunday. */
+  bestWeek: number;
+  camps: number;
+  /** Events they suggested that are on the calendar. */
+  ideas: number;
   /** Races finished, how many of those were in the top 3, and how many were 1st. */
   finishes: number;
   podiums: number;
@@ -72,7 +90,10 @@ export async function getAchievements(member: string, asOthers: boolean): Promis
   // Only decoration, so the page still works without them.
   if (error) console.error("Could not load achievements", error.code, error.message);
   const found = data as Raw<Achievements> | null;
-  if (!found) return { events: 0, leads: 0, sweeps: 0, finishes: 0, podiums: 0, wins: 0, results: [], firsts: [] };
+  if (!found) {
+    const none = { events: 0, leads: 0, sweeps: 0, kinds: 0, months: 0, bestWeek: 0, camps: 0, ideas: 0 };
+    return { ...none, finishes: 0, podiums: 0, wins: 0, results: [], firsts: [] };
+  }
   return {
     ...found,
     results: found.results.map((r) => ({ ...r, startsAt: new Date(r.startsAt) })),

@@ -178,6 +178,10 @@ to refresh them (see `docs/staging.md`).
       WTFNB+ only and Admins only events count for you, but not in what others see.
 - [ ] **Lead and sweep badges:** as Lee, Achievements counts how many past rides and runs you've led
       and swept, with badges at 1, 5 and 10 times for each. Leading two groups on one ride counts once.
+- [ ] **Mix it up badges:** Achievements has five more: All-rounder (a ride, run, race and off-bike
+      event), Rain or shine (an event in all 12 months, in any year), Hat trick (3 events in one
+      week, Monday to Sunday), Happy camper (a camp, or a ride at one) and Bright idea (an event you
+      suggested was added to the calendar).
 - [ ] **Race results:** as Riley, rate Pumpkin Patch CX #1 (or any race from the last 14 days), and
       choose **I finished**, **I didn't finish (DNF)** or **I didn't race**, once for each category
       you raced. If you finished you can add your place. Achievements then counts finishes, podiums

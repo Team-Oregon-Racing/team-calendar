@@ -102,7 +102,7 @@ security definer
 set search_path = ''
 as $$
   with been as (
-    select e.id, coalesce(e.camp_id, e.id) as counts_as, e.series_id, e.title, e.starts_at
+    select e.id, e.type, coalesce(e.camp_id, e.id) as counts_as, e.camp_id, e.series_id, e.title, e.starts_at
     from public.events e
     where e.canceled_at is null
       and public.event_end(e.starts_at, e.ends_at) < now()
@@ -130,6 +130,11 @@ as $$
         where lower(o.title) = lower(b.title) and o.canceled_at is null
           and o.starts_at < b.starts_at and o.starts_at > b.starts_at - interval '60 days')
   ),
+  -- How many events in each week, Monday to Sunday.
+  weeks as (
+    select count(distinct counts_as) as events
+    from been group by date_trunc('week', starts_at at time zone 'America/Los_Angeles')
+  ),
   results as (
     select b.title, b.starts_at, o.name as category, r.finished, r.place
     from been b
@@ -140,6 +145,17 @@ as $$
     'events', (select count(distinct counts_as) from been),
     'leads', (select count(*) from been b where exists (select 1 from public.pace_groups g where g.event_id = b.id and g.lead_id = member)),
     'sweeps', (select count(*) from been b where exists (select 1 from public.pace_groups g where g.event_id = b.id and g.sweep_id = member)),
+    -- Of rides, runs, races and off-bike events, how many kinds.
+    'kinds', (select count(distinct type) from been where type in ('ride', 'run', 'race', 'off_bike')),
+    -- Of the 12 months, in any year.
+    'months', (select count(distinct extract(month from starts_at at time zone 'America/Los_Angeles')) from been),
+    'bestWeek', (select coalesce(max(events), 0) from weeks),
+    'camps', (select count(distinct counts_as) from been where type = 'camp' or camp_id is not null),
+    -- Suggestions that are on the calendar, whether or not they've happened yet.
+    'ideas', (select count(*) from public.event_suggestions s join public.events e on e.id = s.event_id
+      where s.member_id = member and s.status = 'approved' and e.canceled_at is null
+        and ((member = (select auth.uid()) and not as_others)
+          or (not e.wtfnb_only and e.audience is distinct from 'admins'))),
     'finishes', (select count(*) from results where finished),
     'podiums', (select count(*) from results where place <= 3),
     'wins', (select count(*) from results where place = 1),

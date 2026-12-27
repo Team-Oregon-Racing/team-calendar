@@ -4,7 +4,7 @@ import { cn } from "./cn";
 // Achievement badges illustrated for this app. Like the logo, they're pictures,
 // so they have colors of their own that stay the same in dark mode.
 
-export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "follow" | "wind" | "piper" | "back" | "broom" | "angel" | "finish" | "finishes" | "hunter" | "podium" | "champagne" | "topstep";
+export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "allround" | "weather" | "hattrick" | "camper" | "idea" | "follow" | "wind" | "piper" | "back" | "broom" | "angel" | "finish" | "finishes" | "hunter" | "podium" | "champagne" | "topstep";
 
 type Art = {
   /** Color blends, top to bottom. `rim` and `sky` are the frame and background. */
@@ -228,6 +228,118 @@ const medals: Record<MedalKind, Art> = {
         <path d="M10 86q20-12 42 0t60-6v36H10z" fill={c("near")} />
         <path d="M10 98q26-12 50-2t52-4v26H10z" fill="#160e38" />
         <path d="M42 28q4-4 7 0 3-4 7 0M54 38q3-3 5 0 2-3 5 0" fill="none" stroke="#5a1d58" strokeWidth="1.8" strokeLinecap="round" />
+      </>
+    ),
+  },
+  // A wheel, a shoe, a race flag and a coffee
+  allround: {
+    blends: { rim: ["#ffe9a8", "#b8862a"], sky: ["#ffffff", "#f4f6fb"], shoe: ["#ff8f6b", "#e0452f"], mug: ["#ffffff", "#d5dcea"] },
+    scene: () => (
+      <>
+        <path d="M0 0h60v60H0z" fill="#2f7de0" />
+        <path d="M60 0h60v60H60z" fill="#ffb52e" />
+        <path d="M0 60h60v60H0z" fill="#1fa37a" />
+        <path d="M60 60h60v60H60z" fill="#d6417f" />
+        <path d="M60 0v120M0 60h120" stroke="#fff" strokeWidth="3" />
+      </>
+    ),
+    front: (c) => (
+      <>
+        <circle cx="40" cy="42" r="12.5" fill="none" stroke="#141c33" strokeWidth="4" />
+        <path d="M40 31v22M29 42h22M32.2 34.200l15.6 15.600M47.8 34.200L32.2 49.8" stroke="#fff" strokeWidth="1.5" />
+        <circle cx="40" cy="42" r="2.5" fill="#fff" />
+        <path d="M67 37c3 2 6 1 8-3l4-1 11 10c4 1 7 3 7 7H67z" fill={c("shoe")} />
+        <path d="M66 49h32v2.500a2.5 2.5 0 0 1-2.5 2.500h-27a2.5 2.5 0 0 1-2.5-2.500z" fill="#fff" />
+        <path d="M79 38l4-2.500M82.5 41l4-2.500M86 44l4-2.5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M31 67v23" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+        <g transform="translate(4 8) scale(0.88)">
+          <path d="M30.5 67h22v16h-22z" fill="#fff" />
+        <path d="M30.5 67H36v5.300h-5.500zM41.5 67H47v5.300h-5.500zM36 72.300h5.500v5.400H36zM47 72.300h5.500v5.400H47zM30.5 77.700H36V83h-5.500zM41.5 77.700H47V83h-5.500z" fill="#141c33" />
+        </g>
+        <path d="M88 77h4a4.5 4.5 0 0 1 0 9h-5" fill="none" stroke="#e6ebf5" strokeWidth="3" />
+        <path d="M68 74h21v12a7 7 0 0 1-7 7h-7a7 7 0 0 1-7-7z" fill={c("mug")} />
+        <ellipse cx="78.5" cy="74.5" rx="10.5" ry="2.5" fill="#6b3a1e" />
+        <path d="M75 69q-2-2.5 0-5M82 69q-2-2.5 0-5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+      </>
+    ),
+  },
+  // Sun and rain at once
+  weather: {
+    blends: { rim: ["#ffe08a", "#2f6fb0"], sky: ["#38a9ee", "#1c4f94"], sun: ["#fff3a0", "#ffb31f"], cloud: ["#ffffff", "#c3d3ea"] },
+    scene: () => (
+      <>
+        <Rays x={75} y={39} count={16} color="#fff" opacity={0.16} />
+        <path d="M10 98q26-10 50-2t50-4v28H10z" fill="#12386f" />
+        <ellipse cx="58" cy="99" rx="24" ry="4" fill="#7cc4f2" opacity="0.6" />
+      </>
+    ),
+    front: (c) => (
+      <g transform="translate(7.5 10.5) scale(0.84)">
+        <path d="M75 18v-5M90 24l3.5-3.500M96 39h5M60 24l-3.5-3.500M90 54l3.5 3.5" stroke="#ffd84d" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="75" cy="39" r="15" fill={c("sun")} />
+        <path d="M36 72a13 13 0 0 1-1-26 18 18 0 0 1 34-3 14.5 14.5 0 0 1 15 29z" fill={c("cloud")} />
+        <path d="M30 63q2 9 9 9h43q10 0 13-8-6 4-14 4H42q-8 0-12-5z" fill="#8ea6cc" opacity="0.5" />
+        <path d="M42 78l-3 9M56 78l-3 9M70 78l-3 9M49 88l-2 6M63 88l-2 6" stroke="#8fe0ff" strokeWidth="4" strokeLinecap="round" />
+      </g>
+    ),
+  },
+  // A top hat with three stars
+  hattrick: {
+    blends: { rim: ["#ffc6dd", "#8f1d4f"], sky: ["#ff5f8f", "#7a1450"], hat: ["#3a4466", "#141a2e"], star: ["#fff3a0", "#ffb31f"] },
+    scene: () => <Rays x={64} y={52} count={16} color="#fff" opacity={0.12} />,
+    front: (c) => (
+      <g transform="translate(13 8) scale(0.78)">
+        <path d="M64 13l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8zM42 22l2.2 4.5 4.9.7-3.6 3.4.9 4.9-4.4-2.4-4.4 2.4.9-4.9-3.6-3.4 4.9-.7zM86 22l2.2 4.5 4.9.7-3.6 3.4.9 4.9-4.4-2.4-4.4 2.4.9-4.9-3.6-3.4 4.9-.7z" fill={c("star")} />
+        <ellipse cx="64" cy="76" rx="32" ry="7" fill="#3d0a28" opacity="0.4" />
+        <ellipse cx="64" cy="73" rx="32" ry="7" fill={c("hat")} />
+        <path d="M45 41h38l-3 32q-16 5-32 0z" fill={c("hat")} />
+        <path d="M46.9 61q17 5 34.2 0L80 73q-16 5-32 0z" fill="#ff4f6d" />
+        <ellipse cx="64" cy="41" rx="19" ry="4.5" fill="#0b0f1d" />
+        <path d="M50 47l2 12" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.35" />
+      </g>
+    ),
+    band: { text: "3", color: "#5b2fb8" },
+  },
+  // A tent under the stars
+  camper: {
+    blends: { rim: ["#ffd9a0", "#2d6b4a"], sky: ["#141b4d", "#3c4f9e", "#f08a5c"], tent: ["#ffb03a", "#e0561c"], glow: ["#fff6c4", "#ffc23d"] },
+    scene: () => (
+      <>
+        <Sparkles at={[[36, 36, 4], [54, 24, 3], [30, 52, 2.5], [92, 52, 3]]} />
+        <path transform="translate(-5 6)" d="M84 22a11 11 0 1 0 9 17 9.5 9.5 0 0 1-9-17z" fill="#fff3c4" />
+        <path d="M14 88l10-26 10 26zM26 88l8-20 8 20zM80 88l9-24 9 24zM92 88l8-20 8 20z" fill="#123c33" />
+        <path d="M10 84q26-6 50-2t50-2v40H10z" fill="#1d5a41" />
+      </>
+    ),
+    front: (c) => (
+      <>
+        <path d="M60 44l31 46H29z" fill={c("tent")} />
+        <path d="M60 44l31 46H72z" fill="#8f2c10" opacity="0.35" />
+        <path d="M60 56l13 34H47z" fill={c("glow")} />
+        <path d="M60 56l4 34H47z" fill="#e88a1a" opacity="0.45" />
+        <path d="M60 46l-4-6M60 46l4-6" stroke="#ffe0a3" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M28 90h64" stroke="#0e3527" strokeWidth="3" strokeLinecap="round" />
+      </>
+    ),
+  },
+  // A light bulb
+  idea: {
+    blends: { rim: ["#fff0a8", "#c98a12"], sky: ["#2b3f9e", "#141a4a"], glass: ["#fffbe0", "#ffd23d"], base: ["#e3e8f2", "#8d99b3"] },
+    scene: () => (
+      <>
+        <Rays x={60} y={50} count={16} color="#ffe27a" opacity={0.2} />
+        <circle cx="60" cy="50" r="34" fill="#ffe27a" opacity="0.22" />
+      </>
+    ),
+    front: (c) => (
+      <>
+        <path d="M60 25a23 23 0 0 0-14 41.200c3 2.6 4 5 4 8.800h20c0-3.8 1-6.2 4-8.800A23 23 0 0 0 60 25z" fill={c("glass")} />
+        <path d="M55 74l-3-19 5 4 3-5 3 5 5-4-3 19" fill="none" stroke="#e0761c" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M44 48a16 16 0 0 1 9-14" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
+        <rect x="50" y="76" width="20" height="5" rx="2.5" fill={c("base")} />
+        <rect x="50" y="82.5" width="20" height="5" rx="2.5" fill={c("base")} />
+        <path d="M54 89h12q-1 5-6 5t-6-5z" fill="#5a6580" />
+        <path d="M29 50h-5M91 50h5M37 30l-3-3M83 30l3-3" stroke="#ffd84d" strokeWidth="4" strokeLinecap="round" />
       </>
     ),
   },

@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(38);
+select plan(47);
 
 insert into public.invites (email, full_name, role) values
   ('max@example.com', 'Max Member', 'member'),
@@ -111,6 +111,50 @@ reset role;
 delete from public.events where id in (pg_temp.id(50), pg_temp.id(51), pg_temp.id(52), pg_temp.id(53));
 set local role authenticated;
 select is(pg_temp.helped(false), '0 0', 'And none is none');
+
+-- A bit of everything, as Zoe, who has been to nothing yet
+create function pg_temp.mix(as_others boolean default false) returns text language sql as
+$$ select concat_ws(' ', b->>'kinds', b->>'months', b->>'bestWeek', b->>'camps', b->>'ideas')
+   from public.member_badges('00000000-0000-0000-0000-0000000000c9', as_others) b $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c9","role":"authenticated"}', true);
+select is(pg_temp.mix(), '0 0 0 0 0', 'Nothing to start with');
+reset role;
+-- 2024-03-04 is a Monday. The last one is Sunday evening here, but Monday in UTC.
+insert into public.events (id, type, title, starts_at, wtfnb_only) values
+  (pg_temp.id(60), 'ride', 'Mix 1', '2024-03-04 18:00 America/Los_Angeles', false),
+  (pg_temp.id(61), 'run', 'Mix 2', '2024-03-06 18:00 America/Los_Angeles', false),
+  (pg_temp.id(62), 'off_bike', 'Mix 3', '2024-03-10 18:00 America/Los_Angeles', false),
+  (pg_temp.id(63), 'race', 'Mix 4', '2024-03-11 09:00 America/Los_Angeles', true),
+  (pg_temp.id(64), 'community', 'Mix 5', '2023-04-30 20:00 America/Los_Angeles', false);
+insert into public.attendance (event_id, member_id, attended)
+select pg_temp.id(n), '00000000-0000-0000-0000-0000000000c9', true from generate_series(60, 64) n;
+set local role authenticated;
+select is(pg_temp.mix(), '4 2 3 0 0', 'All four kinds, months and weeks by the clock here');
+select is(pg_temp.mix(true), '3 2 3 0 0', 'A WTFNB+ race isn''t given away');
+reset role;
+insert into public.attendance (event_id, member_id, attended) values
+  (pg_temp.id(20), '00000000-0000-0000-0000-0000000000c9', true), (pg_temp.id(21), '00000000-0000-0000-0000-0000000000c9', true);
+set local role authenticated;
+select is(split_part(pg_temp.mix(), ' ', 4), '1', 'A camp and its rides are one camp');
+reset role;
+delete from public.attendance where event_id = pg_temp.id(20);
+set local role authenticated;
+select is(split_part(pg_temp.mix(), ' ', 4), '1', 'Only going to one of its rides counts too');
+reset role;
+insert into public.event_suggestions (member_id, form, status, decided_at, event_id) values
+  ('00000000-0000-0000-0000-0000000000c9', '{"title":"One"}', 'approved', now(), pg_temp.id(3)),
+  ('00000000-0000-0000-0000-0000000000c9', '{"title":"Two"}', 'approved', now(), pg_temp.id(63)),
+  ('00000000-0000-0000-0000-0000000000c9', '{"title":"Three"}', 'declined', now(), null);
+insert into public.event_suggestions (member_id, form) values ('00000000-0000-0000-0000-0000000000c9', '{"title":"Four"}');
+set local role authenticated;
+select is(split_part(pg_temp.mix(), ' ', 5), '2', 'Suggestions on the calendar count, not declined or waiting ones');
+select is(split_part(pg_temp.mix(true), ' ', 5), '1', 'One for a WTFNB+ event isn''t given away');
+reset role;
+update public.events set canceled_at = now() where id = pg_temp.id(3);
+set local role authenticated;
+select is(split_part(pg_temp.mix(), ' ', 5), '1', 'Nor a canceled one');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b9","role":"authenticated"}', true);
+select is(pg_temp.mix(false), pg_temp.mix(true), 'Someone else asking for everything gets no more');
 
 -- Races, as Max
 reset role;
