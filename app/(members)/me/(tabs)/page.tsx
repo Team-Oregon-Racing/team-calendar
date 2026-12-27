@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
-import { Badge, BookmarkIcon, Card, EmptyState, Heading, TextLink } from "@/components/ui";
+import { Accordion, Badge, BookmarkIcon, Card, EmptyState, Heading, TextLink } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
 import { getMyEvents } from "@/lib/events";
 import { formatShortDate } from "@/lib/format";
@@ -67,10 +67,7 @@ async function Me() {
 function MyOffers({ offers }: { offers: Offer[] }) {
   const words = { waiting: "Waiting for an admin", accepted: "It's yours", declined: "Not this time", filled: "Someone else has it covered" };
   return (
-    <Card size="sm" className="flex flex-col gap-3">
-      <Heading level={2} size={4}>
-        You volunteered
-      </Heading>
+    <Accordion title="You volunteered" count={offers.length}>
       <ul className="flex flex-col gap-3">
         {offers.map((o) => (
           <li key={o.id} className="flex flex-col gap-1">
@@ -87,7 +84,7 @@ function MyOffers({ offers }: { offers: Offer[] }) {
           </li>
         ))}
       </ul>
-    </Card>
+    </Accordion>
   );
 }
 
