@@ -420,7 +420,7 @@ function PrivateNote({ eventId, title, note }: { eventId: string; title: string;
     <Card size="sm" className="flex flex-col items-start gap-3">
       <div className="flex flex-col gap-1">
         <Heading level={2} size={4}>
-          Your private note
+          Private note
         </Heading>
         <p className="text-tiny text-weak">Only you can read it, not even admins.</p>
       </div>
@@ -435,7 +435,7 @@ function PrivateNote({ eventId, title, note }: { eventId: string; title: string;
       >
         {note ? "Edit note" : "Add a note"}
       </Button>
-      <Drawer open={open} onClose={() => setOpen(false)} title="Your private note">
+      <Drawer open={open} onClose={() => setOpen(false)} title="Private note">
         <form onSubmit={submit} className="flex flex-col gap-6">
           <p className="font-semibold text-strong">{title}</p>
           <TextArea
