@@ -200,7 +200,7 @@ to refresh them (see `docs/staging.md`).
       is fine. You can pick your time too, and the event then says something
       like "2nd place in 1:02:45". Achievements then shows badges for finishes, podiums
       (top 3) and wins, and lists your results. The whole team sees results, times and
-      DNFs too: under **Results** on the race's page, and on your member page. Your rating stays anonymous.
+      DNFs too: under **Team results** on the race's page, and on your member page. Your rating stays anonymous.
 - [ ] **Strava link:** after a ride, run or race you were at, paste a link to your Strava activity
       where you rate it or add your result. The event then links to it, for you only. Anything that
       isn't a Strava activity is turned down, and nothing else you filled in is lost.

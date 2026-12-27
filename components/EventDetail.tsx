@@ -629,7 +629,7 @@ function RaceRosters({ event }: { event: Detail }) {
       {event.results.length > 0 && (
         <section className="flex flex-col gap-6" aria-labelledby="results">
           <Heading level={2} size={3}>
-            <span id="results">Results</span>
+            <span id="results">Team results</span>
           </Heading>
           {event.results.map(({ category, people }) => (
             <Card key={category} size="sm">
