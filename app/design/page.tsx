@@ -225,6 +225,10 @@ export default function DesignPage() {
             <EventTypeIcon type="community" />
             Skills clinic
           </Tag>
+          <Tag>
+            <EventTypeIcon type="race" />
+            Race
+          </Tag>
           {["Road", "Gravel", "Mountain", "Cyclocross (CX)", "Track", "E-bike", "Bikepacking"].map((name) => (
             <Tag key={name}>
               <DisciplineIcon name={name} />

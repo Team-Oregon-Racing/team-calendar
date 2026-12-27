@@ -158,6 +158,23 @@ export function CapIcon(props: IconProps) {
   );
 }
 
+/**
+ * A waving checkered flag, for a race. One solid shape with the light checks cut
+ * out, so the dark checks and the outline are the same color where they meet.
+ */
+export function RaceFlagIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        fill="currentColor"
+        stroke="none"
+        fillRule="evenodd"
+        d="M3.7 4.2V21a.8.8 0 0 0 1.6 0V14.72C10 12.9 14.6 17 20.8 14.54a.8.8 0 0 0 .5-.74V3.8a.8.8 0 0 0-1.1-.74C14.5 5.35 9.5 1 4.15 3.48a.8.8 0 0 0-.45.72zM5.3 4.72C6.7 4.2 8.1 4.15 9.53 4.36V8.56L5.3 9.1zM14.79 5.24C16.4 5.45 18 5.4 19.7 4.95V8.89L14.79 9.44zM9.53 8.56L14.79 9.44V13.64C13 13.4 11.3 12.96 9.53 12.76z"
+      />
+    </Icon>
+  );
+}
+
 export function ShieldIcon(props: IconProps) {
   return (
     <Icon {...props}>
