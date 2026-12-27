@@ -157,8 +157,8 @@ to refresh them (see `docs/staging.md`).
       next seven days and the rides that need a lead or sweep. Add an event: it's posted.
       Change its time or place: posted, with what it was before. Change only its
       description: nothing is posted. Cancel, restore and delete it: each is posted.
-- [ ] **Highlights:** some cards have a blue strip across the top: "Featured", "Needs a lead" or
-      "Popular". All three are under **Filter by**, in "More". "Popular" is the three events with
+- [ ] **Highlights:** some cards have a strip across the top, each with its own color and icon:
+      "Featured", "Needs a lead" or "Popular". All three are under **Filter by**, in "More". "Popular" is the three events with
       the most people going, if at least four are. "Needs a lead" is Team Oregon rides and runs in
       the next 7 days. As Alex, **Feature** on an event's page adds the strip, and **Stop
       featuring** removes it. A canceled or rescheduled event says that instead.

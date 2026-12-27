@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
+import { HighlightIcon } from "@/components/HighlightIcon";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { TeamOnly } from "@/components/TeamOnly";
-import { Badge, CalendarIcon, Card, ErrorIcon, Heading, RatingMarks, StarIcon } from "@/components/ui";
+import { Badge, CalendarIcon, Card, ErrorIcon, Heading, RatingMarks } from "@/components/ui";
 import { highlightLabels, rescheduledText, type EventSummary } from "@/lib/event-types";
 import type { PastInfo } from "@/lib/events";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
@@ -87,6 +88,8 @@ export function EventCardFace({ event, from, past, interactive }: CardProps & { 
   );
 }
 
+const highlightTones = { featured: "brand", needs_lead: "info", popular: "success" } as const;
+
 /** A canceled, rescheduled or highlighted event says so across the top of its card. News comes before highlights. */
 function stripFor(event: EventSummary) {
   if (event.canceled) {
@@ -100,8 +103,17 @@ function stripFor(event: EventSummary) {
   }
   if (event.highlights.length === 0) return undefined;
   return {
-    tone: "brand" as const,
-    content: <><StarIcon className="size-4 shrink-0" /> {event.highlights.map((h) => highlightLabels[h]).join(" · ")}</>,
+    // The color of the most important one, when there are several.
+    tone: highlightTones[event.highlights[0]],
+    content: (
+      <span className="flex flex-wrap items-center gap-x-4">
+        {event.highlights.map((h) => (
+          <span key={h} className="flex items-center gap-2">
+            <HighlightIcon kind={h} /> {highlightLabels[h]}
+          </span>
+        ))}
+      </span>
+    ),
   };
 }
 

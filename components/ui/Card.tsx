@@ -7,11 +7,14 @@ const padding = {
   sm: "p-4 sm:p-6",
 };
 
-// The strip across the top: solid red for bad news, soft yellow for a change, soft blue to stand out.
+// The strip across the top: solid red for bad news, soft yellow for a change.
+// Brand, info and success are for standing out: solid for the most important, soft for the rest.
 const strips = {
   error: { card: "border-stroke-error-strong", strip: "bg-fill-error text-on-fill" },
   warning: { card: "border-stroke-warning-strong", strip: "bg-fill-warning-weak text-warning" },
-  brand: { card: "border-stroke-brand-strong", strip: "bg-fill-brand-weak text-brand" },
+  brand: { card: "border-stroke-brand-strong", strip: "bg-fill-brand text-on-fill" },
+  info: { card: "border-stroke-info-strong", strip: "bg-fill-info-weak text-info" },
+  success: { card: "border-stroke-success-strong", strip: "bg-fill-success-weak text-success" },
 };
 
 /**

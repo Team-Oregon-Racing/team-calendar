@@ -26,6 +26,7 @@ export {
   InfoIcon,
   ListIcon,
   MountainIcon,
+  PersonAddIcon,
   PersonIcon,
   RepeatIcon,
   RoadIcon,
@@ -36,6 +37,7 @@ export {
   StarIcon,
   SuccessIcon,
   TrackIcon,
+  TrendingIcon,
   WarningIcon,
   XIcon,
 } from "./icons";

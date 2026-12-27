@@ -89,6 +89,23 @@ export function BookmarkIcon(props: IconProps) {
   );
 }
 
+export function PersonAddIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="10" cy="8" r="4" />
+      <path d="M2.5 20.5c.5-3.7 3.4-5.5 7.5-5.5s7 1.8 7.5 5.5M19.5 7v7M16 10.5h7" />
+    </Icon>
+  );
+}
+
+export function TrendingIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />
+    </Icon>
+  );
+}
+
 export function PersonIcon(props: IconProps) {
   return (
     <Icon {...props}>

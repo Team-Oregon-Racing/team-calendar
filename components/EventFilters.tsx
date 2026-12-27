@@ -1,9 +1,10 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { HighlightIcon } from "@/components/HighlightIcon";
 import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, LogoMark, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
-import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, highlightLabels, vibeLabels, type EventSummary } from "@/lib/event-types";
+import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, highlightLabels, vibeLabels, type EventSummary, type Highlight } from "@/lib/event-types";
 
 type Group = {
   label: string;
@@ -52,7 +53,11 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
     ],
     options: [...Object.values(EXTRAS), ...Object.values(highlightLabels), HIDDEN],
     every: true,
-    icon: (o) => o === EXTRAS.virtual && <ScreenIcon className="size-4 shrink-0" />,
+    icon: (o) => {
+      if (o === EXTRAS.virtual) return <ScreenIcon className="size-4 shrink-0" />;
+      const highlight = (Object.keys(highlightLabels) as Highlight[]).find((h) => highlightLabels[h] === o);
+      return highlight && <HighlightIcon kind={highlight} />;
+    },
   },
 ];
 
