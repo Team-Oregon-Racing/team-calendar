@@ -75,7 +75,7 @@ export function DecideSuggestion({
           </form>
         )}
         <ButtonLink as={Link} href={`/admin/suggestions/${id}?edit=1`} variant={missing ? "primary" : "secondary"}>
-          Edit
+          Edit/Add more details
         </ButtonLink>
         <Button variant="tertiary" tone="destructive" onClick={() => setSaying(true)}>
           Decline…
