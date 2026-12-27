@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "./cn";
-import { stackedShapes } from "./Logo";
+import { markShape } from "./Logo";
 
 // Achievement badges illustrated for this app. Like the logo, they're pictures,
 // so they have colors of their own that stay the same in dark mode.
@@ -8,7 +8,7 @@ import { stackedShapes } from "./Logo";
 export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "allround" | "evergreen" | "hattrick" | "camper" | "loaded" | "idea" | "follow" | "wind" | "piper" | "back" | "broom" | "angel" | "finish" | "finishes" | "hunter" | "podium" | "champagne" | "topstep";
 
 type Art = {
-  /** Color blends, top to bottom. `rim` and `sky` are the frame and background. */
+  /** Color blends, top to bottom. `rim` and `sky` are the frame and background. Don't name one `frame`: that's the shape everything is trimmed to. */
   blends: Record<string, string[]> & { rim: string[]; sky: string[] };
   /** Drawn inside the frame. `c` gives a blend's color. */
   scene: (c: (blend: string) => string) => ReactNode;
@@ -309,59 +309,87 @@ const medals: Record<MedalKind, Art> = {
     ),
     band: { text: "3", color: "#5b2fb8" },
   },
-  // The team's tent, below Mt. Hood
+  // A tent flying the team's flag, below Mt. Hood
   camper: {
-    blends: { rim: ["#ffd9a0", "#2d6b4a"], sky: ["#1a2260", "#5a559f", "#ff9a62"], hood: ["#6f7fb8", "#3a4a82"], snow: ["#ffffff", "#c9d6f0"], roof: ["#2b2f3a", "#0c0e14"], wall: ["#ffffff", "#d9deea"], glow: ["#fff3b8", "#ffb52e"] },
+    blends: { rim: ["#ffd9a0", "#2d6b4a"], sky: ["#1a2260", "#5a559f", "#ff9a62"], hood: ["#7f8fc8", "#44558f"], snow: ["#ffffff", "#d3def5"], tent: ["#ffb03a", "#e0561c"], glow: ["#fff6c4", "#ffc23d"], flag: ["#ffffff", "#dfe5f0"] },
     scene: (c) => (
       <>
-        <Sparkles at={[[34, 38, 3.5], [44, 28, 2.5], [27, 50, 2.5], [96, 50, 2.5]]} />
-        <path transform="translate(32 18.5) scale(0.6)" d="M84 22a11 11 0 1 0 9 17 9.5 9.5 0 0 1-9-17z" fill="#fff3c4" />
-        <path d="M4 84l34-36 22-30 20 28 36 38z" fill={c("hood")} />
-        <path d="M60 18l20 28 36 38H72l-6-38z" fill="#26346a" opacity="0.45" />
-        <path d="M60 18l14 19.5-4 4-4-3-5 6-5-6-5 4-5-5z" fill={c("snow")} />
-        <path d="M60 18l14 19.5-4 4-4-3-5 6z" fill="#93a6d6" opacity="0.55" />
-        <path d="M13 90l11-30 11 30zM85 90l11-30 11 30zM28 90l8-22 8 22zM76 90l8-22 8 22z" fill="#0f3b32" />
-        <path d="M10 86q26-5 50-2t50-2v40H10z" fill="#1d5a41" />
+        <Sparkles at={[[60, 20, 2.5], [25, 42, 3], [96, 54, 2.5]]} />
+        <path d="M-6 84l28-32 20-25 19 24 37 33z" fill={c("hood")} />
+        <path d="M42 27l19 24 37 33H54l-8-34z" fill="#26346a" opacity="0.4" />
+        <path d="M42 27l14 18-4 3-4-3-5 6-5-6-5 4-4-5z" fill={c("snow")} />
+        <path d="M42 27l14 18-4 3-4-3-5 6z" fill="#93a6d6" opacity="0.55" />
+        <path d="M13 90l9-26 9 26zM89 90l9-26 9 26zM80 90l7-19 7 19z" fill="#0f3b32" />
+        <path d="M10 85q26-5 50-2t50-2v40H10z" fill="#1d5a41" />
       </>
     ),
     front: (c) => (
-      <g transform="translate(8.4 15) scale(0.86)">
-        <ellipse cx="60" cy="92" rx="36" ry="3.5" fill="#0a2a1f" opacity="0.5" />
-        <path d="M30 70h60v21H30z" fill={c("wall")} />
-        <path d="M60 71l11 20H49z" fill={c("glow")} />
-        <path d="M60 71l-11 20h-4l11-20zM60 71l11 20h4L64 71z" fill="#aab4cb" />
-        <path d="M37 49h46l12 23H25z" fill={c("roof")} />
-        <path d="M37 49h46" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" opacity="0.35" />
-        <svg x="36" y="54" width="48" height="13.4" viewBox="0 0 366.1 102" fill="#fff">
-          {stackedShapes}
+      <>
+        <ellipse cx="60" cy="91" rx="29" ry="2.5" fill="#0a2a1f" opacity="0.5" />
+        <path d="M60 56V27" stroke="#fff3d0" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M61 29q7-2.5 14 0t14 0v18q-7 2.5-14 0t-14 0z" fill={c("flag")} />
+        <path d="M75 29q7 2.5 14 0v18q-7 2.5-14 0z" fill="#8ea3c8" opacity="0.25" />
+        <svg x="64.5" y="31.8" width="21" height="12.7" viewBox="378 0 112.5 68" fill="#000">
+          {markShape}
         </svg>
-      </g>
+        <path d="M60 53l30 38H30z" fill={c("tent")} />
+        <path d="M60 53l30 38H72z" fill="#8f2c10" opacity="0.35" />
+        <path d="M60 64l12 27H48z" fill={c("glow")} />
+        <path d="M60 64l4 27H48z" fill="#e88a1a" opacity="0.45" />
+        <path d="M60 53L30 91" stroke="#ffe0a3" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
+      </>
     ),
   },
-  // A loaded bike in front of the sun. Kept plain, so the bags stand out.
+  // A loaded bike on a mountain road. The background is hazy so the bags stand out.
   loaded: {
-    blends: { rim: ["#ffe3a6", "#1c6f78"], sky: ["#1f8f9c", "#7fd0c4"], sun: ["#fffdf0", "#ffe7a3"], bag: ["#ff5a3c", "#d42a1e"] },
+    blends: {
+      rim: ["#ffe3a6", "#1f6f8c"],
+      sky: ["#2a86c9", "#9bd8ee", "#fff0c9"],
+      far: ["#a9cfe6", "#d5e9f0"],
+      near: ["#7fb9c4", "#a5d3cd"],
+      ground: ["#2f9468", "#0f4f44"],
+      tire: ["#3b4256", "#10141f"],
+      bike: ["#ff6a5a", "#c01f36"],
+      bag: ["#ffd766", "#f08a1c"],
+    },
     scene: (c) => (
       <>
-        <circle cx="60" cy="55" r="37" fill={c("sun")} />
-        <path d="M6 87q28-5 54-1t54-1v36H6z" fill="#14555c" />
+        <Rays x={60} y={58} count={18} color="#fff" opacity={0.18} />
+        <circle cx="60" cy="54" r="30" fill="#fffbe0" opacity="0.45" />
+        <path d="M22 40h17a4 4 0 0 0-5-5 6.5 6.5 0 0 0-10.5 2zM84 31h15a4 4 0 0 0-5-4.5 6 6 0 0 0-9.5 2z" fill="#fff" opacity="0.85" />
+        <path d="M6 82l24-24 8 7 20-31 18 27 9-9 29 30z" fill={c("far")} />
+        <path d="M58 34l-9 14 5-1 4 4 5-4 5 1z" fill="#fff" />
+        <path d="M58 34l10 14-5-1-5 4z" fill="#dbe8f2" />
+        <path d="M4 84q18-18 34-9t30-3 30 1 20 9v10H4z" fill={c("near")} />
+        <path d="M6 87q28-6 54-1t54-2v34H6z" fill={c("ground")} />
+        <path d="M6 93q30-5 54 0t54-2v5q-30 6-54 2T6 99z" fill="#0b3b34" opacity="0.35" />
       </>
     ),
     front: (c) => (
       <>
-        <g fill="#fff" stroke="#141a2e" strokeWidth="4.5">
-          <circle cx="37.5" cy="74" r="13.5" />
-          <circle cx="82.5" cy="74" r="13.5" />
-        </g>
-        <path d="M51 51h22L58 74z" fill={c("bag")} />
-        <path d="M37.5 74L51 51h22L58 74zM58 74L49 45M82.5 74L71 41" fill="none" stroke="#141a2e" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M44 43.5h11" stroke="#141a2e" strokeWidth="5" strokeLinecap="round" />
-        <path d="M70 40h9" stroke="#141a2e" strokeWidth="4.5" strokeLinecap="round" />
-        <path d="M48 47l-3 10-20-5a6 6 0 0 1 3-12z" fill={c("bag")} />
-        <path d="M36 43l-3 10.5" stroke="#fff" strokeWidth="2.5" />
-        <rect x="74.5" y="42" width="17" height="16" rx="7" fill={c("bag")} />
-        <path d="M83 42v16" stroke="#fff" strokeWidth="2.5" />
-        <circle cx="58" cy="74" r="4" fill="#141a2e" />
+        <ellipse cx="60" cy="90" rx="29" ry="2.5" fill="#072a26" opacity="0.4" />
+        <circle cx="38" cy="75" r="12.5" fill="#fff" opacity="0.55" />
+        <circle cx="82" cy="75" r="12.5" fill="#fff" opacity="0.55" />
+        <path d="M26.4 71.9L49.6 78.1M29.5 66.5L46.5 83.5M34.9 63.4L41.1 86.6M41.1 63.4L34.9 86.6M46.5 66.5L29.5 83.5M49.6 71.9L26.4 78.1M70.4 71.9L93.6 78.1M73.5 66.5L90.5 83.5M78.9 63.4L85.1 86.6M85.1 63.4L78.9 86.6M90.5 66.5L73.5 83.5M93.6 71.9L70.4 78.1" stroke="#5a6580" strokeWidth="0.7" />
+        <path d="M24 75a14 14 0 1 0 28 0a14 14 0 1 0-28 0M68 75a14 14 0 1 0 28 0a14 14 0 1 0-28 0" fill="none" stroke={c("tire")} strokeWidth="4.5" />
+        <path d="M27.5 69a12 12 0 0 1 7-6M71.5 69a12 12 0 0 1 7-6" fill="none" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" opacity="0.6" />
+        <path d="M38 75l15-23h20L59 75zM59 75l-9-28M82 75l-9.5-31" fill="none" stroke="#5c0a1c" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M38 75l15-23h20L59 75zM59 75l-9-28M82 75l-9.5-31" fill="none" stroke={c("bike")} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M55 51.300h16" stroke="#ffc2ba" strokeWidth="1" strokeLinecap="round" />
+        <path d="M44 45.500q6-2 12-.5" fill="none" stroke="#1b2233" strokeWidth="4.5" strokeLinecap="round" />
+        <path d="M71.5 43q5-2 8.5 0t1 5" fill="none" stroke="#1b2233" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M49 48l-3 10-20-5q-5-2-3.5-7 2-4.5 7-3.500z" fill={c("bag")} />
+        <path d="M47.5 53l-1.5 5-20-5q-3.5-1.5-3.7-4.500z" fill="#b85a08" opacity="0.4" />
+        <path d="M28 44.500l14 3.3" stroke="#fff6cf" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M34 44.500l-2.7 9.800M41 46.200l-2.7 9.8" stroke="#5a3a1c" strokeWidth="2" />
+        <rect x="75.5" y="46" width="16" height="15" rx="6.5" fill={c("bag")} />
+        <path d="M75.5 54h16v.5a6.5 6.5 0 0 1-6.5 6.500h-3a6.5 6.5 0 0 1-6.5-6.500z" fill="#b85a08" opacity="0.4" />
+        <path d="M79 49h8" stroke="#fff6cf" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M80.5 46v15M86.5 46v15" stroke="#5a3a1c" strokeWidth="2" />
+        <circle cx="59" cy="75" r="4" fill="#1b2233" />
+        <circle cx="59" cy="75" r="1.5" fill="#c8d0e0" />
+        <circle cx="38" cy="75" r="2" fill="#1b2233" />
+        <circle cx="82" cy="75" r="2" fill="#1b2233" />
       </>
     ),
   },
