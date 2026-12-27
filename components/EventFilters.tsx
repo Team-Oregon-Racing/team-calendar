@@ -21,6 +21,9 @@ type Group = {
 
 const EXTRAS = { noDrop: NO_DROP, cafe: CAFE_STOP, wtfnb: "WTFNB+ only", virtual: "Virtual", obra: "OBRA" };
 
+// Shorter than elsewhere: the row already says "Open to".
+const COMMUNITY = "Community";
+
 const HIDDEN = "Hidden by you";
 
 const CANCELED = "Canceled";
@@ -36,8 +39,8 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
   {
     label: "Open to",
     // Open unless it says otherwise, races included.
-    of: (e) => [audienceLabel(e) ?? audienceLabels.community],
-    options: [audienceLabels.team, audienceLabels.community, ...(admin ? [audienceLabels.admins] : [])],
+    of: (e) => [e.audience === "community" ? COMMUNITY : (audienceLabel(e) ?? COMMUNITY)],
+    options: [audienceLabels.team, COMMUNITY, ...(admin ? [audienceLabels.admins] : [])],
   },
   { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines, icon: (o) => <DisciplineIcon name={o} /> },
   { label: "Changes", of: (e) => [e.canceled ? CANCELED : e.dateChanged && RESCHEDULED], options: [CANCELED, RESCHEDULED] },
@@ -66,7 +69,7 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
  * Filter tags used by the upcoming list and the month calendar. No tag
  * selected in a row means "show all" for that row.
  *
- * Tags are worded as on the event cards ("Open to community" is the one cards
+ * Tags are worded as on the event cards ("Community" is the one cards
  * leave out, since it's the usual). Every one is always offered, even
  * when no event on the page has it, so none seem to be missing.
  *
