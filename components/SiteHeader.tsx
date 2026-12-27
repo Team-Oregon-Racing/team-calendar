@@ -8,9 +8,9 @@ import { getNavBadges } from "@/lib/nav-badges";
 export function SiteHeader() {
   return (
     <header className="border-b border-stroke-weak bg-base">
-      <div className="mx-auto flex min-h-16 w-full max-w-3xl flex-col items-start justify-center gap-2 px-4 py-2 sm:px-8 md:pt-4">
-        <Link href="/" aria-label="Team Oregon Calendar" className="py-1">
-          <Logo className="h-6" />
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-start justify-center gap-2 px-4 py-2 sm:px-8 md:pt-3">
+        <Link href="/" aria-label="Team Oregon Calendar" className="max-w-full">
+          <Logo className="h-8 max-w-full md:h-10" />
         </Link>
         <Suspense fallback={<SiteNavLinks badges={null} path={null} />}>
           <Nav />
