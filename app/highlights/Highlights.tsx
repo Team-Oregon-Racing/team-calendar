@@ -9,8 +9,9 @@ import { PERSONAS } from "@/lib/test-login";
 
 /**
  * The first thing testers see on staging: what the calendar does, where it
- * stands, and the sample people to try it as. When something is finished,
- * move it up from "Still to come".
+ * stands, and the sample people to try it as. Update it with every new
+ * feature: say it here, show it in a sample if it can be seen, and move it up
+ * from "Still to come".
  */
 export function Highlights() {
   return (
@@ -61,6 +62,8 @@ export function Highlights() {
               title="Members know what they’re signing up for"
               points={[
                 ["Find the right ride", "Filter by road, gravel, mountain and more. Tags show whether a ride is social, spicy or no-drop, and whether there’s a café stop."],
+                ["See what stands out", "Cards point out featured and popular events, and rides and runs that still need a lead."],
+                ["Hide what you’re not into", "Hide one event or a whole weekly series. Only you know, and you can bring it back any time."],
                 ["Pick a pace group", "Each group shows its speed and who’s leading and sweeping. Members choose miles or kilometers."],
                 ["Reply in a few taps", "Going, maybe or not going. For races, say whether you’re racing or spectating."],
                 ["Step up to help", "Anyone can volunteer to lead or sweep, or suggest an event. An admin gives the final yes."],
@@ -78,6 +81,7 @@ export function Highlights() {
               title="Admins see what needs attention"
               points={[
                 ["One to-do list", "Rides without a lead, volunteers to approve and suggestions to review are together, with a count."],
+                ["Put an event in the spotlight", "Feature something big, such as team camp, so its card stands out for everyone."],
                 ["Less retyping", "Set up a weekly ride once, copy a past event, or build a team camp with its own schedule."],
                 ["OBRA races come to us", "Races from OBRA’s schedule are brought in, so nobody has to copy them over by hand."],
                 ["Changes are clear", "Canceled and rescheduled events are marked for everyone. Only one admin can edit an event at a time, so no one’s work is overwritten."],
@@ -124,7 +128,7 @@ export function Highlights() {
           <Heading>Where it stands</Heading>
           <Columns>
             <Column title="Ready to try now">
-              <List items={["Everything above, on a phone or computer", "Adding events or the full team calendar to your Google, Apple or Outlook calendar", "Highlights: featured and popular events, and rides that need a lead", "Hiding events you’re not interested in", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
+              <List items={["Everything above, on a phone or computer", "Adding events or the full team calendar to your Google, Apple or Outlook calendar", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
             </Column>
             <Column title="Being tested">
               <List items={["General Slack posts to the whole channel when events are added, changed or canceled", "A weekly Slack roundup, including rides that need a lead or sweep"]} />
@@ -312,6 +316,7 @@ const rocketRide: EventSummary = {
   vibe: "extra_spicy",
   repeats: "Every Thursday",
   counts: { going: 9, maybe: 2 },
+  highlights: ["popular"],
   my: { kind: "rsvp", response: "going", racing: false, volunteering: false, spectating: false },
 };
 
