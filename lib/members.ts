@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { avatarUrl } from "@/lib/avatar";
-import { praiseByMember, type Praise } from "@/lib/ratings";
+import type { Praise } from "@/lib/ratings";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -22,8 +22,6 @@ export type MemberProfile = {
   wtfnb: "shown" | "admins" | null;
   slackUrl: string | null;
   isMe: boolean;
-  /** What they've earned titles for as a lead or sweep, most praised first. */
-  earned: Praise[];
   /** Their ratings, when it's their own page or an admin is looking. */
   leading: LeadingRating | null;
 };
@@ -48,7 +46,7 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
   await io();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  const [{ data, error }, wtfnb, earned, leading] = await Promise.all([
+  const [{ data, error }, wtfnb, leading] = await Promise.all([
     supabase
       .from("members")
       .select("full_name, avatar_path, role, wtfnb_shown, slack_url")
@@ -62,7 +60,6 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
         slack_url: string | null;
       }>(),
     getWtfnbIds(supabase),
-    praiseByMember(supabase, [id]),
     getLeading(id),
   ]);
   if (error) throw new Error(`Could not load the member: ${error.message}`);
@@ -76,7 +73,6 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
     wtfnb: data.wtfnb_shown ? "shown" : wtfnb.has(id.toLowerCase()) && !isMe ? "admins" : null,
     slackUrl: data.slack_url,
     isMe,
-    earned: earned[id.toLowerCase()] ?? [],
     leading,
   };
 }

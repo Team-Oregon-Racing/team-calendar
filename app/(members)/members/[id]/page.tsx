@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLink, Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon, Tag } from "@/components/ui";
+import { ArrowLink, Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon } from "@/components/ui";
 import { EarnedBadges } from "@/components/Achievements";
 import { LeadingSection } from "@/components/LeadingSection";
 import { getAchievements } from "@/lib/badges";
 import { getMember } from "@/lib/members";
-import { praises } from "@/lib/ratings";
 
 export const metadata: Metadata = {
   title: "Member · Team Oregon Calendar",
@@ -60,15 +59,6 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
                     {member.wtfnb === "admins" ? "WTFNB+ · only admins see this" : "WTFNB+"}
                   </Badge>
                 )}
-              </div>
-            )}
-            {member.earned.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {member.earned.map((p) => (
-                  <Tag key={p} size="sm">
-                    {praises[p].title}
-                  </Tag>
-                ))}
               </div>
             )}
           </div>
