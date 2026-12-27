@@ -178,7 +178,7 @@ Numbers match the second list (18 and 20 were blank). Tick an item when it is on
 ## Later
 
 - [ ] 28. Admin reports on participation (build step 23)
-- [ ] 22. Spot recurring races from OBRA and make them a series
+- [x] 22. Spot recurring races from OBRA and make them a series
 - [x] 23. Hide events or series you're not interested in
 - [x] 5, 6. Highlight popular events, ones that need people, and certain kinds
 - [ ] 13. Comments on events

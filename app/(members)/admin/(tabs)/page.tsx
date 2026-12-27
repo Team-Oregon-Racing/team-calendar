@@ -43,8 +43,8 @@ async function ToDo() {
       )}
       {toReview > 0 && (
         <Task
-          title={toReview === 1 ? "1 OBRA race to check" : `${toReview} OBRA races to check`}
-          note="Possible duplicates, or races that need a decision."
+          title={toReview === 1 ? "1 thing to check from OBRA" : `${toReview} things to check from OBRA`}
+          note="Races that repeat, possible duplicates, or races that need a decision."
           href="/admin/obra"
         />
       )}

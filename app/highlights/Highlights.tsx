@@ -83,7 +83,7 @@ export function Highlights() {
                 ["One to-do list", "Rides without a lead, volunteers to approve and suggestions to review are together, with a count."],
                 ["Put an event in the spotlight", "Feature something big, such as team camp, so its card stands out for everyone."],
                 ["Less retyping", "Set up a weekly ride once, copy a past event, or build a team camp with its own schedule."],
-                ["OBRA races come to us", "Races from OBRA’s schedule are brought in, so nobody has to copy them over by hand."],
+                ["OBRA races come to us", "Races from OBRA’s schedule are brought in, so nobody has to copy them over by hand. Weekly ones, such as Monday PIR, are spotted and can be grouped with one tap."],
                 ["Changes are clear", "Canceled and rescheduled events are marked for everyone. Only one admin can edit an event at a time, so no one’s work is overwritten."],
               ]}
             />

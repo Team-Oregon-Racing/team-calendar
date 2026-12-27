@@ -2,12 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { bringBack, cancelDropped, keepDropped, reviewAgain, syncNow } from "@/app/(members)/admin/obra/actions";
+import {
+  bringBack,
+  cancelDropped,
+  groupRaces,
+  keepDropped,
+  reviewAgain,
+  setNotASeries,
+  syncNow,
+  ungroupRaces,
+} from "@/app/(members)/admin/obra/actions";
 import { DuplicateReview } from "@/components/admin/DuplicateReview";
 import { ObraButton } from "@/components/admin/ObraButton";
-import { Alert, Card, Heading, TextLink } from "@/components/ui";
+import { Accordion, Alert, Card, Heading, TextLink } from "@/components/ui";
 import { formatShortDate, formatShortDay, formatTime } from "@/lib/format";
-import { getObraOverview, type ObraEvent, type SyncRun } from "@/lib/obra";
+import { getObraOverview, type ObraEvent, type RecurringRaces, type SyncRun } from "@/lib/obra";
 
 export const metadata: Metadata = {
   title: "OBRA sync · Team Oregon Calendar",
@@ -25,7 +34,7 @@ export default function ObraPage() {
 async function Overview() {
   const data = await getObraOverview();
   if (!data) notFound();
-  const { runs, upcoming, dropped, noDiscipline, duplicates, keptBoth, skipped } = data;
+  const { runs, upcoming, dropped, noDiscipline, duplicates, keptBoth, recurring, grouped, notGrouped, skipped } = data;
   const last = runs[0];
   const nothingToDo = dropped.length + noDiscipline.length === 0;
 
@@ -55,6 +64,60 @@ async function Overview() {
             Sync now
           </ObraButton>
         </Card>
+      </Section>
+
+      <Section title={recurring.length > 0 ? `Races that repeat (${recurring.length})` : "Races that repeat"}>
+        <p className="text-small text-weak">
+          {recurring.length === 0
+            ? "None to review. OBRA lists every date by itself, so races with the same name on a regular schedule show up here."
+            : "OBRA lists every date by itself. Group the ones that belong together, and members see “Every Monday” and the next dates, and can hide them all at once. Replies stay separate for each date."}
+        </p>
+        {recurring.map((r) => {
+          const ids = r.races.map((race) => race.id);
+          return (
+            <Card key={ids[0]} size="sm" className="flex flex-col gap-4">
+              <Races of={r} isNew={r.seriesId !== null} />
+              <div className="flex flex-wrap items-start gap-3">
+                <ObraButton action={groupRaces.bind(null, ids)} size="sm">
+                  {r.seriesId ? "Add to series" : "Group them"}
+                </ObraButton>
+                <ObraButton action={setNotASeries.bind(null, ids, true)} variant="secondary" size="sm">
+                  Keep separate
+                </ObraButton>
+              </div>
+            </Card>
+          );
+        })}
+        {grouped.length > 0 && (
+          <Accordion title="Grouped" count={grouped.length}>
+            <Rows>
+              {grouped.map((r) => (
+                <Row key={r.seriesId} races={r}>
+                  <ObraButton action={ungroupRaces.bind(null, r.seriesId)} variant="secondary" size="sm">
+                    Ungroup
+                  </ObraButton>
+                </Row>
+              ))}
+            </Rows>
+          </Accordion>
+        )}
+        {notGrouped.length > 0 && (
+          <Accordion title="Kept separate" count={notGrouped.length}>
+            <Rows>
+              {notGrouped.map((r) => (
+                <Row key={r.title} races={r}>
+                  <ObraButton
+                    action={setNotASeries.bind(null, r.races.map((race) => race.id), false)}
+                    variant="secondary"
+                    size="sm"
+                  >
+                    Review again
+                  </ObraButton>
+                </Row>
+              ))}
+            </Rows>
+          </Accordion>
+        )}
       </Section>
 
       <Section title={duplicates.length > 0 ? `Possible duplicates (${duplicates.length})` : "Possible duplicates"}>
@@ -165,6 +228,43 @@ async function Overview() {
         </Section>
       )}
     </div>
+  );
+}
+
+/** A race that repeats: its name, pattern, place and dates. */
+function Races({ of: { title, repeats, races }, isNew = false }: { of: RecurringRaces; isNew?: boolean }) {
+  // Only when it's the same everywhere: some series move around.
+  const places = new Set(races.map((r) => r.locationName));
+  const count = `${races.length} ${isNew ? "new " : ""}${races.length === 1 ? "date" : "dates"}`;
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <p className="font-semibold text-strong">{title}</p>
+      <p className="text-small text-weak">
+        {[repeats, count, places.size === 1 && races[0].locationName].filter(Boolean).join(" · ")}
+      </p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        {races.map((r) => (
+          <li key={r.id}>
+            <TextLink as={Link} href={`/events/${r.id}`} className="text-small">
+              {formatShortDate(r.startsAt)}
+            </TextLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const Rows = ({ children }: { children: ReactNode }) => (
+  <ul className="flex flex-col divide-y divide-stroke-weak">{children}</ul>
+);
+
+function Row({ races, children }: { races: RecurringRaces; children: ReactNode }) {
+  return (
+    <li className="flex flex-col items-start justify-between gap-3 py-4 sm:flex-row">
+      <Races of={races} />
+      <div className="shrink-0">{children}</div>
+    </li>
   );
 }
 

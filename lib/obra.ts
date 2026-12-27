@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isAdmin } from "@/lib/admin-events";
 import { dayKey, formatShortDate, formatTimeRange, startOfDay } from "@/lib/format";
 import { eventTypeLabels, type EventType } from "@/lib/event-types";
+import { findSeries } from "@/lib/obra-series";
+import { describeRule } from "@/lib/recurrence";
 import { buildSchedule, type ObraItem } from "@/lib/obra-schedule";
 import { createClient } from "@/lib/supabase/server";
 
@@ -90,10 +92,30 @@ export type ObraOverview = {
   duplicates: DuplicatePair[];
   /** Pairs an admin decided are different events. */
   keptBoth: DuplicatePair[];
+  /** Races that seem to repeat, for an admin to group. */
+  recurring: RecurringRaces[];
+  /** Races an admin grouped. */
+  grouped: (RecurringRaces & { seriesId: string })[];
+  /** Races an admin said don't belong together, by name. */
+  notGrouped: RecurringRaces[];
   skipped: { obra_id: number; title: string; start_date: string }[];
 };
 
+export type RecurringRaces = {
+  title: string;
+  /** "Every Monday", or "" when it was turned down. */
+  repeats: string;
+  /** The standard calendar rule behind it. */
+  rule: string;
+  /** Set when these are new dates for races already grouped. */
+  seriesId: string | null;
+  races: { id: string; startsAt: Date; locationName: string | null }[];
+};
+
 type Row = {
+  series_id: string | null;
+  series: { rrule: string | null } | null;
+  not_a_series: boolean;
   id: string;
   type: EventType;
   title: string;
@@ -117,9 +139,9 @@ type Row = {
   rsvps: { count: number }[];
 };
 
-/** How many races on the OBRA page need a decision. */
-export function obraToReview({ duplicates, dropped, noDiscipline }: ObraOverview) {
-  return duplicates.length + dropped.length + noDiscipline.length;
+/** How many things on the OBRA page need a decision. */
+export function obraToReview({ duplicates, dropped, noDiscipline, recurring }: ObraOverview) {
+  return duplicates.length + dropped.length + noDiscipline.length + recurring.length;
 }
 
 /** Everything on the admin OBRA page, or null when the visitor isn't an admin. */
@@ -135,7 +157,8 @@ export async function getObraOverview(): Promise<ObraOverview | null> {
       .from("events")
       .select(
         `id, type, title, starts_at, ends_at, times_tbd, location_name, source, sync_flag, discipline_id, pinned_fields,
-         obra_values, not_duplicate_of, description, website_url,
+         obra_values, not_duplicate_of, description, website_url, not_a_series,
+         series_id, series:event_series (rrule),
          organizer:organizers (name),
          discipline:disciplines!events_discipline_id_fkey (name),
          subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
@@ -176,7 +199,43 @@ export async function getObraOverview(): Promise<ObraOverview | null> {
       .map((e) => ({ ...brief(e), obraDiscipline: e.obra_values?.discipline ?? null })),
     duplicates: pairs.filter((p) => !p.kept).map((p) => p.pair),
     keptBoth: pairs.filter((p) => p.kept).map((p) => p.pair),
+    ...recurringRaces(obra),
     skipped: skipped.data ?? [],
+  };
+}
+
+/** The OBRA races that repeat: suggested, grouped, and turned down. */
+function recurringRaces(obra: Row[]): Pick<ObraOverview, "recurring" | "grouped" | "notGrouped"> {
+  const byId = new Map(obra.map((e) => [e.id, e]));
+  const ruleOf = (seriesId: string) => obra.find((e) => e.series_id === seriesId)?.series?.rrule ?? "";
+  const describe = (rows: Row[], seriesId: string | null, rule: string): RecurringRaces => ({
+    title: rows[0].title,
+    repeats: rule ? describeRule(rule) : "",
+    rule,
+    seriesId,
+    races: rows.map((e) => ({ id: e.id, startsAt: new Date(e.starts_at), locationName: e.location_name })),
+  });
+  const groupBy = (rows: Row[], key: (e: Row) => string) => {
+    const groups = new Map<string, Row[]>();
+    for (const e of rows) groups.set(key(e), [...(groups.get(key(e)) ?? []), e]);
+    return [...groups];
+  };
+
+  return {
+    recurring: findSeries(
+      obra.map((e) => ({
+        id: e.id,
+        title: e.title,
+        day: dayKey(new Date(e.starts_at)),
+        seriesId: e.series_id,
+        notASeries: e.not_a_series,
+      })),
+    ).map((s) => describe(s.races.map((r) => byId.get(r.id)!), s.seriesId, s.seriesId ? ruleOf(s.seriesId) : s.rule)),
+    grouped: groupBy(obra.filter((e) => e.series_id), (e) => e.series_id!).map(([id, rows]) => ({
+      ...describe(rows, id, ruleOf(id)),
+      seriesId: id,
+    })),
+    notGrouped: groupBy(obra.filter((e) => e.not_a_series && !e.series_id), (e) => e.title).map(([, rows]) => describe(rows, null, "")),
   };
 }
 

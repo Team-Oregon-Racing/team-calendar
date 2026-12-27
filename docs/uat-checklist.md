@@ -157,6 +157,11 @@ to refresh them (see `docs/staging.md`).
       next seven days and the rides that need a lead or sweep. Add an event: it's posted.
       Change its time or place: posted, with what it was before. Change only its
       description: nothing is posted. Cancel, restore and delete it: each is posted.
+- [ ] **OBRA races that repeat (staging only):** **Admin** > **OBRA sync** lists races with the same
+      name on a regular schedule, such as Monday PIR. **Group them**: each one's page now says
+      "Every Monday" with the next dates, and members can hide them all at once. **Keep separate**
+      stops the suggestion. Both can be undone, under **Grouped** and **Kept separate**. If OBRA adds
+      a date later, it asks to **Add to series**.
 - [ ] **Highlights:** some cards have a strip across the top, each with its own color and icon:
       "Featured", "Needs a lead" or "Popular". All three are under **Filter by**, in "More". "Popular" is the three events with
       the most people going, if at least four are. "Needs a lead" is Team Oregon rides and runs in

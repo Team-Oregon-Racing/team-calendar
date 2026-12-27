@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
-import { runObraSync } from "@/lib/obra";
+import { getObraOverview, runObraSync } from "@/lib/obra";
 import { announceStatus, eventForSlack } from "@/lib/slack";
 import { createClient } from "@/lib/supabase/server";
 
@@ -83,7 +83,31 @@ export async function resetField(id: string, field: string): Promise<ObraState> 
   return call("admin_reset_obra", { p_event: id, p_field: field });
 }
 
-async function call(name: string, args: Record<string, string>): Promise<ObraState> {
+/** Makes races that repeat one recurring event, or adds new dates to it. */
+export async function groupRaces(ids: string[]): Promise<ObraState> {
+  // Work the suggestion out again: the races may have changed since the page was opened.
+  const found = (await getObraOverview())?.recurring.find(
+    ({ races }) => races.length === ids.length && races.every((r) => ids.includes(r.id)),
+  );
+  if (!found) return { status: "error", message: "These races have changed. Reload the page and try again." };
+  return call("admin_group_obra", { p_events: ids, p_rule: found.rule, p_series: found.seriesId });
+}
+
+/** Undoes it: each race stands alone again, and is suggested again. */
+export async function ungroupRaces(seriesId: string): Promise<ObraState> {
+  return call("admin_ungroup_obra", { p_series: seriesId });
+}
+
+/** These races don't belong together, so stop suggesting it. Or, with false, suggest it again. */
+export async function setNotASeries(ids: string[], value: boolean): Promise<ObraState> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("events").update({ not_a_series: value }).in("id", ids).select("id");
+  if (error?.code === "P0001") return { status: "error", message: error.message };
+  if (error) console.error("OBRA change failed", error.code, error.message);
+  return error || !data?.length ? ADMINS_ONLY : done();
+}
+
+async function call(name: string, args: Record<string, string | string[] | null>): Promise<ObraState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc(name, args);
   if (!error) return done();
