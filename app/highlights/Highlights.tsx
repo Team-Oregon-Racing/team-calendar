@@ -124,7 +124,7 @@ export function Highlights() {
           <Heading>Where it stands</Heading>
           <Columns>
             <Column title="Ready to try now">
-              <List items={["Everything above, on a phone or computer", "Adding events or the full team calendar to your Google, Apple or Outlook calendar", "Hiding events you’re not interested in", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
+              <List items={["Everything above, on a phone or computer", "Adding events or the full team calendar to your Google, Apple or Outlook calendar", "Highlights: featured and popular events, and rides that need a lead", "Hiding events you’re not interested in", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
             </Column>
             <Column title="Being tested">
               <List items={["General Slack posts to the whole channel when events are added, changed or canceled", "A weekly Slack roundup, including rides that need a lead or sweep"]} />
@@ -297,6 +297,7 @@ const ride: EventSummary = {
   repeats: null,
   isNew: false,
   hidden: false,
+  highlights: [],
   ended: false,
   camp: null,
   counts: { going: 0, maybe: 0 },

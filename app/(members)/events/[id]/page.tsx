@@ -8,6 +8,7 @@ import { MarkSeen } from "@/components/MarkSeen";
 import { AddPeople } from "@/components/admin/AddPeople";
 import { AdminBar } from "@/components/admin/AdminBar";
 import { EditPastEvent } from "@/components/admin/EditPastEvent";
+import { FeatureButton } from "@/components/admin/FeatureButton";
 import { LeadsButton, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { Alert, ButtonLink, ArrowLink } from "@/components/ui";
 import { getAfterEvent } from "@/lib/after-event";
@@ -138,6 +139,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
           {peopleToAdd && (
             <AddPeople eventId={id} event={`${event.title} · ${formatShortDate(event.startsAt)}`} people={peopleToAdd} />
           )}
+          {!event.canceled && !event.ended && <FeatureButton id={id} featured={event.featured} />}
           <ButtonLink as={Link} href={`/admin/events/new?copy=${id}`} variant="secondary" size="sm">
             Duplicate
           </ButtonLink>

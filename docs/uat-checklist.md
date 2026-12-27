@@ -352,6 +352,11 @@ Claude to refresh the sample events.
 - [ ] **No matches:** pick **Race** and **No-drop** together, on the home page and
       the calendar. A message says nothing matches and names both filters.
       **Clear filters** brings the events back.
+- [ ] **Highlights:** as Nia, up to three events are at the top of Upcoming, labeled "Featured",
+      "Needs a lead" or "Popular". The same labels are on their cards and under **Filter by**.
+      "Popular" is the three events with the most people going, if at least four are. "Needs a
+      lead" is Team Oregon rides and runs in the next 7 days. Events you've replied to or hidden
+      are left out. As Alex, **Feature** on an event's page adds one, and **Stop featuring** removes it.
 - [ ] **Hide an event:** as Morgan, open Winter Social and tap **Hide this event** at the bottom. It
       leaves Upcoming and Calendar, and both say how many events are hidden, with **See them**.
       On Tuesday No-Drop, choose **Hide every date**. **Show it again** on the event's page

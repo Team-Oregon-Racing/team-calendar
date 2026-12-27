@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
+import { HighlightBadge } from "@/components/HighlightBadge";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { TeamOnly } from "@/components/TeamOnly";
 import { Badge, CalendarIcon, Card, ErrorIcon, Heading, RatingMarks } from "@/components/ui";
@@ -46,6 +47,8 @@ export function EventCardFace({ event, from, past, interactive }: CardProps & { 
           <p className="pt-0.5 text-tiny font-semibold text-weak">{when}</p>
           <div className="flex shrink-0 items-center gap-2">
             {event.hidden && <Badge size="sm">Hidden</Badge>}
+            {/* Once they've replied, their own status is what matters. */}
+            {event.my === null && event.highlights[0] && <HighlightBadge kind={event.highlights[0]} />}
             {event.isNew && (
               <Badge size="sm" tone="brand">
                 New

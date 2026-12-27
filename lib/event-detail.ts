@@ -100,6 +100,8 @@ export type EventDetail = {
   websiteUrl: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
+  /** An admin put it in the highlights. */
+  featured: boolean;
   /** Imported from OBRA's schedule. */
   fromObra: boolean;
   dateChanged: boolean;
@@ -193,6 +195,7 @@ type Row = {
   registration_url: string | null;
   wtfnb_only: boolean;
   canceled_at: string | null;
+  featured: boolean;
   website_url: string | null;
   date_changed_at: string | null;
   moved_from: string | null;
@@ -269,7 +272,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
        virtual_platform, join_url, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
-       created_at, updated_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at,
+       created_at, updated_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at, featured,
        website_url, date_changed_at, moved_from, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team, ridewithgps_url, logo_path, logo_dark_path),
        discipline:disciplines!events_discipline_id_fkey (name),
@@ -485,6 +488,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     websiteUrl: row.website_url,
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
+    featured: row.featured,
     fromObra: row.source === "obra",
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,

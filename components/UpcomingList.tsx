@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
 import { NoMatches, useEventFilters, type FilterChoices } from "@/components/EventFilters";
+import { Highlights, pickHighlights } from "@/components/Highlights";
 import { Button, ButtonLink, CalendarIcon, EmptyState, TextLink } from "@/components/ui";
 import type { Upcoming } from "@/lib/events";
 import { formatFullDate } from "@/lib/format";
@@ -35,6 +36,7 @@ export function UpcomingList({
   return (
     <div className="flex flex-col gap-8">
       {events.length > 0 && bar}
+      {!filtered && <Highlights events={pickHighlights(events)} />}
 
       {shown.length === 0 ? (
         filtered ? (

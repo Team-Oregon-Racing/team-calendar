@@ -94,6 +94,10 @@ export function rescheduledText({ movedFrom, startsAt }: { movedFrom: Date | nul
 /** A team camp, as named on the events in its schedule. */
 export type Camp = { id: string; title: string };
 
+/** Why an event is worth noticing, most important first. */
+export const highlightLabels = { featured: "Featured", needs_lead: "Needs a lead", popular: "Popular" };
+export type Highlight = keyof typeof highlightLabels;
+
 /** Why the member doesn't see an event: they hid it, its series, or the camp it's part of. */
 export type Hidden = "event" | "series" | "camp";
 
@@ -130,6 +134,8 @@ export type EventSummary = {
   isNew: boolean;
   /** The member isn't interested, so lists leave it out. */
   hidden: boolean;
+  /** Cards show only the first. None once it's canceled or over. */
+  highlights: Highlight[];
   ended: boolean;
   /** The team camp it's part of. */
   camp: Camp | null;

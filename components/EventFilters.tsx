@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, LogoMark, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
-import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, vibeLabels, type EventSummary } from "@/lib/event-types";
+import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, highlightLabels, vibeLabels, type EventSummary } from "@/lib/event-types";
 
 type Group = {
   label: string;
@@ -38,6 +38,7 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
     options: [audienceLabels.team, audienceLabels.community, ...(admin ? [audienceLabels.admins] : [])],
   },
   { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines, icon: (o) => <DisciplineIcon name={o} /> },
+  { label: "Highlights", of: (e) => e.highlights.map((h) => highlightLabels[h]), options: Object.values(highlightLabels) },
   { label: "Changes", of: (e) => [e.canceled ? CANCELED : e.dateChanged && RESCHEDULED], options: [CANCELED, RESCHEDULED] },
   {
     label: "More",

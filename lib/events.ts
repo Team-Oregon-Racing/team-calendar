@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
 import { addDays, dayKey, eventEnd, startOfDay } from "@/lib/format";
-import { dateChangedLately, type Audience, type Camp, type EventSummary, type EventType, type Response, type Vibe } from "@/lib/event-types";
+import { dateChangedLately, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
 import { repeatsText } from "@/lib/recurrence";
@@ -31,6 +31,8 @@ type Row = {
   series_id: string | null;
   series: { rrule: string | null } | null;
   source: "manual" | "obra";
+  featured: boolean;
+  organizer: { is_team: boolean } | null;
   discipline: { id: string; name: string } | null;
   subdiscipline: { name: string } | null;
   camp: Camp | null;
@@ -187,7 +189,8 @@ export function addMonths(month: string, n: number) {
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-  vibe, no_drop, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, source,
+  vibe, no_drop, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, source, featured,
+  organizer:organizers (is_team),
   series_id, series:event_series (rrule),
   discipline:disciplines!events_discipline_id_fkey (id, name),
   subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
@@ -200,13 +203,12 @@ export async function getCampSchedule(campId: string): Promise<{ events: EventSu
   await io();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  const [{ data, error }, fresh, hidden] = await Promise.all([
+  const [{ data, error }, marks] = await Promise.all([
     supabase.from("events").select(COLUMNS).eq("camp_id", campId).order("starts_at").returns<Row[]>(),
-    getNewEventIds(supabase),
-    getHiddenIds(supabase),
+    getMarks(supabase),
   ]);
   if (error) throw new Error(`Could not load the camp's schedule: ${error.message}`);
-  return { events: (data ?? []).map((row) => toSummary(row, auth?.claims?.sub, fresh, hidden)), todayKey: dayKey(new Date()) };
+  return { events: (data ?? []).map((row) => toSummary(row, auth?.claims?.sub, marks)), todayKey: dayKey(new Date()) };
 }
 
 /**
@@ -218,7 +220,7 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;
 
-  const [{ data, error }, fresh, hidden] = await Promise.all([
+  const [{ data, error }, marks] = await Promise.all([
     supabase
     .from("events")
     .select(COLUMNS)
@@ -226,13 +228,12 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
     .lt("starts_at", until.toISOString())
     .order("starts_at")
     .returns<Row[]>(),
-    getNewEventIds(supabase),
-    getHiddenIds(supabase),
+    getMarks(supabase),
   ]);
 
   if (error) throw new Error(`Could not load events: ${error.message}`);
 
-  return (data ?? []).map((row) => toSummary(row, me, fresh, hidden, earliestDay));
+  return (data ?? []).map((row) => toSummary(row, me, marks, earliestDay));
 }
 
 /** Events added lately that the member hasn't opened. If it can't tell, nothing is marked. */
@@ -249,8 +250,35 @@ async function getHiddenIds(supabase: Awaited<ReturnType<typeof createClient>>):
   return new Set(((data as { event_id: string }[] | null) ?? []).map((h) => h.event_id));
 }
 
+/** The events most people are going to. If it can't tell, nothing is marked. */
+async function getPopularIds(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Set<string>> {
+  const { data, error } = await supabase.rpc("popular_events").returns<string[]>();
+  if (error) console.error("Could not look for popular events", error.code, error.message);
+  return new Set((data as string[] | null) ?? []);
+}
+
+type Marks = { fresh: Set<string>; hidden: Set<string>; popular: Set<string> };
+
+/** What lists mark on events, looked up once for all of them. */
+async function getMarks(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Marks> {
+  const [fresh, hidden, popular] = await Promise.all([getNewEventIds(supabase), getHiddenIds(supabase), getPopularIds(supabase)]);
+  return { fresh, hidden, popular };
+}
+
+/** How soon a Team Oregon ride or run without a lead says so to everyone. */
+const NEEDS_LEAD_SOON = 7 * 86_400_000;
+
+/** Why it's worth noticing, most important first. */
+function highlightsOf(row: Row, popular: Set<string>): Highlight[] {
+  const until = new Date(row.starts_at).getTime() - Date.now();
+  if (row.canceled_at || until < 0) return [];
+  const needsLead =
+    isRideOrRun(row.type) && Boolean(row.organizer?.is_team) && until < NEEDS_LEAD_SOON && row.pace_groups.some((g) => g.lead_id === null);
+  return [row.featured && "featured", needsLead && "needs_lead", popular.has(row.id) && "popular"].filter((h) => h !== false) as Highlight[];
+}
+
 /** One event as lists show it, for the signed-in member. */
-function toSummary(row: Row, me: string | undefined, fresh: Set<string>, hidden: Set<string>, earliestDay = ""): EventSummary {
+function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular }: Marks, earliestDay = ""): EventSummary {
   const startsAt = new Date(row.starts_at);
   const startKey = dayKey(startsAt);
   const mine = row.rsvps.find((r) => r.member_id === me);
@@ -284,6 +312,7 @@ function toSummary(row: Row, me: string | undefined, fresh: Set<string>, hidden:
     // Nobody needs pointing to an event that's over.
     isNew: fresh.has(row.id) && !ended,
     hidden: hidden.has(row.id),
+    highlights: highlightsOf(row, popular),
     ended,
     camp: row.camp,
     counts: {
