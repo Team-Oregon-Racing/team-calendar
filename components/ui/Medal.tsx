@@ -693,16 +693,18 @@ const medals: Record<MedalKind, Art> = {
         <Rays x={60} y={56} count={16} color="#ffe0b0" opacity={0.12} />
         <path d="M10 86h100v30H10z" fill={c("table")} />
         <path d="M10 86h100" stroke="#e0a070" strokeWidth="2" />
-        <path d="M55 46C38 35 43 23 49.5 23c3 0 5 2 5.5 4 .5-2 2.5-4 5.5-4C67 23 72 35 55 46z" fill="#fff" opacity="0.92" />
-        <ellipse cx="57" cy="92" rx="30" ry="5" fill="#3f1c0e" opacity="0.5" />
-        <ellipse cx="56" cy="90" rx="27" ry="5" fill={c("cup")} stroke="#8c9abb" strokeWidth="1.5" />
-        <path d="M78 60h5a9.5 9.5 0 0 1 0 19h-8" fill="none" stroke="#8c9abb" strokeWidth="8" />
-        <path d="M78 60h5a9.5 9.5 0 0 1 0 19h-8" fill="none" stroke="#f4f8ff" strokeWidth="5" />
-        <path d="M30 54h50v14q0 21-17 21H47q-17 0-17-21z" fill={c("cup")} stroke="#8c9abb" strokeWidth="1.5" />
-        <path d="M30.5 65h49q0 6-1.5 11H32q-1.5-5-1.5-11z" fill={c("sleeve")} />
-        <ellipse cx="55" cy="54" rx="25" ry="5.5" fill="#f4f8ff" stroke="#8c9abb" strokeWidth="1.5" />
-        <ellipse cx="55" cy="54.5" rx="21" ry="3.5" fill="#6b341c" />
-        <path d="M36 61v12" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+        <g transform="translate(5 0)">
+          <path d="M55 46C38 35 43 23 49.5 23c3 0 5 2 5.5 4 .5-2 2.5-4 5.5-4C67 23 72 35 55 46z" fill="#fff" opacity="0.92" />
+          <ellipse cx="55" cy="92" rx="30" ry="5" fill="#3f1c0e" opacity="0.5" />
+          <ellipse cx="55" cy="90" rx="27" ry="5" fill={c("cup")} stroke="#8c9abb" strokeWidth="1.5" />
+          <path d="M78 61h3a8 8 0 0 1 0 16h-6" fill="none" stroke="#8c9abb" strokeWidth="8" />
+          <path d="M78 61h3a8 8 0 0 1 0 16h-6" fill="none" stroke="#f4f8ff" strokeWidth="5" />
+          <path d="M30 54h50v14q0 21-17 21H47q-17 0-17-21z" fill={c("cup")} stroke="#8c9abb" strokeWidth="1.5" />
+          <path d="M30.5 65h49q0 6-1.5 11H32q-1.5-5-1.5-11z" fill={c("sleeve")} />
+          <ellipse cx="55" cy="54" rx="25" ry="5.5" fill="#f4f8ff" stroke="#8c9abb" strokeWidth="1.5" />
+          <ellipse cx="55" cy="54.5" rx="21" ry="3.5" fill="#6b341c" />
+          <path d="M36 61v12" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+        </g>
       </>
     ),
   },
