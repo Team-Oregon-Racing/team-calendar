@@ -215,29 +215,8 @@ Staging posts every event, Admins only and WTFNB+ only ones included. The live
 site leaves those two out until they have a channel of their own. On the live
 site the roundup goes out by itself on Sundays between 5 and 6 AM Portland time,
 all year. It needs `CRON_SECRET` and `SUPABASE_SECRET_KEY` below, and a
-`SLACK_WEBHOOK_URL` for **Production**.
-
-### The Sunday roundup on staging
-
-Vercel only runs scheduled jobs on the live site, so on staging the database
-starts it instead. It needs one secret, kept in both places:
-
-1. In Vercel, **Settings > Deployment Protection**, find **Protection Bypass for
-   Automation** and add a secret. It lets whoever has it past staging's sign-in.
-2. Copy it. In Supabase, open `team-calendar-staging`, find **Vault** (under
-   **Integrations**) and add a secret named exactly `staging_roundup_secret`,
-   with the copied text as its value.
-3. Push to `staging`, or redeploy its newest build: only builds made after step 1
-   know the secret.
-4. **(Claude can do this)** Add the schedule, once:
-
-   ```bash
-   npx supabase db query --remote --yes --file supabase/staging_roundup.sql
-   ```
-
-Until the secret is in Supabase, the schedule does nothing. If you change it in
-Vercel, change it in Supabase too and redeploy. To stop the posts, delete it from
-Supabase.
+`SLACK_WEBHOOK_URL` for **Production**. Vercel doesn't run it on staging, so use
+**Post roundup now** there.
 
 ## Later: the scheduled jobs (at launch)
 

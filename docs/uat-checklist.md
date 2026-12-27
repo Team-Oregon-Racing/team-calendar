@@ -161,7 +161,6 @@ to refresh them (see `docs/staging.md`).
       next seven days and the rides that need a lead or sweep. Add an event: it's posted.
       Change its time or place: posted, with what it was before. Change only its
       description: nothing is posted. Cancel, restore and delete it: each is posted.
-      On Sunday mornings between 5 and 6, the roundup is posted by itself.
 - [ ] **When recurring events end:** Tuesday No-Drop says "Every Tuesday through" its last date, on its
       card and its page. Cancel the last date, and it says the one before. An event set up for a
       whole year, such as Rocket Ride on staging, only says how often it is.
