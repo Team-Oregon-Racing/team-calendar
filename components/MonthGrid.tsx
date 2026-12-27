@@ -5,8 +5,9 @@ import { EventCard } from "@/components/EventCard";
 import { Drawer, cn } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import { addDays, dayKey, formatDayHeading, formatShortDay } from "@/lib/format";
+import { weekdayOf } from "@/lib/recurrence";
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 /** Which events are on each day of a month. A multi-day event shows on every day it covers. */
 export function eventsByDay(month: string, events: EventSummary[]) {
@@ -46,7 +47,8 @@ export function MonthGrid({
   const first = `${month}-01`;
   const days: string[] = [];
   for (let d = first; d.startsWith(month); d = addDays(d, 1)) days.push(d);
-  const leadingBlanks = new Date(`${first}T12:00:00Z`).getUTCDay();
+  // Weeks start on Monday.
+  const leadingBlanks = (weekdayOf(first) + 6) % 7;
   const byDay = eventsByDay(month, events);
 
   // The day whose events are open in the drawer.

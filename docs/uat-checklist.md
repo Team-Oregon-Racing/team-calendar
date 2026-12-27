@@ -158,7 +158,8 @@ to refresh them (see `docs/staging.md`).
       made from it, with dark parts turned white; you can change or remove it.
       Remove it, and only the name is left. Ask an organizer before adding their logo.
 - [ ] **Slack (staging only):** on **Admin**, tap **Post roundup now**. The test channel gets the
-      next seven days and the rides that need a lead or sweep. Add an event: it's posted.
+      next seven days and the rides that need a lead or sweep. On a Sunday it's the week ahead,
+      Monday to Sunday. Add an event: it's posted.
       Change its time or place: posted, with what it was before. Change only its
       description: nothing is posted. Cancel, restore and delete it: each is posted.
 - [ ] **When recurring events end:** Tuesday No-Drop says "Every Tuesday through" its last date, on its

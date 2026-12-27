@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { after } from "next/server";
 import { getOpenSpots } from "@/lib/admin-events";
 import { audienceLabels, type Audience } from "@/lib/event-types";
-import { addDays, clockTime, dayKey, eventEnd, formatShortDate, formatTimeRange, startOfDay } from "@/lib/format";
+import { addDays, clockTime, dayKey, eventEnd, formatShortDate, formatShortDay, formatTimeRange, startOfDay } from "@/lib/format";
 import { repeatsText, weekdayOf } from "@/lib/recurrence";
 import { siteOrigin } from "@/lib/site";
 
@@ -106,18 +106,20 @@ async function announce(event: ForWhom, lines: (origin: string) => string[]) {
 }
 
 /**
- * What's on in the next seven days, and what still needs a lead or sweep.
+ * What's on in the next seven days, and what still needs a lead or sweep. Weeks start
+ * on Monday, so on a Sunday it's the week ahead, Monday to Sunday.
  * Posted on Sundays at 5 AM by a scheduled job, or from the Admin page.
  */
 export async function postRoundup(supabase: SupabaseClient, origin: string): Promise<boolean> {
   const today = dayKey(new Date());
+  const first = weekdayOf(today) === 0 ? addDays(today, 1) : today;
   const { data, error } = await supabase
     .from("events")
     .select(FIELDS)
     .is("canceled_at", null)
     .is("camp_id", null)
-    .gte("starts_at", startOfDay(today).toISOString())
-    .lt("starts_at", startOfDay(addDays(today, 7)).toISOString())
+    .gte("starts_at", startOfDay(first).toISOString())
+    .lt("starts_at", startOfDay(addDays(first, 7)).toISOString())
     .order("starts_at")
     .returns<SlackEvent[]>();
   if (error) {
@@ -125,12 +127,12 @@ export async function postRoundup(supabase: SupabaseClient, origin: string): Pro
     return false;
   }
   const events = data.filter(mayPost);
-  const twoWeeks = startOfDay(addDays(today, 14));
+  const twoWeeks = startOfDay(addDays(first, 14));
   const spots = (await getOpenSpots(supabase)).filter(
     (s) => s.startsAt < twoWeeks && mayPost({ audience: s.audience, wtfnb_only: s.wtfnbOnly }),
   );
 
-  const lines = ["*On the calendar this week*"];
+  const lines = [`*On the calendar ${formatShortDay(first)} – ${formatShortDay(addDays(first, 6))}*`];
   if (events.length === 0) lines.push("Nothing yet.");
   for (const e of events) {
     lines.push(`• ${[link(origin, e), when(e), where(e, false), whoFor(e)].filter(Boolean).join(" · ")}`);
