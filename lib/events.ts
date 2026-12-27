@@ -141,7 +141,7 @@ const isMine = (e: EventSummary) => e.my !== null && !(e.my.kind === "rsvp" && e
 export type PastInfo = {
   attended: boolean | null;
   confirmed: boolean;
-  /** How their race went, such as "2nd in 42:05", with one for each category. */
+  /** How their race went, such as "2nd place in 42:05", with one for each category. */
   result: string | null;
   stars: number | null;
   hasNote: boolean;

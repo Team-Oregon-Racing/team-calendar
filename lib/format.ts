@@ -239,13 +239,13 @@ export function formatDuration(seconds: number) {
   return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
-/** "2nd", "Finished" when the place isn't known, or "DNF", with their time if there is one: "2nd in 42:05". */
+/** "2nd place", "Finished" when the place isn't known, or "DNF", with their time if there is one: "2nd place in 42:05". */
 export function formatResult({ finished, place, seconds }: { finished: boolean; place: number | null; seconds?: number | null }) {
   if (!finished) return "DNF";
   const time = seconds ? ` in ${formatDuration(seconds)}` : "";
   if (place === null) return `Finished${time}`;
   const suffix = { one: "st", two: "nd", few: "rd" }[new Intl.PluralRules("en-US", { type: "ordinal" }).select(place) as string] ?? "th";
-  return `${place}${suffix}${time}`;
+  return `${place}${suffix} place${time}`;
 }
 
 /** "January 2027" for "2027-01" */

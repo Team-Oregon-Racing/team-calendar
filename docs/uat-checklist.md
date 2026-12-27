@@ -197,7 +197,7 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Race results:** as Riley, open Pumpkin Patch CX #1 (or any race from the last 14 days), tap
       **Yes, I was there** or **Add your result**, and choose how you did, once for each category you raced. The top 3 take one tap, and **Finished, 4th or
       lower** opens a list of places. You can pick your time too, and the event then says something
-      like "2nd in 1:02:45". Achievements then shows badges for finishes, podiums
+      like "2nd place in 1:02:45". Achievements then shows badges for finishes, podiums
       (top 3) and wins, and lists your results. Others see the badges, but not
       which races, and nothing about a DNF.
 - [ ] **Strava link:** after a ride, run or race you were at, paste a link to your Strava activity
