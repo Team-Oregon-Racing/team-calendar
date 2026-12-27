@@ -11,12 +11,12 @@ export type GroupVibe = Exclude<Vibe, "mixed">;
 export type Audience = "team" | "community" | "admins";
 export type Response = "going" | "maybe" | "not_going" | "registered" | "considering";
 
-/** What an event is. Rides and runs have a drawing instead of an emoji (see EventTypeIcon). In the database, "community" means a skills clinic. */
+/** What an event is. Rides, runs and skills clinics have a drawing instead of an emoji (see EventTypeIcon). In the database, "community" means a skills clinic. */
 export const eventTypeLabels: Record<EventType, string> = {
   ride: "Group ride",
   run: "Group run",
   race: "🏁\u00a0 Race",
-  community: "🎓\u00a0 Skills clinic",
+  community: "Skills clinic",
   off_bike: "Off-bike",
   camp: "⛺\u00a0 Team camp",
 };

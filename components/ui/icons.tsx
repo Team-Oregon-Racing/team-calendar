@@ -149,6 +149,15 @@ export function ShoeIcon(props: IconProps) {
   );
 }
 
+/** A graduation cap with its tassel, for a skills clinic. As thin as the bikes, in one path like the shoe. */
+export function CapIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth={1.6} {...props}>
+      <path d="M11 4L21.8 7.6L13 13.2L2.2 9.2zM6.6 11V15.6C8 18.4 15.4 18.8 17.6 15.4V10.4M2.2 9.2V15.4M1.4 18.4L2.2 15.4L3.2 18.4z" />
+    </Icon>
+  );
+}
+
 export function ShieldIcon(props: IconProps) {
   return (
     <Icon {...props}>
