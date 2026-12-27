@@ -88,10 +88,10 @@ export function EventCardFace({ event, from, past, interactive }: CardProps & { 
   );
 }
 
-/** "Needs a lead", or "Needs a lead · Steady" when another group has one. Several are only counted. */
+/** "Needs a lead", or "Needs a lead · Steady" when another group has one. Several aren't named. */
 function needsLeadText({ leadlessGroups }: EventSummary) {
   if (leadlessGroups.length === 0) return highlightLabels.needs_lead;
-  const which = leadlessGroups.length > 1 ? `${leadlessGroups.length} pace groups` : leadlessGroups[0];
+  const which = leadlessGroups.length > 1 ? "2 or more pace groups" : leadlessGroups[0];
   return `${highlightLabels.needs_lead} · ${which}`;
 }
 
