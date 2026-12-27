@@ -33,14 +33,12 @@ export async function saveDetails(_prev: FormState, form: FormData): Promise<For
   const me = auth?.claims?.sub;
   if (!me) return { status: "error", message: SIGNED_OUT };
 
-  const wtfnb = form.get("wtfnb") === "on";
   const { error } = await supabase
     .from("members")
     .update({
       full_name: name,
       units,
-      wtfnb,
-      wtfnb_shown: wtfnb && form.get("wtfnb_shown") === "on",
+      wtfnb: form.get("wtfnb") === "on",
       slack_url: slack || null,
     })
     .eq("id", me);

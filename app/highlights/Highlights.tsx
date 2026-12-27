@@ -126,8 +126,7 @@ export function Highlights() {
             welcome to come along.
           </Column>
           <Column title="Room for WTFNB+ events">
-            Only members who identify as WTFNB+ can reply to these. That setting stays between them and the admins unless
-            they choose to show it.
+            Only members who identify as WTFNB+ can reply to these. That setting stays between them and the admins.
           </Column>
           <Column title="Board business stays with admins">
             Events such as board meetings can be admins only. Written feedback and scores for a lead go only to that

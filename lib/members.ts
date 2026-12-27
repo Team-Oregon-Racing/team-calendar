@@ -18,8 +18,8 @@ export type MemberProfile = {
   name: string;
   photo: string | null;
   admin: boolean;
-  /** "shown" to everyone, "admins" when only an admin is being told, or null. */
-  wtfnb: "shown" | "admins" | null;
+  /** Whether they identify as WTFNB+. Only ever true for an admin looking at someone else. */
+  wtfnb: boolean;
   slackUrl: string | null;
   isMe: boolean;
   /** Their ratings, when it's their own page or an admin is looking. */
@@ -49,14 +49,13 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
   const [{ data, error }, wtfnb, leading] = await Promise.all([
     supabase
       .from("members")
-      .select("full_name, avatar_path, role, wtfnb_shown, slack_url")
+      .select("full_name, avatar_path, role, slack_url")
       .eq("id", id)
       .is("removed_at", null)
       .maybeSingle<{
         full_name: string;
         avatar_path: string | null;
         role: string;
-        wtfnb_shown: boolean;
         slack_url: string | null;
       }>(),
     getWtfnbIds(supabase),
@@ -70,7 +69,7 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
     photo: avatarUrl(data.avatar_path),
     admin: data.role === "admin",
     // Your own page is the way others see it, so it leaves out what they don't.
-    wtfnb: data.wtfnb_shown ? "shown" : wtfnb.has(id.toLowerCase()) && !isMe ? "admins" : null,
+    wtfnb: wtfnb.has(id.toLowerCase()) && !isMe,
     slackUrl: data.slack_url,
     isMe,
     leading,

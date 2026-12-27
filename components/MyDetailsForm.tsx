@@ -8,7 +8,7 @@ import type { MyProfile } from "@/lib/me";
 const idle: FormState = { status: "idle" };
 
 /** Name, Slack link, miles or kilometers, and WTFNB+, saved together. */
-export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "units" | "wtfnb" | "wtfnbShown" | "slackUrl"> }) {
+export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "units" | "wtfnb" | "slackUrl"> }) {
   const [state, save, saving] = useActionState(saveDetails, idle);
   const errorOn = (field: string) => (state.status === "error" && state.field === field ? state.message : undefined);
 
@@ -30,7 +30,14 @@ export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "
         <Radio name="units" value="mph" label="Miles (mi, mph)" defaultChecked={profile.units === "mph"} />
         <Radio name="units" value="km" label="Kilometers (km, km/h)" defaultChecked={profile.units === "km"} />
       </ChoiceGroup>
-      <WtfnbFields saved={profile.wtfnb} shown={profile.wtfnbShown} />
+      <ChoiceGroup legend="WTFNB+" optional>
+        <Checkbox
+          name="wtfnb"
+          label="I identify as WTFNB+"
+          hint="Lets you reply to WTFNB+ only events. Only you and the admins can see this setting."
+          defaultChecked={profile.wtfnb}
+        />
+      </ChoiceGroup>
       {state.status !== "idle" && !(state.status === "error" && state.field) && (
         <Alert tone={state.status === "error" ? "error" : "success"} title={state.message} />
       )}
@@ -40,30 +47,6 @@ export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "
         </Button>
       </div>
     </form>
-  );
-}
-
-/** Private unless the member chooses to show it, which is only asked once it's ticked. */
-function WtfnbFields({ saved, shown }: { saved: boolean; shown: boolean }) {
-  const [on, setOn] = useState(saved);
-  return (
-    <ChoiceGroup legend="WTFNB+" optional>
-      <Checkbox
-        name="wtfnb"
-        label="I identify as WTFNB+"
-        hint="Lets you reply to WTFNB+ only events. Only you and the admins can see this, unless you choose to show it on your profile."
-        checked={on}
-        onChange={(e) => setOn(e.target.checked)}
-      />
-      {on && (
-        <Checkbox
-          name="wtfnb_shown"
-          label="Show it on my profile"
-          hint="Other members will see a WTFNB+ label when they open your profile."
-          defaultChecked={shown}
-        />
-      )}
-    </ChoiceGroup>
   );
 }
 

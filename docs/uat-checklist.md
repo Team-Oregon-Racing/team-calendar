@@ -117,8 +117,8 @@ to refresh them (see `docs/staging.md`).
 ### Wren WTFNB
 
 - [ ] **WTFNB+ is private:** as Morgan, Wren's profile (tap Wren's name on an event) says
-      nothing about WTFNB+. As Alex it says "WTFNB+ · only admins see this". As Wren, on
-      Profile, tick **Show it on my profile** and save: now Morgan sees it too.
+      nothing about WTFNB+. As Alex it says "WTFNB+ · only admins see this".
+      Wren's Profile has just **I identify as WTFNB+**, with no choice to show it.
 - [ ] WTFNB+ Gravel Explorer shows the "WTFNB+ only" badge, and Wren can
       reply straight away.
 

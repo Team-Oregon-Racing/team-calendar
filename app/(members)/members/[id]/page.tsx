@@ -56,8 +56,8 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
                   {member.admin && <Badge size="sm">Admin</Badge>}
                   {member.wtfnb && (
                     <Badge size="sm" tone="brand">
-                      {member.wtfnb === "admins" && <ShieldLockIcon className="size-4 shrink-0" />}
-                      {member.wtfnb === "admins" ? "WTFNB+ · only admins see this" : "WTFNB+"}
+                      <ShieldLockIcon className="size-4 shrink-0" />
+                      WTFNB+ · only admins see this
                     </Badge>
                   )}
                 </div>

@@ -12,8 +12,6 @@ export type MyProfile = {
   role: "admin" | "member";
   units: Units;
   wtfnb: boolean;
-  /** Whether other members see it on their profile. */
-  wtfnbShown: boolean;
   /** Link to their Slack profile, or "". */
   slackUrl: string;
   /** Address of their photo, or null for initials. */
@@ -33,14 +31,13 @@ export async function getMyProfile(): Promise<MyProfile> {
   const [member, secret, origin, wtfnb] = await Promise.all([
     supabase
       .from("members")
-      .select("id, full_name, role, units, wtfnb_shown, avatar_path, slack_url")
+      .select("id, full_name, role, units, avatar_path, slack_url")
       .eq("id", me)
       .single<{
         id: string;
         full_name: string;
         role: MyProfile["role"];
         units: Units;
-        wtfnb_shown: boolean;
         avatar_path: string | null;
         slack_url: string | null;
       }>(),
@@ -60,7 +57,6 @@ export async function getMyProfile(): Promise<MyProfile> {
     role: member.data.role,
     units: member.data.units,
     wtfnb: wtfnb.has(me),
-    wtfnbShown: member.data.wtfnb_shown,
     slackUrl: member.data.slack_url ?? "",
     photo: avatarUrl(member.data.avatar_path),
     feeds: { all: `${base}/all.ics`, mine: `${base}/mine.ics` },

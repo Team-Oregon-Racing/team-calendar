@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(20);
 
 -- Sample events from seed.sql would count as new too.
 delete from public.events;
@@ -34,8 +34,6 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select throws_ok($$ select wtfnb from public.members $$, '42501', null, 'Members cannot read who is WTFNB+');
 select throws_ok($$ select id from public.members where wtfnb $$, '42501', null, 'Nor find out by filtering');
 select is_empty($$ select * from public.wtfnb_members() $$, 'Asking the function tells them nothing about others');
-select is((select wtfnb_shown from public.members where id = '00000000-0000-0000-0000-00000000aa03'), false,
-  'It is not shown on a profile by default');
 
 select set_eq($$ select public.new_events() $$, $$ values ('00000000-0000-0000-0000-00000000ee02'::uuid) $$,
   'New: added since the first visit, and not an admins only event');
@@ -58,9 +56,7 @@ select set_eq($$ select * from public.wtfnb_members() $$, $$ values ('00000000-0
   'A member can read their own');
 select is((select answer_seen_at from public.event_suggestions), null, 'Someone else seeing theirs changes nothing here');
 select is_empty($$ select * from public.event_opens $$, 'What others opened stays private');
-select lives_ok($$ update public.members set wtfnb = true, wtfnb_shown = true where id = auth.uid() $$, 'They can choose to show it');
-select throws_ok($$ update public.members set wtfnb = false, wtfnb_shown = true where id = auth.uid() $$, '23514', null,
-  'Only when it is so');
+select lives_ok($$ update public.members set wtfnb = true where id = auth.uid() $$, 'And set it');
 
 -- Ada, an admin
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000aa01","role":"authenticated"}', true);
