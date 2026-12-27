@@ -1,10 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Card, Heading, LabeledMedal } from "@/components/ui";
-import { levels, raceBadges, type Achievements } from "@/lib/badges";
+import { helperBadges, levels, raceBadges, type Achievements } from "@/lib/badges";
 import { formatResult, formatShortDate } from "@/lib/format";
 
 const count = (n: number, thing: string, things = `${thing}s`) => `${n} ${n === 1 ? thing : things}`;
 const eventCount = (n: number) => count(n, "event");
+const times = (n: number) => (n === 1 ? "once" : `${n} times`);
+const helperCounts = (a: Achievements) =>
+  [a.leads > 0 && `led ${times(a.leads)}`, a.sweeps > 0 && `swept ${times(a.sweeps)}`].filter(Boolean).join(" · ");
 const raceCounts = (a: Achievements) => [count(a.finishes, "finish", "finishes"), count(a.podiums, "podium"), count(a.wins, "win")].join(" · ");
 
 /** Your own badges in Profile: earned ones, and what's next. */
@@ -31,6 +34,23 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
             const earned = mine.events >= l.events;
             return <Item key={l.kind} kind={l.kind} name={l.name} earned={earned} text={eventCount(l.events)} />;
           })}
+        </Grid>
+      </Card>
+      <Card className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <Heading level={2} size={4}>
+            Leading and sweeping
+          </Heading>
+          <p className="text-small text-weak">
+            {helperCounts(mine)
+              ? `You've ${helperCounts(mine).replace(" · ", " and ")}.`
+              : "Volunteer to lead or sweep on any Team Oregon ride or run that needs someone."}
+          </p>
+        </div>
+        <Grid>
+          {helperBadges.map((b) => (
+            <Item key={b.kind} kind={b.kind} name={b.name} text={b.text} earned={mine[b.count] >= b.needed} />
+          ))}
         </Grid>
       </Card>
       <Card className="flex flex-col gap-6">
@@ -87,7 +107,7 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
 /** What a member has earned, on their profile. Nothing at all until there's one. */
 export function EarnedBadges({ earned }: { earned: Achievements }) {
   const top = levels.filter((l) => earned.events >= l.events);
-  const raced = raceBadges.filter((b) => earned[b.count] >= b.needed);
+  const counted = [...helperBadges, ...raceBadges].filter((b) => earned[b.count] >= b.needed);
   if (top.length === 0) return null;
   return (
     <Card className="flex flex-col gap-6">
@@ -96,14 +116,14 @@ export function EarnedBadges({ earned }: { earned: Achievements }) {
           Achievements
         </Heading>
         <p className="text-small text-weak">
-          {[eventCount(earned.events), earned.finishes > 0 && raceCounts(earned)].filter(Boolean).join(" · ")}
+          {[eventCount(earned.events), helperCounts(earned), earned.finishes > 0 && raceCounts(earned)].filter(Boolean).join(" · ")}
         </p>
       </div>
       <Grid>
         {top.map((l) => (
           <Item key={l.kind} kind={l.kind} name={l.name} earned text={eventCount(l.events)} />
         ))}
-        {raced.map((b) => (
+        {counted.map((b) => (
           <Item key={b.kind} kind={b.kind} name={b.name} earned text={b.text} />
         ))}
         <Firsts firsts={earned.firsts} />

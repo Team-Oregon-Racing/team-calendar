@@ -4,7 +4,7 @@ import { cn } from "./cn";
 // Achievement badges illustrated for this app. Like the logo, they're pictures,
 // so they have colors of their own that stay the same in dark mode.
 
-export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "finish" | "finishes" | "hunter" | "podium" | "champagne" | "topstep";
+export type MedalKind = "first" | "rolling" | "warm" | "regular" | "bigring" | "century" | "dayone" | "follow" | "wind" | "piper" | "back" | "broom" | "angel" | "finish" | "finishes" | "hunter" | "podium" | "champagne" | "topstep";
 
 type Art = {
   /** Color blends, top to bottom. `rim` and `sky` are the frame and background. */
@@ -230,6 +230,154 @@ const medals: Record<MedalKind, Art> = {
         <path d="M42 28q4-4 7 0 3-4 7 0M54 38q3-3 5 0 2-3 5 0" fill="none" stroke="#5a1d58" strokeWidth="1.8" strokeLinecap="round" />
       </>
     ),
+  },
+  // A signpost
+  follow: {
+    blends: { rim: ["#ffe0a3", "#b4641a"], sky: ["#17a2b8", "#a5ecd9"], wood: ["#c98a4b", "#8a5426"], sign: ["#ffb03a", "#f0701c"], sign2: ["#4f7bff", "#2747c9"] },
+    scene: () => (
+      <>
+        <path d="M24 44h20a4.5 4.5 0 0 0-5-5.5 7.5 7.5 0 0 0-13 2zM76 30h20a4.5 4.5 0 0 0-5-5.5 7.5 7.5 0 0 0-13 2z" fill="#fff" opacity="0.8" />
+        <path d="M10 88q26-16 52-4t50-6v40H10z" fill="#2f9e6b" />
+        <path d="M10 98q30-12 54-2t48-6v30H10z" fill="#17704e" />
+      </>
+    ),
+    front: (c) => (
+      <>
+        <path d="M57 26h7v72h-7z" fill={c("wood")} />
+        <path d="M61 26h3v72h-3z" fill="#5c3514" opacity="0.4" />
+        <path d="M55.5 26l5-5 5 5z" fill="#8a5426" />
+        <path d="M28 32h53l13 11-13 11H28z" fill={c("sign")} />
+        <path d="M28 32h53l3 2.500H28z" fill="#ffd894" />
+        <path d="M40 37l7 6-7 6M52 37l7 6-7 6M64 37l7 6-7 6" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M38 62h38l10 8-10 8H38z" fill={c("sign2")} />
+        <path d="M46 70h22" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" opacity="0.85" />
+      </>
+    ),
+  },
+  // Wind turbines, as in the Gorge
+  wind: {
+    blends: { rim: ["#bfe9ff", "#2b7fa8"], sky: ["#2f9fd8", "#c9f1f5"], tower: ["#ffffff", "#c3d2de"], hill: ["#e2b84f", "#9a7420"] },
+    scene: (c) => (
+      <>
+        <g fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="3" opacity="0.85">
+          <path d="M14 34h20a5 5 0 1 0-5-5M14 42h30a6 6 0 1 1-6 6" />
+        </g>
+        <path d="M10 76q30-14 54-4t48-8v50H10z" fill={c("hill")} />
+        <path d="M87.2 52h1.800l1 24h-3.800z" fill="#eef4f8" />
+        <path d="M88.8 50.1L92.1 51.9L99.7 60.3L99.1 61.1L87 52.2zM88.4 52.1L85.1 54.1L74 56.5L73.7 55.6L87.5 49.5zM86.8 50.8L86.7 47L90.2 36.2L91.2 36.3L89.6 51.3z" fill="#fff" />
+        <path d="M10 88q34-10 58 0t44-8v40H10z" fill="#7d5c14" />
+      </>
+    ),
+    front: (c) => (
+      <>
+        <path d="M58.2 40h3.600l2.7 48h-9z" fill={c("tower")} />
+        <path d="M60 40h1.800l2.7 48H60z" fill="#8fa5b8" opacity="0.5" />
+        <path d="M58.9 39.6L58.9 31.3L70.2 10.7L71.2 11.1L61.5 40.5zM60.9 39.2L68.1 43.3L80.2 63.5L79.5 64.1L58.8 41zM60.2 41.2L53.1 45.3L29.5 45.8L29.4 44.8L59.7 38.4z" fill="#0f4a6b" opacity="0.22" transform="translate(2 2.5)" />
+        <path d="M58.9 39.6L58.9 31.3L70.2 10.7L71.2 11.1L61.5 40.5zM60.9 39.2L68.1 43.3L80.2 63.5L79.5 64.1L58.8 41zM60.2 41.2L53.1 45.3L29.5 45.8L29.4 44.8L59.7 38.4z" fill={c("tower")} />
+        <circle cx="60" cy="40" r="4" fill="#ff7a3c" />
+      </>
+    ),
+    band: { text: "5", color: "#1c86b8" },
+  },
+  // A pipe and its tune
+  piper: {
+    blends: { rim: ["#ffd3f0", "#7a2a9c"], sky: ["#8a35c9", "#34115f"], pipe: ["#fff0a0", "#ffc21f", "#c97c00"] },
+    scene: () => (
+      <>
+        <Rays x={60} y={46} count={14} color="#fff" opacity={0.07} />
+        <path d="M18 62C36 30 52 74 72 44S96 40 104 24" fill="none" stroke="#ffb3e6" strokeWidth="2" opacity="0.5" />
+        <path d="M18 70C36 38 52 82 72 52s24-4 32-20" fill="none" stroke="#ffb3e6" strokeWidth="2" opacity="0.35" />
+      </>
+    ),
+    front: (c) => (
+      <>
+        <g transform="translate(6 -3) rotate(-32 60 50) translate(9 7.5) scale(0.85)">
+          <rect x="24" y="45" width="74" height="12" rx="5" fill={c("pipe")} />
+          <path d="M26 46.500h70" stroke="#fffbe0" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+          <path d="M34 44h5v14h-5zM86 44h5v14h-5z" fill="#a85f00" />
+          <g fill="#4a2200">
+            <circle cx="50" cy="51" r="2.6" />
+            <circle cx="59" cy="51" r="2.6" />
+            <circle cx="68" cy="51" r="2.6" />
+            <circle cx="77" cy="51" r="2.6" />
+          </g>
+        </g>
+        <g fill="#fff">
+          <path d="M38 22v18a5 4 0 1 1-3-3.700V18l15-4v18a5 4 0 1 1-3-3.700V20z" />
+          <path d="M83 52v15a5 4 0 1 1-3-3.700V49q9 1 9 10-2-5-6-7z" />
+        </g>
+      </>
+    ),
+    band: { text: "10", color: "#e0489c" },
+  },
+  // A shield with a heart
+  back: {
+    blends: { rim: ["#ffc2c9", "#a11d3c"], sky: ["#ff7f7a", "#8f1f4a"], shield: ["#ffffff", "#c9d6ea"], heart: ["#ff5f7c", "#d81f4a"] },
+    scene: () => (
+      <>
+        <Rays x={60} y={58} count={16} color="#fff" opacity={0.12} />
+        <Sparkles at={[[28, 46, 4], [92, 46, 4], [90, 80, 3], [30, 80, 3]]} />
+      </>
+    ),
+    front: (c) => (
+      <>
+        <path d="M60 23q14 9 29 9v25c0 20-13 33-29 40-16-7-29-20-29-40V32q15 0 29-9z" fill="#4a0c28" opacity="0.3" transform="translate(2 3)" />
+        <path d="M60 23q14 9 29 9v25c0 20-13 33-29 40-16-7-29-20-29-40V32q15 0 29-9z" fill="#2f4f9e" />
+        <path d="M60 30q11 7 23 7.500V57c0 16-10 27-23 33-13-6-23-17-23-33V37.500Q49 37 60 30z" fill={c("shield")} />
+        <path d="M60 30q11 7 23 7.500V57c0 16-10 27-23 33z" fill="#8ea6cc" opacity="0.4" />
+        <path d="M60 77C48 69 43 62 43 55a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 7-5 14-17 22z" fill={c("heart")} />
+        <path d="M48 55a4.5 4.5 0 0 1 4-4.5" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
+      </>
+    ),
+  },
+  // A broom
+  broom: {
+    blends: { rim: ["#c9f7e6", "#1b7a6a"], sky: ["#22b39a", "#0c4a52"], handle: ["#ffcf8a", "#b86a2a"], straw: ["#ffe27a", "#e09a1c"] },
+    scene: () => (
+      <>
+        <Rays x={60} y={46} count={14} color="#fff" opacity={0.08} />
+        <Sparkles at={[[42, 26, 6], [31, 42, 4], [96, 58, 4]]} />
+        <path d="M66 82q22 6 44-2v30H66z" fill="#073940" opacity="0.4" />
+      </>
+    ),
+    front: (c) => (
+      <g transform="translate(4 -3) rotate(-32 62 46)">
+        <rect x="58.5" y="2" width="6" height="48" rx="3" fill={c("handle")} />
+        <path d="M60.5 5v42" stroke="#fff0d0" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
+        <path d="M54 50h15c1 9 6 16 11 29-12 4-25 4-37 0 5-13 10-20 11-29z" fill={c("straw")} />
+        <path d="M58 56l-6 24M61.5 56v26M65 56l6 24" stroke="#b36f0c" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M53 47h17v9H53z" fill="#ff5a3c" />
+        <path d="M53 47h17v3H53z" fill="#ff9a80" />
+      </g>
+    ),
+    band: { text: "5", color: "#e8662f" },
+  },
+  // A wheel with wings and a halo
+  angel: {
+    blends: { rim: ["#ffe9a8", "#b8862a"], sky: ["#1f2f8f", "#4a63cf", "#8fb0f5"], wing: ["#ffffff", "#c8d5f5"], tire: ["#3b4256", "#141824"] },
+    scene: () => (
+      <>
+        <Rays x={60} y={48} count={18} color="#fff" opacity={0.2} />
+        <path d="M14 82a10 10 0 0 1 16-8 13 13 0 0 1 24 3 10 10 0 0 1 14 2 12 12 0 0 1 22-4 10 10 0 0 1 18 7v34H14z" fill="#fff" opacity="0.75" />
+      </>
+    ),
+    front: (c) => (
+      <g transform="translate(11.4 8) scale(0.81)">
+        {[undefined, "translate(120 0) scale(-1 1)"].map((side) => (
+          <g key={side ?? "left"} transform={side}>
+            <path d="M50 44C36 42 22 34 14 20c-4 12-2 20 5 26-3 1-5 1-7 0 2 9 8 13 15 14-2 1-4 1.5-6 1.5 7 8 20 9 30 2z" fill={c("wing")} />
+            <path d="M19 46c8 5 17 6 27 4M27 60c7 1 14 0 21-3" fill="none" stroke="#8ea3d6" strokeWidth="1.8" strokeLinecap="round" />
+          </g>
+        ))}
+        <circle cx="60" cy="50" r="19" fill={c("tire")} />
+        <circle cx="60" cy="50" r="14" fill="#5b7fe0" stroke="#e8eefb" strokeWidth="3" />
+        <path d="M60 37v26M47 50h26M50.8 40.800l18.4 18.400M69.2 40.800L50.8 59.2" stroke="#e8eefb" strokeWidth="1.2" />
+        <circle cx="60" cy="50" r="3.5" fill="#ff9f43" />
+        <ellipse cx="60" cy="20" rx="15" ry="5" fill="none" stroke="#d98a00" strokeWidth="4.5" />
+        <ellipse cx="60" cy="19.5" rx="15" ry="5" fill="none" stroke="#ffd84d" strokeWidth="3" />
+      </g>
+    ),
+    band: { text: "10", color: "#5a53c9" },
   },
   // A race number, pinned on
   finish: {

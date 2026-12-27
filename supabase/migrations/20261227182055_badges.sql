@@ -1,5 +1,5 @@
 -- Badges: how many events someone has been to, the recurring events they were
--- at from the very first date, and how they did in races.
+-- at from the very first date, how often they led or swept, and how they did in races.
 
 -- Race results -----------------------------------------------------------------
 
@@ -138,6 +138,8 @@ as $$
   )
   select case when (select public.is_member()) then jsonb_build_object(
     'events', (select count(distinct counts_as) from been),
+    'leads', (select count(*) from been b where exists (select 1 from public.pace_groups g where g.event_id = b.id and g.lead_id = member)),
+    'sweeps', (select count(*) from been b where exists (select 1 from public.pace_groups g where g.event_id = b.id and g.sweep_id = member)),
     'finishes', (select count(*) from results where finished),
     'podiums', (select count(*) from results where place <= 3),
     'wins', (select count(*) from results where place = 1),

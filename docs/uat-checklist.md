@@ -176,6 +176,8 @@ to refresh them (see `docs/staging.md`).
       earned badges in color and the rest in gray. On a past event, **I couldn't make it**
       takes it off the count. Your member page shows only what you've earned, to everyone.
       WTFNB+ only and Admins only events count for you, but not in what others see.
+- [ ] **Lead and sweep badges:** as Lee, Achievements counts how many past rides and runs you've led
+      and swept, with badges at 1, 5 and 10 times for each. Leading two groups on one ride counts once.
 - [ ] **Race results:** as Riley, rate Pumpkin Patch CX #1 (or any race from the last 14 days), and
       choose **I finished**, **I didn't finish (DNF)** or **I didn't race**, once for each category
       you raced. If you finished you can add your place. Achievements then counts finishes, podiums

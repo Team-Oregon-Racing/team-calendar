@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(34);
+select plan(38);
 
 insert into public.invites (email, full_name, role) values
   ('max@example.com', 'Max Member', 'member'),
@@ -88,6 +88,29 @@ insert into public.rsvps (event_id, member_id, response) values
 set local session_replication_role = origin;
 set local role authenticated;
 select is(pg_temp.events(), 2, 'A camp and its rides count once');
+
+-- Leading and sweeping
+create function pg_temp.helped(as_others boolean default true) returns text language sql as
+$$ select concat_ws(' ', b->>'leads', b->>'sweeps') from public.member_badges(pg_temp.max(), as_others) b $$;
+reset role;
+insert into public.events (id, type, title, starts_at, wtfnb_only, organizer_id)
+select pg_temp.id(n), 'ride', 'Led ' || n, now() - interval '3 days', n = 52, (select id from public.organizers where is_team)
+from generate_series(50, 53) n;
+set local session_replication_role = replica;
+insert into public.pace_groups (event_id, name, lead_id, sweep_id) values
+  (pg_temp.id(50), 'A', pg_temp.max(), null), (pg_temp.id(50), 'B', pg_temp.max(), null),
+  (pg_temp.id(51), 'A', null, pg_temp.max()), (pg_temp.id(52), 'A', pg_temp.max(), null),
+  (pg_temp.id(53), 'A', pg_temp.max(), null);
+insert into public.attendance (event_id, member_id, attended) values (pg_temp.id(53), pg_temp.max(), false);
+set local session_replication_role = origin;
+set local role authenticated;
+select is(pg_temp.helped(false), '2 1', 'Leading two groups at once counts once, and not if you couldn''t make it');
+select is(pg_temp.helped(), '1 1', 'WTFNB+ rides you led aren''t given away');
+select is(pg_temp.events(), 4, 'Leading or sweeping says you were there');
+reset role;
+delete from public.events where id in (pg_temp.id(50), pg_temp.id(51), pg_temp.id(52), pg_temp.id(53));
+set local role authenticated;
+select is(pg_temp.helped(false), '0 0', 'And none is none');
 
 -- Races, as Max
 reset role;
