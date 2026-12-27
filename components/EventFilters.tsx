@@ -19,10 +19,11 @@ type Group = {
   every?: boolean;
 };
 
-const EXTRAS = { noDrop: NO_DROP, cafe: CAFE_STOP, wtfnb: "WTFNB+ only", virtual: "Virtual", obra: "OBRA" };
+const EXTRAS = { noDrop: NO_DROP, cafe: CAFE_STOP, virtual: "Virtual", obra: "OBRA" };
 
 // Shorter than elsewhere: the row already says "Open to".
 const COMMUNITY = "Community";
+const WTFNB = "WTFNB+ only";
 
 const HIDDEN = "Hidden by you";
 
@@ -39,8 +40,8 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
   {
     label: "Open to",
     // Open unless it says otherwise, races included.
-    of: (e) => [e.audience === "community" ? COMMUNITY : (audienceLabel(e) ?? COMMUNITY)],
-    options: [audienceLabels.team, COMMUNITY, ...(admin ? [audienceLabels.admins] : [])],
+    of: (e) => [e.audience === "community" ? COMMUNITY : (audienceLabel(e) ?? COMMUNITY), e.wtfnbOnly && WTFNB],
+    options: [audienceLabels.team, COMMUNITY, WTFNB, ...(admin ? [audienceLabels.admins] : [])],
   },
   { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines, icon: (o) => <DisciplineIcon name={o} /> },
   { label: "Changes", of: (e) => [e.canceled ? CANCELED : e.dateChanged && RESCHEDULED], options: [CANCELED, RESCHEDULED] },
@@ -49,7 +50,6 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
     of: (e) => [
       e.noDrop && EXTRAS.noDrop,
       e.cafeStop && EXTRAS.cafe,
-      e.wtfnbOnly && EXTRAS.wtfnb,
       e.locationType === "virtual" && EXTRAS.virtual,
       e.fromObra && EXTRAS.obra,
       ...e.highlights.map((h) => highlightLabels[h]),
