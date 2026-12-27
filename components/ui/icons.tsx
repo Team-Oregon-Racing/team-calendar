@@ -136,14 +136,15 @@ export function GroupIcon(props: IconProps) {
   );
 }
 
-/** A running shoe, heel up, for a group run. As thin as the bikes. One path, so the lines don't darken where they meet. */
+/**
+ * A running shoe, heel up, for a group run. As thin as the bikes. The sharp bend
+ * above the toe is what makes it read as a shoe when it's small. One path, so the
+ * lines don't darken where they meet.
+ */
 export function ShoeIcon(props: IconProps) {
   return (
     <Icon strokeWidth={1.6} {...props}>
-      <path
-        transform="rotate(34 12 12)"
-        d="M2.4 8C4.4 9.6 7 8.8 8.4 5.2L11.2 5C12.2 8.6 14.8 10.9 18.6 11.9C20.8 12.5 22 13.4 22 14.8C22 17 18.6 18.4 14 18.2C10.6 18 8.6 17.2 5.6 17.6C3.2 17.8 2 16.4 2 13.6zM2.1 13C6 12.8 8 15 12.4 15.2C16 15.4 19.6 15.2 22 14.6M10.6 10.2l2.2-1.5M12.9 12.4l1.8-1.9"
-      />
+      <path d="M2 7L7 3.4C7.8 2.8 8.6 3 9 3.8L10.4 6.8L12.4 5C12.8 4.6 13.2 4.5 13.6 4.5H14.4C15 4.5 15.4 4.8 15.5 5.4L16.4 12.6L20.6 14.4C22.6 15.3 22.7 17.6 21 18.4C18 20 13 20.4 10.2 17.2C8.4 15 8 13 5.4 11.4C3 10 2 9 2 7zM4.8 5C8.4 7.8 9.2 11.2 11.4 14.2C13.8 17.2 18 17.5 22.1 16.5M12.8 8.2H15.9M13.2 10.9H16.2" />
     </Icon>
   );
 }
