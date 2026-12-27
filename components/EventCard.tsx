@@ -134,13 +134,18 @@ function PastBadge({ event, past }: { event: EventSummary; past: PastInfo }) {
 
 function PastText({ past, race }: { past: PastInfo; race: boolean }) {
   if (!past.hasNote) return <HowItWas past={past} race={race} />;
+  // The dot sits in the space before the note. When the note wraps to its own line,
+  // that space falls outside the box and is cut off, so no dot is left hanging.
   return (
-    <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-      <span className="empty:hidden">
-        <HowItWas past={past} race={race} />
-      </span>
-      <span className="whitespace-nowrap">
-        <NoteLockIcon className="inline size-5 align-middle" /> Private note
+    <span className="block overflow-x-clip">
+      <span className="-ml-4 flex flex-wrap items-baseline gap-y-1">
+        <span className="pl-4 empty:hidden">
+          <HowItWas past={past} race={race} />
+        </span>
+        <span className="relative pl-4 whitespace-nowrap">
+          <span className="absolute left-0 w-4 text-center">·</span>
+          <NoteLockIcon className="inline size-5 align-middle" /> Private note
+        </span>
       </span>
     </span>
   );
@@ -150,7 +155,11 @@ function HowItWas({ past, race }: { past: PastInfo; race: boolean }) {
   if (past.stars || past.result) {
     return (
       <>
-        {past.result && `Your result: ${past.result}`}
+        {past.result && (
+          <>
+            Your result: <strong className="font-semibold text-strong">{past.result}</strong>
+          </>
+        )}
         {past.result && past.stars && " · "}
         {past.stars && (
           <>
