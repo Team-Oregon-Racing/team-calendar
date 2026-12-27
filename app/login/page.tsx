@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Card, Heading, Logo, TextLink } from "@/components/ui";
+import { Card, Eyebrow, Heading, Logo, TextLink } from "@/components/ui";
 import { openToTesters, testLoginEnabled } from "@/lib/test-login";
 import { LoginForm } from "./LoginForm";
 import { Highlights } from "@/app/highlights/Highlights";
@@ -15,7 +15,10 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-4 py-10">
       <header className="flex flex-col gap-2">
-        <Logo layout="stacked" className="mb-8 h-20 self-center sm:h-24" />
+        <div className="mb-8 flex flex-col items-center gap-4">
+          <Logo layout="stacked" className="h-20 sm:h-24" />
+          <Eyebrow>Team calendar</Eyebrow>
+        </div>
         <Heading level={1}>Sign in</Heading>
         <p className="text-weak">Rides, runs, races and events for Team Oregon members.</p>
       </header>
