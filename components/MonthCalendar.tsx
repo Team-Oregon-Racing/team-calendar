@@ -6,7 +6,7 @@ import { FoundEvents, useEventSearch } from "@/components/EventSearch";
 import { NoMatches, useEventFilters, type FilterChoices } from "@/components/EventFilters";
 import { MonthGrid, eventsByDay } from "@/components/MonthGrid";
 import { MonthNav } from "@/components/MonthNav";
-import { ButtonLink, CalendarIcon, EmptyState, TextLink } from "@/components/ui";
+import { CalendarIcon, EmptyState, TextLink } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import type { SearchResults } from "@/lib/events";
 import { addMonths, formatMonth, formatMonthName } from "@/lib/format";
@@ -38,12 +38,7 @@ export function MonthCalendar({
   q: string;
   results: SearchResults | null;
 }) {
-  const { matches, filtered, chosen, clear, bar, hiddenNote } = useEventFilters(
-    filterChoices,
-    <ButtonLink as={Link} href="/calendar" variant="tertiary" size="sm">
-      Go to today
-    </ButtonLink>,
-  );
+  const { matches, filtered, chosen, clear, bar, hiddenNote } = useEventFilters(filterChoices);
 
   const search = useEventSearch(q);
   const shown = events.filter(matches);

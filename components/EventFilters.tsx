@@ -86,10 +86,9 @@ const filterGroups = ({ disciplines, admin, showsWsba }: FilterChoices): Group[]
  * WSBA races have a switch of their own beside the button, which is remembered.
  *
  * The tags stay hidden behind a "Filter" button, which says how many are on.
- * `beside` goes at the other end of that button's row. "Clear filters" comes
- * last, so choosing a tag doesn't move the others.
+ * "Clear filters" comes last, so choosing a tag doesn't move the others.
  */
-export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
+export function useEventFilters(choices: FilterChoices) {
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [open, setOpen] = useState(false);
   const rowsId = useId();
@@ -119,14 +118,12 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
 
   const bar = (
     <div className="flex flex-col gap-4">
-      {/* Reversed, so when it takes two lines `beside` is the top one. */}
-      <div className="flex flex-wrap-reverse items-center gap-x-3 gap-y-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-4">
         <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={rowsId} onClick={() => setOpen(!open)}>
           {filtered ? `Filter (${count})` : "Filter"}
           <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
         </Button>
         {choices.showsWsba !== null && <WsbaSwitch on={choices.showsWsba} />}
-        {beside && <div className="ml-auto flex items-center gap-3">{beside}</div>}
       </div>
       <div id={rowsId} hidden={!open} className={cn("flex-col gap-3", open && "flex")}>
         {groups.map((group) => (

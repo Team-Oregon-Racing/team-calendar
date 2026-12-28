@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLink, ChevronDownIcon, Drawer, Heading, NavBadge, cn } from "@/components/ui";
+import { ArrowLink, ButtonLink, ChevronDownIcon, Drawer, Heading, NavBadge, cn } from "@/components/ui";
 import { addMonths, formatMonth, formatMonthName } from "@/lib/format";
 
 /**
  * The month's name, between links to the ones either side. Tapping the name
- * opens a drawer to jump to any month of any year. `first` and `last` are where
+ * opens a drawer to jump to any month of any year, or back to today. `first` and `last` are where
  * the calendar ends, if it does.
  */
 export function MonthNav({
@@ -137,6 +137,9 @@ export function MonthNav({
             );
           })}
         </ul>
+        <ButtonLink as={Link} href={base + thisMonth} scroll={false} variant="secondary" onClick={() => setOpen(false)}>
+          Go to today
+        </ButtonLink>
       </Drawer>
     </nav>
   );
