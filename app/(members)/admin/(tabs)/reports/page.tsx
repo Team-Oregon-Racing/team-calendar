@@ -87,8 +87,8 @@ function Numbers({ report }: { report: Report }) {
               <div key={n.label} className="flex flex-col">
                 <dt className="order-2 text-small text-weak">{n.label}</dt>
                 <dd className="text-h3 font-semibold text-strong">
-                  {n.value}
-                  {n.share && <span className="text-small font-normal text-weak"> · {n.share}</span>}
+                  {n.of ? percent(n.value, n.of) : n.value}
+                  {n.of && <span className="text-small font-normal text-weak"> · {n.value} of {n.of}</span>}
                 </dd>
               </div>
             ))}
