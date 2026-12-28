@@ -10,8 +10,8 @@ import { PERSONAS } from "@/lib/test-login";
 /**
  * The first thing testers see on staging: what the calendar does, where it
  * stands, and the sample people to try it as. Update it with every new
- * feature: say it here, show it in a sample if it can be seen, and move it up
- * from "Still to come".
+ * feature: say it in the column it fits, keeping the three about even, show it
+ * in a sample if it can be seen, and move it up from "Still to come".
  */
 export function Highlights() {
   return (
@@ -43,81 +43,116 @@ export function Highlights() {
       </Band>
 
       <Band>
-        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-          <Sample>
-            <Card size="sm" className="flex flex-col gap-6">
-              <PaceGroup name="Climbers" speed="8–10 mph" vibe={vibeLabels.spicy}>
-                <RolePlate role="lead" name="Lee Lead" title="🎯&nbsp; Smoothest pace" />
-                <RolePlate role="sweep" name={null} />
-              </PaceGroup>
-              <PaceGroup name="Explorers" speed="5–7 mph" vibe={vibeLabels.social}>
-                <RolePlate role="lead" name="Sam Sweep" title="🐑&nbsp; Good shepherd" />
-                <RolePlate role="sweep" name="Wren WTFNB" />
-              </PaceGroup>
-            </Card>
-            <Card size="sm" className="grid grid-cols-3 gap-4">
-              {(
-                [
-                  ["regular", "Regular", "25 events"],
-                  ["dayone", "Day one", "Rocket Ride"],
-                  ["podium", "Three’s company", "Top 3 in a race"],
-                ] as const
-              ).map(([kind, name, text]) => (
-                <LabeledMedal key={kind} kind={kind} name={name} text={text} size="sm" />
-              ))}
-            </Card>
-          </Sample>
-          {/* Words before the sample on phones, as in the other sections. */}
-          <div className="max-md:order-first">
+        <Heading>Members know what they’re signing up for</Heading>
+        <Sample className="grid gap-4 md:grid-cols-[3fr_2fr]">
+          <Card size="sm" className="flex flex-col justify-center gap-6">
+            <PaceGroup name="Climbers" speed="8–10 mph" vibe={vibeLabels.spicy}>
+              <RolePlate role="lead" name="Sam Sweep" />
+              <RolePlate role="sweep" name={null} />
+            </PaceGroup>
+            <PaceGroup name="Explorers" speed="5–7 mph" vibe={vibeLabels.social}>
+              <RolePlate role="lead" name="Lee Lead" title="🐑&nbsp; Good shepherd" />
+              <RolePlate role="sweep" name="Wren WTFNB" />
+            </PaceGroup>
+          </Card>
+          <Card size="sm" className="grid grid-cols-2 content-center items-start gap-4">
+            {(
+              [
+                ["regular", "Regular", "25 events"],
+                ["dayone", "Day one", "First date of a series"],
+                ["podium", "Three’s company", "Top 3 in a race"],
+                ["camper", "Happy camper", "Went to a team camp"],
+              ] as const
+            ).map(([kind, name, text]) => (
+              <LabeledMedal key={kind} kind={kind} name={name} text={text} size="sm" />
+            ))}
+          </Card>
+        </Sample>
+        <Columns>
+          <Column title="Find your ride">
             <Points
-              title="Members know what they’re signing up for"
               points={[
-                ["Find the right ride", "Search by name, place or day, or filter by road, gravel, mountain and more. On the calendar, jump to any month. Tags show whether a ride is social, spicy or no-drop, and whether there’s a café stop. Recurring ones say how often they are and when they end."],
-                ["See what stands out", "Cards point out featured and popular events, and rides and runs that still need a lead."],
-                ["Hide what you’re not into", "Hide one event or a whole weekly series. Only you know, and you can bring it back any time."],
-                ["Pick a pace group", "Each group shows its speed and who’s leading and sweeping. Members choose miles or kilometers."],
-                ["Reply in a few taps", "Going, maybe or not going. For races, say whether you’re racing or spectating."],
-                ["See your own plans", "My events gathers everything you’ve replied to, as a list or a calendar."],
-                ["Say how it went", "After a race, add your place and time for the team to see. After any ride, run or race, you can link your Strava activity, which only you see. Ratings stay anonymous."],
-                ["Step up to help", "Anyone can volunteer to lead or sweep, or suggest an event. An admin gives the final yes."],
-                ["Earn badges", "Say you were at an event and it counts toward your badges. There are some for showing up, leading and sweeping, racing and trying something new, and leads and sweeps compete for more, such as “Good shepherd”, from riders’ praise. They’re in Profile, under Achievements, and on your member page."],
-                ["Keep a history", "Past events hold private notes and ratings. Well-rated leads and sweeps earn a badge, and a fun title beside their name on events, such as “Good shepherd”."],
+                ["Search and filter", "By name, place, day or kind of riding."],
+                ["Know what it’s like", "Tags show if it’s social, spicy or no-drop, and if there’s a café stop."],
+                ["See what stands out", "Cards point out popular events, and rides that need a lead."],
+                ["Hide what you’re not into", "One event or a whole series. Only you know."],
               ]}
             />
-          </div>
-        </div>
+          </Column>
+          <Column title="Join in">
+            <Points
+              points={[
+                ["Pick a pace group", "See each group’s speed, lead and sweep, in miles or kilometers."],
+                ["Reply in a few taps", "Going, maybe or not going. For races, racing or spectating."],
+                ["See your own plans", "Everything you’ve replied to, as a list or a calendar."],
+                ["Step up to help", "Volunteer to lead or sweep, or suggest an event."],
+              ]}
+            />
+          </Column>
+          <Column title="Look back">
+            <Points
+              points={[
+                ["Say how it went", "Share your race result with the team. Ratings stay anonymous."],
+                ["Link your Strava", "Add your activity to an event. Only you see it."],
+                ["Earn badges", "For showing up, leading, racing and trying something new."],
+                ["Thank a great lead", "Your praise can earn them a title, such as “Good shepherd”."],
+              ]}
+            />
+          </Column>
+        </Columns>
       </Band>
 
       <Band color="bg-nav-press">
-        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-          <div className="on-brand">
-            <Points
-              title="Admins see what needs attention"
-              points={[
-                ["One to-do list", "Rides without a lead, volunteers to approve and suggestions to review are together, with a count."],
-                ["Put an event in the spotlight", "Feature something big, such as team camp, so its card stands out for everyone."],
-                ["Less retyping", "Set up a weekly ride once, copy a past event, or build a team camp with its own schedule."],
-                ["OBRA races come to us", "Races from OBRA’s schedule are brought in, so nobody has to copy them over by hand. Weekly ones, such as Monday PIR, are spotted and can be grouped with one tap."],
-                ["Washington’s races too", "Road, cyclocross, XC and gravel races from WSBA’s calendars are brought in as well. Each person decides whether to see them, and ones they reply to always show."],
-                ["Reports for the board and sponsors", "See how many people came to what, by month, kind of event and discipline. Save it as a PDF or a spreadsheet, without anyone’s name."],
-                ["Changes are clear", "Canceled and rescheduled events are marked for everyone. Only one admin can edit an event at a time, so no one’s work is overwritten."],
-              ]}
-            />
-          </div>
-          <Sample>
-            {[
-              ["Review suggested events", 3, "Members are waiting for an answer."],
-              ["Needs a lead or sweep", 4, "Tuesday No-Drop, Zwift Team Ride and more."],
-              ["Volunteers to approve", 2, "Morgan offered to lead the Climbers."],
-            ].map(([title, count, text]) => (
-              <Card key={title} size="sm" className="flex flex-col gap-1">
-                <span className="flex items-center gap-2 text-h4 font-semibold">
-                  {title} <NavBadge tone="neutral">{count}</NavBadge>
+        <div className="on-brand">
+          <Heading>Admins see what needs attention</Heading>
+        </div>
+        <Sample className="grid gap-4 md:grid-cols-3">
+          {[
+            ["Review suggested events", 3, "Members are waiting for an answer."],
+            ["Needs a lead or sweep", 4, "Tuesday No-Drop, Zwift Team Ride and more."],
+            ["Volunteers to approve", 2, "Morgan offered to lead the Climbers."],
+          ].map(([title, count, text]) => (
+            <Card key={title} size="sm" className="flex flex-col gap-1">
+              <span className="flex items-start justify-between gap-2 text-h4 font-semibold">
+                {title}
+                <span className="flex h-7 shrink-0 items-center">
+                  <NavBadge tone="neutral">{count}</NavBadge>
                 </span>
-                <span className="text-small text-weak">{text}</span>
-              </Card>
-            ))}
-          </Sample>
+              </span>
+              <span className="text-small text-weak">{text}</span>
+            </Card>
+          ))}
+        </Sample>
+        <div className="on-brand">
+          <Columns>
+            <Column title="Stay on top of it">
+              <Points
+                points={[
+                  ["One to-do list", "Rides without a lead, volunteers and suggestions, all together."],
+                  ["Changes are clear", "Canceled and rescheduled events are marked for everyone."],
+                  ["Reports for sponsors", "How many came to what, as a PDF or spreadsheet, without names."],
+                ]}
+              />
+            </Column>
+            <Column title="Add events quickly">
+              <Points
+                points={[
+                  ["Less retyping", "Set up a weekly ride once, or copy a past event."],
+                  ["Fewer clashes", "Pick a date, and see what’s already on that day."],
+                  ["Spotlight an event", "Feature something big, such as team camp."],
+                ]}
+              />
+            </Column>
+            <Column title="Races come to us">
+              <Points
+                points={[
+                  ["From OBRA", "The schedule is brought in for us, and weekly races can be grouped."],
+                  ["From Washington too", "WSBA’s races are there for anyone who switches them on."],
+                  ["Without the repeats", "A race that’s clearly on both calendars is only added once."],
+                ]}
+              />
+            </Column>
+          </Columns>
         </div>
       </Band>
 
@@ -125,15 +160,13 @@ export function Highlights() {
         <Heading>The right people see the right things</Heading>
         <Columns>
           <Column title="Members only">
-            There&apos;s no public page. Each event says if it&apos;s for the team only or if friends outside the team are
-            welcome to come along.
+            There&apos;s no public page. Each event says if it&apos;s just for the team or if friends are welcome.
           </Column>
           <Column title="Room for WTFNB+ events">
-            Only members who identify as WTFNB+ can reply to these. That setting stays between them and the admins.
+            Only members who identify as WTFNB+ can reply. That setting stays between them and the admins.
           </Column>
           <Column title="Board business stays with admins">
-            Events such as board meetings can be admin only. Written feedback and scores for a lead go only to that
-            person and the admins.
+            Board meetings can be admin only. Written feedback about a lead goes only to them and the admins.
           </Column>
         </Columns>
       </Band>
@@ -146,17 +179,17 @@ export function Highlights() {
               <List items={["Everything above, on a phone or computer", "Adding an event to your Google, Apple or Outlook calendar", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
             </Column>
             <Column title="Being tested">
-              <List items={["General Slack posts to the whole channel when events are added, changed or canceled", "A weekly Slack roundup, including rides that need a lead or sweep"]} />
+              <List items={["Slack posts when events are added, changed or canceled", "A weekly Slack roundup, including rides that need a lead or sweep"]} />
             </Column>
             <Column title="Still to come">
-              <List items={["Personalized email reminders and notices, just for the events you’re going to or leading", "The full team calendar in your own calendar app, kept up to date", "Inviting and managing real members", "Opening it to the whole team"]} />
+              <List items={["Email reminders for the events you’re going to or leading", "The full team calendar in your own calendar app", "Inviting and managing real members", "Opening it to the whole team"]} />
             </Column>
           </Columns>
         </div>
       </Band>
 
       <Band id="try" color="bg-fill-yellow">
-        <div className="grid items-start gap-10 md:grid-cols-2 md:gap-16">
+        <div className="grid items-start gap-10 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-16">
           <div className="on-yellow flex flex-col gap-8">
             <Heading>Five things to try</Heading>
             <ol className="flex flex-col">
@@ -173,7 +206,8 @@ export function Highlights() {
               ))}
             </ol>
           </div>
-          <div className="flex flex-col gap-4">
+          {/* Beside both the tasks and the feedback; between them on phones. */}
+          <div className="flex flex-col gap-4 md:col-start-2 md:row-span-2 md:row-start-1">
             <div className="on-yellow flex flex-col gap-2">
               <Heading level={3}>Pick someone to be</Heading>
               <p>To change person or come back to this page, use the strip at the top of any page.</p>
@@ -182,19 +216,19 @@ export function Highlights() {
               <PersonaButtons personas={PERSONAS} />
             </Card>
           </div>
-        </div>
-        <div className="on-yellow flex flex-col gap-4 border-t border-current pt-8">
-          <Heading>Feedback</Heading>
-          <p className="text-h4 font-semibold">
-            Tell us: what confused you, what&apos;s missing, and would you use this every week?
-          </p>
-          <p>
-            Please post it in the Slack thread where you got the link. Rough notes and screenshots are great.
-          </p>
-          <p>
-            It&apos;s all sample data that everyone testing shares, so change whatever you like. Please keep the test link
-            within the board, and don&apos;t enter real members&apos; details. Emails don&apos;t work here yet. You can add single events to your own calendar, but adding the full team calendar only works once this site is live.
-          </p>
+          <div className="on-yellow flex flex-col gap-4 border-t border-current pt-8">
+            <Heading>Feedback</Heading>
+            <p className="text-h4 font-semibold">
+              Tell us: what confused you, what&apos;s missing, and would you use this every week?
+            </p>
+            <p>
+              Please post it in the Slack thread where you got the link. Rough notes and screenshots are great.
+            </p>
+            <p>
+              It&apos;s all shared sample data, so change whatever you like. Please keep the link within the board, and
+              don&apos;t enter real members&apos; details. Emails don&apos;t work here yet.
+            </p>
+          </div>
         </div>
       </Band>
     </main>
@@ -232,27 +266,25 @@ function Band({ id, color, children }: { id?: string; color?: "bg-nav" | "bg-nav
 }
 
 /** Real parts of the app with sample content, to look at rather than use. */
-function Sample({ children }: { children: ReactNode }) {
+function Sample({ className = "flex flex-col gap-4", children }: { className?: string; children: ReactNode }) {
   return (
-    <div inert className="flex flex-col gap-4">
+    <div inert className={className}>
       {children}
     </div>
   );
 }
 
-function Points({ title, points }: { title: string; points: [string, string][] }) {
+/** What it does, a few to a column, so new ones don't leave a gap beside them. */
+function Points({ points }: { points: [string, string][] }) {
   return (
-    <div className="flex flex-col gap-8">
-      <Heading>{title}</Heading>
-      <dl className="flex flex-col gap-4">
-        {points.map(([name, text]) => (
-          <div key={name}>
-            <dt className="text-h4 font-semibold text-strong">{name}</dt>
-            <dd className="text-weak">{text}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    <dl className="flex flex-col gap-4">
+      {points.map(([name, text]) => (
+        <div key={name}>
+          <dt className="font-semibold text-strong">{name}</dt>
+          <dd>{text}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
