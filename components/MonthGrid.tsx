@@ -9,14 +9,10 @@ import { weekdayOf } from "@/lib/recurrence";
 
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-/**
- * Which events are on each day of a month. A multi-day event shows on every day
- * it covers. Team Oregon's own come first, then everyone else's, each by time.
- */
+/** Which events are on each day of a month. A multi-day event shows on every day it covers. */
 export function eventsByDay(month: string, events: EventSummary[]) {
   const byDay = new Map<string, EventSummary[]>();
-  const oursFirst = [...events.filter((e) => e.ours), ...events.filter((e) => !e.ours)];
-  for (const e of oursFirst) {
+  for (const e of events) {
     const last = e.endsAt ? dayKey(e.endsAt) : dayKey(e.startsAt);
     for (let d = dayKey(e.startsAt); d <= last; d = addDays(d, 1)) {
       if (d.startsWith(month)) byDay.set(d, [...(byDay.get(d) ?? []), e]);
@@ -135,6 +131,8 @@ function DayCell({
     events.length === 0 ? "no events" : events.length === 1 ? "1 event" : `${events.length} events`
   }${canceled > 0 ? `, ${canceled} canceled` : ""}${fresh > 0 ? `, ${fresh} new` : ""}`;
   const extra = events.length - TITLES_SHOWN;
+  // Team Oregon's own get the room there is. The drawer lists everything by time.
+  const titles = [...events.filter((e) => e.ours), ...events.filter((e) => !e.ours)].slice(0, TITLES_SHOWN);
 
   return (
     <button
@@ -174,7 +172,7 @@ function DayCell({
 
       {/* Wider screens: short titles. */}
       <span className="hidden min-w-0 flex-col gap-0.5 sm:flex">
-        {events.slice(0, TITLES_SHOWN).map((e) => (
+        {titles.map((e) => (
           <span
             key={e.id}
             className={cn(

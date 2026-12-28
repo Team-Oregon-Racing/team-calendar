@@ -147,8 +147,8 @@ to refresh them (see `docs/staging.md`).
 - [ ] **The form opens as you go:** a new event first asks only for its kind. The rest opens
       as you answer, and **Add event** appears once everything is open. Less common
       fields, such as an end date or a map link, are behind "Add …" buttons.
-- [ ] **Our events first:** on Calendar, a day with several events lists Team Oregon's first, then everyone
-      else's, each by time. It's the same in the day's box on a wide screen and in its drawer.
+- [ ] **Our events first:** on Calendar, on a screen wide enough for titles, a busy day's box shows
+      Team Oregon's events before anyone else's. The day's drawer lists them all by time.
 - [ ] **Add to a day:** on Calendar, tap a day, then **Add event**. The form has that date filled in, and
       its **Calendar** link goes back to the day. Members who aren't admins don't get the button.
       On a day that's over, it first asks whether you meant a past date.
