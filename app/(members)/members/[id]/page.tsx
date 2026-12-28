@@ -56,7 +56,7 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
                 <div className="flex flex-wrap gap-2">
                   {member.admin && <Badge size="sm">Admin</Badge>}
                   {member.wtfnb && (
-                    <Tooltip text="Only this user and admins can see this tag">
+                    <Tooltip text="Only admins can see this tag">
                       <Badge size="sm" tone="brand">
                         <ShieldLockIcon className="size-4 shrink-0" />
                         WTFNB+
