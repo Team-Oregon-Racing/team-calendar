@@ -108,6 +108,8 @@ export type EventDetail = {
   dateChanged: boolean;
   /** When it was before it moved. */
   movedFrom: Date | null;
+  /** Whether its time was still to be decided before that. */
+  wasTbd: boolean;
   /** How it repeats, such as "Every Tuesday". */
   repeats: string | null;
   /** Over: replies close, and ratings open (see lib/after-event.ts). */
@@ -204,6 +206,7 @@ type Row = {
   website_url: string | null;
   date_changed_at: string | null;
   moved_from: string | null;
+  was_tbd: boolean;
   source: "manual" | "obra";
   organizer: { name: string; is_team: boolean; ridewithgps_url: string | null; logo_path: string | null; logo_dark_path: string | null } | null;
   discipline: { name: string } | null;
@@ -278,7 +281,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
        virtual_platform, join_url, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        created_at, updated_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at, featured,
-       website_url, date_changed_at, moved_from, source, camp:camp_id (id, title),
+       website_url, date_changed_at, moved_from, was_tbd, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team, ridewithgps_url, logo_path, logo_dark_path),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
@@ -522,6 +525,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     fromObra: row.source === "obra",
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
+    wasTbd: row.was_tbd,
     repeats: row.series_id ? withEnd(repeatsText(row.series?.rrule ?? null), seriesEnd) : null,
     ended,
     updatedAt: row.updated_at,

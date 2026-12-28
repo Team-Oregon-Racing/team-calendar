@@ -312,6 +312,7 @@ const ride: EventSummary = {
   fromObra: false,
   dateChanged: false,
   movedFrom: null,
+  wasTbd: false,
   repeats: null,
   isNew: false,
   hidden: false,

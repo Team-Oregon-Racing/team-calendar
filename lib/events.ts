@@ -29,6 +29,7 @@ type Row = {
   canceled_at: string | null;
   date_changed_at: string | null;
   moved_from: string | null;
+  was_tbd: boolean;
   series_id: string | null;
   series: { rrule: string | null } | null;
   source: "manual" | "obra";
@@ -256,7 +257,7 @@ export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info:
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-  vibe, no_drop, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, source, featured,
+  vibe, no_drop, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, was_tbd, source, featured,
   organizer:organizers (is_team, name),
   series_id, series:event_series (rrule),
   discipline:disciplines!events_discipline_id_fkey (id, name),
@@ -434,6 +435,7 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, u
     fromObra: row.source === "obra",
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
+    wasTbd: row.was_tbd,
     repeats: row.series_id ? withEnd(repeatsText(row.series?.rrule ?? null), seriesEnds.get(row.series_id)) : null,
     // Nobody needs pointing to an event that's over.
     isNew: fresh.has(row.id) && !ended,

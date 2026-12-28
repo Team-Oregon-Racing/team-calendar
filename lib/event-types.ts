@@ -84,7 +84,8 @@ export function dateChangedLately(changedAt: string | null) {
 }
 
 /** What changed about a rescheduled event, such as "Rescheduled · was Sat, Jan 9". */
-export function rescheduledText({ movedFrom, startsAt }: { movedFrom: Date | null; startsAt: Date }) {
+export function rescheduledText({ movedFrom, startsAt, wasTbd }: { movedFrom: Date | null; startsAt: Date; wasTbd: boolean }) {
+  if (wasTbd) return "New time · was TBD";
   // Moved before the calendar kept the old date.
   if (!movedFrom) return "Rescheduled";
   if (dayKey(movedFrom) === dayKey(startsAt)) return `New time · was ${formatTime(movedFrom)}`;
@@ -128,6 +129,8 @@ export type EventSummary = {
   /** It moved to another date or time in the last 14 days, and when it was before. */
   dateChanged: boolean;
   movedFrom: Date | null;
+  /** Whether its time was still to be decided before that. */
+  wasTbd: boolean;
   /** How it repeats, such as "Every Tuesday", or null when it doesn't. */
   repeats: string | null;
   /** Added lately, and the member hasn't opened it yet. */

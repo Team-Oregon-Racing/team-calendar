@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(20);
+select plan(24);
 
 -- Sample events from seed.sql would count as new too.
 delete from public.events;
@@ -76,7 +76,15 @@ select is(pg_temp.moved('00000000-0000-0000-0000-00000000ee01'), 'none', 'Moving
 update public.events set starts_at = '2099-05-01 19:00-07' where id = '00000000-0000-0000-0000-00000000ee01';
 select is(pg_temp.moved('00000000-0000-0000-0000-00000000ee01'), '05-01 18:00 marked', 'A new time on the same day counts');
 update public.events set starts_at = '2099-05-04 09:00-07', times_tbd = false where id = '00000000-0000-0000-0000-00000000ee04';
-select is(pg_temp.moved('00000000-0000-0000-0000-00000000ee04'), 'none', 'Setting a time that was TBD does not');
+select is(pg_temp.moved('00000000-0000-0000-0000-00000000ee04'), 'none marked', 'Setting a time that was TBD counts as a change');
+select is((select was_tbd from public.events where id = '00000000-0000-0000-0000-00000000ee04'), true, 'and says it was TBD');
+update public.events set starts_at = '2099-05-04 10:00-07' where id = '00000000-0000-0000-0000-00000000ee04';
+select is((select was_tbd from public.events where id = '00000000-0000-0000-0000-00000000ee04'), true, 'Still so after adjusting that time');
+update public.events set starts_at = '2099-05-06 10:00-07' where id = '00000000-0000-0000-0000-00000000ee04';
+select is(pg_temp.moved('00000000-0000-0000-0000-00000000ee04') || (select was_tbd from public.events where id = '00000000-0000-0000-0000-00000000ee04'),
+  '05-04 10:00 markedfalse', 'Moving it to another day says the day instead');
+update public.events set starts_at = '2099-05-06 00:00-07', times_tbd = true, was_tbd = true where id = '00000000-0000-0000-0000-00000000ee04';
+select is(pg_temp.moved('00000000-0000-0000-0000-00000000ee04'), '05-04 10:00 marked', 'Back to TBD keeps the note about the day');
 update public.events set starts_at = '2099-05-05 18:00-07' where id = '00000000-0000-0000-0000-00000000ee02';
 select is(pg_temp.moved('00000000-0000-0000-0000-00000000ee02'), 'none', 'Nor does fixing one just added');
 

@@ -623,7 +623,12 @@ function CampRosters({ event }: { event: Detail }) {
 function RaceRosters({ event }: { event: Detail }) {
   const units = event.myUnits;
   const noCategory = event.racingNoCategory;
-  const anyWithout = Object.values(noCategory).some((people) => people.length > 0);
+  const some = (racers: Detail["racingNoCategory"]) => [racers.registered, racers.racersGoing, racers.considering].some((people) => people.length > 0);
+  const anyWithout = some(noCategory);
+  // Once it's over, nobody is about to join an empty list.
+  const options = event.ended ? event.options.filter(some) : event.options;
+  const showRacing = !event.ended || anyWithout || options.length > 0;
+  const showHelping = !event.ended || [event.volunteers, event.spectators, event.maybe, event.cameToo].some((people) => people.length > 0);
   return (
     <>
       {event.results.length > 0 && (
@@ -639,16 +644,16 @@ function RaceRosters({ event }: { event: Detail }) {
         </section>
       )}
 
-      <section className="flex flex-col gap-6" aria-labelledby="racing">
+      {showRacing && <section className="flex flex-col gap-6" aria-labelledby="racing">
         <Heading level={2} size={3}>
           <span id="racing">{event.ended ? "Who was racing" : "Who's racing"}</span>
         </Heading>
-        {event.options.map((o) => (
+        {options.map((o) => (
           <RosterSection key={o.id} title={optionTitle(o, units)}>
             <RacerRosters racers={o} />
           </RosterSection>
         ))}
-        {(anyWithout || event.options.length === 0) && (
+        {(anyWithout || (event.options.length === 0 && !event.ended)) && (
           <div className="flex flex-col gap-3">
             {event.options.length > 0 && (
               <Heading level={3} size={4}>
@@ -658,9 +663,9 @@ function RaceRosters({ event }: { event: Detail }) {
             <RacerRosters racers={noCategory} />
           </div>
         )}
-      </section>
+      </section>}
 
-      <section className="flex flex-col gap-6" aria-labelledby="helping">
+      {showHelping && <section className="flex flex-col gap-6" aria-labelledby="helping">
         <Heading level={2} size={3}>
           <span id="helping">Volunteers and spectators</span>
         </Heading>
@@ -670,7 +675,7 @@ function RaceRosters({ event }: { event: Detail }) {
           {event.maybe.length > 0 && <Roster title={maybeTitle(event)} people={event.maybe} />}
         </Card>
         <AlsoThere event={event} />
-      </section>
+      </section>}
     </>
   );
 }

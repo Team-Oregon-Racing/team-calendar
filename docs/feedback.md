@@ -201,12 +201,12 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 
 ## Round A: bugs and confusing things
 
-- [ ] 32. Reply drawer cut off on an iPhone 13 Pro in Safari
+- [ ] 32. Reply drawer cut off on an iPhone 13 Pro in Safari (done, waiting for a check on that phone)
 - [ ] 2. The Calendar tab says "New" but the calendar doesn't show which event. Upcoming only covers the next 60 days, so later events count for Calendar alone
-- [ ] 7. "New" should go once the event has been opened, and otherwise after 14 days
-- [ ] 48. A time that was still to be decided shows as "New time", with "was TBD"
-- [ ] 47. Searching "group rides" finds "group ride"
-- [ ] 14. Past events have an empty section when nobody raced, volunteered or watched
+- [ ] 7. "New" goes once the event has been opened, also when swiping back, and otherwise after 14 days (done, waiting to be checked)
+- [ ] 48. A time that was still to be decided shows as "New time", with "was TBD" (done, waiting to be checked)
+- [ ] 47. Searching "group rides" finds "group ride" (done, waiting to be checked)
+- [ ] 14. Past events have an empty section when nobody raced, volunteered or watched (done, waiting to be checked)
 - [ ] 15. Repeated OBRA listings, such as a "Results" or "Series Points" entry beside the race
 - [ ] 17. The calendar file asks for a Vercel login
 - [ ] 26. Multi-day and multi-category events in personal calendars

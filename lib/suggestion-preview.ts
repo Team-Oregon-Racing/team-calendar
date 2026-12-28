@@ -169,6 +169,7 @@ export async function previewSuggestion(id: string, f: EventForm, choices: FormC
     fromObra: false,
     dateChanged: false,
     movedFrom: null,
+    wasTbd: false,
     repeats,
     ended: false,
     locked: false,
