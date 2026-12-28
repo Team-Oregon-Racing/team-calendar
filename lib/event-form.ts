@@ -198,7 +198,7 @@ export function cleanForm(raw: unknown): EventForm {
   if (from.rideType === "no_drop") form.noDrop = true;
   if (!form.vibe) form.vibe = from.social === true ? "social" : from.rideType === "spirited" ? "spicy" : "";
   if (!["social", "spicy", "extra_spicy", "mixed"].includes(form.vibe)) form.vibe = "";
-  // Members can't suggest admins only events, or put one on a camp's schedule.
+  // Members can't suggest admin only events, or put one on a camp's schedule.
   form.campId = "";
   if (form.audience !== "team") form.audience = "community";
   for (const field of ["startDate", "endDate"] as const) if (!isDate(form[field])) form[field] = "";

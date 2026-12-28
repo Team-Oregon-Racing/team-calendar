@@ -97,7 +97,7 @@ export type Achievements = {
 /** The same, with dates as text the way the database sends them. */
 type Raw<T> = { [K in keyof T]: T[K] extends { startsAt: Date }[] ? (Omit<T[K][number], "startsAt"> & { startsAt: string })[] : T[K] };
 
-/** What a member has earned. WTFNB+ only events count, and Admins only events never do. */
+/** What a member has earned. WTFNB+ only events count, and Admin only events never do. */
 export async function getAchievements(member: string): Promise<Achievements> {
   await io();
   const supabase = await createClient();

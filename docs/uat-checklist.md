@@ -132,8 +132,8 @@ to refresh them (see `docs/staging.md`).
 
 ### Alex Admin
 
-- [ ] **Admins only:** Board Meeting shows with a shield and lock and "Admins only", and
-      there's an "Admins only" filter under "Open to". Copy its address, then
+- [ ] **Admin only:** Board Meeting shows with a shield and lock and "Admin only", and
+      there's an "Admin only" filter under "Open to". Copy its address, then
       switch to Morgan: it isn't on Upcoming or Calendar, the filter is gone, and
       the address says "Event not found".
 - [ ] **Admin** is in the navigation, with **Add event** and four tabs: **To do**,
@@ -214,7 +214,7 @@ to refresh them (see `docs/staging.md`).
       the ones you've earned first, in color, then the rest in gray. An event counts only once you open
       it afterwards and tap **Yes, I was there** (or rate it), within 14 days. Saying you'd go, leading
       it or being added by an admin isn't enough. Your member page shows only what you've earned, to everyone.
-      WTFNB+ only events count there too. Admins only events don't count for
+      WTFNB+ only events count there too. Admin only events don't count for
       anyone.
 - [ ] **Lead and sweep badges:** as Lee, there are badges for past rides and runs you've led
       and swept, once you confirm you were there, at 1, 5 and 10 times for each. Leading two groups on one ride counts once.

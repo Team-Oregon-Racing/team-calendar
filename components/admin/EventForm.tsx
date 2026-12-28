@@ -410,7 +410,7 @@ export function EventForm({
                 setInCamp(on);
                 // With only one camp there's nothing to choose.
                 const only = choices.camps.length === 1 ? choices.camps[0].id : "";
-                // Camps are for the team; an "Admins only" choice stays.
+                // Camps are for the team; an "Admin only" choice stays.
                 const audience = on && form.audience === "community" ? "team" : form.audience;
                 set({ campId: on ? only : "", audience, ...(on ? { repeat: undefined } : {}) });
               }}
@@ -543,7 +543,7 @@ export function EventForm({
               <Radio
                 name="audience"
                 value="admins"
-                label="Admins only"
+                label="Admin only"
                 hint="Hidden from everyone else, such as for board meetings. Only admins can see it or reply."
                 checked={form.audience === "admins"}
                 onChange={makeAdminsOnly}

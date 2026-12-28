@@ -24,7 +24,7 @@ type ForWhom = { audience: Audience | null; wtfnb_only: boolean };
 
 /**
  * Staging posts everything to the board's test channel. The live site leaves
- * out Admins only and WTFNB+ only events until they have a channel of their own.
+ * out Admin only and WTFNB+ only events until they have a channel of their own.
  */
 const mayPost = (e: ForWhom) => !isLiveSite() || (e.audience !== "admins" && !e.wtfnb_only);
 

@@ -132,7 +132,7 @@ export function Highlights() {
             Only members who identify as WTFNB+ can reply to these. That setting stays between them and the admins.
           </Column>
           <Column title="Board business stays with admins">
-            Events such as board meetings can be admins only. Written feedback and scores for a lead go only to that
+            Events such as board meetings can be admin only. Written feedback and scores for a lead go only to that
             person and the admins.
           </Column>
         </Columns>

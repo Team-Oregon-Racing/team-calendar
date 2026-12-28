@@ -56,7 +56,7 @@ export function disciplineLabel(discipline: string, subdiscipline: string | null
 export const audienceLabels: Record<Audience, string> = {
   team: "Team Oregon only",
   community: "Open to community",
-  admins: "Admins only",
+  admins: "Admin only",
 };
 
 /** Races are open to anyone who registers, so they don't say who can come. */

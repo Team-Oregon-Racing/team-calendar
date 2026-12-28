@@ -484,13 +484,13 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, u
 /** What the filters need to know. */
 export type FilterChoices = {
   disciplines: string[];
-  /** Whether to offer "Admins only". */
+  /** Whether to offer "Admin only". */
   admin: boolean;
   /** Whether the member sees WSBA races, or null when none are coming up. */
   showsWsba: boolean | null;
 };
 
-/** What the filters offer: the main disciplines, in order, and "Admins only" for admins. */
+/** What the filters offer: the main disciplines, in order, and "Admin only" for admins. */
 export async function getFilterChoices(): Promise<FilterChoices> {
   await io();
   const supabase = await createClient();

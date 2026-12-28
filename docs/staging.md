@@ -211,7 +211,7 @@ in Slack. It uses our own small Slack app, which can only post.
 5. Push to `staging`, or redeploy its newest build, so Vercel picks it up.
 6. On staging, open **Admin** > **Integrations** > **Slack** and tap **Post roundup now**.
 
-Staging posts every event, Admins only and WTFNB+ only ones included. The live
+Staging posts every event, Admin only and WTFNB+ only ones included. The live
 site leaves those two out until they have a channel of their own. On the live
 site the roundup goes out by itself once a week, within an hour of the day and
 time chosen on **Admin** > **Integrations** > **Slack**. It needs `CRON_SECRET` and `SUPABASE_SECRET_KEY` below, and a
