@@ -114,6 +114,7 @@ to refresh them (see `docs/staging.md`).
 - [ ] On an event, pick someone's name under "Who's going". Their profile opens,
       and **Back to the event** returns you. The link at the top of the event still
       leads to where you were before it.
+      Someone who hasn't confirmed any events has "No badges earned yet."
 
 ### Wren WTFNB
 

@@ -59,17 +59,25 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
   );
 }
 
-/** What a member has earned, as the last part of their profile's card. Nothing at all until there's one. */
-export function EarnedBadges({ earned }: { earned: Achievements }) {
+/** What a member has earned, as the last part of their profile's card. */
+export function EarnedBadges({ earned, isMe }: { earned: Achievements; isMe: boolean }) {
   const theirs = badges(earned).filter((b) => b.earned);
-  if (theirs.length === 0 && earned.results.length === 0) return null;
+  const none = theirs.length === 0 && earned.results.length === 0;
   return (
     <section className="flex flex-col gap-6 border-t border-stroke-weak pt-6 sm:pt-8">
       <Heading level={2} size={4}>
         Achievements
       </Heading>
-      <BadgeGrid badges={theirs} />
-      <Results of={earned} title="Race results" />
+      {none ? (
+        <p className="text-small text-weak">
+          {isMe ? "No badges earned yet. Confirm the events you went to and they'll show up here." : "No badges earned yet."}
+        </p>
+      ) : (
+        <>
+          <BadgeGrid badges={theirs} />
+          <Results of={earned} title="Race results" />
+        </>
+      )}
     </section>
   );
 }

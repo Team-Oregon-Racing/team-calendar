@@ -85,7 +85,7 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
           )}
         </div>
         <LeadingSection earned={earned.praise} leading={member.leading} name={member.name} isMe={member.isMe} divided />
-        <EarnedBadges earned={earned} />
+        <EarnedBadges earned={earned} isMe={member.isMe} />
       </Card>
     </>
   );
