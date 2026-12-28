@@ -147,6 +147,8 @@ to refresh them (see `docs/staging.md`).
 - [ ] **The form opens as you go:** a new event first asks only for its kind. The rest opens
       as you answer, and **Add event** appears once everything is open. Less common
       fields, such as an end date or a map link, are behind "Add …" buttons.
+- [ ] **Add to a day:** on Calendar, tap a day, then **Add event**. The form has that date filled in, and
+      its **Calendar** link goes back to the day. Members who aren't admins don't get the button.
 - [ ] **New group ride:** add a title, date, start and end time and a place.
       **Organizer** is required: pick Team Oregon.
       Add a distance with a pace group, pick a lead and sweep, add a route

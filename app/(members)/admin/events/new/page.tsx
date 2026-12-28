@@ -40,8 +40,8 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
         <div className="flex flex-col gap-3">
           <Heading level={1}>Duplicate {original.title}</Heading>
           <p className="text-weak">
-            Everything is copied except the date, replies, and leads and sweeps{isCamp && ", and the camp's schedule"}. Pick
-            a new date, change what you like, then add it.
+            Everything is copied except the date, replies, and leads and sweeps{isCamp && ", and the camp's schedule"}.
+            Pick a new date, change what you like, then add it.
           </p>
         </div>
         <EventForm initial={duplicateForm(original.form)} choices={choices} cancelHref={`/events/${copy}`} />
@@ -61,7 +61,16 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
         <Heading level={1}>Add to {camp.title}</Heading>
         <EventForm
           // Camps are for the team, and so is what's on their schedule.
-          initial={{ ...emptyEventForm(), audience: "team", campId: id, startDate, locationName, address, mapUrl, organizerId }}
+          initial={{
+            ...emptyEventForm(),
+            audience: "team",
+            campId: id,
+            startDate,
+            locationName,
+            address,
+            mapUrl,
+            organizerId,
+          }}
           choices={choices}
           cancelHref={`/events/${id}`}
         />
@@ -69,20 +78,33 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
     );
   }
 
-  // Back to wherever the admin came from: Upcoming, a month of the calendar such as "2027-01", or Admin.
+  // Back to wherever the admin came from: Upcoming, a month of the calendar such as "2027-01", a day of it such as "2027-01-09", or Admin.
+  const day = typeof from === "string" && isDay(from) ? from : null;
   const back =
     from === "upcoming"
       ? { href: "/", label: "Upcoming" }
-      : typeof from === "string" && /^\d{4}-\d{2}$/.test(from)
-        ? { href: `/calendar?month=${from}`, label: "Calendar" }
-        : { href: "/admin", label: "Admin" };
+      : day
+        ? { href: `/calendar?month=${day.slice(0, 7)}&day=${day}`, label: "Calendar" }
+        : typeof from === "string" && /^\d{4}-\d{2}$/.test(from)
+          ? { href: `/calendar?month=${from}`, label: "Calendar" }
+          : { href: "/admin", label: "Admin" };
   return (
     <>
       <ArrowLink as={Link} href={back.href}>
         {back.label}
       </ArrowLink>
       <Heading level={1}>New event</Heading>
-      <EventForm initial={emptyEventForm()} choices={choices} cancelHref={back.href} />
+      <EventForm
+        initial={day ? { ...emptyEventForm(), startDate: day } : emptyEventForm()}
+        choices={choices}
+        cancelHref={back.href}
+      />
     </>
   );
+}
+
+/** A real date, such as "2027-01-09", and not "2027-02-31". */
+function isDay(text: string) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(text) ? new Date(`${text}T00:00:00Z`) : null;
+  return !!date && !isNaN(date.getTime()) && date.toISOString().startsWith(text);
 }

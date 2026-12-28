@@ -32,6 +32,7 @@ export function MonthGrid({
   initialDay,
   mine = false,
   empty,
+  below,
 }: {
   month: string;
   events: EventSummary[];
@@ -42,6 +43,8 @@ export function MonthGrid({
   mine?: boolean;
   /** What the drawer says for a day with no events. */
   empty: ReactNode;
+  /** What goes under a day's events in the drawer. */
+  below?: (day: string) => ReactNode;
 }) {
   // Every day of the month, as "2027-01-09".
   const first = `${month}-01`;
@@ -100,6 +103,7 @@ export function MonthGrid({
             ))}
           </ul>
         )}
+        {openDay && below?.(openDay)}
       </Drawer>
     </>
   );
