@@ -185,6 +185,8 @@ to refresh them (see `docs/staging.md`).
       calendar already are under **Left out**, where one can be brought back. Ones that only might
       be the same are under **Possible duplicates**: **Same race** keeps the other one and moves
       replies to it, **Different races** keeps both.
+- [ ] **WSBA filter:** with **Show WSBA races** on, **Filter** has a "WSBA" tag beside "OBRA", under "More". Choose
+      both: races from either show. Add a discipline: only theirs. Turn the switch off: the tag goes.
 - [ ] **No standings from OBRA (staging only):** after a sync, entries such as "Twilight Cyclocross
       Series Results" aren't added beside the race itself.
 - [ ] **OBRA races that repeat (staging only):** **Admin** > **Integrations** > **OBRA** lists races with the same

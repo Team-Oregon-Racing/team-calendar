@@ -19,9 +19,11 @@ type Group = {
   icon?: (option: string) => ReactNode;
   /** An event has to match every choice, not just one of them. */
   every?: boolean;
+  /** Except these, where one of them is enough: a race is never both OBRA's and WSBA's. */
+  either?: string[];
 };
 
-const EXTRAS = { noDrop: NO_DROP, cafe: CAFE_STOP, virtual: "Virtual", obra: "OBRA" };
+const EXTRAS = { noDrop: NO_DROP, cafe: CAFE_STOP, virtual: "Virtual", obra: "OBRA", wsba: "WSBA" };
 
 // Shorter than elsewhere: the row already says "Open to".
 const COMMUNITY = "Community";
@@ -36,7 +38,7 @@ const RESCHEDULED = "Rescheduled";
 export type { FilterChoices };
 
 // Everything on a camp's schedule counts as Team camp too.
-const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
+const filterGroups = ({ disciplines, admin, showsWsba }: FilterChoices): Group[] => [
   { label: "Kind of event", of: (e) => [eventTypeLabels[e.type], e.camp && eventTypeLabels.camp], options: Object.values(eventTypeLabels), icon: (o) => <EventTypeIcon type={(Object.keys(eventTypeLabels) as EventType[]).find((t) => eventTypeLabels[t] === o)!} /> },
   { label: "Vibe", of: (e) => [e.vibe && vibeLabels[e.vibe]], options: Object.values(vibeLabels) },
   {
@@ -54,11 +56,14 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
       e.cafeStop && EXTRAS.cafe,
       e.locationType === "virtual" && EXTRAS.virtual,
       e.importedFrom === "OBRA" && EXTRAS.obra,
+      e.importedFrom === "WSBA" && EXTRAS.wsba,
       ...e.highlights.map((h) => highlightLabels[h]),
       hiddenByThem(e) && HIDDEN,
     ],
-    options: [...Object.values(EXTRAS), ...Object.values(highlightLabels), HIDDEN],
+    // WSBA only with its switch on.
+    options: [...Object.values(EXTRAS).filter((o) => o !== EXTRAS.wsba || showsWsba), ...Object.values(highlightLabels), HIDDEN],
     every: true,
+    either: [EXTRAS.obra, EXTRAS.wsba],
     icon: (o) => {
       if (o === EXTRAS.virtual) return <ScreenIcon className="size-4 shrink-0" />;
       const highlight = (Object.keys(highlightLabels) as Highlight[]).find((h) => highlightLabels[h] === o);
@@ -89,7 +94,8 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
   const rowsId = useId();
 
   const groups = filterGroups(choices);
-  const chosen = (g: Group) => selected[g.label] ?? [];
+  // Leaves out a tag that's no longer offered, such as WSBA after switching it off.
+  const chosen = (g: Group) => (selected[g.label] ?? []).filter((o) => g.options.includes(o));
 
   const allChosen = groups.flatMap(chosen);
   const showingHidden = allChosen.includes(HIDDEN);
@@ -100,7 +106,10 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
     groups.every((g) => {
       const wanted = chosen(g);
       const has = (option: string) => g.of(e).includes(option);
-      return wanted.length === 0 || (g.every ? wanted.every(has) : wanted.some(has));
+      const any = (options: string[]) => options.length === 0 || options.some(has);
+      if (!g.every) return any(wanted);
+      const either = wanted.filter((o) => g.either?.includes(o));
+      return any(either) && wanted.every((o) => either.includes(o) || has(o));
     });
 
   const count = allChosen.length;

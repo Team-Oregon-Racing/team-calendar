@@ -118,7 +118,7 @@ function NewElsewhere({ months, from }: { months: string[]; from: string }) {
           {i > 0 && (i === named.length - 1 && !more ? " and " : ", ")}
           <TextLink as={Link} href={`/calendar?month=${m}`} scroll={false}>
             {/* The year only when the name alone could mean another one. */}
-            {m > from && m < addMonths(from, 12) ? formatMonthName(m) : formatMonth(m)}
+            {m.slice(0, 4) === from.slice(0, 4) || (m > from && m < addMonths(from, 12)) ? formatMonthName(m) : formatMonth(m)}
           </TextLink>
         </Fragment>
       ))}
