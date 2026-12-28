@@ -184,3 +184,68 @@ Numbers match the second list (18 and 20 were blank). Tick an item when it is on
 - [ ] 13. Comments on events
 - [x] 10, 12. Badges: events attended, first in a series, leading and sweeping, finishes and podiums in races, and mixing it up
 - [ ] 29. Team Oregon Wrapped at the end of the year
+
+# Second list, December 2026
+
+These numbers belong to this list only. Tick an item when it is on staging and checked.
+
+## Already built when the list arrived
+
+- [ ] 1. Search on Upcoming and Calendar
+- [ ] 3. Reviewing a suggestion shows the event first, with editing optional
+- [ ] 4. Stats: admin reports. The year wrapped is still to come
+- [ ] 8. A repeating event with an end date says "through" that date
+- [ ] 16. Place, DNF, time and a Strava link after a race
+- [ ] 29. Running shoe icon for group runs
+- [ ] 33. "Private note" with an icon
+
+## Round A: bugs and confusing things
+
+- [ ] 32. Reply drawer cut off on an iPhone 13 Pro in Safari
+- [ ] 2. The Calendar tab says "New" but the calendar doesn't show which event. Upcoming only covers the next 60 days, so later events count for Calendar alone
+- [ ] 7. "New" should go once the event has been opened, and otherwise after 14 days
+- [ ] 48. A time that was still to be decided shows as "New time", with "was TBD"
+- [ ] 47. Searching "group rides" finds "group ride"
+- [ ] 14. Past events have an empty section when nobody raced, volunteered or watched
+- [ ] 15. Repeated OBRA listings, such as a "Results" or "Series Points" entry beside the race
+- [ ] 17. The calendar file asks for a Vercel login
+- [ ] 26. Multi-day and multi-category events in personal calendars
+- [ ] 37. "Also there" is unclear
+- [ ] 50. Why admins have a Suggestions tab in My events
+- [ ] 5. Leads and sweeps see their own ratings easily
+- [ ] 6. Say whether one date or the whole series is canceled
+
+## Round B: wording, icons and layout
+
+- [ ] 9, 19. Lead and sweep plates: the fun title says lead or sweep, and the plates and labels are the same size
+- [ ] 18, 30. Download icon on the calendar file; calendar and location icons for date and place
+- [ ] 22. Confirm that a suggestion was approved or declined
+- [ ] 38. Your suggestions and You volunteered fold up, with counts
+- [ ] 40. "You're leading this ride"
+- [ ] 41. Canceled events at the top of My events
+- [ ] 45, 46. "Your race results", in columns
+- [ ] 20. Dark mode in a deep purple-blue instead of black
+
+## Round C: forms and admin
+
+- [ ] 12, 21, 24. A less segmented event form, simpler leads and sweeps for a long series, and the same way of choosing them everywhere
+- [ ] 13. Add attendees from a dropdown
+- [ ] 23. Choose the virtual platform from a dropdown
+- [ ] 11. Suggestions inside To do; "Integrations" tab with OBRA and Slack
+- [ ] 35. Add an event from a calendar day
+- [ ] 42. Add or change your race category afterwards
+
+## Round D: new things
+
+- [ ] 10, 34. Calendar shows what's yours and what you lead; filter by your events and by organizer
+- [ ] 31. Overlapping photos for who's going, opening a drawer of names
+- [ ] 36. Tell members when an admin makes them lead or sweep
+- [ ] 43, 44. Badges: GOAT for 10 wins, Next big thing for 5
+
+## Needs a decision first
+
+- [ ] 25. Subscribe to a filtered calendar
+- [ ] 27. Feedback and bug reports in the app
+- [ ] 28. Keep past years in a small file and clear them from the database
+- [ ] 39. Leads post an announcement, also to Slack
+- [ ] 49. Races from the WSBA calendar: cyclocross, road, XC and gravel only

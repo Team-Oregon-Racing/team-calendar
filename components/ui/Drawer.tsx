@@ -50,7 +50,7 @@ export function Drawer({
     >
       {open && (
         <>
-          <div className="flex items-center justify-between gap-4 border-b border-stroke-weak py-2 pr-2 pl-4 md:pl-6">
+          <div className="flex shrink-0 items-center justify-between gap-4 border-b border-stroke-weak py-2 pr-2 pl-4 md:pl-6">
             <Heading level={2} size={4}>
               <span id={titleId}>{title}</span>
             </Heading>
@@ -63,7 +63,8 @@ export function Drawer({
               <XIcon className="size-6" />
             </button>
           </div>
-          <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4 pb-[calc(32px+env(safe-area-inset-bottom,0px))] md:p-6">{children}</div>
+          {/* flex-auto, not flex-1: older Safari can shrink flex-1 to nothing when the drawer's height comes from its contents. */}
+          <div className="flex min-h-0 flex-auto flex-col gap-6 overflow-y-auto overscroll-contain p-4 pb-[calc(32px+env(safe-area-inset-bottom,0px))] md:p-6">{children}</div>
         </>
       )}
     </dialog>
