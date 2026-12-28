@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { RolePlate, TextLink } from "@/components/ui";
 import type { Person } from "@/lib/event-detail";
 
-/** Their profile, which leads back to the event this is on. */
+/** Their profile, which leads back to the event this is on, and from there to wherever the member came from. */
 function useProfileHref(id: string) {
   const event = usePathname().match(/^\/events\/([0-9a-f-]{36})$/i)?.[1];
-  return `/members/${id}${event ? `?event=${event}` : ""}`;
+  const from = useSearchParams().get("from");
+  if (!event) return `/members/${id}`;
+  return `/members/${id}?${new URLSearchParams({ event, ...(from && { from }) })}`;
 }
 
 /** A member's name, leading to their profile, which leads back to the event this is on. */

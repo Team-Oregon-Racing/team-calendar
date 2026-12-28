@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { fromReport } from "@/components/BackLink";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { ReportFilters } from "@/components/admin/ReportFilters";
 import { Accordion, BarList, ButtonLink, Card, DownloadIcon, EmptyState, Heading, Logo, SearchIcon, TextLink } from "@/components/ui";
@@ -25,7 +26,8 @@ export default function ReportsPage({ searchParams }: { searchParams: Promise<Se
 const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
 
 async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const report = await getReport(await searchParams);
+  const params = await searchParams;
+  const report = await getReport(params);
   // Members who aren't admins get the same "not found" as a missing page.
   if (!report) notFound();
   const { range, from, to, scope, kind, discipline } = report.choices;
@@ -62,13 +64,15 @@ async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }
           Try other dates, or fewer filters. Events count once they&apos;re over.
         </EmptyState>
       ) : (
-        <Numbers report={report} />
+        <Numbers report={report} open={params.open} />
       )}
     </>
   );
 }
 
-function Numbers({ report }: { report: Report }) {
+/** `open` is the list to show open, when coming back from something in it. */
+function Numbers({ report, open }: { report: Report; open: SearchParams[string] }) {
+  const query = reportQuery(report.choices);
   return (
     <>
       <Card>
@@ -117,27 +121,28 @@ function Numbers({ report }: { report: Report }) {
           <BarList label="Attendance by discipline" bars={report.byDiscipline} total={report.attendance} />
         </Section>
       )}
+      {/* The keys: Next.js keeps a page's state between visits, so without them a list would stay as it was last time. */}
       <div className="print:hidden">
-        <Accordion size="md" title="Events" count={report.events.length}>
-          <EventRows events={report.events} />
+        <Accordion key={`events ${open}`} id="events" startOpen={open === "events"} size="md" title="Events" count={report.events.length}>
+          <EventRows events={report.events} from={fromReport(query, "events")} />
         </Accordion>
       </div>
       {/* A closed section can't be printed, so paper gets its own. It leaves out events nobody went to, or OBRA's would fill pages. */}
       <div className="hidden print:block">
         <Section title="Events attended" breaks>
-          <EventRows events={report.events.filter((e) => e.attendance > 0)} />
+          <EventRows events={report.events.filter((e) => e.attendance > 0)} from={fromReport(query, "events")} />
         </Section>
       </div>
       {report.members.length > 0 && (
         <div className="print:hidden">
-          <Accordion size="md" title="Members" count={report.members.length}>
+          <Accordion key={`members ${open}`} id="members" startOpen={open === "members"} size="md" title="Members" count={report.members.length}>
             <div className="flex flex-col items-start gap-4">
               <p className="text-small text-weak">For admins only. Names are never in the PDF or the other export.</p>
               <ul className="flex w-full flex-col divide-y divide-stroke-weak">
                 {report.members.map((m) => (
                   <Row
                     key={m.id}
-                    href={`/members/${m.id}`}
+                    href={`/members/${m.id}?from=${encodeURIComponent(fromReport(query, "members"))}`}
                     title={m.name}
                     note={[m.races > 0 && `Raced ${m.races}`, m.volunteered > 0 && `Volunteered ${m.volunteered}`, m.led > 0 && `Led ${m.led}`, m.swept > 0 && `Swept ${m.swept}`]}
                     value={m.events}
@@ -184,13 +189,13 @@ function Section({ title, breaks, children }: { title: string; breaks?: boolean;
   );
 }
 
-function EventRows({ events }: { events: Report["events"] }) {
+function EventRows({ events, from }: { events: Report["events"]; from: string }) {
   return (
     <ul className="flex flex-col divide-y divide-stroke-weak">
       {events.map((e) => (
         <Row
           key={e.id}
-          href={`/events/${e.id}`}
+          href={`/events/${e.id}?from=${encodeURIComponent(from)}`}
           title={e.title}
           note={[`${formatShortDay(e.day)}, ${e.day.slice(0, 4)}`, e.kind, e.discipline]}
           value={e.attendance}

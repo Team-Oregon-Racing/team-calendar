@@ -34,7 +34,7 @@ export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "
         <Checkbox
           name="wtfnb"
           label="I identify as WTFNB+"
-          hint="Lets you reply to WTFNB+ only events. Only you and the admins can see this setting."
+          hint="Lets you reply to WTFNB+ only events. Only you and admins can see this setting."
           defaultChecked={profile.wtfnb}
         />
       </ChoiceGroup>

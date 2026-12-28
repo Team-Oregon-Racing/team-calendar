@@ -112,7 +112,8 @@ to refresh them (see `docs/staging.md`).
       admins, then **Send to admins**. It's listed as "Waiting for an admin" and
       isn't on Upcoming or Calendar. **Edit** works.
 - [ ] On an event, pick someone's name under "Who's going". Their profile opens,
-      and **Back to the event** returns you.
+      and **Back to the event** returns you. The link at the top of the event still
+      leads to where you were before it.
 
 ### Wren WTFNB
 
@@ -157,7 +158,8 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Reports:** **Admin** > **Reports** shows how many events there were and who came, this
       year to start with, with percentages. Tap **Filter** to change the dates or which events,
       and the numbers follow. What's counted always shows under the dates. **Print PDF** leaves out the menus and has nobody's name. **Export .csv**
-      has no names either. Under **Members**, **Export .csv with names** is for the club only.
+      has no names either. Open an event or a member from the lists: **Reports** at the top takes you
+      back, with the same filters and the list still open. Under **Members**, **Export .csv with names** is for the club only.
 - [ ] **Organizer logos:** edit an organizer and add a logo. It shows in the list and beside their
       name on their events. A dark mode version is
       made from it, with dark parts turned white; you can change or remove it.

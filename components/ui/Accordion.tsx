@@ -7,27 +7,33 @@ import { cn } from "./cn";
 import { Heading } from "./Text";
 
 /**
- * A card whose content opens and closes under its title. It starts closed.
+ * A card whose content opens and closes under its title. It starts closed,
+ * unless `startOpen`. `id` is for links that lead to it.
  * `size` matches the padding of the cards around it, as on Card.
  * `count` is how many things are inside, so it's clear what a closed one holds.
  */
 export function Accordion({
+  id,
   title,
   count,
   size = "sm",
+  startOpen = false,
   children,
 }: {
+  id?: string;
   title: string;
   count?: number;
   size?: "sm" | "md";
+  startOpen?: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   return (
     <details
+      id={id}
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
-      className="overflow-hidden rounded-lg border border-stroke-weak bg-raised shadow-raised"
+      className="scroll-mt-4 overflow-hidden rounded-lg border border-stroke-weak bg-raised shadow-raised"
     >
       <summary className={cn(
           "state-layer flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 -outline-offset-2 [&::-webkit-details-marker]:hidden",

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLink, Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon, Tooltip } from "@/components/ui";
+import { Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon, Tooltip } from "@/components/ui";
+import { BackLink, reportHref } from "@/components/BackLink";
 import { EarnedBadges } from "@/components/Achievements";
 import { LeadingSection } from "@/components/LeadingSection";
 import { getAchievements } from "@/lib/badges";
@@ -24,25 +25,25 @@ export default function MemberPage({ params, searchParams }: PageProps<"/members
 }
 
 async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">, "params" | "searchParams">) {
-  const [{ id }, { event }] = await Promise.all([params, searchParams]);
+  const [{ id }, { event, from }] = await Promise.all([params, searchParams]);
   const member = await getMember(id);
   if (!member) notFound();
   const earned = await getAchievements(id);
   const fromEvent = typeof event === "string" && /^[0-9a-f-]{36}$/i.test(event) ? event : null;
+  const report = reportHref(from);
+  // An event keeps where the member came from before it, so they can go all the way back.
+  const before = typeof from === "string" ? `?from=${encodeURIComponent(from)}` : "";
+  const back = fromEvent
+    ? { href: `/events/${fromEvent}${before}`, label: "Back to the event" }
+    : report
+      ? { href: report, label: "Reports" }
+      : member.isMe
+        ? { href: "/profile", label: "Profile" }
+        : { href: "/", label: "Upcoming" };
 
   return (
     <>
-      {fromEvent ? (
-        <ArrowLink as={Link} href={`/events/${fromEvent}`}>
-          Back to the event
-        </ArrowLink>
-      ) : (
-        member.isMe && (
-          <ArrowLink as={Link} href="/profile">
-            Profile
-          </ArrowLink>
-        )
-      )}
+      <BackLink href={back.href}>{back.label}</BackLink>
       <Card className="flex flex-col gap-6 sm:gap-8">
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-6">
@@ -55,7 +56,7 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
                 <div className="flex flex-wrap gap-2">
                   {member.admin && <Badge size="sm">Admin</Badge>}
                   {member.wtfnb && (
-                    <Tooltip text="Private. Only this member and the admins can see this.">
+                    <Tooltip text="Only this user and admins can see this tag">
                       <Badge size="sm" tone="brand">
                         <ShieldLockIcon className="size-4 shrink-0" />
                         WTFNB+

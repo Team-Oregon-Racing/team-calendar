@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink, reportHref } from "@/components/BackLink";
 import { EventDetail } from "@/components/EventDetail";
 import { MarkSeen } from "@/components/MarkSeen";
 import { AddPeople } from "@/components/admin/AddPeople";
@@ -10,7 +11,7 @@ import { AdminBar } from "@/components/admin/AdminBar";
 import { EditPastEvent } from "@/components/admin/EditPastEvent";
 import { FeatureButton } from "@/components/admin/FeatureButton";
 import { LeadsButton, type ManageLeads } from "@/components/admin/LeadsDrawer";
-import { Alert, ButtonLink, ArrowLink } from "@/components/ui";
+import { Alert, ButtonLink } from "@/components/ui";
 import { getAfterEvent } from "@/lib/after-event";
 import { isAdmin } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
@@ -44,17 +45,11 @@ export default function EventPage({ params, searchParams }: PageProps<"/events/[
   );
 }
 
-function BackLink({ href, children }: { href: string; children: string }) {
-  return (
-    <ArrowLink as={Link} href={href}>
-      {children}
-    </ArrowLink>
-  );
-}
-
-/** Back to where the member came from: their events, a calendar day, or the list. */
+/** Back to where the member came from: their events, a calendar day, a report, or the list. */
 async function Back({ searchParams }: { searchParams: PageProps<"/events/[id]">["searchParams"] }) {
   const { from } = await searchParams;
+  const report = reportHref(from);
+  if (report) return <BackLink href={report}>Reports</BackLink>;
   if (from === "past") return <BackLink href="/me/past">Past events</BackLink>;
   if (from === "me") return <BackLink href="/me">My events</BackLink>;
   // A day on the calendar in My events.
