@@ -36,16 +36,9 @@ export function MonthCalendar({
 }) {
   const { matches, filtered, chosen, clear, bar, hiddenNote } = useEventFilters(
     filterChoices,
-    <>
-      <ButtonLink as={Link} href="/calendar" variant="tertiary" size="sm">
-        Go to today
-      </ButtonLink>
-      {filterChoices.admin && (
-        <ButtonLink as={Link} href={`/admin/events/new?from=${month}`} size="sm">
-          Add event
-        </ButtonLink>
-      )}
-    </>,
+    <ButtonLink as={Link} href="/calendar" variant="tertiary" size="sm">
+      Go to today
+    </ButtonLink>,
   );
 
   const search = useEventSearch(q);

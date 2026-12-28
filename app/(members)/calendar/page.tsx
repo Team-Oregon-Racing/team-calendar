@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
+import Link from "next/link";
 import { Suspense } from "react";
 import { MonthCalendar } from "@/components/MonthCalendar";
-import { Heading } from "@/components/ui";
-import { getFilterChoices, getMonthEvents, searchEvents } from "@/lib/events";
+import { ButtonLink, Heading } from "@/components/ui";
+import { isAdmin } from "@/lib/admin-events";
+import { getFilterChoices, getMonthEvents, pickMonth, searchEvents } from "@/lib/events";
+import { dayKey } from "@/lib/format";
 import { cleanSearch } from "@/lib/search";
 
 export const metadata: Metadata = {
@@ -14,11 +17,27 @@ export const metadata: Metadata = {
 export default function CalendarPage({ searchParams }: PageProps<"/calendar">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
-      <Heading level={1}>Calendar</Heading>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Heading level={1}>Calendar</Heading>
+        <Suspense>
+          <AddEvent searchParams={searchParams} />
+        </Suspense>
+      </div>
       <Suspense fallback={<p className="text-weak">Loading calendar…</p>}>
         <Month searchParams={searchParams} />
       </Suspense>
     </main>
+  );
+}
+
+/** For admins. Going back from the form opens the month they were on. */
+async function AddEvent({ searchParams }: Pick<PageProps<"/calendar">, "searchParams">) {
+  if (!(await isAdmin())) return null;
+  const { month } = await searchParams;
+  return (
+    <ButtonLink as={Link} href={`/admin/events/new?from=${pickMonth(month, dayKey(new Date()))}`} size="sm">
+      Add event
+    </ButtonLink>
   );
 }
 

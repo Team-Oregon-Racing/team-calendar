@@ -6,11 +6,11 @@ import { useTransition } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
 import { FoundEvents, useEventSearch } from "@/components/EventSearch";
 import { NoMatches, useEventFilters, type FilterChoices } from "@/components/EventFilters";
-import { Button, ButtonLink, CalendarIcon, EmptyState, TextLink } from "@/components/ui";
+import { Button, CalendarIcon, EmptyState, TextLink } from "@/components/ui";
 import type { SearchResults, Upcoming } from "@/lib/events";
 import { formatFullDate } from "@/lib/format";
 
-/** Upcoming events grouped by day, with search, filters and a button to add one. */
+/** Upcoming events grouped by day, with search and filters. */
 export function UpcomingList({
   events,
   todayKey,
@@ -23,14 +23,7 @@ export function UpcomingList({
 }: Upcoming & { filterChoices: FilterChoices; q: string; results: SearchResults | null }) {
   const router = useRouter();
   const [loading, start] = useTransition();
-  // Admins add events themselves; everyone else suggests them.
-  const { admin } = filterChoices;
-  const addButton = (
-    <ButtonLink as={Link} href={admin ? "/admin/events/new?from=upcoming" : "/suggestions/new"} size="sm">
-      {admin ? "Add event" : "Suggest an event"}
-    </ButtonLink>
-  );
-  const { matches, filtered, chosen, clear, bar, hiddenNote } = useEventFilters(filterChoices, addButton);
+  const { matches, filtered, chosen, clear, bar, hiddenNote } = useEventFilters(filterChoices);
   const search = useEventSearch(q);
   const shown = events.filter(matches);
   // Noon UTC is the same day in Oregon.
@@ -60,7 +53,7 @@ export function UpcomingList({
             filtered ? (
               <NoMatches title="No upcoming events match" chosen={chosen} onClear={clear} />
             ) : (
-              <EmptyState icon={CalendarIcon} title={`No events through ${until} yet`} action={addButton}>
+              <EmptyState icon={CalendarIcon} title={`No events through ${until} yet`}>
                 New rides and races show up here as soon as they&apos;re added.
               </EmptyState>
             )

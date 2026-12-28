@@ -98,6 +98,11 @@ export async function getUpcomingEvents(asked?: unknown): Promise<Upcoming> {
   };
 }
 
+/** The month asked for in the address, such as "2027-01", or this month. */
+export function pickMonth(asked: unknown, todayKey: string) {
+  return typeof asked === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : todayKey.slice(0, 7);
+}
+
 /**
  * Every event on any day of a month, including multi-day events that start
  * in the month before, for the month calendar. `asked` is the address's
@@ -108,8 +113,7 @@ export async function getMonthEvents(
 ): Promise<{ month: string; events: EventSummary[]; todayKey: string }> {
   await io();
   const todayKey = dayKey(new Date());
-  const month =
-    typeof asked === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : todayKey.slice(0, 7);
+  const month = pickMonth(asked, todayKey);
   const first = `${month}-01`;
   const monthStart = startOfDay(first);
   const events = await loadEvents(monthStart, startOfDay(`${addMonths(month, 1)}-01`), monthStart, first);
