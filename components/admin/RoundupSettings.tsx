@@ -52,7 +52,7 @@ export function RoundupSettings({ saved }: { saved: RoundupTime }) {
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <Switch label="Post it every week" checked={time.on} onChange={(e) => change({ on: e.target.checked })} />
+      <Switch label="Automate" checked={time.on} onChange={(e) => change({ on: e.target.checked })} />
       {time.on && (
         <div className="grid w-full gap-4 sm:grid-cols-2">
           <Select label="Day" marker={false} value={time.day} onChange={(e) => change({ day: Number(e.target.value) })}>
