@@ -1,5 +1,6 @@
 import { io } from "next/cache";
 import { eventTypeLabels, type EventType } from "@/lib/event-types";
+import { getFilterChoices } from "@/lib/events";
 import { addMonths, dayKey, formatMonth, formatShortDay, percent } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -74,6 +75,8 @@ export type Bar = { label: string; value: number };
 
 export type Report = {
   choices: ReportChoices;
+  /** The main disciplines, to choose from. */
+  disciplines: string[];
   /** "Jan 1 – Dec 27, 2026" */
   dates: string;
   /** What's counted, even when that's everything: "All events · Any kind · Any discipline". */
@@ -105,15 +108,18 @@ export async function getReport(params: SearchParams): Promise<Report | null> {
   await io();
   const choices = readChoices(params, dayKey(new Date()));
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("participation", { from_day: choices.from, to_day: choices.to });
+  const [{ data, error }, { disciplines }] = await Promise.all([
+    supabase.rpc("participation", { from_day: choices.from, to_day: choices.to }),
+    getFilterChoices(),
+  ]);
   if (error?.code === "42501") return null;
   if (error) throw new Error(`Could not load the report: ${error.message}`);
-  return addUp(data as Data, choices);
+  return addUp(data as Data, choices, disciplines);
 }
 
 const sum = <T>(list: T[], of: (item: T) => number) => list.reduce((n, item) => n + of(item), 0);
 
-function addUp(data: Data, choices: ReportChoices): Report {
+function addUp(data: Data, choices: ReportChoices, disciplines: string[]): Report {
   const rows = data.events.filter(
     (e) =>
       (choices.scope === "all" || (choices.scope === "team" ? e.team : e.wtfnbOnly)) &&
@@ -138,6 +144,7 @@ function addUp(data: Data, choices: ReportChoices): Report {
 
   return {
     choices,
+    disciplines,
     dates: formatDates(choices.from, choices.to),
     covers: [SCOPES[choices.scope], choices.kind ? kindName(choices.kind) : "Any kind", choices.discipline || "Any discipline"].join(" · "),
     events: rows.map(({ people: here, ...e }) => ({
@@ -178,7 +185,8 @@ function addUp(data: Data, choices: ReportChoices): Report {
       .sort((a, b) => b.value - a.value),
     byMonth: months(rows, choices),
     byKind: by((e) => kindName(e.type), choices.kind ? [] : (Object.keys(eventTypeLabels) as EventType[]).map(kindName)),
-    byDiscipline: by((e) => e.discipline),
+    // Runs and off-bike events have no discipline, so a report of only those has nothing to list.
+    byDiscipline: by((e) => e.discipline, choices.discipline || !rows.some((e) => e.discipline) ? [] : disciplines),
     members: data.members
       .map((m) => {
         const theirs = people.filter((p) => p.id === m.id);

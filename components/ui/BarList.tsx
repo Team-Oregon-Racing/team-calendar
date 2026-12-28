@@ -24,7 +24,7 @@ export function BarList({
     <ul aria-label={label} className="flex flex-col gap-2">
       {bars.map((b) => (
         <li key={b.label} className="flex items-center gap-4 text-small">
-          <span className="w-28 shrink-0 text-weak sm:w-32">{b.label}</span>
+          <span className="w-32 shrink-0 text-weak">{b.label}</span>
           <span className="flex min-w-0 flex-1 items-center gap-2">
             {b.value > 0 && (
               <span

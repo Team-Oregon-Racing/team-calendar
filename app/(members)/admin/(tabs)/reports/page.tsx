@@ -6,7 +6,6 @@ import { PrintButton } from "@/components/admin/PrintButton";
 import { ReportFilters } from "@/components/admin/ReportFilters";
 import { Accordion, BarList, ButtonLink, Card, DownloadIcon, EmptyState, Heading, Logo, SearchIcon, TextLink } from "@/components/ui";
 import { eventTypeLabels } from "@/lib/event-types";
-import { getFilterChoices } from "@/lib/events";
 import { formatShortDay, percent } from "@/lib/format";
 import { getReport, RANGES, reportQuery, SCOPES, type Report, type SearchParams } from "@/lib/reports";
 
@@ -26,7 +25,7 @@ export default function ReportsPage({ searchParams }: { searchParams: Promise<Se
 const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
 
 async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const [report, { disciplines }] = await Promise.all([searchParams.then(getReport), getFilterChoices()]);
+  const report = await getReport(await searchParams);
   // Members who aren't admins get the same "not found" as a missing page.
   if (!report) notFound();
   const { range, from, to, scope, kind, discipline } = report.choices;
@@ -37,7 +36,7 @@ async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }
         ranges={options(RANGES)}
         scopes={options(SCOPES)}
         kinds={options(eventTypeLabels)}
-        disciplines={disciplines.map((d) => ({ value: d, label: d }))}
+        disciplines={report.disciplines.map((d) => ({ value: d, label: d }))}
         beside={
           report.events.length > 0 && (
             <>
