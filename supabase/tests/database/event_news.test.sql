@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(23);
 
 -- Made-up people (never real members)
 insert into public.invites (email, full_name, role) values
@@ -40,11 +40,15 @@ select pg_temp.add('News soon too', '6 days', '1 minute');
 select is(pg_temp.news(), 'true true', 'and so are two');
 
 update public.event_visits set upcoming_at = now() + interval '2 minutes';
-select is(pg_temp.news(), 'false false', 'opening Upcoming clears both when it listed everything');
+select is(pg_temp.news(), 'false true', 'opening Upcoming clears only its own');
+update public.event_visits set upcoming_at = now(), calendar_at = now() + interval '2 minutes';
+select is(pg_temp.news(), 'true false', 'and opening Calendar only its own');
+update public.event_visits set upcoming_at = now() + interval '2 minutes';
+select is(pg_temp.news(), 'false false', 'opening both clears both');
+select pg_temp.clear();
+update public.event_visits set upcoming_at = now(), calendar_at = now();
 select pg_temp.add('News far', '90 days', '1 minute');
 select is(pg_temp.news(), 'false true', 'an event beyond that list is new on Calendar only');
-update public.event_visits set upcoming_at = now(), calendar_at = now() + interval '2 minutes';
-select is(pg_temp.news(), 'false false', 'opening Calendar clears both');
 
 update public.event_visits set calendar_at = now();
 select public.mark_event_opened(id) from public.events where title like 'News %';
