@@ -159,11 +159,11 @@ function addUp(data: Data, choices: ReportChoices): Report {
       { label: "Podium finishes", value: sum(people, (p) => p.podiums) },
       { label: "Volunteering", value: count((p) => p.volunteering) },
       { label: "Spectating", value: count((p) => p.spectating) },
-      { label: "Times someone led", value: sum(people, (p) => p.led) },
-      { label: "Times someone swept", value: sum(people, (p) => p.swept) },
+      { label: "Times led", value: sum(people, (p) => p.led) },
+      { label: "Times swept", value: sum(people, (p) => p.swept) },
       { label: "WTFNB+ only events", value: wtfnbOnly.length },
-      { label: "Attendance at WTFNB+ only events", value: sum(wtfnbOnly, (e) => e.people.length) },
-      { label: "Attendance of WTFNB+ members", value: count((p) => wtfnb.has(p.id)), share: percent(count((p) => wtfnb.has(p.id)), people.length) },
+      { label: "Went to WTFNB+ only events", value: sum(wtfnbOnly, (e) => e.people.length) },
+      { label: "Attendance by WTFNB+ members", value: count((p) => wtfnb.has(p.id)), share: percent(count((p) => wtfnb.has(p.id)), people.length) },
     ].filter((n) => n.value > 0),
     // Races are split into what people did there.
     byMember: [

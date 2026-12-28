@@ -81,13 +81,14 @@ function Numbers({ report }: { report: Report }) {
       </Card>
       {report.more.length > 0 && (
         <Section title="Highlights">
-          <dl className="grid gap-x-8 gap-y-2 text-small sm:grid-cols-2 print:grid-cols-2">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 print:grid-cols-3">
             {report.more.map((n) => (
-              <div key={n.label} className="flex justify-between gap-4">
-                <dt className="text-weak">{n.label}</dt>
-                <dd className="shrink-0 font-semibold text-strong tabular-nums">
+              // The number shows first, so a label that wraps doesn't push it out of line.
+              <div key={n.label} className="flex flex-col">
+                <dt className="order-2 text-small text-weak">{n.label}</dt>
+                <dd className="text-h3 font-semibold text-strong">
                   {n.value}
-                  {n.share && <span className="font-normal text-weak"> · {n.share}</span>}
+                  {n.share && <span className="text-small font-normal text-weak"> · {n.share}</span>}
                 </dd>
               </div>
             ))}
