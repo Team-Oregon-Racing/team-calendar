@@ -61,6 +61,13 @@ begin
       where coalesce(attended,
         response in ('going', 'registered') or ((led or swept) and response is distinct from 'not_going'))
       group by listed_id, member_id
+    ),
+    -- Everyone who was a member at some point in these dates, or took part.
+    team as (
+      select m.id, m.full_name, m.wtfnb from public.members m
+      where ((m.created_at at time zone 'America/Los_Angeles')::date <= to_day
+          and (m.removed_at is null or (m.removed_at at time zone 'America/Los_Angeles')::date >= from_day))
+        or exists (select 1 from came c where c.member_id = m.id)
     )
     select jsonb_build_object(
       'events', coalesce((
@@ -81,16 +88,11 @@ begin
       ), '[]'),
       'members', coalesce((
         select jsonb_agg(jsonb_build_object('id', m.id, 'name', m.full_name, 'wtfnb', m.wtfnb) order by m.full_name)
-        from public.members m
+        from team m
         where exists (select 1 from came c where c.member_id = m.id)
       ), '[]'),
-      -- The size of the team: everyone who was a member at some point in these dates, or took part.
-      'teamSize', (
-        select count(*) from public.members m
-        where ((m.created_at at time zone 'America/Los_Angeles')::date <= to_day
-            and (m.removed_at is null or (m.removed_at at time zone 'America/Los_Angeles')::date >= from_day))
-          or exists (select 1 from came c where c.member_id = m.id)
-      )
+      'teamSize', (select count(*) from team),
+      'wtfnbSize', (select count(*) from team where wtfnb)
     )
   );
 end;

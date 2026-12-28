@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(25);
+select plan(27);
 
 insert into public.invites (email, full_name, role) values
   ('ada@example.com', 'Ada Admin', 'admin'), ('max@example.com', 'Max Member', 'member'),
@@ -41,6 +41,7 @@ insert into public.events (id, type, title, starts_at, organizer_id, camp_id) va
 
 -- Past events can't take replies any more, so skip the checks for these.
 set local session_replication_role = replica;
+update public.members set wtfnb = (id = pg_temp.m(3)) where id in (pg_temp.m(1), pg_temp.m(2), pg_temp.m(3), pg_temp.m(4));
 insert into public.rsvps (event_id, member_id, response, racing, volunteering) values
   (pg_temp.id(1), pg_temp.m(1), 'going', false, false),
   (pg_temp.id(1), pg_temp.m(2), 'going', false, false),
@@ -93,6 +94,8 @@ select is(pg_temp.person(7, 3)->>'led', '1', 'A lead who never replied counts');
 select is((select count(*)::int from jsonb_array_elements(public.participation('2001-12-31', '2001-12-31')->'events') e where e->>'id' = pg_temp.id(9)::text), 1, 'Days are Portland''s');
 select is((select count(*)::int from jsonb_array_elements(public.participation('2002-01-01', '2002-12-31')->'events') e where e->>'id' = pg_temp.id(9)::text), 0, 'So it isn''t in the next year');
 select is((select string_agg(m->>'name', ', ') from jsonb_array_elements(public.participation('2001-01-01', '2002-12-31')->'members') m), 'Ada Admin, Kit Member, Max Member, Zoe Member', 'Everyone who took part is named');
+select is(public.participation('2001-01-01', '2002-12-31')->>'teamSize', '4', 'The team is whoever was a member then, or took part');
+select is(public.participation('2001-01-01', '2002-12-31')->>'wtfnbSize', '1', 'WTFNB+ members are counted too');
 
 reset role;
 set local role anon;
