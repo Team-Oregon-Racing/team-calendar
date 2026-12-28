@@ -129,6 +129,8 @@ export type EventSummary = {
   subdiscipline: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
+  /** Organized by Team Oregon. */
+  ours: boolean;
   /** The race calendar it was imported from. */
   importedFrom: ImportSource | null;
   /** It moved to another date or time in the last 14 days, and when it was before. */

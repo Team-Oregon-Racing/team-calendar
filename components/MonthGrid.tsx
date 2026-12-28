@@ -9,10 +9,14 @@ import { weekdayOf } from "@/lib/recurrence";
 
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-/** Which events are on each day of a month. A multi-day event shows on every day it covers. */
+/**
+ * Which events are on each day of a month. A multi-day event shows on every day
+ * it covers. Team Oregon's own come first, then everyone else's, each by time.
+ */
 export function eventsByDay(month: string, events: EventSummary[]) {
   const byDay = new Map<string, EventSummary[]>();
-  for (const e of events) {
+  const oursFirst = [...events.filter((e) => e.ours), ...events.filter((e) => !e.ours)];
+  for (const e of oursFirst) {
     const last = e.endsAt ? dayKey(e.endsAt) : dayKey(e.startsAt);
     for (let d = dayKey(e.startsAt); d <= last; d = addDays(d, 1)) {
       if (d.startsWith(month)) byDay.set(d, [...(byDay.get(d) ?? []), e]);
@@ -174,7 +178,9 @@ function DayCell({
           <span
             key={e.id}
             className={cn(
-              "line-clamp-2 rounded-[4px] px-1 text-left text-tiny break-words",
+              "rounded-[4px] px-1 text-left text-tiny",
+              // One line each when there's more to come, so "+2 more" fits.
+              extra > 0 ? "line-clamp-1 shrink-0 break-all" : "line-clamp-2 break-words",
               e.canceled ? "bg-fill-error-weak text-error line-through" : "bg-fill-brand-weak text-brand",
             )}
           >

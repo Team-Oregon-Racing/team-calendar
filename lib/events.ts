@@ -454,6 +454,7 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, u
     subdiscipline: row.subdiscipline?.name ?? null,
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
+    ours: row.organizer?.is_team ?? false,
     importedFrom: importedFrom(row.source),
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
