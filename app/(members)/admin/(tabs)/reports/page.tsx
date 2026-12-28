@@ -73,7 +73,7 @@ function Numbers({ report }: { report: Report }) {
     <>
       <Card>
         <dl className="grid grid-cols-3 gap-4">
-          <Big label="Events" value={report.events.length} />
+          <Big label="Events" value={report.attended} note={`of ${report.events.length} attended`} />
           <Big label="Turnout" value={percent(report.people, report.teamSize)} note={`${report.people} of ${report.teamSize} members`} />
           <Big label="Average" value={report.average} note={report.average === "1" ? "person per event" : "people per event"} />
         </dl>
@@ -119,13 +119,13 @@ function Numbers({ report }: { report: Report }) {
       )}
       <div className="print:hidden">
         <Accordion size="md" title="Events" count={report.events.length}>
-          <EventRows report={report} />
+          <EventRows events={report.events} />
         </Accordion>
       </div>
-      {/* A closed section can't be printed, so paper gets its own. */}
+      {/* A closed section can't be printed, so paper gets its own. It leaves out events nobody went to, or OBRA's would fill pages. */}
       <div className="hidden print:block">
-        <Section title="Events" breaks>
-          <EventRows report={report} />
+        <Section title="Events attended" breaks>
+          <EventRows events={report.events.filter((e) => e.attendance > 0)} />
         </Section>
       </div>
       {report.members.length > 0 && (
@@ -156,8 +156,8 @@ function Numbers({ report }: { report: Report }) {
       <p className="text-tiny text-weak">
         Turnout is how many of the team&apos;s {report.teamSize} members came to at least one event. Attendance counts everyone once at
         each event they went to. {report.confirmed} of {report.attendance} are confirmed; the rest said they
-        were going and haven&apos;t said if they made it. Canceled events aren&apos;t counted, or other clubs&apos; events that nobody from
-        the team went to.
+        were going and haven&apos;t said if they made it. The average leaves out events nobody went to. Canceled events aren&apos;t
+        counted.
       </p>
     </>
   );
@@ -184,10 +184,10 @@ function Section({ title, breaks, children }: { title: string; breaks?: boolean;
   );
 }
 
-function EventRows({ report }: { report: Report }) {
+function EventRows({ events }: { events: Report["events"] }) {
   return (
     <ul className="flex flex-col divide-y divide-stroke-weak">
-      {report.events.map((e) => (
+      {events.map((e) => (
         <Row
           key={e.id}
           href={`/events/${e.id}`}

@@ -85,7 +85,9 @@ export type Report = {
   /** Everyone at every event, added up. */
   attendance: number;
   confirmed: number;
-  /** People at an event, on average: "2.6". */
+  /** How many of the events someone went to. */
+  attended: number;
+  /** People at an event, on average, leaving out the ones nobody went to: "2.6". */
   average: string;
   /** How many different people came, out of teamSize. */
   people: number;
@@ -130,6 +132,7 @@ function addUp(data: Data, choices: ReportChoices, disciplines: string[]): Repor
   const count = (is: (p: Person) => boolean) => people.filter(is).length;
   const members = (is: (p: Person) => boolean, from = people) => new Set(from.filter(is).map((p) => p.id)).size;
   const wtfnb = new Set(data.members.filter((m) => m.wtfnb).map((m) => m.id));
+  const attended = rows.filter((e) => e.people.length > 0).length;
   const wtfnbOnly = rows.filter((e) => e.wtfnbOnly);
 
   // `always` are listed even at 0, so it's clear what nobody came to.
@@ -157,7 +160,8 @@ function addUp(data: Data, choices: ReportChoices, disciplines: string[]): Repor
       spectating: here.filter((p) => p.spectating).length,
     })),
     attendance: people.length,
-    average: rows.length === 0 ? "0" : String(Math.round((people.length / rows.length) * 10) / 10),
+    attended,
+    average: attended === 0 ? "0" : String(Math.round((people.length / attended) * 10) / 10),
     confirmed: count((p) => p.confirmed),
     people: new Set(people.map((p) => p.id)).size,
     teamSize: data.teamSize,
@@ -240,7 +244,7 @@ export function eventsCsv(r: Report) {
   return csv([
     ["Team Oregon participation", r.dates],
     ["Showing", r.covers],
-    ["Events", r.events.length],
+    ["Events attended", r.attended, `of ${r.events.length} on the calendar`],
     ["Turnout", percent(r.people, r.teamSize), `${r.people} of ${r.teamSize} members`],
     ["Average attendance", Number(r.average)],
     ["Attendance confirmed", r.confirmed, percent(r.confirmed, r.attendance)],
