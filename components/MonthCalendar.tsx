@@ -46,16 +46,16 @@ export function MonthCalendar({
 
   return (
     <div className="flex flex-col gap-8">
-      {search.box}
-
-      {!search.searching && (
-        <div className="flex flex-col gap-4">
-          <MonthNav month={month} thisMonth={todayKey.slice(0, 7)} base="/calendar?month=" newMonths={newMonths} />
-          <NewElsewhere months={newMonths.filter((m) => m !== month)} from={month} />
-        </div>
-      )}
-
-      {bar}
+      <div className="flex flex-col gap-4">
+        {search.box}
+        {!search.searching && (
+          <>
+            <MonthNav month={month} thisMonth={todayKey.slice(0, 7)} base="/calendar?month=" newMonths={newMonths} />
+            <NewElsewhere months={newMonths.filter((m) => m !== month)} from={month} />
+          </>
+        )}
+        {bar}
+      </div>
 
       {search.searching && results ? (
         <FoundEvents
