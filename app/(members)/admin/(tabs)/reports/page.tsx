@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { ReportFilters } from "@/components/admin/ReportFilters";
-import { Accordion, BarList, ButtonLink, Card, EmptyState, Heading, Logo, SearchIcon, TextLink } from "@/components/ui";
+import { Accordion, BarList, ButtonLink, Card, DownloadIcon, EmptyState, Heading, Logo, SearchIcon, TextLink } from "@/components/ui";
 import { eventTypeLabels } from "@/lib/event-types";
 import { getFilterChoices } from "@/lib/events";
 import { formatShortDay, percent } from "@/lib/format";
@@ -43,7 +43,8 @@ async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }
             <>
               <PrintButton />
               <ButtonLink href={`/admin/reports/export?${reportQuery(report.choices)}`} size="sm">
-                Spreadsheet
+                <DownloadIcon className="size-4" />
+                Export .csv
               </ButtonLink>
             </>
           )
@@ -129,7 +130,7 @@ function Numbers({ report }: { report: Report }) {
         <div className="print:hidden">
           <Accordion size="md" title="Members" count={report.members.length}>
             <div className="flex flex-col items-start gap-4">
-              <p className="text-small text-weak">For admins only. Names are never in the PDF or the other spreadsheet.</p>
+              <p className="text-small text-weak">For admins only. Names are never in the PDF or the other export.</p>
               <ul className="flex w-full flex-col divide-y divide-stroke-weak">
                 {report.members.map((m) => (
                   <Row
@@ -143,7 +144,8 @@ function Numbers({ report }: { report: Report }) {
                 ))}
               </ul>
               <ButtonLink href={`/admin/reports/export?${reportQuery(report.choices, { list: "members" })}`} size="sm">
-                Spreadsheet with names
+                <DownloadIcon className="size-4" />
+                Export .csv with names
               </ButtonLink>
             </div>
           </Accordion>
