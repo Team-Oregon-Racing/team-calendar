@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState, type ReactNode } from "react";
 import { RepeatFields } from "./RepeatFields";
+import { SameDay } from "./SameDay";
 import { saveEvent, type SaveState } from "@/app/(members)/admin/events/actions";
 import {
   Alert,
@@ -35,7 +36,7 @@ import {
 import { EventTypeIcon } from "@/components/EventTypeIcon";
 import { NO_DROP, eventTypeLabels, hasAudience, isRideOrRun, vibeHints, vibeLabels, type EventType, type GroupVibe, type Vibe } from "@/lib/event-types";
 import { addDays, formatShortDay, fromKm, kphFromPace, paceFromKph, toKm, type Units } from "@/lib/format";
-import { noRepeat } from "@/lib/recurrence";
+import { daysOf, noRepeat } from "@/lib/recurrence";
 import { withoutLeads } from "@/lib/series";
 
 const idle: SaveState = { status: "idle" };
@@ -246,6 +247,15 @@ export function EventForm({
   };
   const raceDays =
     isRace && form.startDate && form.endDate > form.startDate ? daysBetween(form.startDate, form.endDate) : [];
+
+  /** An event already on the calendar only gets the warning when its dates change. */
+  const newDays =
+    !form.id || recurring || form.startDate !== initial.startDate || form.endDate !== initial.endDate ? daysOf(form) : [];
+
+  /** Under the date, or under the repeat pattern once there are several. */
+  const sameDay = !suggesting && (
+    <SameDay days={newDays} eventId={form.id} campId={isCamp ? form.id : form.campId} />
+  );
 
   // Which part to open next
   const whatDone =
@@ -622,6 +632,7 @@ export function EventForm({
             )}
           </div>
           {!isCamp && addButtons({ endDate: "Add an end date" })}
+          {!recurring && sameDay}
           <ChoiceGroup legend="Time">
             <Radio name="timing" value="set" label="Set times" checked={form.timing === "set"} onChange={() => set({ timing: "set" })} />
             <Radio name="timing" value="all_day" label="All day" checked={form.timing === "all_day"} onChange={() => set({ timing: "all_day" })} />
@@ -699,6 +710,7 @@ export function EventForm({
               )}
             </>
           )}
+          {recurring && sameDay}
         </Section>
       )}
 

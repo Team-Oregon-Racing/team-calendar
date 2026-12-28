@@ -5,11 +5,13 @@ import { Suspense } from "react";
 import { EventDetail } from "@/components/EventDetail";
 import { DecideSuggestion } from "@/components/admin/DecideSuggestion";
 import { EventForm } from "@/components/admin/EventForm";
+import { SameDay } from "@/components/admin/SameDay";
 import { Alert, ArrowLink, Card, Heading } from "@/components/ui";
 import { getFormChoices } from "@/lib/admin-events";
 import type { EventForm as Form } from "@/lib/event-form";
 import { datesOf, toPayload } from "@/lib/event-payload";
 import { formatShortDate } from "@/lib/format";
+import { daysOf } from "@/lib/recurrence";
 import { previewSuggestion } from "@/lib/suggestion-preview";
 import { getSuggestion } from "@/lib/suggestions";
 
@@ -94,6 +96,7 @@ async function Review({ params, searchParams }: Pick<PageProps<"/admin/suggestio
       <div className="border-t border-stroke-weak pt-8">
         {event ? <EventDetail event={event} preview /> : <Heading level={2}>{form.title}</Heading>}
       </div>
+      {waiting && <SameDay days={daysOf(form)} />}
       {waiting && <DecideSuggestion id={id} name={by} form={form} missing={whatsMissing(form)} />}
     </>
   );

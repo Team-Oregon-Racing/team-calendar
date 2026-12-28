@@ -102,6 +102,17 @@ function isNthWeekday(key: string, nth: number, weekday: number) {
   return Math.ceil(Number(key.slice(8)) / 7) === nth;
 }
 
+/** Every day an event is on: each date it repeats, or its first day to its last. */
+export function daysOf({ startDate, endDate, repeat }: { startDate: string; endDate: string; repeat?: Repeat }): string[] {
+  if (!isDate(startDate)) return [];
+  if (repeat && repeat.pattern !== "none") {
+    const dates = repeatDates(repeat, startDate);
+    return dates.length > 0 ? dates : [startDate];
+  }
+  const length = isDate(endDate) && endDate > startDate ? Math.min(daysFrom(startDate, endDate), 30) : 0;
+  return Array.from({ length: length + 1 }, (_, i) => addDays(startDate, i));
+}
+
 /** The pattern in the standard calendar format (RFC 5545), or "" for hand-picked dates. */
 export function toRule(repeat: Repeat, start: string) {
   const r = withDefaults(repeat, start);

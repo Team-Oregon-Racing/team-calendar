@@ -149,6 +149,10 @@ to refresh them (see `docs/staging.md`).
       fields, such as an end date or a map link, are behind "Add …" buttons.
 - [ ] **Add to a day:** on Calendar, tap a day, then **Add event**. The form has that date filled in, and
       its **Calendar** link goes back to the day. Members who aren't admins don't get the button.
+      On a day that's over, it first asks whether you meant a past date.
+- [ ] **Same day:** in the form, pick a date that already has an event. A warning under the date lists what's
+      on, and you can still save. Make it recurring, and it lists each date that's taken. Reviewing a
+      suggestion shows the same warning above **Add to calendar**.
 - [ ] **New group ride:** add a title, date, start and end time and a place.
       **Organizer** is required: pick Team Oregon.
       Add a distance with a pace group, pick a lead and sweep, add a route
