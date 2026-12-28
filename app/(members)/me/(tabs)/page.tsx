@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { EventDayGroups } from "@/components/EventDayGroups";
 import { MonthGrid } from "@/components/MonthGrid";
 import { MonthNav } from "@/components/MonthNav";
-import { Accordion, BookmarkIcon, CalendarIcon, EmptyState, ListIcon, TextLink, ViewSwitch } from "@/components/ui";
+import { Accordion, BookmarkIcon, CalendarIcon, EmptyState, ListIcon, TextLink, ViewSwitch, cn } from "@/components/ui";
 import { getMyEvents, type EventSummary } from "@/lib/events";
 import { dayKey, formatShortDate } from "@/lib/format";
 import { getMyOffers, type Offer } from "@/lib/offers";
@@ -33,7 +33,7 @@ async function Me({ searchParams }: { searchParams: Search }) {
     <>
       {offers.length > 0 && <MyOffers offers={offers} />}
 
-      <section aria-label="Coming up" className="flex flex-col gap-6">
+      <section aria-label="Coming up" className={cn("flex flex-col", calendar ? "gap-4" : "gap-6")}>
         {events.length === 0 ? (
           <EmptyState icon={BookmarkIcon} title="You haven't replied to any upcoming events yet">
             Find one on the <TextLink as={Link} href="/">upcoming list</TextLink> or the{" "}
