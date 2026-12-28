@@ -54,7 +54,7 @@ export function MyAchievements({ mine }: { mine: Achievements }) {
   return (
     <Card className="flex flex-col gap-6">
       <BadgeGrid badges={badges(mine)} />
-      <Results of={mine} title="Your results" />
+      <Results of={mine} title="Your race results" />
     </Card>
   );
 }
