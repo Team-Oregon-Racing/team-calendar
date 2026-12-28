@@ -165,6 +165,8 @@ export async function previewSuggestion(id: string, f: EventForm, choices: FormC
     websiteUrl: webAddress(f.websiteUrl),
     wtfnbOnly: f.wtfnbOnly,
     canceled: false,
+    canceledPart: null,
+    canceledNext: null,
     featured: false,
     importedFrom: null,
     dateChanged: false,

@@ -213,7 +213,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 37. "Also there" is unclear
 - [ ] 50. Admins have a Suggestions tab in My events only if they suggested something (done, waiting to be checked)
 - [ ] 5. Leads and sweeps see their own ratings under Profile > Achievements (already there, waiting to be checked)
-- [ ] 6. Say whether one date or the whole series is canceled
+- [ ] 6. Say whether one date or the whole series is canceled (done, waiting to be checked)
 
 ## Round B: wording, icons and layout
 
@@ -221,7 +221,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 18, 30. Download icon on the calendar file; calendar and location icons for date and place
 - [ ] 22. Confirm that a suggestion was approved or declined (done, waiting to be checked)
 - [ ] 38. You volunteered folds up with a count, and suggestions have their own tab (already there, waiting to be checked)
-- [ ] 40. "You're leading this ride"
+- [ ] 40. "You're leading this ride" (done, waiting to be checked)
 - [ ] 41. Canceled events at the top of My events
 - [ ] 45, 46. "Your race results", in columns
 - [ ] 20. Dark mode in a deep purple-blue instead of black
@@ -232,7 +232,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 13. Add attendees from a dropdown
 - [ ] 23. Choose the virtual platform from a dropdown
 - [ ] 11. Suggestions inside To do; "Integrations" tab with sections for OBRA, WSBA and Slack, and the roundup's day and time (done, waiting to be checked)
-- [ ] 35. Add an event from a calendar day
+- [ ] 35. Add an event from a calendar day (done, waiting to be checked)
 - [ ] 42. Add or change your race category afterwards
 
 ## Round D: new things

@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
 import { addDays, addMonths, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
 import { CAFE_STOP, NO_DROP, dateChangedLately, eventTypeLabels, importedFrom, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Hidden, type Highlight, type Response, type Vibe } from "@/lib/event-types";
+import { getCancellations, type Cancellation } from "@/lib/cancellations";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
 import { matchesSearch } from "@/lib/search";
@@ -298,7 +299,8 @@ export async function getCampSchedule(campId: string): Promise<{ events: EventSu
     getMarks(supabase),
   ]);
   if (error) throw new Error(`Could not load the camp's schedule: ${error.message}`);
-  return { events: (data ?? []).map((row) => toSummary(row, auth?.claims?.sub, marks)), todayKey: dayKey(new Date()) };
+  const cancellations = await getCancellations(supabase, data ?? []);
+  return { events: (data ?? []).map((row) => toSummary(row, auth?.claims?.sub, marks, cancellations)), todayKey: dayKey(new Date()) };
 }
 
 /**
@@ -323,7 +325,9 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
 
   if (error) throw new Error(`Could not load events: ${error.message}`);
 
-  return (data ?? []).filter(only).map((row) => toSummary(row, me, marks, earliestDay));
+  const rows = (data ?? []).filter(only);
+  const cancellations = await getCancellations(supabase, rows);
+  return rows.map((row) => toSummary(row, me, marks, cancellations, earliestDay));
 }
 
 /** Events added since the member's last session that they haven't opened. If it can't tell, nothing is marked. */
@@ -427,7 +431,7 @@ function highlightsOf(row: Row, popular: Set<string>): Highlight[] {
 }
 
 /** One event as lists show it, for the signed-in member. */
-function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, units, seriesEnds }: Marks, earliestDay = ""): EventSummary {
+function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, units, seriesEnds }: Marks, cancellations: Map<string, Cancellation>, earliestDay = ""): EventSummary {
   const startsAt = new Date(row.starts_at);
   const startKey = dayKey(startsAt);
   const mine = row.rsvps.find((r) => r.member_id === me);
@@ -454,6 +458,7 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, u
     subdiscipline: row.subdiscipline?.name ?? null,
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
+    canceledPart: cancellations.get(row.id)?.part ?? null,
     ours: row.organizer?.is_team ?? false,
     importedFrom: importedFrom(row.source),
     dateChanged: dateChangedLately(row.date_changed_at),

@@ -5,7 +5,7 @@ import { HighlightIcon } from "@/components/HighlightIcon";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { TeamOnly } from "@/components/TeamOnly";
 import { Badge, CalendarIcon, Card, ErrorIcon, Heading, NoteLockIcon, RatingMarks } from "@/components/ui";
-import { highlightLabels, rescheduledText, type EventSummary } from "@/lib/event-types";
+import { canceledLabels, highlightLabels, rescheduledText, type EventSummary } from "@/lib/event-types";
 import type { PastInfo } from "@/lib/events";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
@@ -101,7 +101,7 @@ const highlightTones = { featured: "brand", needs_lead: "info", popular: "succes
 /** A canceled, rescheduled or highlighted event says so across the top of its card. News comes before highlights. */
 function stripFor(event: EventSummary) {
   if (event.canceled) {
-    return { tone: "error" as const, content: <><ErrorIcon className="size-4 shrink-0" /> Canceled</> };
+    return { tone: "error" as const, content: <><ErrorIcon className="size-4 shrink-0" /> {event.canceledPart ? canceledLabels[event.canceledPart] : "Canceled"}</> };
   }
   if (event.dateChanged) {
     return {

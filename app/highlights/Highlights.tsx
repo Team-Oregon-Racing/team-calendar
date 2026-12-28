@@ -377,6 +377,7 @@ const ride: EventSummary = {
   subdiscipline: null,
   wtfnbOnly: false,
   canceled: false,
+  canceledPart: null,
   ours: true,
   importedFrom: null,
   dateChanged: false,

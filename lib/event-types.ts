@@ -4,6 +4,14 @@
 import { dayKey, formatShortDate, formatTime } from "@/lib/format";
 
 export type EventType = "ride" | "run" | "race" | "community" | "off_bike" | "camp";
+/** How much of a recurring event is canceled: one date, every date still to come, or all of them. */
+export type CanceledPart = "date" | "rest" | "series";
+export const canceledLabels: Record<CanceledPart, string> = {
+  date: "This date is canceled",
+  rest: "Rest of the series canceled",
+  series: "Whole series canceled",
+};
+
 /** What a ride is like. On a "mixed" one, each pace group has its own. */
 export type Vibe = "social" | "spicy" | "extra_spicy" | "mixed";
 export type GroupVibe = Exclude<Vibe, "mixed">;
@@ -129,6 +137,8 @@ export type EventSummary = {
   subdiscipline: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
+  /** How much of a recurring event is off with it, or null when it isn't canceled or doesn't repeat. */
+  canceledPart: CanceledPart | null;
   /** Organized by Team Oregon. */
   ours: boolean;
   /** The race calendar it was imported from. */

@@ -96,6 +96,9 @@ to refresh them (see `docs/staging.md`).
       the community, such as Saturday Coffee Ride, have no tag for it.
 - [ ] Thursday Hill Repeats is marked Canceled, and so is one Tuesday No-Drop. You
       can't reply to them. On the calendar they have a red tint.
+- [ ] **One date or the whole series:** the canceled Tuesday No-Drop says "This date is canceled", and its
+      page links to the next one. As Alex, cancel a recurring event's date and all later ones: they say
+      "Rest of the series canceled". Cancel every date: "Whole series canceled". Restore them after.
 - [ ] Trail Work Day says "All day". Track Intro Night says "Time TBD".
       Bikepacking Overnighter shows both of its days.
 - [ ] Team Camp lists its rides, meals and clinic by day. Tap **Reply**, pick Going and

@@ -87,9 +87,7 @@ export function EventDetail({
       {event.hidden && !event.ended && <HiddenNotice id={event.id} how={event.hidden} camp={event.camp} />}
 
       {event.canceled && (
-        <Alert tone="error" title="This event is canceled">
-          It stays on the calendar so everyone who replied sees the change.
-        </Alert>
+        <CanceledNotice event={event} />
       )}
 
       {event.dateChanged && !event.canceled && !event.ended && (
@@ -407,6 +405,32 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
       <dt className="text-tiny font-semibold text-weak sm:pt-0.5">{label}</dt>
       <dd className="flex flex-col gap-1 text-strong">{children}</dd>
     </div>
+  );
+}
+
+/** Says whether it's this date, the rest of its series or all of it that's off. */
+function CanceledNotice({ event }: { event: Detail }) {
+  const { canceledPart: part, canceledNext: next } = event;
+  if (part === "series" || part === "rest") {
+    return (
+      <Alert tone="error" title={part === "series" ? "The whole series is canceled" : "The rest of this series is canceled"}>
+        {part === "rest" && "This date and every later one are off. "}The dates stay on the calendar so everyone who replied sees the change.
+      </Alert>
+    );
+  }
+  return (
+    <Alert tone="error" title={part ? "This date is canceled" : "This event is canceled"}>
+      {next && (
+        <>
+          The next one is{" "}
+          <TextLink as={NextLink} href={`/events/${next.id}`}>
+            {formatShortDate(next.startsAt)}
+          </TextLink>
+          .{" "}
+        </>
+      )}
+      {part ? "This date" : "It"} stays on the calendar so everyone who replied sees the change.
+    </Alert>
   );
 }
 

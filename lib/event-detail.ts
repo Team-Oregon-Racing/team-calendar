@@ -1,6 +1,7 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
-import { dateChangedLately, importedFrom, type Audience, type Camp, type EventType, type GroupVibe, type Hidden, type ImportSource, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
+import { getCancellations } from "@/lib/cancellations";
+import { dateChangedLately, importedFrom, type Audience, type Camp, type CanceledPart, type EventType, type GroupVibe, type Hidden, type ImportSource, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
 import { addDays, dayKey, eventEnd, eventLocked, formatResult, type Units } from "@/lib/format";
 import { getSeriesEnds } from "@/lib/events";
 import { describeRule, repeatsText, withEnd } from "@/lib/recurrence";
@@ -101,6 +102,9 @@ export type EventDetail = {
   websiteUrl: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
+  /** How much of a recurring event is off with it, and the next date that's still on. */
+  canceledPart: CanceledPart | null;
+  canceledNext: { id: string; startsAt: Date } | null;
   /** An admin made its card stand out. */
   featured: boolean;
   /** The race calendar it was imported from. */
@@ -296,6 +300,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
 
   if (error) throw new Error(`Could not load the event: ${error.message}`);
   if (!row) return null;
+
+  const cancellation = (await getCancellations(supabase, [row])).get(row.id);
 
   // The next few other dates of a recurring event.
   let nextDates: { id: string; startsAt: Date }[] = [];
@@ -521,6 +527,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     websiteUrl: row.website_url,
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
+    canceledPart: cancellation?.part ?? null,
+    canceledNext: cancellation?.next ?? null,
     featured: row.featured,
     importedFrom: importedFrom(row.source),
     dateChanged: dateChangedLately(row.date_changed_at),

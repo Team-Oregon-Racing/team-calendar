@@ -93,7 +93,7 @@ export async function announceStatus(event: SlackEvent | null, status: "canceled
   const label = { canceled: "Canceled", restored: "Back on", deleted: "Removed from the calendar" }[status];
   await announce(event, (origin) => [
     `*${label}:* ${status === "deleted" ? escape(event.title) : link(origin, event)}`,
-    [when(event), dates > 1 && `and ${dates - 1 === 1 ? "1 later date" : `${dates - 1} later dates`}`].filter(Boolean).join(" "),
+    [when(event), dates > 1 ? `and ${dates - 1 === 1 ? "1 later date" : `${dates - 1} later dates`}` : event.series && "(only this date)"].filter(Boolean).join(" "),
     whoFor(event),
   ]);
 }
