@@ -57,7 +57,7 @@ function Wsba({ data: { runs, upcoming, dropped, unsure, leftOut } }: { data: Ws
     <div className="flex flex-col gap-8">
       <p className="text-small text-weak">
         Road, cyclocross, XC and gravel races in Washington, updated once a day. Members see them only if they switch on
-        the WSBA switch beside Filter, or are part of one.
+        &ldquo;Show WSBA races&rdquo; beside Filter, or are part of one.
       </p>
       <LastSync last={runs[0]} from="WSBA" upcoming={upcoming} action={syncWsbaNow} />
 

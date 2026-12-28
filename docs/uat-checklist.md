@@ -176,7 +176,7 @@ to refresh them (see `docs/staging.md`).
       whole year, such as Rocket Ride on staging, only says how often it is.
 - [ ] **OBRA tag:** on staging, races from OBRA have an "OBRA" tag, last in the row.
 - [ ] **WSBA races:** as an admin, open **Admin** > **Integrations** > **WSBA** and press **Sync now**.
-      As Morgan, turn on **WSBA** beside **Filter** on Calendar and go to May 2027: races in Washington
+      As Morgan, turn on **Show WSBA races** beside **Filter** on Calendar and go to May 2027: races in Washington
       show, with a "WSBA" tag. Turn it off: they're gone, on Upcoming too. Reply to one: it stays
       even with the switch off. Reload: the switch is as you left it. Races that are clearly on the
       calendar already are under **Left out**, where one can be brought back. Ones that only might

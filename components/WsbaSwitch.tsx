@@ -13,13 +13,7 @@ export function WsbaSwitch({ on }: { on: boolean }) {
     <div className="flex min-h-8 flex-col items-start justify-center gap-3">
       <Switch
         size="sm"
-        aria-label="Show WSBA races, in Washington"
-        // On a phone it shares a row with two buttons.
-        label={
-          <>
-            WSBA<span className="max-sm:hidden"> races</span>
-          </>
-        }
+        label="Show WSBA races"
         checked={shown}
         onChange={(e) => {
           const next = e.target.checked;
