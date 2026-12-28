@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { AddToDay } from "@/components/admin/AddToDay";
 import { Fragment } from "react";
 import { FoundEvents, useEventSearch } from "@/components/EventSearch";
 import { NoMatches, useEventFilters, type FilterChoices } from "@/components/EventFilters";
 import { MonthGrid, eventsByDay } from "@/components/MonthGrid";
 import { MonthNav } from "@/components/MonthNav";
-import { ButtonLink, CalendarIcon, EmptyState, TextLink } from "@/components/ui";
+import { CalendarIcon, EmptyState, TextLink } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import type { SearchResults } from "@/lib/events";
 import { addMonths, formatMonth, formatMonthName } from "@/lib/format";
@@ -80,13 +81,7 @@ export function MonthCalendar({
               events={shown}
               todayKey={todayKey}
               initialDay={initialDay}
-              below={(day) =>
-                filterChoices.admin && (
-                  <ButtonLink as={Link} href={`/admin/events/new?from=${day}`} variant="secondary">
-                    Add event
-                  </ButtonLink>
-                )
-              }
+              below={(day) => filterChoices.admin && <AddToDay key={day} day={day} todayKey={todayKey} />}
               empty={
                 filtered ? (
                   <NoMatches title="No events on this day match" chosen={chosen} onClear={clear} />
