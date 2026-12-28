@@ -88,7 +88,7 @@ export type Report = {
   people: number;
   teamSize: number;
   /** The rest of the numbers, without the ones that are zero. */
-  more: (Bar & { /** Shown as a percentage of this. */ of?: number })[];
+  more: (Bar & { /** Shown as a percentage of this many, such as 3 "WTFNB+ members". */ of?: number; who?: string })[];
   /** How many different members did each thing. */
   byMember: Bar[];
   byMonth: Bar[];
@@ -161,7 +161,7 @@ function addUp(data: Data, choices: ReportChoices): Report {
       { label: "Spectating", value: count((p) => p.spectating) },
       { label: "WTFNB+ only events", value: wtfnbOnly.length },
       { label: "Went to WTFNB+ only events", value: sum(wtfnbOnly, (e) => e.people.length) },
-      { label: "Turnout of WTFNB+ members", value: members((p) => wtfnb.has(p.id)), of: data.wtfnbSize },
+      { label: "WTFNB+ turnout", value: members((p) => wtfnb.has(p.id)), of: data.wtfnbSize, who: "WTFNB+ members" },
     ].filter((n) => n.value > 0),
     // Races are split into what people did there.
     byMember: [
@@ -235,7 +235,7 @@ export function eventsCsv(r: Report) {
     ["Turnout", percent(r.people, r.teamSize), `${r.people} of ${r.teamSize} members`],
     ["Average attendance", Number(r.average)],
     ["Attendance confirmed", r.confirmed, percent(r.confirmed, r.attendance)],
-    ...r.more.map((n) => (n.of ? [n.label, percent(n.value, n.of), `${n.value} of ${n.of}`] : [n.label, n.value])),
+    ...r.more.map((n) => (n.of ? [n.label, percent(n.value, n.of), `${n.value} of ${n.of} ${n.who}`] : [n.label, n.value])),
     [],
     ["How members took part", "Members", "Of all members"],
     ...r.byMember.map((b) => [b.label, b.value, percent(b.value, r.teamSize)]),

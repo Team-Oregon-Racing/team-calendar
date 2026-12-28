@@ -86,10 +86,12 @@ function Numbers({ report }: { report: Report }) {
               // The number shows first, so a label that wraps doesn't push it out of line.
               <div key={n.label} className="flex flex-col">
                 <dt className="order-2 text-small text-weak">{n.label}</dt>
-                <dd className="text-h3 font-semibold text-strong">
-                  {n.of ? percent(n.value, n.of) : n.value}
-                  {n.of && <span className="text-small font-normal text-weak"> · {n.value} of {n.of}</span>}
-                </dd>
+                <dd className="text-h3 font-semibold text-strong">{n.of ? percent(n.value, n.of) : n.value}</dd>
+                {n.of && (
+                  <dd className="order-3 text-tiny text-weak">
+                    {n.value} of {n.of} {n.who}
+                  </dd>
+                )}
               </div>
             ))}
           </dl>
