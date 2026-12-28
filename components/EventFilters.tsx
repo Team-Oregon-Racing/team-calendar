@@ -32,6 +32,7 @@ const WTFNB = "WTFNB+ only";
 const HIDDEN = "Hidden by you";
 const hiddenByThem = (e: EventSummary) => e.hidden !== null && e.hidden !== "wsba";
 
+const NEW = "New";
 const CANCELED = "Canceled";
 const RESCHEDULED = "Rescheduled";
 
@@ -48,7 +49,7 @@ const filterGroups = ({ disciplines, admin, showsWsba }: FilterChoices): Group[]
     options: [audienceLabels.team, COMMUNITY, WTFNB, ...(admin ? [audienceLabels.admins] : [])],
   },
   { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines, icon: (o) => <DisciplineIcon name={o} /> },
-  { label: "Changes", of: (e) => [e.canceled ? CANCELED : e.dateChanged && RESCHEDULED], options: [CANCELED, RESCHEDULED] },
+  { label: "Changes", of: (e) => [e.isNew && NEW, e.canceled ? CANCELED : e.dateChanged && RESCHEDULED], options: [NEW, CANCELED, RESCHEDULED] },
   {
     label: "More",
     of: (e) => [
