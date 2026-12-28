@@ -51,7 +51,7 @@ export function Highlights() {
               <RolePlate role="sweep" name={null} />
             </PaceGroup>
             <PaceGroup name="Explorers" speed="5–7 mph" vibe={vibeLabels.social}>
-              <RolePlate role="lead" name="Lee Lead" title="🐑&nbsp; Good shepherd" />
+              <RolePlate role="lead" name="Lee Lead" title="🧭&nbsp; Human GPS" />
               <RolePlate role="sweep" name="Wren WTFNB" />
             </PaceGroup>
           </Card>
@@ -95,7 +95,7 @@ export function Highlights() {
                 ["Say how it went", "Share your race result with the team. Ratings stay anonymous."],
                 ["Link your Strava", "Add your activity to an event. Only you see it."],
                 ["Earn badges", "For showing up, leading, racing and trying something new."],
-                ["Thank a great lead", "Your praise can earn them a title, such as “Good shepherd”."],
+                ["Thank a great lead", "Your praise can earn them a title, such as “Human GPS”."],
               ]}
             />
           </Column>
