@@ -12,7 +12,6 @@ export function WsbaSwitch({ on }: { on: boolean }) {
   return (
     <div className="flex min-h-8 flex-col items-start justify-center gap-3">
       <Switch
-        size="sm"
         label="Show WSBA races"
         checked={shown}
         onChange={(e) => {
