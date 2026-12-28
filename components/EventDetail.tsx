@@ -597,9 +597,9 @@ function CampRosters({ event }: { event: Detail }) {
         {campDays.length > 1 && goingOther.length > 0 && (
           <div className="flex flex-col gap-2 border-t border-stroke-weak pt-4">
             <h4 className="text-tiny font-semibold text-weak">{there} each day</h4>
-            <dl className="flex flex-wrap gap-x-6 gap-y-1 text-small">
+            <dl className="flex flex-wrap gap-x-6 gap-y-2 text-small">
               {perDay.map(({ day, going }) => (
-                <div key={day} className="flex gap-2">
+                <div key={day} className="flex flex-col">
                   <dt className="text-weak">{formatShortDay(day)}</dt>
                   <dd className="font-semibold text-strong">{going}</dd>
                 </div>
