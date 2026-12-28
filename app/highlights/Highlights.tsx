@@ -106,7 +106,7 @@ export function Highlights() {
           </div>
           <Sample>
             {[
-              ["Suggested events", 3, "Members are waiting for an answer."],
+              ["Review suggested events", 3, "Members are waiting for an answer."],
               ["Needs a lead or sweep", 4, "Tuesday No-Drop, Zwift Team Ride and more."],
               ["Volunteers to approve", 2, "Morgan offered to lead the Climbers."],
             ].map(([title, count, text]) => (

@@ -11,14 +11,12 @@ const statuses: Record<SuggestionStatus, { label: string; tone: "warning" | "suc
   declined: { label: "Not added", tone: "neutral" },
 };
 
-/** One suggestion in a list. `children` are its links and buttons. */
+/** One of the member's own suggestions, in a list. `children` are its links and buttons. */
 export function SuggestionCard({
   suggestion: s,
-  showWho = false,
   children,
 }: {
   suggestion: Suggestion;
-  showWho?: boolean;
   children?: ReactNode;
 }) {
   const { form } = s;
@@ -52,12 +50,11 @@ export function SuggestionCard({
         {form.repeat && <Tag size="sm">Recurring</Tag>}
       </div>
       <p className="text-small text-weak">
-        {showWho ? `Suggested by ${s.by} on ` : "Suggested on "}
-        {formatShortDate(s.createdAt)}
+        Suggested on {formatShortDate(s.createdAt)}
       </p>
       {s.reply && (
         <p className="text-small whitespace-pre-line text-strong">
-          <span className="font-semibold">{showWho ? "Your answer: " : "From the admins: "}</span>
+          <span className="font-semibold">From the admins: </span>
           {s.reply}
         </p>
       )}

@@ -15,5 +15,5 @@ export async function declineSuggestion(id: string, _prev: SaveState, data: Form
     console.error("Declining a suggestion failed", error.code, error.message);
     return { status: "error", message: "Something went wrong. Try again in a minute." };
   }
-  redirect("/admin/suggestions");
+  redirect(`/admin?suggestion=${id}`);
 }

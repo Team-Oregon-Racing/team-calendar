@@ -86,8 +86,8 @@ async function Review({ params, searchParams }: Pick<PageProps<"/admin/suggestio
   const event = await previewSuggestion(id, form, choices);
   return (
     <>
-      <ArrowLink as={Link} href="/admin/suggestions">
-        Suggested events
+      <ArrowLink as={Link} href={`/admin?suggestion=${waiting ? id : ""}`}>
+        Back to To do
       </ArrowLink>
       {top(waiting ? "Review suggested event" : "Suggested event")}
       {!waiting && <Alert tone="info" title={status === "approved" ? "This was already added" : "This was declined"} />}

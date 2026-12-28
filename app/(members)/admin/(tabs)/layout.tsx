@@ -35,8 +35,7 @@ async function AdminTabs({ children }: { children: ReactNode }) {
       <TabLinks
         label="Admin"
         tabs={[
-          { href: "/admin", label: "To do", count: countSpots(needs) },
-          { href: "/admin/suggestions", label: "Suggestions", count: waiting },
+          { href: "/admin", label: "To do", count: countSpots(needs) + waiting },
           { href: "/admin/obra", label: "Integrations", count: (obra ? obraToReview(obra) : 0) + (wsba ? wsbaToReview(wsba) : 0) },
           { href: "/admin/reports", label: "Reports" },
           { href: "/admin/organizers", label: "Organizers" },
