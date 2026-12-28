@@ -166,7 +166,7 @@ export async function previewSuggestion(id: string, f: EventForm, choices: FormC
     wtfnbOnly: f.wtfnbOnly,
     canceled: false,
     featured: false,
-    fromObra: false,
+    importedFrom: null,
     dateChanged: false,
     movedFrom: null,
     wasTbd: false,

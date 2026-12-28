@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { hideEvent, unhideEvent, type HideState } from "@/app/(members)/events/[id]/hide-actions";
+import { hideEvent, showWsba, unhideEvent, type HideState } from "@/app/(members)/events/[id]/hide-actions";
 import { Alert, Button, Drawer, TextLink } from "@/components/ui";
 import type { Camp, Hidden } from "@/lib/event-types";
 
@@ -63,6 +63,19 @@ export function HiddenNotice({ id, how, camp }: { id: string; how: Hidden; camp:
           {camp.title}
         </TextLink>{" "}
         again.
+      </Alert>
+    );
+  }
+  if (how === "wsba") {
+    return (
+      <Alert tone="neutral" title="Washington (WSBA) races are off for you">
+        <div className="flex flex-col items-start gap-3">
+          <p>This one isn&apos;t in your lists. If you reply as going, it shows.</p>
+          {state.status === "error" && <p className="text-error">{state.message}</p>}
+          <Button variant="secondary" size="sm" disabled={busy} onClick={() => start(async () => setState(await showWsba(true)))}>
+            Show WSBA races
+          </Button>
+        </div>
       </Alert>
     );
   }

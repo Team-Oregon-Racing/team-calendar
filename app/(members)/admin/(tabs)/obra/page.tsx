@@ -4,38 +4,164 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import {
   bringBack,
+  bringBackWsba,
   cancelDropped,
+  dropWsbaCopy,
   groupRaces,
   keepDropped,
+  notDuplicate,
   reviewAgain,
   setNotASeries,
   syncNow,
+  syncWsbaNow,
   ungroupRaces,
 } from "@/app/(members)/admin/obra/actions";
 import { DuplicateReview } from "@/components/admin/DuplicateReview";
 import { ObraButton } from "@/components/admin/ObraButton";
-import { Accordion, Alert, Card, Heading, TextLink } from "@/components/ui";
+import { Accordion, Alert, Card, Heading, Tabs, TextLink } from "@/components/ui";
 import { formatShortDate, formatShortDay, formatTime } from "@/lib/format";
-import { getObraOverview, type ObraEvent, type RecurringRaces, type SyncRun } from "@/lib/obra";
+import { getObraOverview, obraToReview, type ObraEvent, type ObraOverview, type RecurringRaces, type SyncRun } from "@/lib/obra";
+import { getWsbaOverview, wsbaToReview, type WsbaOverview } from "@/lib/wsba";
 
 export const metadata: Metadata = {
-  title: "OBRA sync · Team Oregon Calendar",
+  title: "Integrations · Team Oregon Calendar",
 };
 
-/** Admins only: how the OBRA import is doing, and anything that needs a decision. */
+/** Admins only: how the race imports are doing, and anything that needs a decision. */
 export default function ObraPage() {
   return (
     <Suspense fallback={<p className="text-weak">Loading…</p>}>
-      <Overview />
+      <Imports />
     </Suspense>
   );
 }
 
-async function Overview() {
-  const data = await getObraOverview();
-  if (!data) notFound();
+async function Imports() {
+  const [obra, wsba] = await Promise.all([getObraOverview(), getWsbaOverview()]);
+  if (!obra || !wsba) notFound();
+  const label = (name: string, count: number) => (count > 0 ? `${name} (${count})` : name);
+  return (
+    <Tabs
+      label="Integrations"
+      tabs={[
+        { id: "obra", label: label("OBRA", obraToReview(obra)), content: <Overview data={obra} /> },
+        { id: "wsba", label: label("WSBA", wsbaToReview(wsba)), content: <Wsba data={wsba} /> },
+      ]}
+    />
+  );
+}
+
+/** Washington's races. Fewer decisions than OBRA's: weekly ones come grouped, and clear copies are left out. */
+function Wsba({ data: { runs, upcoming, dropped, unsure, leftOut } }: { data: WsbaOverview }) {
+  return (
+    <div className="flex flex-col gap-8">
+      <p className="text-small text-weak">
+        Road, cyclocross, XC and gravel races in Washington, updated once a day. Members see them only if they switch on
+        the WSBA switch beside Filter, or are part of one.
+      </p>
+      <LastSync last={runs[0]} from="WSBA" upcoming={upcoming} action={syncWsbaNow} />
+
+      {unsure.length > 0 && (
+        <Section title={`Possible duplicates (${unsure.length})`}>
+          <p className="text-small text-weak">
+            If it&apos;s the same race, WSBA&apos;s copy goes and any replies move to the other one.
+          </p>
+          {unsure.map(({ race, other }) => (
+            <Card key={race.id + other.id} size="sm" className="flex flex-col gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <EventSummary event={race} note="From WSBA" />
+                <EventSummary event={other} note={other.fromObra ? "From OBRA" : "Entered by hand"} />
+              </div>
+              <div className="flex flex-wrap items-start gap-3">
+                <ObraButton action={dropWsbaCopy.bind(null, race.id, other.id)} size="sm">
+                  Same race
+                </ObraButton>
+                <ObraButton action={notDuplicate.bind(null, race.id, other.id)} variant="secondary" size="sm">
+                  Different races
+                </ObraButton>
+              </div>
+            </Card>
+          ))}
+        </Section>
+      )}
+
+      {dropped.length > 0 && (
+        <Section title="Needs a look">
+          <Dropped races={dropped} from="WSBA" />
+        </Section>
+      )}
+
+      {leftOut.length > 0 && (
+        <Accordion title="Left out" count={leftOut.length}>
+          <p className="text-small text-weak">
+            Already here from OBRA or entered by hand, or deleted by an admin. One you bring back returns at the next sync.
+          </p>
+          <Rows>
+            {leftOut.map((s) => (
+              <li key={s.wsba_key} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div className="flex flex-col">
+                  <span className="font-semibold text-strong">{s.title}</span>
+                  <span className="text-tiny text-weak">{formatShortDay(s.start_date)}</span>
+                </div>
+                <ObraButton action={bringBackWsba.bind(null, s.wsba_key)} variant="secondary" size="sm">
+                  Bring back
+                </ObraButton>
+              </li>
+            ))}
+          </Rows>
+        </Accordion>
+      )}
+    </div>
+  );
+}
+
+/** How the latest sync went, and a button for another. */
+function LastSync({ last, from, upcoming, action }: { last?: SyncRun; from: string; upcoming: number; action: typeof syncNow }) {
+  return (
+    <Section title="Last sync">
+      <Card className="flex flex-col gap-5">
+        {!last ? (
+          <p className="text-weak">No sync yet. Press Sync now to bring in {from}&apos;s races.</p>
+        ) : last.ok ? (
+          <div className="flex flex-col gap-1">
+            <p className="font-semibold text-strong">{runTime(last)}</p>
+            <p className="text-small text-weak">
+              {runCounts(last)}. {upcoming} upcoming races from {from} are on the calendar.
+            </p>
+          </div>
+        ) : (
+          <Alert tone="error" title={`The sync on ${runTime(last)} didn't work`}>
+            {last.error} The races already on the calendar are unchanged.
+          </Alert>
+        )}
+        <ObraButton action={action} busyLabel="Syncing…">
+          Sync now
+        </ObraButton>
+      </Card>
+    </Section>
+  );
+}
+
+/** Races the source no longer lists. */
+function Dropped({ races, from }: { races: ObraEvent[]; from: string }) {
+  return (
+    <Group title={`No longer on ${from}'s calendar`} note="Cancel the race, or keep it if it's still happening.">
+      {races.map((e) => (
+        <Item key={e.id} event={e}>
+          <ObraButton action={cancelDropped.bind(null, e.id)} variant="secondary" tone="destructive" size="sm">
+            Cancel race
+          </ObraButton>
+          <ObraButton action={keepDropped.bind(null, e.id)} variant="secondary" size="sm">
+            Keep it
+          </ObraButton>
+        </Item>
+      ))}
+    </Group>
+  );
+}
+
+function Overview({ data }: { data: ObraOverview }) {
   const { runs, upcoming, dropped, noDiscipline, duplicates, keptBoth, recurring, grouped, notGrouped, skipped } = data;
-  const last = runs[0];
   const nothingToDo = dropped.length + noDiscipline.length === 0;
 
   return (
@@ -44,27 +170,7 @@ async function Overview() {
         Races on OBRA&apos;s public schedule are added here and kept up to date once a day. Anything you edit on a race
         stays the way you left it.
       </p>
-      <Section title="Last sync">
-        <Card className="flex flex-col gap-5">
-          {!last ? (
-            <p className="text-weak">No sync yet. Press Sync now to bring in OBRA&apos;s races.</p>
-          ) : last.ok ? (
-            <div className="flex flex-col gap-1">
-              <p className="font-semibold text-strong">{runTime(last)}</p>
-              <p className="text-small text-weak">
-                {runCounts(last)}. {upcoming} upcoming races from OBRA are on the calendar.
-              </p>
-            </div>
-          ) : (
-            <Alert tone="error" title={`The sync on ${runTime(last)} didn't work`}>
-              {last.error} The races already on the calendar are unchanged.
-            </Alert>
-          )}
-          <ObraButton action={syncNow} busyLabel="Syncing…">
-            Sync now
-          </ObraButton>
-        </Card>
-      </Section>
+      <LastSync last={runs[0]} from="OBRA" upcoming={upcoming} action={syncNow} />
 
       <Section title={recurring.length > 0 ? `Races that repeat (${recurring.length})` : "Races that repeat"}>
         <p className="text-small text-weak">
@@ -166,18 +272,7 @@ async function Overview() {
         {nothingToDo && <p className="text-weak">Nothing right now.</p>}
 
         {dropped.length > 0 && (
-          <Group title="No longer on OBRA's calendar" note="Cancel the race, or keep it if it's still happening.">
-            {dropped.map((e) => (
-              <Item key={e.id} event={e}>
-                <ObraButton action={cancelDropped.bind(null, e.id)} variant="secondary" tone="destructive" size="sm">
-                  Cancel race
-                </ObraButton>
-                <ObraButton action={keepDropped.bind(null, e.id)} variant="secondary" size="sm">
-                  Keep it
-                </ObraButton>
-              </Item>
-            ))}
-          </Group>
+          <Dropped races={dropped} from="OBRA" />
         )}
 
         {noDiscipline.length > 0 && (

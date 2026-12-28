@@ -4,8 +4,10 @@ import { useId, useState, type ReactNode } from "react";
 import { HighlightIcon } from "@/components/HighlightIcon";
 import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { EventTypeIcon } from "@/components/EventTypeIcon";
+import { WsbaSwitch } from "@/components/WsbaSwitch";
 import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, LogoMark, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
 import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, highlightLabels, vibeLabels, type EventSummary, type EventType, type Highlight } from "@/lib/event-types";
+import type { FilterChoices } from "@/lib/events";
 
 type Group = {
   label: string;
@@ -26,12 +28,12 @@ const COMMUNITY = "Community";
 const WTFNB = "WTFNB+ only";
 
 const HIDDEN = "Hidden by you";
+const hiddenByThem = (e: EventSummary) => e.hidden !== null && e.hidden !== "wsba";
 
 const CANCELED = "Canceled";
 const RESCHEDULED = "Rescheduled";
 
-/** What the filters need to know: discipline names, and whether to offer "Admins only". */
-export type FilterChoices = { disciplines: string[]; admin: boolean };
+export type { FilterChoices };
 
 // Everything on a camp's schedule counts as Team camp too.
 const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
@@ -51,9 +53,9 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
       e.noDrop && EXTRAS.noDrop,
       e.cafeStop && EXTRAS.cafe,
       e.locationType === "virtual" && EXTRAS.virtual,
-      e.fromObra && EXTRAS.obra,
+      e.importedFrom === "OBRA" && EXTRAS.obra,
       ...e.highlights.map((h) => highlightLabels[h]),
-      e.hidden && HIDDEN,
+      hiddenByThem(e) && HIDDEN,
     ],
     options: [...Object.values(EXTRAS), ...Object.values(highlightLabels), HIDDEN],
     every: true,
@@ -75,6 +77,8 @@ const filterGroups = ({ disciplines, admin }: FilterChoices): Group[] => [
  *
  * Events the member hid only show when they ask for them with "Hidden by you".
  *
+ * WSBA races have a switch of their own beside the button, which is remembered.
+ *
  * The tags stay hidden behind a "Filter" button, which says how many are on.
  * `beside` goes at the other end of that button's row. "Clear filters" comes
  * last, so choosing a tag doesn't move the others.
@@ -91,6 +95,7 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
   const showingHidden = allChosen.includes(HIDDEN);
 
   const matches = (e: EventSummary) =>
+    e.hidden !== "wsba" &&
     (showingHidden || !e.hidden) &&
     groups.every((g) => {
       const wanted = chosen(g);
@@ -109,6 +114,7 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
           {filtered ? `Filter (${count})` : "Filter"}
           <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
         </Button>
+        {choices.showsWsba !== null && <WsbaSwitch on={choices.showsWsba} />}
         {beside && <div className="ml-auto flex items-center gap-3">{beside}</div>}
       </div>
       <div id={rowsId} hidden={!open} className={cn("flex-col gap-3", open && "flex")}>
@@ -142,7 +148,7 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
 
   /** How many of these events are hidden, with a way to see them. */
   const hiddenNote = (events: EventSummary[]) => {
-    const hidden = events.filter((e) => e.hidden).length;
+    const hidden = events.filter(hiddenByThem).length;
     if (hidden === 0 || filtered) return null;
     return (
       <div className="flex flex-wrap items-center justify-center gap-x-2 text-small text-weak">

@@ -6,6 +6,7 @@ import { eventTypeLabels, type EventType } from "@/lib/event-types";
 import { findSeries } from "@/lib/obra-series";
 import { describeRule } from "@/lib/recurrence";
 import { buildSchedule, type ObraItem } from "@/lib/obra-schedule";
+import { sameDays, similar } from "@/lib/same-race";
 import { createClient } from "@/lib/supabase/server";
 
 export type SyncResult =
@@ -152,7 +153,7 @@ export async function getObraOverview(): Promise<ObraOverview | null> {
   const today = startOfDay(dayKey(new Date()));
 
   const [runs, events, skipped] = await Promise.all([
-    supabase.from("obra_sync_runs").select("*").order("id", { ascending: false }).limit(7).returns<SyncRun[]>(),
+    supabase.from("obra_sync_runs").select("*").eq("source", "obra").order("id", { ascending: false }).limit(7).returns<SyncRun[]>(),
     supabase
       .from("events")
       .select(
@@ -261,25 +262,4 @@ function compared(e: Row): ComparedEvent {
       { name: "Replies", value: count(e.rsvps) },
     ],
   };
-}
-
-/** Whether two events share at least one day. */
-function sameDays(a: Row, b: Row) {
-  const first = (e: Row) => dayKey(new Date(e.starts_at));
-  const last = (e: Row) => dayKey(new Date(e.ends_at ?? e.starts_at));
-  return first(a) <= last(b) && first(b) <= last(a);
-}
-
-// Too common to mean two events are the same: "Tuesday Night PIR" isn't "Tuesday Night Worlds".
-const FILLER = new Set(
-  `the a of at and race races series event obra annual night
-   monday tuesday wednesday thursday friday saturday sunday`.split(/\s+/),
-);
-
-/** Whether two names share most of their words ("Echo Red to Red XC" and "Echo Red 2 Red"). */
-function similar(a: string, b: string) {
-  const words = (s: string) => new Set((s.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((w) => !FILLER.has(w)));
-  const [x, y] = [words(a), words(b)];
-  const shared = [...x].filter((w) => y.has(w)).length;
-  return shared > 0 && shared / Math.min(x.size, y.size) >= 0.6;
 }

@@ -5,6 +5,7 @@ import { countSpots, getLeadNeeds } from "@/lib/lead-needs";
 import { getObraOverview, obraToReview } from "@/lib/obra";
 import { countWaiting, hasNewAnswer } from "@/lib/suggestions";
 import { createClient } from "@/lib/supabase/server";
+import { getWsbaOverview, wsbaToReview } from "@/lib/wsba";
 
 /** What the navigation's badges show, and when that was worked out. */
 export type NavBadges = {
@@ -29,8 +30,8 @@ export async function getNavBadges(): Promise<NavBadges> {
 /** Lead and sweep spots to fill or answer, suggested events and OBRA races to review: the same as the Admin page lists. */
 async function countForAdmin() {
   try {
-    const [needs, waiting, obra] = await Promise.all([getLeadNeeds(), countWaiting(), getObraOverview()]);
-    return countSpots(needs) + waiting + (obra ? obraToReview(obra) : 0);
+    const [needs, waiting, obra, wsba] = await Promise.all([getLeadNeeds(), countWaiting(), getObraOverview(), getWsbaOverview()]);
+    return countSpots(needs) + waiting + (obra ? obraToReview(obra) : 0) + (wsba ? wsbaToReview(wsba) : 0);
   } catch (e) {
     console.error("Could not count what needs an admin", e);
     return 0;

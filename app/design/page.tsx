@@ -409,6 +409,7 @@ export default function DesignPage() {
             <Checkbox label="Spectate" name="role" />
           </ChoiceGroup>
           <Switch label="Recurring?" defaultChecked />
+          <Switch label="WSBA races" size="sm" defaultChecked />
           <ChoiceGroup legend="Distance units" hint="Used for distances and speeds across the app.">
             <Radio label="Miles" name="units" defaultChecked />
             <Radio label="Kilometres" name="units" />

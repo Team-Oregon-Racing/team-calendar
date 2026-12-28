@@ -99,8 +99,13 @@ export type Camp = { id: string; title: string };
 export const highlightLabels = { featured: "Featured", needs_lead: "Needs a lead", popular: "Popular" };
 export type Highlight = keyof typeof highlightLabels;
 
-/** Why the member doesn't see an event: they hid it, its series, or the camp it's part of. */
-export type Hidden = "event" | "series" | "camp";
+/** Why the member doesn't see an event: they hid it, its series, or the camp it's part of. Or it's a WSBA race, and they haven't switched those on. */
+export type Hidden = "event" | "series" | "camp" | "wsba";
+
+/** Where races are imported from, and how members see it. */
+export type ImportSource = "OBRA" | "WSBA";
+export const importedFrom = (source: "manual" | "obra" | "wsba"): ImportSource | null =>
+  source === "manual" ? null : source === "obra" ? "OBRA" : "WSBA";
 
 export type EventSummary = {
   id: string;
@@ -124,8 +129,8 @@ export type EventSummary = {
   subdiscipline: string | null;
   wtfnbOnly: boolean;
   canceled: boolean;
-  /** Imported from OBRA's schedule. */
-  fromObra: boolean;
+  /** The race calendar it was imported from. */
+  importedFrom: ImportSource | null;
   /** It moved to another date or time in the last 14 days, and when it was before. */
   dateChanged: boolean;
   movedFrom: Date | null;
@@ -136,7 +141,7 @@ export type EventSummary = {
   /** Added lately, and the member hasn't opened it yet. */
   isNew: boolean;
   /** The member isn't interested, so lists leave it out. */
-  hidden: boolean;
+  hidden: Hidden | null;
   /** Said across the top of its card. None once it's canceled or over. */
   highlights: Highlight[];
   /** The pace groups that need a lead, when another one already has one. */

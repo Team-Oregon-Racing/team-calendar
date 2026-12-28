@@ -122,7 +122,7 @@ export function EventDangerZone({
           <div className="flex flex-col gap-3">
             <p className="text-small text-weak">
               Deleting removes the event and all replies. Use it for mistakes.
-              {fromObra && " The OBRA sync won't add it again unless you bring it back on the OBRA races page."}
+              {fromObra && " The daily sync won't add it again unless you bring it back on the Integrations tab of the Admin page."}
             </p>
             <div>
               <Button variant="tertiary" tone="destructive" disabled={busy} onClick={() => setConfirm("delete")}>

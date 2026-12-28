@@ -21,7 +21,7 @@ type Tagged = Pick<
   | "vibe"
   | "noDrop"
   | "cafeStop"
-  | "fromObra"
+  | "importedFrom"
 >;
 
 /**
@@ -78,7 +78,7 @@ export function EventTags({
           WTFNB+ only
         </Badge>
       )}
-      {event.fromObra && <Tag size={size}>OBRA</Tag>}
+      {event.importedFrom && <Tag size={size}>{event.importedFrom}</Tag>}
     </div>
   );
 }

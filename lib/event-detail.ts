@@ -1,6 +1,6 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
-import { dateChangedLately, type Audience, type Camp, type EventType, type GroupVibe, type Hidden, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
+import { dateChangedLately, importedFrom, type Audience, type Camp, type EventType, type GroupVibe, type Hidden, type ImportSource, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
 import { addDays, dayKey, eventEnd, eventLocked, formatResult, type Units } from "@/lib/format";
 import { getSeriesEnds } from "@/lib/events";
 import { describeRule, repeatsText, withEnd } from "@/lib/recurrence";
@@ -103,8 +103,8 @@ export type EventDetail = {
   canceled: boolean;
   /** An admin made its card stand out. */
   featured: boolean;
-  /** Imported from OBRA's schedule. */
-  fromObra: boolean;
+  /** The race calendar it was imported from. */
+  importedFrom: ImportSource | null;
   dateChanged: boolean;
   /** When it was before it moved. */
   movedFrom: Date | null;
@@ -207,7 +207,7 @@ type Row = {
   date_changed_at: string | null;
   moved_from: string | null;
   was_tbd: boolean;
-  source: "manual" | "obra";
+  source: "manual" | "obra" | "wsba";
   organizer: { name: string; is_team: boolean; ridewithgps_url: string | null; logo_path: string | null; logo_dark_path: string | null } | null;
   discipline: { name: string } | null;
   subdiscipline: { name: string } | null;
@@ -522,7 +522,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
     featured: row.featured,
-    fromObra: row.source === "obra",
+    importedFrom: importedFrom(row.source),
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
     wasTbd: row.was_tbd,

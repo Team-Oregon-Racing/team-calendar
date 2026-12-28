@@ -118,6 +118,8 @@ export async function postRoundup(supabase: SupabaseClient, origin: string): Pro
     .select(FIELDS)
     .is("canceled_at", null)
     .is("camp_id", null)
+    // Washington's races are only for members who switch them on.
+    .neq("source", "wsba")
     .gte("starts_at", startOfDay(first).toISOString())
     .lt("starts_at", startOfDay(addDays(first, 7)).toISOString())
     .order("starts_at")

@@ -5,6 +5,7 @@ import { isAdmin } from "@/lib/admin-events";
 import { getObraOverview, runObraSync } from "@/lib/obra";
 import { announceStatus, eventForSlack } from "@/lib/slack";
 import { createClient } from "@/lib/supabase/server";
+import { runWsbaSync } from "@/lib/wsba";
 
 export type ObraState = { status: "idle" | "done" | "error"; message?: string };
 
@@ -16,8 +17,17 @@ const done = (message?: string): ObraState => {
 
 /** "Sync now" */
 export async function syncNow(): Promise<ObraState> {
+  return sync(runObraSync);
+}
+
+/** The same for WSBA's races. */
+export async function syncWsbaNow(): Promise<ObraState> {
+  return sync(runWsbaSync);
+}
+
+async function sync(run: typeof runObraSync): Promise<ObraState> {
   if (!(await isAdmin())) return ADMINS_ONLY;
-  const result = await runObraSync(await createClient(), "admin");
+  const result = await run(await createClient(), "admin");
   if (!result.ok) {
     refresh();
     return { status: "error", message: result.error };
@@ -123,4 +133,16 @@ export async function bringBack(obraId: number): Promise<ObraState> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("obra_skipped").delete().eq("obra_id", obraId).select("obra_id");
   return error || !data?.length ? ADMINS_ONLY : done();
+}
+
+/** The same for a WSBA race, which the sync then leaves alone. */
+export async function bringBackWsba(key: string): Promise<ObraState> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("wsba_skipped").update({ brought_back: true }).eq("wsba_key", key).select("wsba_key");
+  return error || !data?.length ? ADMINS_ONLY : done();
+}
+
+/** A WSBA race is the same as another: replies move there and WSBA's copy goes. */
+export async function dropWsbaCopy(wsbaId: string, otherId: string): Promise<ObraState> {
+  return call("admin_drop_wsba_copy", { p_wsba: wsbaId, p_other: otherId });
 }

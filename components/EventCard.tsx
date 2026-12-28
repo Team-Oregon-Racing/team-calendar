@@ -47,7 +47,7 @@ export function EventCardFace({ event, from, past, interactive }: CardProps & { 
         <div className="flex items-start justify-between gap-2">
           <p className="pt-0.5 text-tiny font-semibold text-weak">{when}</p>
           <div className="flex shrink-0 items-center gap-2">
-            {event.hidden && <Badge size="sm">Hidden</Badge>}
+            {event.hidden && event.hidden !== "wsba" && <Badge size="sm">Hidden</Badge>}
             {event.isNew && (
               <Badge size="sm" tone="brand">
                 New

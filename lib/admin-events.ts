@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NO_SUBTYPE, type EventForm, type FormChoices, type LinkKind, type SeriesInfo } from "@/lib/event-form";
 import { isRideOrRun, type Audience, type EventType, type GroupVibe, type Vibe } from "@/lib/event-types";
+import { importedFrom, type ImportSource } from "@/lib/event-types";
 import { clockTime, dayKey, eventLocked, fromKm, isDistanceName, paceFromKph, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
@@ -140,6 +141,7 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
 
 /** Extra details on the edit page of a race imported from OBRA. */
 export type ObraInfo = {
+  from: ImportSource;
   /** Fields an admin changed, which the sync leaves alone. */
   pinned: string[];
   /** What OBRA says now. */
@@ -191,7 +193,7 @@ type EventRow = {
   camp_id: string | null;
   canceled_at: string | null;
   updated_at: string;
-  source: "manual" | "obra";
+  source: "manual" | "obra" | "wsba";
   pinned_fields: string[];
   sync_flag: string | null;
   obra_values: ObraInfo["values"] | null;
@@ -238,15 +240,17 @@ export async function getEventForm(
   if (!data) return null;
 
   let obra: ObraInfo | null = null;
-  if (data.source === "obra" && data.obra_values) {
+  if (data.source !== "manual" && data.obra_values) {
     const { data: run } = await supabase
       .from("obra_sync_runs")
       .select("ran_at")
+      .eq("source", data.source)
       .eq("ok", true)
       .order("id", { ascending: false })
       .limit(1)
       .maybeSingle<{ ran_at: string }>();
     obra = {
+      from: importedFrom(data.source)!,
       pinned: data.pinned_fields,
       values: data.obra_values,
       dropped: data.sync_flag === "dropped",
@@ -337,7 +341,7 @@ function toForm(data: EventRow, units: Units): EventForm {
     joinUrl: data.join_url ?? "",
     organizerId: data.organizer_id ?? "",
     newOrganizer: "",
-    fromObra: data.source === "obra",
+    fromObra: data.source !== "manual",
     disciplineId: data.discipline_id ?? "",
     subdisciplineId: data.subdiscipline_id ?? (data.discipline_id ? NO_SUBTYPE : ""),
     vibe: data.vibe ?? "",

@@ -137,7 +137,7 @@ to refresh them (see `docs/staging.md`).
       switch to Morgan: it isn't on Upcoming or Calendar, the filter is gone, and
       the address says "Event not found".
 - [ ] **Admin** is in the navigation, with **Add event** and five tabs: **To do**,
-      **Suggestions**, **OBRA sync**, **Reports** and **Organizers**. Other people don't see it.
+      **Suggestions**, **Integrations**, **Reports** and **Organizers**. Other people don't see it.
 - [ ] **Reviewing a suggestion:** on **Suggestions**, tap **Review**. It looks like the event's page,
       with **Add to calendar**, **Edit/Add more details** and **Decline…** below. The second opens
       the form, and **Discard changes** goes back. If something needed is missing, it says so instead of
@@ -175,7 +175,16 @@ to refresh them (see `docs/staging.md`).
       card and its page. Cancel the last date, and it says the one before. An event set up for a
       whole year, such as Rocket Ride on staging, only says how often it is.
 - [ ] **OBRA tag:** on staging, races from OBRA have an "OBRA" tag, last in the row.
-- [ ] **OBRA races that repeat (staging only):** **Admin** > **OBRA sync** lists races with the same
+- [ ] **WSBA races:** as an admin, open **Admin** > **Integrations** > **WSBA** and press **Sync now**.
+      As Morgan, turn on **WSBA** beside **Filter** on Calendar and go to May 2027: races in Washington
+      show, with a "WSBA" tag. Turn it off: they're gone, on Upcoming too. Reply to one: it stays
+      even with the switch off. Reload: the switch is as you left it. Races that are clearly on the
+      calendar already are under **Left out**, where one can be brought back. Ones that only might
+      be the same are under **Possible duplicates**: **Same race** keeps the other one and moves
+      replies to it, **Different races** keeps both.
+- [ ] **No standings from OBRA (staging only):** after a sync, entries such as "Twilight Cyclocross
+      Series Results" aren't added beside the race itself.
+- [ ] **OBRA races that repeat (staging only):** **Admin** > **Integrations** > **OBRA** lists races with the same
       name on a regular schedule, such as Monday PIR. **Group them**: each one's page now says
       "Every Monday" with the next dates, and members can hide them all at once. **Keep separate**
       stops the suggestion. Both can be undone, under **Grouped** and **Kept separate**. If OBRA adds

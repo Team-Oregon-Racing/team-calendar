@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { isAdmin } from "@/lib/admin-events";
 import { addDays, addMonths, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
-import { CAFE_STOP, NO_DROP, dateChangedLately, eventTypeLabels, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Highlight, type Response, type Vibe } from "@/lib/event-types";
+import { CAFE_STOP, NO_DROP, dateChangedLately, eventTypeLabels, importedFrom, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Hidden, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
 import { matchesSearch } from "@/lib/search";
@@ -32,7 +32,7 @@ type Row = {
   was_tbd: boolean;
   series_id: string | null;
   series: { rrule: string | null } | null;
-  source: "manual" | "obra";
+  source: "manual" | "obra" | "wsba";
   featured: boolean;
   organizer: { is_team: boolean; name: string } | null;
   discipline: { id: string; name: string } | null;
@@ -158,7 +158,7 @@ function searchText(row: Row) {
     row.cafe_stop && `${CAFE_STOP} coffee`,
     row.wtfnb_only && "WTFNB+",
     row.location_type === "virtual" && "Virtual",
-    row.source === "obra" && "OBRA",
+    importedFrom(row.source),
     dayWordsFormat.format(new Date(row.starts_at)),
   ]
     .filter(Boolean)
@@ -312,10 +312,10 @@ export async function getNewEventIds(supabase: Awaited<ReturnType<typeof createC
 }
 
 /** Events the member chose to hide. If it can't tell, everything shows. */
-async function getHiddenIds(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Set<string>> {
-  const { data, error } = await supabase.rpc("my_hidden_events").returns<{ event_id: string }[]>();
+async function getHiddenIds(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Map<string, Hidden>> {
+  const { data, error } = await supabase.rpc("my_hidden_events").returns<{ event_id: string; how: Hidden }[]>();
   if (error) console.error("Could not look for hidden events", error.code, error.message);
-  return new Set(((data as { event_id: string }[] | null) ?? []).map((h) => h.event_id));
+  return new Map(((data as { event_id: string; how: Hidden }[] | null) ?? []).map((h) => [h.event_id, h.how]));
 }
 
 /** The events most people are going to. If it can't tell, nothing is marked. */
@@ -374,7 +374,7 @@ export async function getSeriesEnds(supabase: Awaited<ReturnType<typeof createCl
 
 type Marks = {
   fresh: Set<string>;
-  hidden: Set<string>;
+  hidden: Map<string, Hidden>;
   popular: Set<string>;
   units: Units;
   seriesEnds: Map<string, string>;
@@ -432,14 +432,14 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, u
     subdiscipline: row.subdiscipline?.name ?? null,
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
-    fromObra: row.source === "obra",
+    importedFrom: importedFrom(row.source),
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
     wasTbd: row.was_tbd,
     repeats: row.series_id ? withEnd(repeatsText(row.series?.rrule ?? null), seriesEnds.get(row.series_id)) : null,
     // Nobody needs pointing to an event that's over.
     isNew: fresh.has(row.id) && !ended,
-    hidden: hidden.has(row.id),
+    hidden: hidden.get(row.id) ?? null,
     highlights: highlightsOf(row, popular),
     leadlessGroups: leadlessGroups(row, units),
     ended,
@@ -458,14 +458,26 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, u
   };
 }
 
+/** What the filters need to know. */
+export type FilterChoices = {
+  disciplines: string[];
+  /** Whether to offer "Admins only". */
+  admin: boolean;
+  /** Whether the member sees WSBA races, or null when none are coming up. */
+  showsWsba: boolean | null;
+};
+
 /** What the filters offer: the main disciplines, in order, and "Admins only" for admins. */
-export async function getFilterChoices(): Promise<{ disciplines: string[]; admin: boolean }> {
+export async function getFilterChoices(): Promise<FilterChoices> {
   await io();
   const supabase = await createClient();
-  const [{ data, error }, admin] = await Promise.all([
+  const [{ data, error }, admin, wsba, viewer] = await Promise.all([
     supabase.from("disciplines").select("name").is("parent_id", null).order("sort").order("name"),
     isAdmin(),
+    supabase.from("events").select("id").eq("source", "wsba").gte("starts_at", new Date().toISOString()).limit(1),
+    supabase.from("wsba_viewers").select("member_id").limit(1),
   ]);
   if (error) throw new Error(`Could not load disciplines: ${error.message}`);
-  return { disciplines: (data ?? []).map((d) => d.name as string), admin };
+  for (const r of [wsba, viewer]) if (r.error) console.error("Could not check for WSBA races", r.error.code, r.error.message);
+  return { disciplines: (data ?? []).map((d) => d.name as string), admin, showsWsba: wsba.data?.length ? !!viewer.data?.length : null };
 }

@@ -207,7 +207,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 48. A time that was still to be decided shows as "New time", with "was TBD" (done, waiting to be checked)
 - [ ] 47. Searching "group rides" finds "group ride" (done, waiting to be checked)
 - [ ] 14. Past events have an empty section when nobody raced, volunteered or watched (done, waiting to be checked)
-- [ ] 15. Repeated OBRA listings, such as a "Results" or "Series Points" entry beside the race
+- [ ] 15. Repeated OBRA listings, such as a "Results" or "Series Points" entry beside the race, are left out (done, waiting to be checked)
 - [ ] 17. The calendar file asks for a Vercel login
 - [ ] 26. Multi-day and multi-category events in personal calendars
 - [ ] 37. "Also there" is unclear
@@ -248,4 +248,4 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 27. Feedback and bug reports in the app
 - [ ] 28. Keep past years in a small file and clear them from the database
 - [ ] 39. Leads post an announcement, also to Slack
-- [ ] 49. Races from the WSBA calendar: cyclocross, road, XC and gravel only
+- [ ] 49. Races from the WSBA calendar: cyclocross, road, XC and gravel only, with a switch to show or hide them (done, waiting to be checked)

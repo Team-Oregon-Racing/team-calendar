@@ -46,25 +46,41 @@ export function Radio(props: ChoiceProps) {
   return <Choice type="radio" {...props} />;
 }
 
-/** On/off switch, for a setting that opens or closes part of a form. */
-export function Switch({ label, hint, className, ...props }: ChoiceProps) {
+/**
+ * On/off switch, for a setting that opens or closes part of a form.
+ * `size="sm"` is as tall as a line of text, to sit beside small buttons.
+ */
+export function Switch({ label, hint, className, size = "md", ...props }: Omit<ChoiceProps, "size"> & { size?: "sm" | "md" }) {
+  const small = size === "sm";
   return (
-    <label className={cn("group/choice flex cursor-pointer items-start gap-3 has-disabled:cursor-not-allowed", className)}>
+    <label
+      className={cn(
+        "group/choice flex cursor-pointer has-disabled:cursor-not-allowed",
+        small ? "items-center gap-2" : "items-start gap-3",
+        className,
+      )}
+    >
       <span className="relative shrink-0">
         <input
           type="checkbox"
           role="switch"
-          className={
-            "peer block h-8 w-14 cursor-pointer appearance-none rounded-full border border-stroke-strong bg-raised " +
-            "checked:border-transparent checked:bg-fill-selected " +
-            "disabled:cursor-not-allowed disabled:border-stroke-disabled disabled:bg-fill-disabled"
-          }
+          className={cn(
+            "peer block cursor-pointer appearance-none rounded-full border border-stroke-strong bg-raised " +
+              "checked:border-transparent checked:bg-fill-selected " +
+              "disabled:cursor-not-allowed disabled:border-stroke-disabled disabled:bg-fill-disabled",
+            small ? "h-5 w-9" : "h-8 w-14",
+          )}
           {...props}
         />
-        <span className="pointer-events-none absolute top-1 left-1 size-6 rounded-full bg-icon transition-transform peer-checked:translate-x-6 peer-checked:bg-on-fill motion-reduce:transition-none" />
+        <span
+          className={cn(
+            "pointer-events-none absolute top-1 left-1 rounded-full bg-icon transition-transform peer-checked:bg-on-fill motion-reduce:transition-none",
+            small ? "size-3 peer-checked:translate-x-4" : "size-6 peer-checked:translate-x-6",
+          )}
+        />
       </span>
-      <span className="flex flex-col pt-1">
-        <span className="text-small text-strong group-has-disabled/choice:text-disabled">{label}</span>
+      <span className={cn("flex flex-col", !small && "pt-1")}>
+        <span className={cn("text-strong group-has-disabled/choice:text-disabled", small ? "text-tiny" : "text-small")}>{label}</span>
         {hint && <span className="text-tiny text-weak">{hint}</span>}
       </span>
     </label>

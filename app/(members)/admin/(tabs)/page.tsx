@@ -11,6 +11,7 @@ import { getLeadPeople } from "@/lib/leads";
 import { getObraOverview, obraToReview } from "@/lib/obra";
 import { slackIsOn } from "@/lib/slack";
 import { countWaiting } from "@/lib/suggestions";
+import { getWsbaOverview, wsbaToReview } from "@/lib/wsba";
 
 export const metadata: Metadata = {
   title: "Admin · Team Oregon Calendar",
@@ -27,11 +28,12 @@ export default function AdminPage() {
 
 async function ToDo() {
   // Null for anyone who isn't an admin.
-  const obra = await getObraOverview();
-  if (!obra) notFound();
+  const [obra, wsba] = await Promise.all([getObraOverview(), getWsbaOverview()]);
+  if (!obra || !wsba) notFound();
   const [waiting, needs] = await Promise.all([countWaiting(), getLeadNeeds()]);
   const leadPeople = await getLeadPeople(needs.map((e) => e.eventId));
   const toReview = obraToReview(obra);
+  const fromWsba = wsbaToReview(wsba);
   return (
     <>
       {waiting > 0 && (
@@ -48,10 +50,17 @@ async function ToDo() {
           href="/admin/obra"
         />
       )}
+      {fromWsba > 0 && (
+        <Task
+          title={fromWsba === 1 ? "1 thing to check from WSBA" : `${fromWsba} things to check from WSBA`}
+          note="Possible duplicates, or races that need a decision."
+          href="/admin/obra?tab=wsba"
+        />
+      )}
       <LeadNeeds events={needs} people={leadPeople} />
-      {needs.length + waiting + toReview === 0 && (
+      {needs.length + waiting + toReview + fromWsba === 0 && (
         <EmptyState icon={CheckIcon} title="Nothing needs you right now">
-          Volunteers, suggested events, open lead and sweep spots, and OBRA races to check show up here.
+          Volunteers, suggested events, open lead and sweep spots, and imported races to check show up here.
         </EmptyState>
       )}
       {slackIsOn() && (

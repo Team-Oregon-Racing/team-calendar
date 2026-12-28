@@ -25,7 +25,7 @@ type Day = { id: number; title: string; date: string; url: string };
 type Listing = { title: string; start: string; end: string; discipline: string; location: string; url: string };
 
 export function buildSchedule(json: string, ics: string): ObraItem[] {
-  const days = parseDays(json);
+  const days = withoutExtras(parseDays(json));
   const listings = parseListings(ics);
 
   const matched = days.map((day) => ({ day, ...findListing(day, listings) }));
@@ -84,6 +84,23 @@ function parseDays(json: string): Day[] {
       return { id: e.id, title: title.slice(0, 200), date: e.start, url: typeof e.url === "string" ? e.url : "" };
     })
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+}
+
+/**
+ * OBRA lists the standings of some series as an event of their own on race day,
+ * such as "Twilight Cyclocross Series Results" beside "Twilight Cyclocross Series".
+ */
+function withoutExtras(days: Day[]) {
+  return days.filter((day) => {
+    const name = simplify(day.title);
+    return !days.some((race) => {
+      const base = simplify(race.title);
+      if (race.date !== day.date || !name.startsWith(`${base} `)) return false;
+      const rest = name.slice(base.length);
+      // A points race is a real one, on the track.
+      return /\b(results?|points?|totals?|standings)\b/.test(rest) && !/\bpoints? race\b/.test(rest);
+    });
+  });
 }
 
 function parseListings(ics: string): Listing[] {

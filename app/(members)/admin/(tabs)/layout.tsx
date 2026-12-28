@@ -6,6 +6,7 @@ import { isAdmin } from "@/lib/admin-events";
 import { countSpots, getLeadNeeds } from "@/lib/lead-needs";
 import { getObraOverview, obraToReview } from "@/lib/obra";
 import { countWaiting } from "@/lib/suggestions";
+import { getWsbaOverview, wsbaToReview } from "@/lib/wsba";
 
 /** Admins only: the Admin pages, as tabs. */
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -22,7 +23,7 @@ async function AdminTabs({ children }: { children: ReactNode }) {
   // Members who aren't admins get the same "not found" as a missing page.
   if (!(await isAdmin())) notFound();
   // Each thing counts on one tab only, so together they make the number on Admin in the navigation.
-  const [needs, waiting, obra] = await Promise.all([getLeadNeeds(), countWaiting(), getObraOverview()]);
+  const [needs, waiting, obra, wsba] = await Promise.all([getLeadNeeds(), countWaiting(), getObraOverview(), getWsbaOverview()]);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
@@ -36,7 +37,7 @@ async function AdminTabs({ children }: { children: ReactNode }) {
         tabs={[
           { href: "/admin", label: "To do", count: countSpots(needs) },
           { href: "/admin/suggestions", label: "Suggestions", count: waiting },
-          { href: "/admin/obra", label: "OBRA sync", count: obra ? obraToReview(obra) : 0 },
+          { href: "/admin/obra", label: "Integrations", count: (obra ? obraToReview(obra) : 0) + (wsba ? wsbaToReview(wsba) : 0) },
           { href: "/admin/reports", label: "Reports" },
           { href: "/admin/organizers", label: "Organizers" },
         ]}
