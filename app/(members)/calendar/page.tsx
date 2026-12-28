@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import { ButtonLink, Heading } from "@/components/ui";
 import { isAdmin } from "@/lib/admin-events";
-import { getFilterChoices, getMonthEvents, pickMonth, searchEvents } from "@/lib/events";
+import { getFilterChoices, getMonthEvents, getNewMonths, pickMonth, searchEvents } from "@/lib/events";
 import { dayKey } from "@/lib/format";
 import { cleanSearch } from "@/lib/search";
 
@@ -47,10 +47,11 @@ async function Month({ searchParams }: { searchParams: PageProps<"/calendar">["s
   await io();
   const { month: askedMonth, day, q: askedSearch } = await searchParams;
   const q = cleanSearch(askedSearch);
-  const [{ month, events, todayKey }, filterChoices, results] = await Promise.all([
+  const [{ month, events, todayKey }, filterChoices, results, newMonths] = await Promise.all([
     getMonthEvents(askedMonth),
     getFilterChoices(),
     q ? searchEvents(q, true) : null,
+    getNewMonths(),
   ]);
   return (
       <MonthCalendar
@@ -58,6 +59,7 @@ async function Month({ searchParams }: { searchParams: PageProps<"/calendar">["s
         events={events}
         todayKey={todayKey}
         filterChoices={filterChoices}
+        newMonths={newMonths}
         q={q}
         results={results}
         initialDay={typeof day === "string" && day.startsWith(`${month}-`) ? day : undefined}

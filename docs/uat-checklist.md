@@ -234,6 +234,9 @@ to refresh them (see `docs/staging.md`).
       an event, and **Search results** goes back to the search. On Calendar, search finds past events too.
 - [ ] **Your suggestions:** they have their own tab, **Suggestions**, on My events. It says **New** when an
       admin has answered one, until you open it.
+- [ ] **New events on the calendar:** add an event a few months ahead as an admin. As Morgan, **Calendar** in the
+      navigation says "New". Open it: a line under the month names the months with new events, and the
+      day itself says "New", as do those months when you tap the month's name. Open the event: the marks go.
 - [ ] **My events as a calendar:** as Morgan, open My events and tap **Calendar**. Only your own upcoming
       events are marked. Tap a day to see them, open one, and the way back returns to that day. **List**
       goes back to the list.

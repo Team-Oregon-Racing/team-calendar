@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(14);
+select plan(16);
 
 -- Made-up people (never real members)
 insert into public.invites (email, full_name, role) values
@@ -47,6 +47,15 @@ update public.event_visits set upcoming_at = now(), calendar_at = now() + interv
 select is(pg_temp.news(), 'false false', 'opening Calendar clears both');
 
 update public.event_visits set calendar_at = now();
+select public.mark_event_opened(id) from public.events where title like 'News %';
+select is(pg_temp.news(), 'false false', 'events already opened, such as from a link, are not news');
+select pg_temp.clear();
+update public.event_visits set first_at = now() - interval '40 days', upcoming_at = now() - interval '30 days', calendar_at = now() - interval '30 days';
+-- The sample events on this computer were added lately, so leave those out.
+select public.mark_event_opened(id) from public.events;
+select pg_temp.add('News stale', '5 days', '-20 days');
+select is(pg_temp.news(), 'false false', 'nor are ones added over two weeks ago');
+update public.event_visits set first_at = now(), upcoming_at = now(), calendar_at = now();
 select pg_temp.clear();
 select pg_temp.add('News mine', '5 days', '1 minute', '00000000-0000-0000-0000-0000000000f1');
 select pg_temp.add('News past', '-5 days', '1 minute');

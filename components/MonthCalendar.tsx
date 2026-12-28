@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
 import { FoundEvents, useEventSearch } from "@/components/EventSearch";
 import { NoMatches, useEventFilters, type FilterChoices } from "@/components/EventFilters";
 import { MonthGrid, eventsByDay } from "@/components/MonthGrid";
 import { MonthNav } from "@/components/MonthNav";
-import { ButtonLink, CalendarIcon, EmptyState } from "@/components/ui";
+import { ButtonLink, CalendarIcon, EmptyState, TextLink } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import type { SearchResults } from "@/lib/events";
-import { formatMonth } from "@/lib/format";
+import { addMonths, formatMonth, formatMonthName } from "@/lib/format";
 
 /**
  * Month grid with the same search and filters as the home page. Each day shows dots
@@ -21,6 +22,7 @@ export function MonthCalendar({
   todayKey,
   filterChoices,
   initialDay,
+  newMonths,
   q,
   results,
 }: {
@@ -30,6 +32,8 @@ export function MonthCalendar({
   filterChoices: FilterChoices;
   /** The day to open on, when coming back from an event. */
   initialDay?: string;
+  /** Months with events marked "New". */
+  newMonths: string[];
   /** The search, if any, and what it found. */
   q: string;
   results: SearchResults | null;
@@ -50,7 +54,10 @@ export function MonthCalendar({
       {search.box}
 
       {!search.searching && (
-        <MonthNav month={month} thisMonth={todayKey.slice(0, 7)} base="/calendar?month=" />
+        <div className="flex flex-col gap-4">
+          <MonthNav month={month} thisMonth={todayKey.slice(0, 7)} base="/calendar?month=" newMonths={newMonths} />
+          <NewElsewhere months={newMonths.filter((m) => m !== month)} from={month} />
+        </div>
       )}
 
       {bar}
@@ -92,5 +99,30 @@ export function MonthCalendar({
         </>
       )}
     </div>
+  );
+}
+
+/** The other months name up to this many; the month picker marks them all. */
+const MONTHS_NAMED = 3;
+
+/** "New events in March, April and May", as links, so "New" on the tab leads somewhere. */
+function NewElsewhere({ months, from }: { months: string[]; from: string }) {
+  if (months.length === 0) return null;
+  const named = months.slice(0, MONTHS_NAMED);
+  const more = months.length > named.length;
+  return (
+    <p className="text-center text-small text-weak">
+      New events in{" "}
+      {named.map((m, i) => (
+        <Fragment key={m}>
+          {i > 0 && (i === named.length - 1 && !more ? " and " : ", ")}
+          <TextLink as={Link} href={`/calendar?month=${m}`} scroll={false}>
+            {/* The year only when the name alone could mean another one. */}
+            {m > from && m < addMonths(from, 12) ? formatMonthName(m) : formatMonth(m)}
+          </TextLink>
+        </Fragment>
+      ))}
+      {more && " and later"}
+    </p>
   );
 }

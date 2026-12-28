@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { EventCard } from "@/components/EventCard";
-import { Drawer, cn } from "@/components/ui";
+import { Drawer, NavBadge, cn } from "@/components/ui";
 import type { EventSummary } from "@/lib/event-types";
 import { addDays, dayKey, formatDayHeading, formatShortDay } from "@/lib/format";
 import { weekdayOf } from "@/lib/recurrence";
@@ -122,9 +122,10 @@ function DayCell({
   onSelect: () => void;
 }) {
   const canceled = events.filter((e) => e.canceled).length;
+  const fresh = events.filter((e) => e.isNew).length;
   const label = `${formatShortDay(day)}${isToday ? ", today" : ""}: ${
     events.length === 0 ? "no events" : events.length === 1 ? "1 event" : `${events.length} events`
-  }${canceled > 0 ? `, ${canceled} canceled` : ""}`;
+  }${canceled > 0 ? `, ${canceled} canceled` : ""}${fresh > 0 ? `, ${fresh} new` : ""}`;
   const extra = events.length - TITLES_SHOWN;
 
   return (
@@ -139,13 +140,20 @@ function DayCell({
         events.length > 0 ? "bg-raised" : "bg-base",
       )}
     >
-      <span
-        className={cn(
-          "grid size-7 shrink-0 place-items-center rounded-full text-small sm:self-start",
-          isToday ? "bg-fill-brand font-semibold text-on-fill" : "text-strong",
+      <span className="flex shrink-0 items-center justify-between">
+        <span
+          className={cn(
+            "grid size-7 place-items-center rounded-full text-small",
+            isToday ? "bg-fill-brand font-semibold text-on-fill" : "text-strong",
+          )}
+        >
+          {Number(day.slice(8))}
+        </span>
+        {fresh > 0 && (
+          <span className="hidden sm:block">
+            <NavBadge tone="brand">New</NavBadge>
+          </span>
         )}
-      >
-        {Number(day.slice(8))}
       </span>
 
       {/* Phones: a dot per event, up to three. */}
@@ -154,6 +162,7 @@ function DayCell({
           <span key={e.id} className={cn("size-1.5 rounded-full", e.canceled ? "bg-fill-error" : "bg-fill-brand")} />
         ))}
       </span>
+      {fresh > 0 && <span className="text-tiny leading-none font-semibold text-brand sm:hidden">New</span>}
 
       {/* Wider screens: short titles. */}
       <span className="hidden min-w-0 flex-col gap-0.5 sm:flex">

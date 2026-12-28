@@ -120,6 +120,24 @@ export async function getMonthEvents(
   return { month, events, todayKey };
 }
 
+/** The months with events marked "New", soonest first, so the calendar can point to them. */
+export async function getNewMonths(): Promise<string[]> {
+  await io();
+  const supabase = await createClient();
+  const [fresh, hidden, { data, error }] = await Promise.all([
+    getNewEventIds(supabase),
+    getHiddenIds(supabase),
+    supabase.from("events").select("id, starts_at").gte("starts_at", new Date().toISOString())
+      // A little over the 14 days an event can stay new.
+      .gte("created_at", new Date(Date.now() - 15 * 86_400_000).toISOString())
+      .order("starts_at")
+      .returns<{ id: string; starts_at: string }[]>(),
+  ]);
+  if (error) console.error("Could not look for months with new events", error.code, error.message);
+  const months = (data ?? []).filter((e) => fresh.has(e.id) && !hidden.has(e.id)).map((e) => dayKey(new Date(e.starts_at)).slice(0, 7));
+  return [...new Set(months)];
+}
+
 /** How far a search looks: ahead, past next season's races, and back on the calendar. */
 const SEARCH_AHEAD_DAYS = 400;
 const SEARCH_BACK_DAYS = 365;

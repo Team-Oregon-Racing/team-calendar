@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLink, ChevronDownIcon, Drawer, Heading, cn } from "@/components/ui";
+import { ArrowLink, ChevronDownIcon, Drawer, Heading, NavBadge, cn } from "@/components/ui";
 import { addMonths, formatMonth, formatMonthName } from "@/lib/format";
 
 /**
@@ -16,6 +16,7 @@ export function MonthNav({
   base,
   first,
   last,
+  newMonths = [],
 }: {
   /** All months are like "2027-01". */
   month: string;
@@ -24,6 +25,8 @@ export function MonthNav({
   base: string;
   first?: string;
   last?: string;
+  /** Months with events marked "New". */
+  newMonths?: string[];
 }) {
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(Number(month.slice(0, 4)));
@@ -110,10 +113,10 @@ export function MonthNav({
                     scroll={false}
                     prefetch={false}
                     onClick={() => setOpen(false)}
-                    aria-label={`${formatMonth(m)}${m === thisMonth ? ", this month" : ""}`}
+                    aria-label={`${formatMonth(m)}${m === thisMonth ? ", this month" : ""}${newMonths.includes(m) ? ", new events" : ""}`}
                     aria-current={m === month ? "true" : undefined}
                     className={cn(
-                      "state-layer",
+                      "state-layer gap-2",
                       box,
                       m === month
                         ? "border-transparent bg-fill-brand font-semibold text-on-fill"
@@ -123,6 +126,7 @@ export function MonthNav({
                     )}
                   >
                     {formatMonthName(m).slice(0, 3)}
+                    {newMonths.includes(m) && m !== month && <NavBadge tone="brand">New</NavBadge>}
                   </Link>
                 ) : (
                   <span aria-hidden className={cn(box, "border-transparent text-disabled")}>
