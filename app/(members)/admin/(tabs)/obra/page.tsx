@@ -84,14 +84,12 @@ function Slack({ roundup }: { roundup: RoundupTime | null }) {
         note="It lists the next seven days and rides that need a lead or sweep."
       >
         {roundup && <RoundupSettings saved={roundup} />}
-        {process.env.VERCEL_ENV !== "production" && (
-          <Alert tone="info" title="This test site doesn't post it by itself">
-            The live site will.
-          </Alert>
-        )}
         <ObraButton action={postRoundupNow} busyLabel="Posting…" variant="secondary" size="sm">
           Post roundup now
         </ObraButton>
+        {process.env.VERCEL_ENV !== "production" && (
+          <Alert tone="info" title="Scheduled posts only go out on the live site" />
+        )}
       </Section>
     </div>
   );
