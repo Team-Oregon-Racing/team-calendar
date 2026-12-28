@@ -419,7 +419,7 @@ function CanceledNotice({ event }: { event: Detail }) {
     );
   }
   return (
-    <Alert tone="error" title={part ? "This date is canceled" : "This event is canceled"}>
+    <Alert tone="error" title={part ? "This date in the series is canceled" : "This event is canceled"}>
       {next && (
         <>
           The next one is{" "}
@@ -429,7 +429,7 @@ function CanceledNotice({ event }: { event: Detail }) {
           .{" "}
         </>
       )}
-      {part ? "This date" : "It"} stays on the calendar so everyone who replied sees the change.
+      This cancellation stays on the calendar so everyone who replied sees the change.
     </Alert>
   );
 }
