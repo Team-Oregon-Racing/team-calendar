@@ -6,7 +6,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 
 - [ ] 3. Links that leave the calendar have an arrow; route links say "on Strava" or "on Ride with GPS"
 - [ ] 4, 8. Every list of people sits in a card, including distances without pace groups
-- [ ] 5. Leads and sweeps see their own ratings under Profile > Achievements (already there, waiting to be checked)
+- [ ] 5. "Remove my reply" and "Sign out" line up with what's around them
 - [ ] 6. Sample rides fall on the weekday in their name
 - [ ] 9. "Go to today" button on the calendar
 - [ ] 10. Spacing in multiples of 8 everywhere, with only 2, 4, 12 and 20 as exceptions
@@ -37,7 +37,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] 26. Filters sit behind a button that says how many are on
 - [ ] 27, 41. Your reply is a short summary; choosing to reply or edit opens the form in a drawer
 - [ ] 34. Races ask "Are you going?" first, then only the questions that apply. Racers can be going before they've registered
-- [ ] 38. You volunteered folds up with a count, and suggestions have their own tab (already there, waiting to be checked)
+- [ ] 38. WTFNB+ is set in your profile, with a link there from WTFNB+ only events
 
 ## Added after round 2
 
