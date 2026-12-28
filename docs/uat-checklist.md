@@ -137,7 +137,7 @@ to refresh them (see `docs/staging.md`).
       switch to Morgan: it isn't on Upcoming or Calendar, the filter is gone, and
       the address says "Event not found".
 - [ ] **Admin** is in the navigation, with **Add event** and five tabs: **To do**,
-      **Suggestions**, **OBRA sync**, **Organizers** and **Reports**. Other people don't see it.
+      **Suggestions**, **OBRA sync**, **Reports** and **Organizers**. Other people don't see it.
 - [ ] **Reviewing a suggestion:** on **Suggestions**, tap **Review**. It looks like the event's page,
       with **Add to calendar**, **Edit/Add more details** and **Decline…** below. The second opens
       the form, and **Discard changes** goes back. If something needed is missing, it says so instead of
@@ -159,8 +159,8 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Reports:** **Admin** > **Reports** shows how many events there were and who came, this
       year to start with, with percentages. Tap **Filter** to change the dates or which events,
       and the numbers follow. What's counted always shows under the dates. **Print PDF** leaves out the menus and has nobody's name. **Export .csv**
-      has no names either. Under **Events**, ours are listed even if nobody went, and other clubs' only if
-      someone did. Open an event or a member from the lists: **Reports** at the top takes you
+      has no names either. **Events** lists every one, even at 0:
+      ours first, then everyone else's. Open an event or a member from the lists: **Reports** at the top takes you
       back, with the same filters and the list still open. Under **Members**, **Export .csv with names** is for the club only.
 - [ ] **Organizer logos:** edit an organizer and add a logo. It shows in the list and beside their
       name on their events. A dark mode version is

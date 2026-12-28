@@ -7,7 +7,7 @@ import { PrintButton } from "@/components/admin/PrintButton";
 import { ReportFilters } from "@/components/admin/ReportFilters";
 import { Accordion, BarList, ButtonLink, Card, DownloadIcon, EmptyState, Heading, Logo, SearchIcon, TextLink } from "@/components/ui";
 import { eventTypeLabels } from "@/lib/event-types";
-import { formatShortDay, percent } from "@/lib/format";
+import { formatMonthDay, percent } from "@/lib/format";
 import { getReport, RANGES, reportQuery, SCOPES, type Report, type SearchParams } from "@/lib/reports";
 
 export const metadata: Metadata = {
@@ -124,13 +124,13 @@ function Numbers({ report, open }: { report: Report; open: SearchParams[string] 
       {/* The keys: Next.js keeps a page's state between visits, so without them a list would stay as it was last time. */}
       <div className="print:hidden">
         <Accordion key={`events ${open}`} id="events" startOpen={open === "events"} size="md" title="Events" count={report.events.length}>
-          <EventRows events={report.events} from={fromReport(query, "events")} />
+          <EventList report={report} events={report.events} from={fromReport(query, "events")} />
         </Accordion>
       </div>
       {/* A closed section can't be printed, so paper gets its own. It leaves out events nobody went to. */}
       <div className="hidden print:block">
         <Section title="Events attended" breaks>
-          <EventRows events={report.events.filter((e) => e.attendance > 0)} from={fromReport(query, "events")} />
+          <EventList report={report} events={report.events.filter((e) => e.attendance > 0)} from={fromReport(query, "events")} />
         </Section>
       </div>
       {report.members.length > 0 && (
@@ -161,7 +161,7 @@ function Numbers({ report, open }: { report: Report; open: SearchParams[string] 
       <p className="text-tiny text-weak">
         Turnout is how many of the team&apos;s {report.teamSize} members came to at least one event. Attendance counts everyone once at
         each event they went to. {report.confirmed} of {report.attendance} are confirmed; the rest said they
-        were going and haven&apos;t said if they made it. Other clubs&apos; events are only listed if someone from the team went. The average leaves out events nobody went to. Canceled events aren&apos;t
+        were going and haven&apos;t said if they made it. The average leaves out events nobody went to. Canceled events aren&apos;t
         counted.
       </p>
     </>
@@ -189,20 +189,43 @@ function Section({ title, breaks, children }: { title: string; breaks?: boolean;
   );
 }
 
-function EventRows({ events, from }: { events: Report["events"]; from: string }) {
+/** Every event on a line of its own, since a year has hundreds: Team Oregon's first, then everyone else's. */
+function EventList({ report, events, from }: { report: Report; events: Report["events"]; from: string }) {
+  const oneYear = report.choices.from.slice(0, 4) === report.choices.to.slice(0, 4);
+  const groups = [
+    { title: "Organized by Team Oregon", events: events.filter((e) => e.team) },
+    { title: "Organized by others", events: events.filter((e) => !e.team) },
+  ].filter((g) => g.events.length > 0);
   return (
-    <ul className="flex flex-col divide-y divide-stroke-weak">
-      {events.map((e) => (
-        <Row
-          key={e.id}
-          href={`/events/${e.id}?from=${encodeURIComponent(from)}`}
-          title={e.title}
-          note={[`${formatShortDay(e.day)}, ${e.day.slice(0, 4)}`, e.kind, e.discipline]}
-          value={e.attendance}
-          unit="attended"
-        />
+    <div className="flex flex-col gap-6">
+      {groups.map((g) => (
+        <section key={g.title} className="flex flex-col gap-1 text-tiny">
+          <div className="flex items-baseline justify-between gap-4 border-b border-stroke-weak pb-1">
+            <h3 className="text-small font-semibold text-strong">{g.title}</h3>
+            <span className="shrink-0 text-weak">Attended</span>
+          </div>
+          <ul>
+            {g.events.map((e) => (
+              <li key={e.id} className="flex break-inside-avoid items-baseline gap-3 py-0.5">
+                <span className={oneYear ? "w-12 shrink-0 text-weak" : "w-24 shrink-0 text-weak"}>
+                  {formatMonthDay(e.day)}
+                  {!oneYear && `, ${e.day.slice(0, 4)}`}
+                </span>
+                <span className="min-w-0 flex-1 truncate">
+                  <TextLink as={Link} href={`/events/${e.id}?from=${encodeURIComponent(from)}`}>
+                    {e.title}
+                  </TextLink>
+                </span>
+                <span className="hidden shrink-0 text-weak sm:inline print:inline">{[e.kind, e.discipline].filter(Boolean).join(" · ")}</span>
+                <span className={e.attendance > 0 ? "w-8 shrink-0 text-right font-semibold text-strong tabular-nums" : "w-8 shrink-0 text-right text-weak tabular-nums"}>
+                  {e.attendance}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
   );
 }
 

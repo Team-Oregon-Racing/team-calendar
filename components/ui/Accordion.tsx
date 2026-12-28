@@ -45,7 +45,8 @@ export function Accordion({
           </Heading>
           {count !== undefined && (
             <>
-              <NavBadge tone="neutral">{count}</NavBadge>
+              {/* As text, so it is never cut to "99+". */}
+              <NavBadge tone="neutral">{String(count)}</NavBadge>
               <span className="sr-only">{count}</span>
             </>
           )}
