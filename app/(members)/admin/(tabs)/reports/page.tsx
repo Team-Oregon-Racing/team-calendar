@@ -7,7 +7,7 @@ import { ReportFilters } from "@/components/admin/ReportFilters";
 import { Accordion, BarList, ButtonLink, Card, EmptyState, Heading, Logo, SearchIcon, TextLink } from "@/components/ui";
 import { eventTypeLabels } from "@/lib/event-types";
 import { getFilterChoices } from "@/lib/events";
-import { formatShortDay } from "@/lib/format";
+import { formatShortDay, percent } from "@/lib/format";
 import { getReport, RANGES, reportQuery, SCOPES, type Report, type SearchParams } from "@/lib/reports";
 
 export const metadata: Metadata = {
@@ -38,25 +38,25 @@ async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }
         scopes={options(SCOPES)}
         kinds={options(eventTypeLabels)}
         disciplines={disciplines.map((d) => ({ value: d, label: d }))}
+        beside={
+          report.events.length > 0 && (
+            <>
+              <PrintButton />
+              <ButtonLink href={`/admin/reports/export?${reportQuery(report.choices)}`} size="sm">
+                Spreadsheet
+              </ButtonLink>
+            </>
+          )
+        }
       />
       <div className="hidden flex-col gap-4 print:flex">
         <Logo className="h-8 self-start" />
         <Heading level={1}>Participation report</Heading>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Heading level={2}>
-          {report.dates}
-          {report.only && <span className="block text-small font-normal text-weak">{report.only}</span>}
-        </Heading>
-        {report.events.length > 0 && (
-          <div className="flex flex-wrap gap-2 print:hidden">
-            <PrintButton />
-            <ButtonLink href={`/admin/reports/export?${reportQuery(report.choices)}`} size="sm">
-              Spreadsheet
-            </ButtonLink>
-          </div>
-        )}
-      </div>
+      <Heading level={2}>
+        {report.dates}
+        {report.only && <span className="block text-small font-normal text-weak">{report.only}</span>}
+      </Heading>
       {report.events.length === 0 ? (
         <EmptyState icon={SearchIcon} title="No events to count">
           Try other dates, or fewer filters. Events count once they&apos;re over.
@@ -71,11 +71,11 @@ async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }
 function Numbers({ report }: { report: Report }) {
   return (
     <>
-      <Card size="sm">
+      <Card>
         <dl className="grid grid-cols-3 gap-4">
           <Big label="Events" value={report.events.length} />
-          <Big label="Turnout" value={report.turnout} note={`${report.confirmed} confirmed`} />
-          <Big label="People" value={report.people} note={`of ${report.teamSize} members`} />
+          <Big label="Turnout" value={report.turnout} note={`${percent(report.confirmed, report.turnout)} confirmed`} />
+          <Big label="People" value={report.people} note={`${percent(report.people, report.teamSize)} of ${report.teamSize} members`} />
         </dl>
       </Card>
       {report.more.length > 0 && (
@@ -84,10 +84,18 @@ function Numbers({ report }: { report: Report }) {
             {report.more.map((n) => (
               <div key={n.label} className="flex justify-between gap-4">
                 <dt className="text-weak">{n.label}</dt>
-                <dd className="font-semibold text-strong tabular-nums">{n.value}</dd>
+                <dd className="shrink-0 font-semibold text-strong tabular-nums">
+                  {n.value}
+                  {n.share && <span className="font-normal text-weak"> · {n.share}</span>}
+                </dd>
               </div>
             ))}
           </dl>
+        </Section>
+      )}
+      {report.byMember.length > 0 && (
+        <Section title="How members took part">
+          <BarList label="How many members did each thing" bars={report.byMember} total={report.teamSize} scale="total" />
         </Section>
       )}
       {/* One bar has nothing to be compared with. */}
@@ -98,16 +106,16 @@ function Numbers({ report }: { report: Report }) {
       )}
       {report.byKind.length > 1 && (
         <Section title="Turnout by kind of event">
-          <BarList label="Turnout by kind of event" bars={report.byKind} />
+          <BarList label="Turnout by kind of event" bars={report.byKind} total={report.turnout} />
         </Section>
       )}
       {report.byDiscipline.length > 1 && (
         <Section title="Turnout by discipline">
-          <BarList label="Turnout by discipline" bars={report.byDiscipline} />
+          <BarList label="Turnout by discipline" bars={report.byDiscipline} total={report.turnout} />
         </Section>
       )}
       <div className="print:hidden">
-        <Accordion title="Events" count={report.events.length}>
+        <Accordion size="md" title="Events" count={report.events.length}>
           <EventRows report={report} />
         </Accordion>
       </div>
@@ -119,7 +127,7 @@ function Numbers({ report }: { report: Report }) {
       </div>
       {report.members.length > 0 && (
         <div className="print:hidden">
-          <Accordion title="Members" count={report.members.length}>
+          <Accordion size="md" title="Members" count={report.members.length}>
             <div className="flex flex-col items-start gap-4">
               <p className="text-small text-weak">For admins only. Names are never in the PDF or the other spreadsheet.</p>
               <ul className="flex w-full flex-col divide-y divide-stroke-weak">
@@ -142,7 +150,8 @@ function Numbers({ report }: { report: Report }) {
         </div>
       )}
       <p className="text-tiny text-weak">
-        Turnout counts everyone once at each event they went to. {report.confirmed} of {report.turnout} are confirmed; the rest said they
+        Turnout counts everyone once at each event they went to. Percentages by member are of all {report.teamSize} members; the
+        others are of turnout. {report.confirmed} of {report.turnout} are confirmed; the rest said they
         were going and haven&apos;t said if they made it. Canceled events aren&apos;t counted, or other clubs&apos; events that nobody from
         the team went to.
       </p>
@@ -162,7 +171,7 @@ function Big({ label, value, note }: { label: string; value: number; note?: stri
 
 function Section({ title, breaks, children }: { title: string; breaks?: boolean; children: ReactNode }) {
   return (
-    <Card size="sm" className={breaks ? "flex flex-col gap-4" : "flex break-inside-avoid flex-col gap-4"}>
+    <Card className={breaks ? "flex flex-col gap-4" : "flex break-inside-avoid flex-col gap-4"}>
       <Heading level={2} size={4}>
         {title}
       </Heading>

@@ -264,3 +264,10 @@ export function formatMonth(month: string) {
 export function formatMonthName(month: string) {
   return monthNameFormat.format(new Date(`${month}-15T12:00:00Z`));
 }
+
+/** "86%" for 6 of 7. Something tiny is "<1%", not "0%". */
+export function percent(part: number, whole: number) {
+  if (whole === 0 || part === 0) return "0%";
+  const share = Math.round((part / whole) * 100);
+  return share === 0 ? "<1%" : `${share}%`;
+}

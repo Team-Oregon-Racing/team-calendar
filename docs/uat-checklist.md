@@ -154,8 +154,8 @@ to refresh them (see `docs/staging.md`).
       Rename one, and its events show the new name. Add one, then delete it. One with
       events can't be deleted, and neither can Team Oregon.
 - [ ] **Reports:** **Admin** > **Reports** shows how many events there were and who came, this
-      year to start with. Change the dates or which events, and the numbers follow.
-      **Print or save as PDF** leaves out the menus and has nobody's name. **Spreadsheet**
+      year to start with, with percentages. Tap **Filter** to change the dates or which events,
+      and the numbers follow. **Print or PDF** leaves out the menus and has nobody's name. **Spreadsheet**
       has no names either. Under **Members**, **Spreadsheet with names** is for the club only.
 - [ ] **Organizer logos:** edit an organizer and add a logo. It shows in the list and beside their
       name on their events. A dark mode version is

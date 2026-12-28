@@ -6,7 +6,7 @@ import { Button } from "@/components/ui";
 export function PrintButton() {
   return (
     <Button variant="secondary" size="sm" onClick={() => window.print()}>
-      Print or save as PDF
+      Print or PDF
     </Button>
   );
 }

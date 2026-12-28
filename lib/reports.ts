@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { eventTypeLabels, type EventType } from "@/lib/event-types";
-import { addMonths, dayKey, formatMonth, formatShortDay } from "@/lib/format";
+import { addMonths, dayKey, formatMonth, formatShortDay, percent } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -84,7 +84,9 @@ export type Report = {
   people: number;
   teamSize: number;
   /** The rest of the numbers, without the ones that are zero. */
-  more: Bar[];
+  more: (Bar & { share?: string })[];
+  /** How many different members did each thing. */
+  byMember: Bar[];
   byMonth: Bar[];
   byKind: Bar[];
   byDiscipline: Bar[];
@@ -116,6 +118,7 @@ function addUp(data: Data, choices: ReportChoices): Report {
   );
   const people = rows.flatMap((e) => e.people);
   const count = (is: (p: Person) => boolean) => people.filter(is).length;
+  const members = (is: (p: Person) => boolean, from = people) => new Set(from.filter(is).map((p) => p.id)).size;
   const wtfnb = new Set(data.members.filter((m) => m.wtfnb).map((m) => m.id));
   const wtfnbOnly = rows.filter((e) => e.wtfnbOnly);
 
@@ -154,8 +157,20 @@ function addUp(data: Data, choices: ReportChoices): Report {
       { label: "Times someone swept", value: sum(people, (p) => p.swept) },
       { label: "WTFNB+ only events", value: wtfnbOnly.length },
       { label: "Turnout at WTFNB+ only events", value: sum(wtfnbOnly, (e) => e.people.length) },
-      { label: "Turnout of WTFNB+ members", value: count((p) => wtfnb.has(p.id)) },
+      { label: "Turnout of WTFNB+ members", value: count((p) => wtfnb.has(p.id)), share: percent(count((p) => wtfnb.has(p.id)), people.length) },
     ].filter((n) => n.value > 0),
+    // Races are split into what people did there.
+    byMember: [
+      ...[...new Set(rows.map((e) => e.type))]
+        .filter((type) => type !== "race")
+        .map((type) => ({ label: kindName(type), value: members(() => true, rows.filter((e) => e.type === type).flatMap((e) => e.people)) })),
+      { label: "Raced", value: members((p) => p.racing) },
+      { label: "Volunteered", value: members((p) => p.volunteering) },
+      { label: "Spectated", value: members((p) => p.spectating) },
+      { label: "Led or swept", value: members((p) => p.led + p.swept > 0) },
+    ]
+      .filter((b) => b.value > 0)
+      .sort((a, b) => b.value - a.value),
     byMonth: months(rows, choices),
     byKind: by((e) => kindName(e.type)),
     byDiscipline: by((e) => e.discipline),
@@ -214,10 +229,13 @@ export function eventsCsv(r: Report) {
     ...(r.only ? [["Only", r.only]] : []),
     ["Events", r.events.length],
     ["Turnout", r.turnout],
-    ["Turnout confirmed", r.confirmed],
-    ["Different people", r.people],
+    ["Turnout confirmed", r.confirmed, percent(r.confirmed, r.turnout)],
+    ["Different people", r.people, percent(r.people, r.teamSize)],
     ["Members", r.teamSize],
-    ...r.more.map((n) => [n.label, n.value]),
+    ...r.more.map((n) => (n.share ? [n.label, n.value, n.share] : [n.label, n.value])),
+    [],
+    ["How members took part", "Members", "Of all members"],
+    ...r.byMember.map((b) => [b.label, b.value, percent(b.value, r.teamSize)]),
     [],
     ["Date", "Event", "Kind", "Discipline", "Organizer", "WTFNB+ only", "Turnout", "Confirmed", "Racing", "Volunteering", "Spectating"],
     ...r.events.map((e) => [e.day, e.title, e.kind, e.discipline ?? "", e.organizer ?? "", e.wtfnbOnly ? "Yes" : "", e.turnout, e.confirmed, e.racing, e.volunteering, e.spectating]),
