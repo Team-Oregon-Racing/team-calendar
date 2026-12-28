@@ -5,6 +5,7 @@ import { Suspense, type ReactNode } from "react";
 import { fromReport } from "@/components/BackLink";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { ReportFilters } from "@/components/admin/ReportFilters";
+import { ReportTotals } from "@/components/admin/ReportTotals";
 import { Accordion, BarList, ButtonLink, Card, DownloadIcon, EmptyState, Heading, Logo, SearchIcon, TextLink } from "@/components/ui";
 import { eventTypeLabels } from "@/lib/event-types";
 import { formatMonthDay, percent } from "@/lib/format";
@@ -75,13 +76,7 @@ function Numbers({ report, open }: { report: Report; open: SearchParams[string] 
   const query = reportQuery(report.choices);
   return (
     <>
-      <Card>
-        <dl className="grid grid-cols-3 gap-4">
-          <Big label="Events" value={report.attended} note="attended" />
-          <Big label="Turnout" value={percent(report.people, report.teamSize)} note={`${report.people} of ${report.teamSize} members`} />
-          <Big label="Average" value={report.average} note={report.average === "1" ? "person per event" : "people per event"} />
-        </dl>
-      </Card>
+      <ReportTotals attended={report.attended} people={report.people} teamSize={report.teamSize} average={report.average} />
       {report.more.length > 0 && (
         <Section title="Highlights">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 print:grid-cols-3">
@@ -165,16 +160,6 @@ function Numbers({ report, open }: { report: Report; open: SearchParams[string] 
         counted.
       </p>
     </>
-  );
-}
-
-function Big({ label, value, note }: { label: string; value: number | string; note?: string }) {
-  return (
-    <div className="flex flex-col">
-      <dt className="text-small text-weak">{label}</dt>
-      <dd className="text-h2 sm:text-h1 print:text-h1 font-semibold text-strong">{value}</dd>
-      {note && <dd className="text-tiny text-weak">{note}</dd>}
-    </div>
   );
 }
 

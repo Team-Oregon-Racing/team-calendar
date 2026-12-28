@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { Suspense, type ReactNode } from "react";
 import { PersonaButtons } from "@/app/test-as/PersonaButtons";
 import { EventCardFace } from "@/components/EventCard";
-import { Alert, ButtonLink, Card, Heading, LabeledMedal, Logo, NavBadge, RolePlate, Tag, TextLink } from "@/components/ui";
+import { ReportTotals } from "@/components/admin/ReportTotals";
+import { Accordion, Alert, BarList, Button, ButtonLink, Card, Heading, LabeledMedal, Logo, RolePlate, Tag, TextLink } from "@/components/ui";
 import { vibeLabels, type EventSummary } from "@/lib/event-types";
 import { NEXT_PATH_COOKIE } from "@/lib/auth";
 import { PERSONAS } from "@/lib/test-login";
@@ -106,22 +107,56 @@ export function Highlights() {
         <div className="on-brand">
           <Heading>Admins see what needs attention</Heading>
         </div>
-        <Sample className="grid gap-4 md:grid-cols-3">
-          {[
-            ["Review suggested events", 3, "Members are waiting for an answer."],
-            ["Needs a lead or sweep", 4, "Tuesday No-Drop, Zwift Team Ride and more."],
-            ["Volunteers to approve", 2, "Morgan offered to lead the Climbers."],
-          ].map(([title, count, text]) => (
-            <Card key={title} size="sm" className="flex flex-col gap-1">
-              <span className="flex items-start justify-between gap-2 text-h4 font-semibold">
-                {title}
-                <span className="flex h-7 shrink-0 items-center">
-                  <NavBadge tone="neutral">{count}</NavBadge>
-                </span>
-              </span>
-              <span className="text-small text-weak">{text}</span>
+        <Sample className="grid gap-4 md:grid-cols-2">
+          {/* The To do list, as on the Admin page. */}
+          <div className="flex flex-col gap-4">
+            <Accordion title="Review suggested events" count={2} startOpen>
+              <ul className="flex flex-col gap-4">
+                {[
+                  ["Gorge Gravel Loop", "Sat, Jan 16", "Morgan"],
+                  ["Flat Tire Clinic", "Wed, Jan 20", "Riley"],
+                ].map(([title, day, by]) => (
+                  <li key={title} className="flex items-center justify-between gap-4 border-t border-stroke-weak pt-4">
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <p className="font-semibold text-strong">{title}</p>
+                      <p className="text-small text-weak">
+                        {day} · Suggested by {by}
+                      </p>
+                    </div>
+                    <Button variant="secondary" size="sm" className="shrink-0">
+                      Review
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </Accordion>
+            <Accordion title="Needs a lead or sweep" count={4}>
+              {null}
+            </Accordion>
+            <Accordion title="Volunteers to approve" count={2}>
+              {null}
+            </Accordion>
+          </div>
+          {/* The top of a report. */}
+          <div className="flex flex-col gap-4">
+            <ReportTotals attended={48} people={49} teamSize={60} average="9.4" />
+            <Card className="flex flex-1 flex-col gap-4">
+              <Heading level={3} size={4}>
+                How members took part
+              </Heading>
+              <BarList
+                label="How many members did each thing"
+                bars={[
+                  { label: "Group ride", value: 41 },
+                  { label: "Raced", value: 18 },
+                  { label: "Led or swept", value: 15 },
+                  { label: "Volunteered", value: 12 },
+                ]}
+                total={60}
+                scale="total"
+              />
             </Card>
-          ))}
+          </div>
         </Sample>
         <div className="on-brand">
           <Columns>
