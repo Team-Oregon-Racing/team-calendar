@@ -78,9 +78,13 @@ export type Report = {
   dates: string;
   /** What it's narrowed down to, or "". */
   only: string;
-  events: (Omit<Row, "people"> & { kind: string; turnout: number; confirmed: number; racing: number; volunteering: number; spectating: number })[];
-  turnout: number;
+  events: (Omit<Row, "people"> & { kind: string; attendance: number; confirmed: number; racing: number; volunteering: number; spectating: number })[];
+  /** Everyone at every event, added up. */
+  attendance: number;
   confirmed: number;
+  /** People at an event, on average: "2.6". */
+  average: string;
+  /** How many different people came, out of teamSize. */
   people: number;
   teamSize: number;
   /** The rest of the numbers, without the ones that are zero. */
@@ -138,17 +142,19 @@ function addUp(data: Data, choices: ReportChoices): Report {
     events: rows.map(({ people: here, ...e }) => ({
       ...e,
       kind: kindName(e.type),
-      turnout: here.length,
+      attendance: here.length,
       confirmed: here.filter((p) => p.confirmed).length,
       racing: here.filter((p) => p.racing).length,
       volunteering: here.filter((p) => p.volunteering).length,
       spectating: here.filter((p) => p.spectating).length,
     })),
-    turnout: people.length,
+    attendance: people.length,
+    average: rows.length === 0 ? "0" : String(Math.round((people.length / rows.length) * 10) / 10),
     confirmed: count((p) => p.confirmed),
     people: new Set(people.map((p) => p.id)).size,
     teamSize: data.teamSize,
     more: [
+      { label: "Total attendance", value: people.length },
       { label: "Race starts", value: count((p) => p.racing) },
       { label: "Podium finishes", value: sum(people, (p) => p.podiums) },
       { label: "Volunteering", value: count((p) => p.volunteering) },
@@ -156,8 +162,8 @@ function addUp(data: Data, choices: ReportChoices): Report {
       { label: "Times someone led", value: sum(people, (p) => p.led) },
       { label: "Times someone swept", value: sum(people, (p) => p.swept) },
       { label: "WTFNB+ only events", value: wtfnbOnly.length },
-      { label: "Turnout at WTFNB+ only events", value: sum(wtfnbOnly, (e) => e.people.length) },
-      { label: "Turnout of WTFNB+ members", value: count((p) => wtfnb.has(p.id)), share: percent(count((p) => wtfnb.has(p.id)), people.length) },
+      { label: "Attendance at WTFNB+ only events", value: sum(wtfnbOnly, (e) => e.people.length) },
+      { label: "Attendance of WTFNB+ members", value: count((p) => wtfnb.has(p.id)), share: percent(count((p) => wtfnb.has(p.id)), people.length) },
     ].filter((n) => n.value > 0),
     // Races are split into what people did there.
     byMember: [
@@ -228,17 +234,16 @@ export function eventsCsv(r: Report) {
     ["Team Oregon participation", r.dates],
     ...(r.only ? [["Only", r.only]] : []),
     ["Events", r.events.length],
-    ["Turnout", r.turnout],
-    ["Turnout confirmed", r.confirmed, percent(r.confirmed, r.turnout)],
-    ["Different people", r.people, percent(r.people, r.teamSize)],
-    ["Members", r.teamSize],
+    ["Turnout", percent(r.people, r.teamSize), `${r.people} of ${r.teamSize} members`],
+    ["Average attendance", Number(r.average)],
+    ["Attendance confirmed", r.confirmed, percent(r.confirmed, r.attendance)],
     ...r.more.map((n) => (n.share ? [n.label, n.value, n.share] : [n.label, n.value])),
     [],
     ["How members took part", "Members", "Of all members"],
     ...r.byMember.map((b) => [b.label, b.value, percent(b.value, r.teamSize)]),
     [],
-    ["Date", "Event", "Kind", "Discipline", "Organizer", "WTFNB+ only", "Turnout", "Confirmed", "Racing", "Volunteering", "Spectating"],
-    ...r.events.map((e) => [e.day, e.title, e.kind, e.discipline ?? "", e.organizer ?? "", e.wtfnbOnly ? "Yes" : "", e.turnout, e.confirmed, e.racing, e.volunteering, e.spectating]),
+    ["Date", "Event", "Kind", "Discipline", "Organizer", "WTFNB+ only", "Attendance", "Confirmed", "Racing", "Volunteering", "Spectating"],
+    ...r.events.map((e) => [e.day, e.title, e.kind, e.discipline ?? "", e.organizer ?? "", e.wtfnbOnly ? "Yes" : "", e.attendance, e.confirmed, e.racing, e.volunteering, e.spectating]),
   ]);
 }
 

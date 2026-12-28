@@ -75,8 +75,8 @@ function Numbers({ report }: { report: Report }) {
       <Card>
         <dl className="grid grid-cols-3 gap-4">
           <Big label="Events" value={report.events.length} />
-          <Big label="Turnout" value={report.turnout} note={`${percent(report.confirmed, report.turnout)} confirmed`} />
-          <Big label="People" value={report.people} note={`${percent(report.people, report.teamSize)} of ${report.teamSize} members`} />
+          <Big label="Turnout" value={percent(report.people, report.teamSize)} note={`${report.people} of ${report.teamSize} members`} />
+          <Big label="Average" value={report.average} note={report.average === "1" ? "person per event" : "people per event"} />
         </dl>
       </Card>
       {report.more.length > 0 && (
@@ -101,18 +101,18 @@ function Numbers({ report }: { report: Report }) {
       )}
       {/* One bar has nothing to be compared with. */}
       {report.byMonth.length > 1 && (
-        <Section title={report.byMonth[0].label.includes(" ") ? "Turnout by month" : "Turnout by year"}>
-          <BarList label="Turnout over time" bars={report.byMonth} />
+        <Section title={report.byMonth[0].label.includes(" ") ? "Attendance by month" : "Attendance by year"}>
+          <BarList label="Attendance over time" bars={report.byMonth} />
         </Section>
       )}
       {report.byKind.length > 1 && (
-        <Section title="Turnout by kind of event">
-          <BarList label="Turnout by kind of event" bars={report.byKind} total={report.turnout} />
+        <Section title="Attendance by kind of event">
+          <BarList label="Attendance by kind of event" bars={report.byKind} total={report.attendance} />
         </Section>
       )}
       {report.byDiscipline.length > 1 && (
-        <Section title="Turnout by discipline">
-          <BarList label="Turnout by discipline" bars={report.byDiscipline} total={report.turnout} />
+        <Section title="Attendance by discipline">
+          <BarList label="Attendance by discipline" bars={report.byDiscipline} total={report.attendance} />
         </Section>
       )}
       <div className="print:hidden">
@@ -152,8 +152,8 @@ function Numbers({ report }: { report: Report }) {
         </div>
       )}
       <p className="text-tiny text-weak">
-        Turnout counts everyone once at each event they went to. Percentages by member are of all {report.teamSize} members; the
-        others are of turnout. {report.confirmed} of {report.turnout} are confirmed; the rest said they
+        Turnout is how many of the team&apos;s {report.teamSize} members came to at least one event. Attendance counts everyone once at
+        each event they went to. {report.confirmed} of {report.attendance} are confirmed; the rest said they
         were going and haven&apos;t said if they made it. Canceled events aren&apos;t counted, or other clubs&apos; events that nobody from
         the team went to.
       </p>
@@ -161,11 +161,11 @@ function Numbers({ report }: { report: Report }) {
   );
 }
 
-function Big({ label, value, note }: { label: string; value: number; note?: string }) {
+function Big({ label, value, note }: { label: string; value: number | string; note?: string }) {
   return (
     <div className="flex flex-col">
       <dt className="text-small text-weak">{label}</dt>
-      <dd className="text-h1 font-semibold text-strong">{value}</dd>
+      <dd className="text-h2 sm:text-h1 print:text-h1 font-semibold text-strong">{value}</dd>
       {note && <dd className="text-tiny text-weak">{note}</dd>}
     </div>
   );
@@ -191,8 +191,8 @@ function EventRows({ report }: { report: Report }) {
           href={`/events/${e.id}`}
           title={e.title}
           note={[`${formatShortDay(e.day)}, ${e.day.slice(0, 4)}`, e.kind, e.discipline]}
-          value={e.turnout}
-          unit={e.turnout === 1 ? "person" : "people"}
+          value={e.attendance}
+          unit={e.attendance === 1 ? "person" : "people"}
         />
       ))}
     </ul>
