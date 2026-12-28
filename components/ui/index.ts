@@ -3,6 +3,7 @@
 export { Accordion } from "./Accordion";
 export { Alert } from "./Alert";
 export { Avatar } from "./Avatar";
+export { BarList } from "./BarList";
 export { Badge, NavBadge, type Tone } from "./Badge";
 export { Button, ButtonLink, type ButtonProps } from "./Button";
 export { Card } from "./Card";

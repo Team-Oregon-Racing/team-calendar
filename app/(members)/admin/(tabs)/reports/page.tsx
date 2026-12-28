@@ -1,0 +1,206 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense, type ReactNode } from "react";
+import { PrintButton } from "@/components/admin/PrintButton";
+import { ReportFilters } from "@/components/admin/ReportFilters";
+import { Accordion, BarList, ButtonLink, Card, EmptyState, Heading, Logo, SearchIcon, TextLink } from "@/components/ui";
+import { eventTypeLabels } from "@/lib/event-types";
+import { getFilterChoices } from "@/lib/events";
+import { formatShortDay } from "@/lib/format";
+import { getReport, RANGES, reportQuery, SCOPES, type Report, type SearchParams } from "@/lib/reports";
+
+export const metadata: Metadata = {
+  title: "Reports · Team Oregon Calendar",
+};
+
+/** Admins only: who's been coming to what, to print or download for sponsors. */
+export default function ReportsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  return (
+    <Suspense fallback={<p className="text-weak">Loading…</p>}>
+      <Reports searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
+
+async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const [report, { disciplines }] = await Promise.all([searchParams.then(getReport), getFilterChoices()]);
+  // Members who aren't admins get the same "not found" as a missing page.
+  if (!report) notFound();
+  const { range, from, to, scope, kind, discipline } = report.choices;
+  return (
+    <>
+      <ReportFilters
+        values={{ range, from, to, scope, kind, discipline }}
+        ranges={options(RANGES)}
+        scopes={options(SCOPES)}
+        kinds={options(eventTypeLabels)}
+        disciplines={disciplines.map((d) => ({ value: d, label: d }))}
+      />
+      <div className="hidden flex-col gap-4 print:flex">
+        <Logo className="h-8 self-start" />
+        <Heading level={1}>Participation report</Heading>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Heading level={2}>
+          {report.dates}
+          {report.only && <span className="block text-small font-normal text-weak">{report.only}</span>}
+        </Heading>
+        {report.events.length > 0 && (
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <PrintButton />
+            <ButtonLink href={`/admin/reports/export?${reportQuery(report.choices)}`} size="sm">
+              Spreadsheet
+            </ButtonLink>
+          </div>
+        )}
+      </div>
+      {report.events.length === 0 ? (
+        <EmptyState icon={SearchIcon} title="No events to count">
+          Try other dates, or fewer filters. Events count once they&apos;re over.
+        </EmptyState>
+      ) : (
+        <Numbers report={report} />
+      )}
+    </>
+  );
+}
+
+function Numbers({ report }: { report: Report }) {
+  return (
+    <>
+      <Card size="sm">
+        <dl className="grid grid-cols-3 gap-4">
+          <Big label="Events" value={report.events.length} />
+          <Big label="Turnout" value={report.turnout} note={`${report.confirmed} confirmed`} />
+          <Big label="People" value={report.people} note={`of ${report.teamSize} members`} />
+        </dl>
+      </Card>
+      {report.more.length > 0 && (
+        <Section title="Highlights">
+          <dl className="grid gap-x-8 gap-y-2 text-small sm:grid-cols-2 print:grid-cols-2">
+            {report.more.map((n) => (
+              <div key={n.label} className="flex justify-between gap-4">
+                <dt className="text-weak">{n.label}</dt>
+                <dd className="font-semibold text-strong tabular-nums">{n.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      )}
+      {/* One bar has nothing to be compared with. */}
+      {report.byMonth.length > 1 && (
+        <Section title={report.byMonth[0].label.includes(" ") ? "Turnout by month" : "Turnout by year"}>
+          <BarList label="Turnout over time" bars={report.byMonth} />
+        </Section>
+      )}
+      {report.byKind.length > 1 && (
+        <Section title="Turnout by kind of event">
+          <BarList label="Turnout by kind of event" bars={report.byKind} />
+        </Section>
+      )}
+      {report.byDiscipline.length > 1 && (
+        <Section title="Turnout by discipline">
+          <BarList label="Turnout by discipline" bars={report.byDiscipline} />
+        </Section>
+      )}
+      <div className="print:hidden">
+        <Accordion title="Events" count={report.events.length}>
+          <EventRows report={report} />
+        </Accordion>
+      </div>
+      {/* A closed section can't be printed, so paper gets its own. */}
+      <div className="hidden print:block">
+        <Section title="Events" breaks>
+          <EventRows report={report} />
+        </Section>
+      </div>
+      {report.members.length > 0 && (
+        <div className="print:hidden">
+          <Accordion title="Members" count={report.members.length}>
+            <div className="flex flex-col items-start gap-4">
+              <p className="text-small text-weak">For admins only. Names are never in the PDF or the other spreadsheet.</p>
+              <ul className="flex w-full flex-col divide-y divide-stroke-weak">
+                {report.members.map((m) => (
+                  <Row
+                    key={m.id}
+                    href={`/members/${m.id}`}
+                    title={m.name}
+                    note={[m.races > 0 && `Raced ${m.races}`, m.volunteered > 0 && `Volunteered ${m.volunteered}`, m.led > 0 && `Led ${m.led}`, m.swept > 0 && `Swept ${m.swept}`]}
+                    value={m.events}
+                    unit={m.events === 1 ? "event" : "events"}
+                  />
+                ))}
+              </ul>
+              <ButtonLink href={`/admin/reports/export?${reportQuery(report.choices, { list: "members" })}`} size="sm">
+                Spreadsheet with names
+              </ButtonLink>
+            </div>
+          </Accordion>
+        </div>
+      )}
+      <p className="text-tiny text-weak">
+        Turnout counts everyone once at each event they went to. {report.confirmed} of {report.turnout} are confirmed; the rest said they
+        were going and haven&apos;t said if they made it. Canceled events aren&apos;t counted, or other clubs&apos; events that nobody from
+        the team went to.
+      </p>
+    </>
+  );
+}
+
+function Big({ label, value, note }: { label: string; value: number; note?: string }) {
+  return (
+    <div className="flex flex-col">
+      <dt className="text-small text-weak">{label}</dt>
+      <dd className="text-h1 font-semibold text-strong">{value}</dd>
+      {note && <dd className="text-tiny text-weak">{note}</dd>}
+    </div>
+  );
+}
+
+function Section({ title, breaks, children }: { title: string; breaks?: boolean; children: ReactNode }) {
+  return (
+    <Card size="sm" className={breaks ? "flex flex-col gap-4" : "flex break-inside-avoid flex-col gap-4"}>
+      <Heading level={2} size={4}>
+        {title}
+      </Heading>
+      {children}
+    </Card>
+  );
+}
+
+function EventRows({ report }: { report: Report }) {
+  return (
+    <ul className="flex flex-col divide-y divide-stroke-weak">
+      {report.events.map((e) => (
+        <Row
+          key={e.id}
+          href={`/events/${e.id}`}
+          title={e.title}
+          note={[`${formatShortDay(e.day)}, ${e.day.slice(0, 4)}`, e.kind, e.discipline]}
+          value={e.turnout}
+          unit={e.turnout === 1 ? "person" : "people"}
+        />
+      ))}
+    </ul>
+  );
+}
+
+function Row({ href, title, note, value, unit }: { href: string; title: string; note: (string | false | null)[]; value: number; unit: string }) {
+  const notes = note.filter(Boolean).join(" · ");
+  return (
+    <li className="flex break-inside-avoid items-center justify-between gap-4 py-2 text-small">
+      <span className="flex min-w-0 flex-col">
+        <TextLink as={Link} href={href} className="self-start">
+          {title}
+        </TextLink>
+        {notes && <span className="text-tiny text-weak">{notes}</span>}
+      </span>
+      <span className="shrink-0 text-weak">
+        <strong className="font-semibold text-strong tabular-nums">{value}</strong> {unit}
+      </span>
+    </li>
+  );
+}

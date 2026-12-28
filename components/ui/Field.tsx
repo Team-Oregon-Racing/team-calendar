@@ -110,15 +110,16 @@ export function TextInput({
   hint,
   error,
   optional,
+  marker,
   missing,
   className,
   onClear,
   action,
   ...props
-}: Common & InputHTMLAttributes<HTMLInputElement> & { onClear?: () => void; action?: ReactNode }) {
+}: Common & InputHTMLAttributes<HTMLInputElement> & { marker?: boolean; onClear?: () => void; action?: ReactNode }) {
   const { errorFor, onInvalid, clear } = useFieldError(error, missing);
   return (
-    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional}>
+    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional} marker={marker}>
       {({ id, describedBy, invalid }) => (
         <div className="flex items-center gap-2">
           <input

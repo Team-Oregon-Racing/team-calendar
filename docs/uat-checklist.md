@@ -133,8 +133,8 @@ to refresh them (see `docs/staging.md`).
       there's an "Admins only" filter under "Open to". Copy its address, then
       switch to Morgan: it isn't on Upcoming or Calendar, the filter is gone, and
       the address says "Event not found".
-- [ ] **Admin** is in the navigation, with **Add event** and four tabs: **To do**,
-      **Suggestions**, **OBRA sync** and **Organizers**. Other people don't see it.
+- [ ] **Admin** is in the navigation, with **Add event** and five tabs: **To do**,
+      **Suggestions**, **OBRA sync**, **Organizers** and **Reports**. Other people don't see it.
 - [ ] **Reviewing a suggestion:** on **Suggestions**, tap **Review**. It looks like the event's page,
       with **Add to calendar**, **Edit/Add more details** and **Decline…** below. The second opens
       the form, and **Discard changes** goes back. If something needed is missing, it says so instead of
@@ -153,6 +153,10 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Organizers:** **Admin** > **Organizers** lists them with how many events each has.
       Rename one, and its events show the new name. Add one, then delete it. One with
       events can't be deleted, and neither can Team Oregon.
+- [ ] **Reports:** **Admin** > **Reports** shows how many events there were and who came, this
+      year to start with. Change the dates or which events, and the numbers follow.
+      **Print or save as PDF** leaves out the menus and has nobody's name. **Spreadsheet**
+      has no names either. Under **Members**, **Spreadsheet with names** is for the club only.
 - [ ] **Organizer logos:** edit an organizer and add a logo. It shows in the list and beside their
       name on their events. A dark mode version is
       made from it, with dark parts turned white; you can change or remove it.

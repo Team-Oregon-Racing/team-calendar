@@ -98,6 +98,7 @@ export function Highlights() {
                 ["Put an event in the spotlight", "Feature something big, such as team camp, so its card stands out for everyone."],
                 ["Less retyping", "Set up a weekly ride once, copy a past event, or build a team camp with its own schedule."],
                 ["OBRA races come to us", "Races from OBRA’s schedule are brought in, so nobody has to copy them over by hand. Weekly ones, such as Monday PIR, are spotted and can be grouped with one tap."],
+                ["Reports for the board and sponsors", "See how many people came to what, by month, kind of event and discipline. Save it as a PDF or a spreadsheet, without anyone’s name."],
                 ["Changes are clear", "Canceled and rescheduled events are marked for everyone. Only one admin can edit an event at a time, so no one’s work is overwritten."],
               ]}
             />
@@ -147,7 +148,7 @@ export function Highlights() {
               <List items={["General Slack posts to the whole channel when events are added, changed or canceled", "A weekly Slack roundup, including rides that need a lead or sweep"]} />
             </Column>
             <Column title="Still to come">
-              <List items={["Personalized email reminders and notices, just for the events you’re going to or leading", "The full team calendar in your own calendar app, kept up to date", "Inviting and managing real members", "Generating participation reports for the board", "Opening it to the whole team"]} />
+              <List items={["Personalized email reminders and notices, just for the events you’re going to or leading", "The full team calendar in your own calendar app, kept up to date", "Inviting and managing real members", "Opening it to the whole team"]} />
             </Column>
           </Columns>
         </div>

@@ -25,7 +25,7 @@ async function AdminTabs({ children }: { children: ReactNode }) {
   const [needs, waiting, obra] = await Promise.all([getLeadNeeds(), countWaiting(), getObraOverview()]);
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         <Heading level={1}>Admin</Heading>
         <ButtonLink as={Link} href="/admin/events/new" size="sm">
           Add event
@@ -38,6 +38,7 @@ async function AdminTabs({ children }: { children: ReactNode }) {
           { href: "/admin/suggestions", label: "Suggestions", count: waiting },
           { href: "/admin/obra", label: "OBRA sync", count: obra ? obraToReview(obra) : 0 },
           { href: "/admin/organizers", label: "Organizers" },
+          { href: "/admin/reports", label: "Reports" },
         ]}
       />
       {children}

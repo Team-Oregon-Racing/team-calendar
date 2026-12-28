@@ -10,6 +10,7 @@ import {
   Alert,
   Avatar,
   Badge,
+  BarList,
   Button,
   CalendarIcon,
   Card,
@@ -321,6 +322,17 @@ export default function DesignPage() {
         <Accordion title="Needs a lead or sweep" count={2}>
           <p className="text-small text-weak">What&apos;s inside shows when it&apos;s open.</p>
         </Accordion>
+      </Section>
+
+      <Section title="Bars">
+        <BarList
+          label="Example"
+          bars={[
+            { label: "Group ride", value: 24 },
+            { label: "Race", value: 9 },
+            { label: "Off-bike", value: 0 },
+          ]}
+        />
       </Section>
 
       <Section title="Search">

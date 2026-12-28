@@ -37,7 +37,7 @@ export function TabLinks({ label, tabs }: { label: string; tabs: { href: string;
 
   return (
     // The padding leaves room for the focus ring, which scrolling would cut off.
-    <nav ref={row} aria-label={label} className="-m-1 overflow-x-auto p-1 [scrollbar-width:none]">
+    <nav ref={row} aria-label={label} className="-m-1 overflow-x-auto p-1 [scrollbar-width:none] print:hidden">
       <div className="flex w-max min-w-full border-b border-stroke-weak">
         {tabs.map((t) => (
           <Link key={t.href} href={t.href} aria-current={t.href === path ? "page" : undefined} className={tabClass(t.href === path)}>

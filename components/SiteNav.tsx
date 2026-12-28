@@ -117,7 +117,7 @@ export function SiteNavLinks({ badges, path }: { badges: NavBadges | null; path:
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 bg-nav md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 bg-nav md:hidden print:hidden"
       >
         {/* In from the edges, clear of rounded screen corners. Each item is as wide as its words need. */}
         <ul className="flex px-3">

@@ -106,7 +106,8 @@
   Teal "Dark" scales). The kit names one dark background (#12131a); the
   sunken and raised shades are small steps either side of it.
 */
-@media (prefers-color-scheme: dark) {
+/* On screens only: paper is always light. */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg-base: #12131a;
@@ -174,69 +175,71 @@
 }
 
 /* Same dark values, forced on by the member's appearance setting. */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg-base: #12131a;
-  --bg-sunken: #0c0d12;
-  --bg-raised: #1a1b24;
-  --bg-overlay: #1a1b24;
-  --bg-inverse: #ffffff;
-  --bg-brand: #a3b2ff;
-  --text-strong: #ffffff;
-  --logo: #ffffff;
-  --light-only: none;
-  --dark-only: inline-block;
-  --text-weak: #ffffffc7;
-  --text-disabled: #ffffff1f;
-  --text-placeholder: #ffffff59;
-  --text-brand: #a3b2ff;
-  --text-error: #ff9c9c;
-  --text-warning: #e0be70;
-  --text-success: #77c7af;
-  --text-info: #7ec0e5;
-  --text-inverse: #12131a;
-  --stroke-weak: #ffffff1f;
-  --stroke-strong: #ffffff99;
-  --stroke-focus: #a3b2ff;
-  --stroke-brand-weak: #a3b2ff33;
-  --stroke-error-weak: #ff9c9c33;
-  --stroke-error-strong: #ff9c9ccc;
-  --stroke-warning-weak: #e0be7033;
-  --stroke-success-weak: #77c7af33;
-  --stroke-info-weak: #7ec0e533;
-  --fill-weak: #ffffff0f;
-  --fill-weaker: #ffffff08;
-  --fill-hover: #ffffff0f;
-  --fill-press: #ffffff1f;
-  --fill-disabled: #ffffff1f;
-  --fill-overlay: #000000a6;
-  --fill-brand: #a3b2ff;
-  --fill-brand-weak: #a3b2ff0f;
-  --fill-error: #ff9c9c;
-  --fill-error-weak: #ff9c9c14;
-  --fill-warning: #e0be70;
-  --fill-warning-weak: #e0be7014;
-  --fill-success: #77c7af;
-  --fill-success-weak: #77c7af14;
-  --fill-info: #7ec0e5;
-  --fill-info-weak: #7ec0e514;
-  --stroke-brand-strong: #a3b2ffcc;
-  --stroke-warning-strong: #e0be70cc;
-  --stroke-success-strong: #77c7afcc;
-  --stroke-info-strong: #7ec0e5cc;
-  --stroke-selected: #a3b2ff;
-  --stroke-disabled: #ffffff1f;
-  --fill-strong: #ffffff;
-  --fill-selected: #a3b2ff;
-  --icon-neutral: #ffffff99;
-  --icon-brand: #a3b2ffcc;
-  --icon-error: #ff9c9ccc;
-  --icon-warning: #e0be70cc;
-  --icon-success: #77c7afcc;
-  --icon-info: #7ec0e5cc;
-  --on-fill: #12131a;
-  --elevation-raised: 0 4px 8px -2px #0000003d, 0 2px 4px -2px #00000052;
-  --elevation-overlay: 0 20px 24px -4px #00000052, 0 8px 8px -4px #0000003d;
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-base: #12131a;
+    --bg-sunken: #0c0d12;
+    --bg-raised: #1a1b24;
+    --bg-overlay: #1a1b24;
+    --bg-inverse: #ffffff;
+    --bg-brand: #a3b2ff;
+    --text-strong: #ffffff;
+    --logo: #ffffff;
+    --light-only: none;
+    --dark-only: inline-block;
+    --text-weak: #ffffffc7;
+    --text-disabled: #ffffff1f;
+    --text-placeholder: #ffffff59;
+    --text-brand: #a3b2ff;
+    --text-error: #ff9c9c;
+    --text-warning: #e0be70;
+    --text-success: #77c7af;
+    --text-info: #7ec0e5;
+    --text-inverse: #12131a;
+    --stroke-weak: #ffffff1f;
+    --stroke-strong: #ffffff99;
+    --stroke-focus: #a3b2ff;
+    --stroke-brand-weak: #a3b2ff33;
+    --stroke-error-weak: #ff9c9c33;
+    --stroke-error-strong: #ff9c9ccc;
+    --stroke-warning-weak: #e0be7033;
+    --stroke-success-weak: #77c7af33;
+    --stroke-info-weak: #7ec0e533;
+    --fill-weak: #ffffff0f;
+    --fill-weaker: #ffffff08;
+    --fill-hover: #ffffff0f;
+    --fill-press: #ffffff1f;
+    --fill-disabled: #ffffff1f;
+    --fill-overlay: #000000a6;
+    --fill-brand: #a3b2ff;
+    --fill-brand-weak: #a3b2ff0f;
+    --fill-error: #ff9c9c;
+    --fill-error-weak: #ff9c9c14;
+    --fill-warning: #e0be70;
+    --fill-warning-weak: #e0be7014;
+    --fill-success: #77c7af;
+    --fill-success-weak: #77c7af14;
+    --fill-info: #7ec0e5;
+    --fill-info-weak: #7ec0e514;
+    --stroke-brand-strong: #a3b2ffcc;
+    --stroke-warning-strong: #e0be70cc;
+    --stroke-success-strong: #77c7afcc;
+    --stroke-info-strong: #7ec0e5cc;
+    --stroke-selected: #a3b2ff;
+    --stroke-disabled: #ffffff1f;
+    --fill-strong: #ffffff;
+    --fill-selected: #a3b2ff;
+    --icon-neutral: #ffffff99;
+    --icon-brand: #a3b2ffcc;
+    --icon-error: #ff9c9ccc;
+    --icon-warning: #e0be70cc;
+    --icon-success: #77c7afcc;
+    --icon-info: #7ec0e5cc;
+    --on-fill: #12131a;
+    --elevation-raised: 0 4px 8px -2px #0000003d, 0 2px 4px -2px #00000052;
+    --elevation-overlay: 0 20px 24px -4px #00000052, 0 8px 8px -4px #0000003d;
+  }
 }
 
 @theme inline {
