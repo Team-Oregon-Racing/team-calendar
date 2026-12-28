@@ -159,7 +159,8 @@ to refresh them (see `docs/staging.md`).
 - [ ] **Reports:** **Admin** > **Reports** shows how many events there were and who came, this
       year to start with, with percentages. Tap **Filter** to change the dates or which events,
       and the numbers follow. What's counted always shows under the dates. **Print PDF** leaves out the menus and has nobody's name. **Export .csv**
-      has no names either. Open an event or a member from the lists: **Reports** at the top takes you
+      has no names either. Under **Events**, ours are listed even if nobody went, and other clubs' only if
+      someone did. Open an event or a member from the lists: **Reports** at the top takes you
       back, with the same filters and the list still open. Under **Members**, **Export .csv with names** is for the club only.
 - [ ] **Organizer logos:** edit an organizer and add a logo. It shows in the list and beside their
       name on their events. A dark mode version is

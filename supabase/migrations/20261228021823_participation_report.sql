@@ -5,8 +5,8 @@
 -- sweeping. "Maybe" and "considering" don't. If they said they couldn't make it, that wins.
 --
 -- Left out: canceled events, ones that aren't over, and Admins only ones. A team
--- camp counts once, with everything on its schedule. Events nobody went to are
--- listed too, with no people.
+-- camp counts once, with everything on its schedule. Team Oregon events are listed
+-- even if nobody went; other clubs' only if someone did, or OBRA's would swamp it.
 create function public.participation(from_day date, to_day date)
 returns jsonb
 language plpgsql
@@ -84,6 +84,7 @@ begin
         from listed l
         left join public.disciplines d on d.id = l.discipline_id
         left join public.organizers o on o.id = l.organizer_id
+        where coalesce(o.is_team, false) or exists (select 1 from came c where c.listed_id = l.id)
       ), '[]'),
       'members', coalesce((
         select jsonb_agg(jsonb_build_object('id', m.id, 'name', m.full_name, 'wtfnb', m.wtfnb) order by m.full_name)

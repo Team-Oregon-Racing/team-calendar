@@ -81,7 +81,7 @@ select is(pg_temp.person(2, 3), null, 'Considering a race doesn''t count');
 select is(pg_temp.person(2, 4)->>'volunteering', 'true', 'A volunteer is counted as volunteering');
 select is(pg_temp.ev(2)->>'team', 'false', 'Another club''s race isn''t a Team Oregon event');
 
-select is(jsonb_array_length(pg_temp.ev(3)->'people'), 0, 'Another club''s race nobody went to is listed, with nobody');
+select is(pg_temp.ev(3), null, 'Another club''s race nobody went to is left out');
 select is(jsonb_array_length(pg_temp.ev(4)->'people'), 0, 'A Team Oregon ride nobody went to is listed, with nobody');
 select is(pg_temp.ev(5), null, 'Canceled events are left out');
 select is(pg_temp.ev(6), null, 'Admins only events are left out');

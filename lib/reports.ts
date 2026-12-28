@@ -244,7 +244,7 @@ export function eventsCsv(r: Report) {
   return csv([
     ["Team Oregon participation", r.dates],
     ["Showing", r.covers],
-    ["Events attended", r.attended, `of ${r.events.length} on the calendar`],
+    ["Events attended", r.attended],
     ["Turnout", percent(r.people, r.teamSize), `${r.people} of ${r.teamSize} members`],
     ["Average attendance", Number(r.average)],
     ["Attendance confirmed", r.confirmed, percent(r.confirmed, r.attendance)],
