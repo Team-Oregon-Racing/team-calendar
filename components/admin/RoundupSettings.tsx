@@ -39,7 +39,7 @@ export function RoundupSettings({ saved }: { saved: RoundupTime }) {
           <p className="font-semibold text-strong">
             {saved.on
               ? `Posts on ${formatWeekday(saved.day)}s around ${formatClock(`${saved.hour}:00`)}`
-              : "Doesn't post by itself"}
+              : "Must be posted manually"}
           </p>
           <Button variant="secondary" size="sm" onClick={open}>
             Change
