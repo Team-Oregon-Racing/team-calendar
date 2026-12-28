@@ -6,7 +6,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 
 - [ ] 3. Links that leave the calendar have an arrow; route links say "on Strava" or "on Ride with GPS"
 - [ ] 4, 8. Every list of people sits in a card, including distances without pace groups
-- [ ] 5. "Remove my reply" and "Sign out" line up with what's around them
+- [ ] 5. Leads and sweeps see their own ratings under Profile > Achievements (already there, waiting to be checked)
 - [ ] 6. Sample rides fall on the weekday in their name
 - [ ] 9. "Go to today" button on the calendar
 - [ ] 10. Spacing in multiples of 8 everywhere, with only 2, 4, 12 and 20 as exceptions
@@ -37,7 +37,7 @@ Numbers match the original list. Tick an item when it is on staging and checked.
 - [ ] 26. Filters sit behind a button that says how many are on
 - [ ] 27, 41. Your reply is a short summary; choosing to reply or edit opens the form in a drawer
 - [ ] 34. Races ask "Are you going?" first, then only the questions that apply. Racers can be going before they've registered
-- [ ] 38. WTFNB+ is set in your profile, with a link there from WTFNB+ only events
+- [ ] 38. You volunteered folds up with a count, and suggestions have their own tab (already there, waiting to be checked)
 
 ## Added after round 2
 
@@ -212,7 +212,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 26. Multi-day and multi-category events in personal calendars
 - [ ] 37. "Also there" is unclear
 - [ ] 50. Admins have a Suggestions tab in My events only if they suggested something (done, waiting to be checked)
-- [ ] 5. Leads and sweeps see their own ratings easily
+- [ ] 5. Leads and sweeps see their own ratings under Profile > Achievements (already there, waiting to be checked)
 - [ ] 6. Say whether one date or the whole series is canceled
 
 ## Round B: wording, icons and layout
@@ -220,7 +220,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 9, 19. Lead and sweep plates: the fun title says lead or sweep, and the plates and labels are the same size
 - [ ] 18, 30. Download icon on the calendar file; calendar and location icons for date and place
 - [ ] 22. Confirm that a suggestion was approved or declined (done, waiting to be checked)
-- [ ] 38. Your suggestions and You volunteered fold up, with counts
+- [ ] 38. You volunteered folds up with a count, and suggestions have their own tab (already there, waiting to be checked)
 - [ ] 40. "You're leading this ride"
 - [ ] 41. Canceled events at the top of My events
 - [ ] 45, 46. "Your race results", in columns
