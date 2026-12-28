@@ -109,7 +109,8 @@ export function useEventFilters(choices: FilterChoices, beside?: ReactNode) {
 
   const bar = (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {/* Reversed, so when it takes two lines `beside` is the top one. */}
+      <div className="flex flex-wrap-reverse items-center gap-x-4 gap-y-4">
         <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={rowsId} onClick={() => setOpen(!open)}>
           {filtered ? `Filter (${count})` : "Filter"}
           <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
