@@ -28,6 +28,7 @@ import {
   type ObraEvent,
   type ObraOverview,
   type RecurringRaces,
+  type Repeating,
   type SyncRun,
 } from "@/lib/obra";
 import { getRoundupTime, type RoundupTime } from "@/lib/roundup-time";
@@ -79,10 +80,7 @@ function Slack({ roundup }: { roundup: RoundupTime | null }) {
       <p className="text-small text-weak">
         New events, cancellations, and changes to the time or place are posted by themselves.
       </p>
-      <Section
-        title="Weekly roundup"
-        note="It lists the next seven days and rides that need a lead or sweep."
-      >
+      <Section title="Weekly roundup" note="It lists the next seven days and rides that need a lead or sweep.">
         {roundup && <RoundupSettings saved={roundup} />}
         <ObraButton action={postRoundupNow} busyLabel="Posting…" variant="secondary" size="sm">
           Post roundup now
@@ -95,8 +93,9 @@ function Slack({ roundup }: { roundup: RoundupTime | null }) {
   );
 }
 
-/** Washington's races. Fewer decisions than OBRA's: weekly ones come grouped, and clear copies are left out. */
-function Wsba({ data: { runs, upcoming, dropped, unsure, leftOut } }: { data: WsbaOverview }) {
+/** Washington's races. Fewer decisions than OBRA's: most weekly ones come grouped, and clear copies are left out. */
+function Wsba({ data }: { data: WsbaOverview }) {
+  const { runs, upcoming, dropped, unsure, leftOut, linkedByWsba } = data;
   return (
     <div className="flex flex-col gap-6">
       <p className="text-small text-weak">
@@ -104,6 +103,8 @@ function Wsba({ data: { runs, upcoming, dropped, unsure, leftOut } }: { data: Ws
         &ldquo;Show WSBA races&rdquo; beside Filter, or are part of one.
       </p>
       <LastSync last={runs[0]} from="WSBA" upcoming={upcoming} action={syncWsbaNow} />
+
+      <Repeats races={data} from="WSBA" locked={linkedByWsba} />
 
       {unsure.length > 0 && (
         <Section
@@ -204,6 +205,85 @@ function Dropped({ races, from }: { races: ObraEvent[]; from: string }) {
   );
 }
 
+/** Races that seem to repeat, for an admin to group, and the ones already decided on. */
+function Repeats({
+  races: { recurring, grouped, notGrouped },
+  from,
+  locked = [],
+}: {
+  races: Repeating;
+  from: "OBRA" | "WSBA";
+  /** Series that can't be ungrouped. */
+  locked?: string[];
+}) {
+  if (recurring.length + grouped.length + notGrouped.length === 0) return null;
+  return (
+    <Section
+      title={recurring.length > 0 ? `Races that repeat (${recurring.length})` : "Races that repeat"}
+      note={
+        recurring.length > 0
+          ? from === "OBRA"
+            ? "OBRA lists every date by itself. Group the ones that belong together, and members see “Every Monday” and the next dates, and can hide them all at once. Replies stay separate for each date."
+            : "WSBA lists some races one date at a time. Group the ones that belong together, and members see the next dates on each one, and can hide them all at once. Replies stay separate for each date."
+          : undefined
+      }
+    >
+      {recurring.map((r) => {
+        const ids = r.races.map((race) => race.id);
+        return (
+          <Card key={ids[0]} size="sm" className="flex flex-col gap-4">
+            <Races of={r} isNew={r.seriesId !== null} />
+            <div className="flex flex-wrap items-start gap-3">
+              <ObraButton action={groupRaces.bind(null, ids)} size="sm">
+                {r.seriesId ? "Add to series" : "Group them"}
+              </ObraButton>
+              <ObraButton action={setNotASeries.bind(null, ids, true)} variant="secondary" size="sm">
+                Keep separate
+              </ObraButton>
+            </div>
+          </Card>
+        );
+      })}
+      {grouped.length > 0 && (
+        <Accordion title="Grouped" count={grouped.length}>
+          <Rows>
+            {grouped.map((r) => (
+              <Row key={r.seriesId} races={r}>
+                {!locked.includes(r.seriesId) && (
+                  <ObraButton action={ungroupRaces.bind(null, r.seriesId)} variant="secondary" size="sm">
+                    Ungroup
+                  </ObraButton>
+                )}
+              </Row>
+            ))}
+          </Rows>
+        </Accordion>
+      )}
+      {notGrouped.length > 0 && (
+        <Accordion title="Kept separate" count={notGrouped.length}>
+          <Rows>
+            {notGrouped.map((r) => (
+              <Row key={r.title} races={r}>
+                <ObraButton
+                  action={setNotASeries.bind(
+                    null,
+                    r.races.map((race) => race.id),
+                    false,
+                  )}
+                  variant="secondary"
+                  size="sm"
+                >
+                  Review again
+                </ObraButton>
+              </Row>
+            ))}
+          </Rows>
+        </Accordion>
+      )}
+    </Section>
+  );
+}
+
 function Obra({ data }: { data: ObraOverview }) {
   const { runs, upcoming, dropped, noDiscipline, duplicates, keptBoth, recurring, grouped, notGrouped, skipped } = data;
 
@@ -215,67 +295,7 @@ function Obra({ data }: { data: ObraOverview }) {
       </p>
       <LastSync last={runs[0]} from="OBRA" upcoming={upcoming} action={syncNow} />
 
-      {recurring.length + grouped.length + notGrouped.length > 0 && (
-        <Section
-          title={recurring.length > 0 ? `Races that repeat (${recurring.length})` : "Races that repeat"}
-          note={
-            recurring.length > 0
-              ? "OBRA lists every date by itself. Group the ones that belong together, and members see “Every Monday” and the next dates, and can hide them all at once. Replies stay separate for each date."
-              : undefined
-          }
-        >
-          {recurring.map((r) => {
-            const ids = r.races.map((race) => race.id);
-            return (
-              <Card key={ids[0]} size="sm" className="flex flex-col gap-4">
-                <Races of={r} isNew={r.seriesId !== null} />
-                <div className="flex flex-wrap items-start gap-3">
-                  <ObraButton action={groupRaces.bind(null, ids)} size="sm">
-                    {r.seriesId ? "Add to series" : "Group them"}
-                  </ObraButton>
-                  <ObraButton action={setNotASeries.bind(null, ids, true)} variant="secondary" size="sm">
-                    Keep separate
-                  </ObraButton>
-                </div>
-              </Card>
-            );
-          })}
-          {grouped.length > 0 && (
-            <Accordion title="Grouped" count={grouped.length}>
-              <Rows>
-                {grouped.map((r) => (
-                  <Row key={r.seriesId} races={r}>
-                    <ObraButton action={ungroupRaces.bind(null, r.seriesId)} variant="secondary" size="sm">
-                      Ungroup
-                    </ObraButton>
-                  </Row>
-                ))}
-              </Rows>
-            </Accordion>
-          )}
-          {notGrouped.length > 0 && (
-            <Accordion title="Kept separate" count={notGrouped.length}>
-              <Rows>
-                {notGrouped.map((r) => (
-                  <Row key={r.title} races={r}>
-                    <ObraButton
-                      action={setNotASeries.bind(
-                        null,
-                        r.races.map((race) => race.id),
-                        false,
-                      )}
-                      variant="secondary"
-                      size="sm"
-                    >
-                      Review again
-                    </ObraButton>
-                  </Row>
-                ))}
-              </Rows>
-            </Accordion>
-          )}
-        </Section>
-      )}
+      <Repeats races={{ recurring, grouped, notGrouped }} from="OBRA" />
 
       {duplicates.length > 0 && (
         <Section title={`Possible duplicates (${duplicates.length})`}>

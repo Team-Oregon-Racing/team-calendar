@@ -192,6 +192,8 @@ to refresh them (see `docs/staging.md`).
       "Every Monday" with the next dates, and members can hide them all at once. **Keep separate**
       stops the suggestion. Both can be undone, under **Grouped** and **Kept separate**. If OBRA adds
       a date later, it asks to **Add to series**.
+- [ ] **WSBA races that repeat:** the same is under **WSBA**, such as for Westside MTB and Mason Lake. Weekly ones
+      that WSBA lists as such, like Seward Park, are already under **Grouped**, without **Ungroup**.
 - [ ] **Highlights:** some cards have a strip across the top, each with its own color and icon:
       "Featured", "Needs a lead" or "Popular". All three are under **Filter**, in "More". "Popular" is the three events with
       the most people going, if at least four are. "Needs a lead" is Team Oregon rides and runs in

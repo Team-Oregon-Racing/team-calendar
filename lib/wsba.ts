@@ -2,7 +2,7 @@ import { io } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isAdmin } from "@/lib/admin-events";
 import { dayKey, startOfDay } from "@/lib/format";
-import type { ObraEvent, SyncResult, SyncRun } from "@/lib/obra";
+import { recurringRaces, type ObraEvent, type Repeating, type SyncResult, type SyncRun } from "@/lib/obra";
 import { clearlySame, sameDays, similar } from "@/lib/same-race";
 import { createClient } from "@/lib/supabase/server";
 import { readCalendar } from "@/lib/wsba-schedule";
@@ -67,13 +67,16 @@ type Row = {
   sync_flag: string | null;
   wsba_key: string | null;
   not_duplicate_of: string[];
+  not_a_series: boolean;
+  series_id: string | null;
+  series: { rrule: string | null } | null;
 };
 
 /** Upcoming WSBA races, each with the other events that may be the same race. */
 async function loadPairs(supabase: SupabaseClient) {
   const { data, error } = await supabase
     .from("events")
-    .select("id, title, starts_at, ends_at, location_name, source, sync_flag, wsba_key, not_duplicate_of")
+    .select("id, title, starts_at, ends_at, location_name, source, sync_flag, wsba_key, not_duplicate_of, not_a_series, series_id, series:event_series (rrule)")
     .gte("starts_at", startOfDay(dayKey(new Date())).toISOString())
     .is("canceled_at", null)
     .in("type", ["race", "community", "camp"])
@@ -112,7 +115,9 @@ async function removeCopies(supabase: SupabaseClient) {
 // The admin page
 // ---------------------------------------------------------------------------
 
-export type WsbaOverview = {
+export type WsbaOverview = Repeating & {
+  /** Series that WSBA lists as weekly itself. The sync links those, so there is nothing to undo. */
+  linkedByWsba: string[];
   runs: SyncRun[];
   upcoming: number;
   /** No longer on WSBA's calendars. */
@@ -124,7 +129,7 @@ export type WsbaOverview = {
 };
 
 /** How many WSBA races need a decision. */
-export const wsbaToReview = ({ dropped, unsure }: WsbaOverview) => dropped.length + unsure.length;
+export const wsbaToReview = ({ dropped, unsure, recurring }: WsbaOverview) => dropped.length + unsure.length + recurring.length;
 
 /** Null when the visitor isn't an admin. */
 export async function getWsbaOverview(): Promise<WsbaOverview | null> {
@@ -143,7 +148,11 @@ export async function getWsbaOverview(): Promise<WsbaOverview | null> {
   ]);
   for (const r of [runs, skipped]) if (r.error) throw new Error(`Could not load the WSBA races: ${r.error.message}`);
   const brief = (e: Row): ObraEvent => ({ id: e.id, title: e.title, startsAt: new Date(e.starts_at), locationName: e.location_name });
+  const races = pairs.map((p) => p.race);
   return {
+    ...recurringRaces(races, true),
+    // The sync's keys for a weekly race end in "/" and the date.
+    linkedByWsba: races.flatMap((r) => (r.series_id && r.wsba_key?.includes("/") ? [r.series_id] : [])),
     runs: runs.data ?? [],
     upcoming: pairs.length,
     dropped: pairs.filter((p) => p.race.sync_flag === "dropped").map((p) => brief(p.race)),

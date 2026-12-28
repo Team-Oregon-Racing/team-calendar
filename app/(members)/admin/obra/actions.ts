@@ -5,7 +5,7 @@ import { isAdmin } from "@/lib/admin-events";
 import { getObraOverview, runObraSync } from "@/lib/obra";
 import { announceStatus, eventForSlack } from "@/lib/slack";
 import { createClient } from "@/lib/supabase/server";
-import { runWsbaSync } from "@/lib/wsba";
+import { getWsbaOverview, runWsbaSync } from "@/lib/wsba";
 
 export type ObraState = { status: "idle" | "done" | "error"; message?: string };
 
@@ -96,7 +96,8 @@ export async function resetField(id: string, field: string): Promise<ObraState> 
 /** Makes races that repeat one recurring event, or adds new dates to it. */
 export async function groupRaces(ids: string[]): Promise<ObraState> {
   // Work the suggestion out again: the races may have changed since the page was opened.
-  const found = (await getObraOverview())?.recurring.find(
+  const [obra, wsba] = await Promise.all([getObraOverview(), getWsbaOverview()]);
+  const found = [...(obra?.recurring ?? []), ...(wsba?.recurring ?? [])].find(
     ({ races }) => races.length === ids.length && races.every((r) => ids.includes(r.id)),
   );
   if (!found) return { status: "error", message: "These races have changed. Reload the page and try again." };

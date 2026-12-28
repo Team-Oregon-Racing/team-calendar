@@ -1,5 +1,5 @@
-// Spots OBRA races that repeat. OBRA lists every date by itself, so a weekly
-// race looks like many separate ones. An admin decides about each suggestion.
+// Spots imported races that repeat. OBRA lists every date by itself, and WSBA
+// often does, so a weekly race looks like many separate ones. An admin decides about each suggestion.
 // No database access here.
 
 import { daysFrom, noRepeat, toRule, weekdayOf } from "@/lib/recurrence";
@@ -16,6 +16,7 @@ export type DatedRace = {
 
 export type SeriesSuggestion<R extends DatedRace = DatedRace> = {
   races: R[];
+  /** "" when the dates follow no pattern. */
   rule: string;
   /** Set when these are new dates for races that are already grouped. */
   seriesId: string | null;
@@ -26,22 +27,39 @@ const MAX_GAP_DAYS = 35;
 /** Two dates could be a coincidence. */
 const MIN_RACES = 3;
 
-export function findSeries<R extends DatedRace>(races: R[]): SeriesSuggestion<R>[] {
-  const alike = new Map<string, R[]>();
-  for (const race of [...races].sort((a, b) => a.day.localeCompare(b.day))) {
-    const key = `${nameKey(race.title)}|${weekdayOf(race.day)}`;
-    alike.set(key, [...(alike.get(key) ?? []), race]);
-  }
-  return [...alike.values()]
-    .flatMap(seasons)
+/** With `irregular`, also races with the same name whose dates follow no pattern. */
+export function findSeries<R extends DatedRace>(races: R[], irregular = false): SeriesSuggestion<R>[] {
+  const regular = alike(races, (r) => `${nameKey(r.title)}|${weekdayOf(r.day)}`)
     .flatMap((season): SeriesSuggestion<R>[] => {
       const open = season.filter((r) => !r.seriesId && !r.notASeries);
       const seriesId = season.find((r) => r.seriesId)?.seriesId ?? null;
       if (seriesId) return open.length > 0 ? [{ races: open, rule: "", seriesId }] : [];
       const rule = open.length >= MIN_RACES ? ruleFor(open.map((r) => r.day)) : null;
       return rule ? [{ races: open, rule, seriesId: null }] : [];
-    })
-    .sort((a, b) => a.races[0].day.localeCompare(b.races[0].day));
+    });
+  const found = new Set(regular.flatMap((s) => s.races));
+  const others = irregular ? alike(races.filter((r) => !found.has(r)), (r) => nameKey(r.title)).flatMap(withoutPattern) : [];
+  return [...regular, ...others].sort((a, b) => a.races[0].day.localeCompare(b.races[0].day));
+}
+
+/** Races that share a key, one list per season. */
+function alike<R extends DatedRace>(races: R[], key: (race: R) => string) {
+  const groups = new Map<string, R[]>();
+  for (const race of [...races].sort((a, b) => a.day.localeCompare(b.day))) {
+    groups.set(key(race), [...(groups.get(key(race)) ?? []), race]);
+  }
+  return [...groups.values()].flatMap(seasons);
+}
+
+/** One season of races with the same name. Two are enough if they're numbered: "Mason Lake 1" and "Mason Lake 2". */
+function withoutPattern<R extends DatedRace>(season: R[]): SeriesSuggestion<R>[] {
+  const open = season.filter((r) => !r.seriesId && !r.notASeries);
+  const seriesId = season.find((r) => r.seriesId)?.seriesId ?? null;
+  if (seriesId) return open.length > 0 ? [{ races: open, rule: "", seriesId }] : [];
+  const numbers = open.map((r) => r.title.match(/ #?(\d{1,2})$/)?.[1]);
+  const numbered = numbers.every(Boolean) && new Set(numbers).size === open.length;
+  const days = new Set(open.map((r) => r.day)).size;
+  return days >= (numbered ? 2 : MIN_RACES) ? [{ races: open, rule: "", seriesId: null }] : [];
 }
 
 /** The same race, whatever its number or year: "Twilight TT #2" and "Twilight TT 3". */

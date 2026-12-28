@@ -104,7 +104,7 @@ export type ObraOverview = {
 
 export type RecurringRaces = {
   title: string;
-  /** "Every Monday", or "" when it was turned down. */
+  /** "Every Monday", or "Irregular dates". "" when it was turned down. */
   repeats: string;
   /** The standard calendar rule behind it. */
   rule: string;
@@ -205,38 +205,43 @@ export async function getObraOverview(): Promise<ObraOverview | null> {
   };
 }
 
-/** The OBRA races that repeat: suggested, grouped, and turned down. */
-function recurringRaces(obra: Row[]): Pick<ObraOverview, "recurring" | "grouped" | "notGrouped"> {
-  const byId = new Map(obra.map((e) => [e.id, e]));
-  const ruleOf = (seriesId: string) => obra.find((e) => e.series_id === seriesId)?.series?.rrule ?? "";
-  const describe = (rows: Row[], seriesId: string | null, rule: string): RecurringRaces => ({
-    title: rows[0].title,
-    repeats: rule ? describeRule(rule) : "",
+export type Repeating = Pick<ObraOverview, "recurring" | "grouped" | "notGrouped">;
+type RepeatRow = Pick<Row, "id" | "title" | "starts_at" | "location_name" | "series_id" | "series" | "not_a_series">;
+
+/** Imported races that repeat: suggested, grouped, and turned down. See findSeries for `irregular`. */
+export function recurringRaces(imported: RepeatRow[], irregular = false): Repeating {
+  const byId = new Map(imported.map((e) => [e.id, e]));
+  const ruleOf = (seriesId: string) => imported.find((e) => e.series_id === seriesId)?.series?.rrule ?? "";
+  const describe = (rows: RepeatRow[], seriesId: string | null, rule: string): RecurringRaces => ({
+    // "Mason Lake" for "Mason Lake 1" and "Mason Lake 2".
+    title: rows.every((e) => e.title === rows[0].title) ? rows[0].title : rows[0].title.replace(/ #?\d{1,2}$/, ""),
+    repeats: rule ? describeRule(rule) : seriesId || irregular ? "Irregular dates" : "",
     rule,
     seriesId,
     races: rows.map((e) => ({ id: e.id, startsAt: new Date(e.starts_at), locationName: e.location_name })),
   });
-  const groupBy = (rows: Row[], key: (e: Row) => string) => {
-    const groups = new Map<string, Row[]>();
+  const groupBy = (rows: RepeatRow[], key: (e: RepeatRow) => string) => {
+    const groups = new Map<string, RepeatRow[]>();
     for (const e of rows) groups.set(key(e), [...(groups.get(key(e)) ?? []), e]);
     return [...groups];
   };
 
   return {
     recurring: findSeries(
-      obra.map((e) => ({
+      imported.map((e) => ({
         id: e.id,
         title: e.title,
         day: dayKey(new Date(e.starts_at)),
         seriesId: e.series_id,
         notASeries: e.not_a_series,
       })),
+      irregular,
     ).map((s) => describe(s.races.map((r) => byId.get(r.id)!), s.seriesId, s.seriesId ? ruleOf(s.seriesId) : s.rule)),
-    grouped: groupBy(obra.filter((e) => e.series_id), (e) => e.series_id!).map(([id, rows]) => ({
+    grouped: groupBy(imported.filter((e) => e.series_id), (e) => e.series_id!).map(([id, rows]) => ({
       ...describe(rows, id, ruleOf(id)),
       seriesId: id,
     })),
-    notGrouped: groupBy(obra.filter((e) => e.not_a_series && !e.series_id), (e) => e.title).map(([, rows]) => describe(rows, null, "")),
+    notGrouped: groupBy(imported.filter((e) => e.not_a_series && !e.series_id), (e) => e.title).map(([, rows]) => describe(rows, null, "")),
   };
 }
 
