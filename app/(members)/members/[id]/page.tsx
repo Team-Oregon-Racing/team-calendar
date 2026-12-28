@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLink, Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon } from "@/components/ui";
+import { ArrowLink, Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon, Tooltip } from "@/components/ui";
 import { EarnedBadges } from "@/components/Achievements";
 import { LeadingSection } from "@/components/LeadingSection";
 import { getAchievements } from "@/lib/badges";
@@ -55,10 +55,12 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
                 <div className="flex flex-wrap gap-2">
                   {member.admin && <Badge size="sm">Admin</Badge>}
                   {member.wtfnb && (
-                    <Badge size="sm" tone="brand">
-                      <ShieldLockIcon className="size-4 shrink-0" />
-                      WTFNB+
-                    </Badge>
+                    <Tooltip text="Private. Only this member and the admins can see this.">
+                      <Badge size="sm" tone="brand">
+                        <ShieldLockIcon className="size-4 shrink-0" />
+                        WTFNB+
+                      </Badge>
+                    </Tooltip>
                   )}
                 </div>
               )}

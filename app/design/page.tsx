@@ -11,6 +11,7 @@ import {
   Avatar,
   Badge,
   BarList,
+  Tooltip,
   Button,
   CalendarIcon,
   Card,
@@ -324,6 +325,14 @@ export default function DesignPage() {
         <Accordion title="Needs a lead or sweep" count={2}>
           <p className="text-small text-weak">What&apos;s inside shows when it&apos;s open.</p>
         </Accordion>
+      </Section>
+
+      <Section title="Tooltip">
+        <Tooltip text="Shows on hover, tap or keyboard focus.">
+          <Badge size="sm" tone="brand">
+            Hover or tap
+          </Badge>
+        </Tooltip>
       </Section>
 
       <Section title="Bars">
