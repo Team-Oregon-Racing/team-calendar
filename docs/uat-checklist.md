@@ -136,12 +136,14 @@ to refresh them (see `docs/staging.md`).
       there's an "Admins only" filter under "Open to". Copy its address, then
       switch to Morgan: it isn't on Upcoming or Calendar, the filter is gone, and
       the address says "Event not found".
-- [ ] **Admin** is in the navigation, with **Add event** and five tabs: **To do**,
-      **Suggestions**, **Integrations**, **Reports** and **Organizers**. Other people don't see it.
-- [ ] **Reviewing a suggestion:** on **Suggestions**, tap **Review**. It looks like the event's page,
+- [ ] **Admin** is in the navigation, with **Add event** and four tabs: **To do**,
+      **Integrations**, **Reports** and **Organizers**. Other people don't see it. **My events** has no
+      **Suggestions** tab for an admin who hasn't suggested anything.
+- [ ] **Reviewing a suggestion:** on **To do**, open **Review suggested events** and tap **Review**. It looks like the event's page,
       with **Add to calendar**, **Edit/Add more details** and **Decline…** below. The second opens
       the form, and **Discard changes** goes back. If something needed is missing, it says so instead of
-      offering **Add to calendar**.
+      offering **Add to calendar**. Approve one and decline one: each time, a message at the top of
+      **To do** says so, and the list is still open.
 - [ ] **The form opens as you go:** a new event first asks only for its kind. The rest opens
       as you answer, and **Add event** appears once everything is open. Less common
       fields, such as an end date or a map link, are behind "Add …" buttons.
@@ -166,11 +168,12 @@ to refresh them (see `docs/staging.md`).
       name on their events. A dark mode version is
       made from it, with dark parts turned white; you can change or remove it.
       Remove it, and only the name is left. Ask an organizer before adding their logo.
-- [ ] **Slack (staging only):** on **Admin**, tap **Post roundup now**. The test channel gets the
+- [ ] **Slack (staging only):** on **Admin** > **Integrations** > **Slack**, tap **Post roundup now**. The test channel gets the
       next seven days and the rides that need a lead or sweep. On a Sunday it's the week ahead,
       Monday to Sunday. Add an event: it's posted.
       Change its time or place: posted, with what it was before. Change only its
       description: nothing is posted. Cancel, restore and delete it: each is posted.
+      The day and time of the weekly roundup can be changed there, or switched off. Only the live site posts it by itself.
 - [ ] **When recurring events end:** Tuesday No-Drop says "Every Tuesday through" its last date, on its
       card and its page. Cancel the last date, and it says the one before. An event set up for a
       whole year, such as Rocket Ride on staging, only says how often it is.

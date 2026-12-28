@@ -1,16 +1,24 @@
 import { isFromVercel, jobOrigin } from "@/lib/cron";
-import { isRoundupTime, postRoundup, slackIsOn } from "@/lib/slack";
+import { claimRoundup, getRoundupTime, isRoundupTime } from "@/lib/roundup-time";
+import { postRoundup, slackIsOn } from "@/lib/slack";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * The weekly Slack roundup, on Sundays at 5 AM in Portland. Vercel's schedules
- * don't know about daylight saving, so vercel.json has it call at both hours that
- * can be 5 AM, and the one that isn't does nothing. Live site only.
+ * The weekly Slack roundup, at the day and hour admins chose. Vercel's schedules
+ * can't change without a new build, so vercel.json has it call every hour, as 24
+ * daily jobs (the free plan allows no hourly one), and all but one do nothing.
+ * Live site only.
  */
 export async function GET(request: Request) {
   if (!isFromVercel(request)) return new Response("Not allowed", { status: 401 });
-  if (!slackIsOn() || !isRoundupTime(new Date())) return Response.json({ roundup: "not now" });
-  const posted = await postRoundup(createAdminClient(), await jobOrigin()).catch((e) => {
+  const notNow = () => Response.json({ roundup: "not now" });
+  if (!slackIsOn()) return notNow();
+  const now = new Date();
+  const supabase = createAdminClient();
+  const time = await getRoundupTime(supabase);
+  if (!time) return Response.json({ roundup: "failed" }, { status: 500 });
+  if (!isRoundupTime(time, now) || !(await claimRoundup(supabase, now))) return notNow();
+  const posted = await postRoundup(supabase, await jobOrigin()).catch((e) => {
     console.error("The Slack roundup failed", e);
     return false;
   });

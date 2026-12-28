@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { Heading, TabLinks } from "@/components/ui";
-import { hasNewAnswer } from "@/lib/suggestions";
+import { isAdmin } from "@/lib/admin-events";
+import { getMySuggestions, hasNewAnswer } from "@/lib/suggestions";
 
-const tabs = (newAnswer: boolean) => [
+const tabs = (suggestions: boolean, newAnswer = false) => [
   { href: "/me", label: "Upcoming" },
   { href: "/me/past", label: "Past" },
-  { href: "/me/suggestions", label: "Suggestions", isNew: newAnswer },
+  ...(suggestions ? [{ href: "/me/suggestions", label: "Suggestions", isNew: newAnswer }] : []),
 ];
 
 /** My events: the ones to come, the ones that are over, and the ones the member suggested. */
@@ -21,7 +22,11 @@ export default function MyEventsLayout({ children }: LayoutProps<"/me">) {
   );
 }
 
-/** The tabs, with "New" on Suggestions when an admin has answered one. */
+/**
+ * The tabs, with "New" on Suggestions when an admin has answered one. Admins add
+ * events themselves, so they only get Suggestions if they have some.
+ */
 async function MyTabs() {
-  return <TabLinks label="My events" tabs={tabs(await hasNewAnswer())} />;
+  const [admin, mine, newAnswer] = await Promise.all([isAdmin(), getMySuggestions(), hasNewAnswer()]);
+  return <TabLinks label="My events" tabs={tabs(!admin || mine.length > 0, newAnswer)} />;
 }

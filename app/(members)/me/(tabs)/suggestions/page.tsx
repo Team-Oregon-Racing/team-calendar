@@ -5,6 +5,7 @@ import { MarkSeen } from "@/components/MarkSeen";
 import { SuggestionCard } from "@/components/SuggestionCard";
 import { WithdrawSuggestion } from "@/components/WithdrawSuggestion";
 import { ButtonLink, CalendarIcon, EmptyState } from "@/components/ui";
+import { isAdmin } from "@/lib/admin-events";
 import { ANSWERED_DAYS, getMySuggestions } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
@@ -14,30 +15,37 @@ export const metadata: Metadata = {
 /** Events this member has suggested, and what the admins decided. */
 export default function SuggestionsPage() {
   return (
-    <>
-      <div>
-        <ButtonLink as={Link} href="/suggestions/new" size="sm">
-          Suggest an event
-        </ButtonLink>
-      </div>
-      <Suspense fallback={<p className="text-weak">Loading…</p>}>
-        <Suggestions />
-      </Suspense>
-    </>
+    <Suspense fallback={<p className="text-weak">Loading…</p>}>
+      <Suggestions />
+    </Suspense>
   );
 }
 
 async function Suggestions() {
-  const suggestions = await getMySuggestions();
+  const [suggestions, admin] = await Promise.all([getMySuggestions(), isAdmin()]);
+  // Admins add events themselves.
+  const suggest = !admin && (
+    <div>
+      <ButtonLink as={Link} href="/suggestions/new" size="sm">
+        Suggest an event
+      </ButtonLink>
+    </div>
+  );
   if (suggestions.length === 0) {
     return (
-      <EmptyState icon={CalendarIcon} title="You haven't suggested any events yet">
-        Know a good ride, race or get-together? Suggest it, and an admin can add it to the calendar.
-      </EmptyState>
+      <>
+        {suggest}
+        <EmptyState icon={CalendarIcon} title="You haven't suggested any events yet">
+          {admin
+            ? "As an admin, you can add events to the calendar yourself."
+            : "Know a good ride, race or get-together? Suggest it, and an admin can add it to the calendar."}
+        </EmptyState>
+      </>
     );
   }
   return (
     <>
+      {suggest}
       {suggestions.some((s) => s.unseen) && <MarkSeen />}
       <p className="text-weak">
         An admin looks at each one before it goes on the calendar. Answered ones stay here for {ANSWERED_DAYS} days.

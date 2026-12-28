@@ -19,6 +19,7 @@ import {
 import { postRoundupNow } from "@/app/(members)/admin/slack-actions";
 import { DuplicateReview } from "@/components/admin/DuplicateReview";
 import { ObraButton } from "@/components/admin/ObraButton";
+import { RoundupSettings } from "@/components/admin/RoundupSettings";
 import { Accordion, Alert, Card, TextLink } from "@/components/ui";
 import { formatShortDate, formatShortDay, formatTime } from "@/lib/format";
 import {
@@ -29,7 +30,9 @@ import {
   type RecurringRaces,
   type SyncRun,
 } from "@/lib/obra";
+import { getRoundupTime, type RoundupTime } from "@/lib/roundup-time";
 import { slackIsOn } from "@/lib/slack";
+import { createClient } from "@/lib/supabase/server";
 import { getWsbaOverview, wsbaToReview, type WsbaOverview } from "@/lib/wsba";
 
 export const metadata: Metadata = {
@@ -51,6 +54,7 @@ export default function IntegrationsPage({ searchParams }: PageProps<"/admin/obr
 async function Integrations({ searchParams }: Pick<PageProps<"/admin/obra">, "searchParams">) {
   const [obra, wsba, { open }] = await Promise.all([getObraOverview(), getWsbaOverview(), searchParams]);
   if (!obra || !wsba) notFound();
+  const roundup = slackIsOn() ? await getRoundupTime(await createClient()) : null;
   return (
     <div className="flex flex-col gap-6">
       <Accordion title="OBRA" count={obraToReview(obra) || undefined} startOpen={open === "obra"}>
@@ -61,15 +65,15 @@ async function Integrations({ searchParams }: Pick<PageProps<"/admin/obra">, "se
       </Accordion>
       {slackIsOn() && (
         <Accordion title="Slack">
-          <Slack />
+          <Slack roundup={roundup} />
         </Accordion>
       )}
     </div>
   );
 }
 
-/** What gets posted, and a button for the weekly roundup. */
-function Slack() {
+/** What gets posted, when the weekly roundup goes out, and a button to post it now. */
+function Slack({ roundup }: { roundup: RoundupTime | null }) {
   return (
     <div className="flex flex-col gap-6">
       <p className="text-small text-weak">
@@ -77,11 +81,15 @@ function Slack() {
       </p>
       <Section
         title="Weekly roundup"
-        note={`It lists the next seven days (on a Sunday, Monday to Sunday) and rides that need a lead or sweep.${
-          process.env.VERCEL_ENV === "production" ? " It goes out on Sundays around 5 AM." : ""
-        }`}
+        note="It lists the next seven days and rides that need a lead or sweep."
       >
-        <ObraButton action={postRoundupNow} busyLabel="Posting…" size="sm">
+        {roundup && <RoundupSettings saved={roundup} />}
+        {process.env.VERCEL_ENV !== "production" && (
+          <Alert tone="info" title="This test site doesn't post it by itself">
+            The live site will.
+          </Alert>
+        )}
+        <ObraButton action={postRoundupNow} busyLabel="Posting…" variant="secondary" size="sm">
           Post roundup now
         </ObraButton>
       </Section>

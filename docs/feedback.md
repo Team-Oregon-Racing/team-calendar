@@ -211,7 +211,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 17. The calendar file asks for a Vercel login
 - [ ] 26. Multi-day and multi-category events in personal calendars
 - [ ] 37. "Also there" is unclear
-- [ ] 50. Why admins have a Suggestions tab in My events
+- [ ] 50. Admins have a Suggestions tab in My events only if they suggested something (done, waiting to be checked)
 - [ ] 5. Leads and sweeps see their own ratings easily
 - [ ] 6. Say whether one date or the whole series is canceled
 
@@ -219,7 +219,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 
 - [ ] 9, 19. Lead and sweep plates: the fun title says lead or sweep, and the plates and labels are the same size
 - [ ] 18, 30. Download icon on the calendar file; calendar and location icons for date and place
-- [ ] 22. Confirm that a suggestion was approved or declined
+- [ ] 22. Confirm that a suggestion was approved or declined (done, waiting to be checked)
 - [ ] 38. Your suggestions and You volunteered fold up, with counts
 - [ ] 40. "You're leading this ride"
 - [ ] 41. Canceled events at the top of My events
@@ -231,7 +231,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 12, 21, 24. A less segmented event form, simpler leads and sweeps for a long series, and the same way of choosing them everywhere
 - [ ] 13. Add attendees from a dropdown
 - [ ] 23. Choose the virtual platform from a dropdown
-- [ ] 11. Suggestions inside To do; "Integrations" tab with OBRA and Slack
+- [ ] 11. Suggestions inside To do; "Integrations" tab with sections for OBRA, WSBA and Slack, and the roundup's day and time (done, waiting to be checked)
 - [ ] 35. Add an event from a calendar day
 - [ ] 42. Add or change your race category afterwards
 

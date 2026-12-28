@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { after } from "next/server";
 import { getOpenSpots } from "@/lib/admin-events";
 import { audienceLabels, type Audience } from "@/lib/event-types";
-import { addDays, clockTime, dayKey, eventEnd, formatShortDate, formatShortDay, formatTimeRange, startOfDay } from "@/lib/format";
+import { addDays, dayKey, eventEnd, formatShortDate, formatShortDay, formatTimeRange, startOfDay } from "@/lib/format";
 import { repeatsText, weekdayOf } from "@/lib/recurrence";
 import { siteOrigin } from "@/lib/site";
 
@@ -108,7 +108,7 @@ async function announce(event: ForWhom, lines: (origin: string) => string[]) {
 /**
  * What's on in the next seven days, and what still needs a lead or sweep. Weeks start
  * on Monday, so on a Sunday it's the week ahead, Monday to Sunday.
- * Posted on Sundays at 5 AM by a scheduled job, or from the Admin page.
+ * Posted by a scheduled job when admins chose (see roundup-time.ts), or from the Admin page.
  */
 export async function postRoundup(supabase: SupabaseClient, origin: string): Promise<boolean> {
   const today = dayKey(new Date());
@@ -150,9 +150,6 @@ export async function postRoundup(supabase: SupabaseClient, origin: string): Pro
   }
   return post(lines.join("\n"));
 }
-
-/** Sundays from 5 to 6 AM in Portland. Vercel starts the job some time within the hour. */
-export const isRoundupTime = (now: Date) => weekdayOf(dayKey(now)) === 0 && clockTime(now).startsWith("05:");
 
 async function post(text: string): Promise<boolean> {
   const url = process.env.SLACK_WEBHOOK_URL;
