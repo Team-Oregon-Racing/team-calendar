@@ -87,7 +87,7 @@ export function YourReply({ event }: { event: ReplyEvent }) {
   return (
     <Card size="sm" className="flex flex-col gap-4">
       {event.myRoles.map((r) => (
-        <Alert key={`${r.role}-${r.group}`} tone="brand" title={r.group ? `Pace group ${r.role}: ${r.group}` : `You're the ride's ${r.role}`}>
+        <Alert key={`${r.role}-${r.group}`} tone="brand" title={r.group ? `Pace group ${r.role}: ${r.group}` : `You're ${r.role === "lead" ? "leading" : "sweeping"} this ${event.type === "run" ? "run" : "ride"}`}>
           {canAnswer
             ? "Can't make it? Change your reply to Not going, and admins will see the spot is open."
             : "An admin assigned you to this. To hand it over, ask an admin."}
