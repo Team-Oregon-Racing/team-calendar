@@ -56,7 +56,7 @@ async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }
       </div>
       <Heading level={2}>
         {report.dates}
-        {report.only && <span className="block text-small font-normal text-weak">{report.only}</span>}
+        <span className="block text-small font-normal text-weak">{report.covers}</span>
       </Heading>
       {report.events.length === 0 ? (
         <EmptyState icon={SearchIcon} title="No events to count">

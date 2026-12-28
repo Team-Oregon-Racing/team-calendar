@@ -155,7 +155,7 @@ to refresh them (see `docs/staging.md`).
       events can't be deleted, and neither can Team Oregon.
 - [ ] **Reports:** **Admin** > **Reports** shows how many events there were and who came, this
       year to start with, with percentages. Tap **Filter** to change the dates or which events,
-      and the numbers follow. **Print PDF** leaves out the menus and has nobody's name. **Export .csv**
+      and the numbers follow. What's counted always shows under the dates. **Print PDF** leaves out the menus and has nobody's name. **Export .csv**
       has no names either. Under **Members**, **Export .csv with names** is for the club only.
 - [ ] **Organizer logos:** edit an organizer and add a logo. It shows in the list and beside their
       name on their events. A dark mode version is

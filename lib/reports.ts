@@ -76,8 +76,8 @@ export type Report = {
   choices: ReportChoices;
   /** "Jan 1 – Dec 27, 2026" */
   dates: string;
-  /** What it's narrowed down to, or "". */
-  only: string;
+  /** What's counted, even when that's everything: "All events · Any kind · Any discipline". */
+  covers: string;
   events: (Omit<Row, "people"> & { kind: string; attendance: number; confirmed: number; racing: number; volunteering: number; spectating: number })[];
   /** Everyone at every event, added up. */
   attendance: number;
@@ -138,7 +138,7 @@ function addUp(data: Data, choices: ReportChoices): Report {
   return {
     choices,
     dates: formatDates(choices.from, choices.to),
-    only: [choices.scope !== "all" && SCOPES[choices.scope], choices.kind && kindName(choices.kind), choices.discipline].filter(Boolean).join(", "),
+    covers: [SCOPES[choices.scope], choices.kind ? kindName(choices.kind) : "Any kind", choices.discipline || "Any discipline"].join(" · "),
     events: rows.map(({ people: here, ...e }) => ({
       ...e,
       kind: kindName(e.type),
@@ -230,7 +230,7 @@ export function reportQuery(c: ReportChoices, extra: Record<string, string> = {}
 export function eventsCsv(r: Report) {
   return csv([
     ["Team Oregon participation", r.dates],
-    ...(r.only ? [["Only", r.only]] : []),
+    ["Showing", r.covers],
     ["Events", r.events.length],
     ["Turnout", percent(r.people, r.teamSize), `${r.people} of ${r.teamSize} members`],
     ["Average attendance", Number(r.average)],
