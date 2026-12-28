@@ -22,7 +22,7 @@ insert into public.events (id, type, title, starts_at, created_at, audience, tim
   ('00000000-0000-0000-0000-00000000ee02', 'off_bike', 'New talk', '2099-05-02 18:00-07', now(), 'team', false),
   ('00000000-0000-0000-0000-00000000ee03', 'off_bike', 'New board talk', '2099-05-03 18:00-07', now(), 'admins', false),
   ('00000000-0000-0000-0000-00000000ee04', 'off_bike', 'No time yet', '2099-05-04 00:00-07', now() - interval '3 days', 'team', true);
-insert into public.event_visits (member_id, first_at) values
+insert into public.event_visits (member_id, new_since) values
   ('00000000-0000-0000-0000-00000000aa02', now() - interval '1 day');
 insert into public.event_suggestions (id, member_id, form, status, decided_at) values
   ('00000000-0000-0000-0000-00000000cc01', '00000000-0000-0000-0000-00000000aa02', '{"title":"A"}', 'declined', now()),

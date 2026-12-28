@@ -23,6 +23,7 @@ export type NavBadges = {
 export async function getNavBadges(): Promise<NavBadges> {
   await io();
   const asOf = Date.now();
+  await noteActivity();
   const [admin, news, me] = await Promise.all([isAdmin().then((yes) => (yes ? countForAdmin() : null)), getNews(), hasNewAnswer()]);
   return { admin, ...news, me, asOf };
 }
@@ -45,6 +46,13 @@ async function getNews() {
     .maybeSingle<{ upcoming: boolean; calendar: boolean }>();
   if (error) console.error("Could not check for new events", error.code, error.message);
   return { upcoming: data?.upcoming ?? false, calendar: data?.calendar ?? false };
+}
+
+/** Remembers that the member is here, so what's new to them lasts for this session only. */
+async function noteActivity() {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("note_activity");
+  if (error) console.error("Could not note activity", error.code, error.message);
 }
 
 /** Remembers that the member just opened Upcoming or Calendar. */

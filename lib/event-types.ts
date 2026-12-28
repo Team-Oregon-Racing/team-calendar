@@ -138,7 +138,7 @@ export type EventSummary = {
   wasTbd: boolean;
   /** How it repeats, such as "Every Tuesday", or null when it doesn't. */
   repeats: string | null;
-  /** Added lately, and the member hasn't opened it yet. */
+  /** Added since the member's last session, and they haven't opened it yet. */
   isNew: boolean;
   /** The member isn't interested, so lists leave it out. */
   hidden: Hidden | null;

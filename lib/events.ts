@@ -128,7 +128,7 @@ export async function getNewMonths(): Promise<string[]> {
     getNewEventIds(supabase),
     getHiddenIds(supabase),
     supabase.from("events").select("id, starts_at").gte("starts_at", new Date().toISOString())
-      // A little over the 14 days an event can stay new.
+      // A little over the 14 days new events are looked for.
       .gte("created_at", new Date(Date.now() - 15 * 86_400_000).toISOString())
       .order("starts_at")
       .returns<{ id: string; starts_at: string }[]>(),
@@ -326,7 +326,7 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
   return (data ?? []).filter(only).map((row) => toSummary(row, me, marks, earliestDay));
 }
 
-/** Events added lately that the member hasn't opened. If it can't tell, nothing is marked. */
+/** Events added since the member's last session that they haven't opened. If it can't tell, nothing is marked. */
 export async function getNewEventIds(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Set<string>> {
   const { data, error } = await supabase.rpc("new_events").returns<string[]>();
   if (error) console.error("Could not look for new events", error.code, error.message);
