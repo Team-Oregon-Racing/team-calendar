@@ -45,7 +45,7 @@ export function RoundupSettings({ saved }: { saved: RoundupTime }) {
             Change
           </Button>
         </div>
-        {state.status === "done" && <Alert tone="success" title="Saved" />}
+        {state.status === "done" && <Alert tone="success" title="Saved" onDismiss={() => setState({ status: "idle" })} />}
       </div>
     );
   }

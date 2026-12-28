@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
-import { ErrorIcon, InfoIcon, SuccessIcon, WarningIcon } from "./icons";
+import { ErrorIcon, InfoIcon, SuccessIcon, WarningIcon, XIcon } from "./icons";
 import type { Tone } from "./Badge";
 
 const tones: Record<Tone, { box: string; bar: string; icon: string; Icon: typeof InfoIcon }> = {
@@ -17,10 +17,13 @@ export function Alert({
   tone = "info",
   title,
   children,
+  onDismiss,
 }: {
   tone?: Tone;
   title: string;
   children?: ReactNode;
+  /** Adds a close button, for messages that are done once read. */
+  onDismiss?: () => void;
 }) {
   const t = tones[tone];
   return (
@@ -35,6 +38,16 @@ export function Alert({
           <p className="font-semibold text-strong">{title}</p>
           {children && <div className="text-weak">{children}</div>}
         </div>
+        {onDismiss && (
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={onDismiss}
+            className="state-layer -m-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-sm text-icon"
+          >
+            <XIcon className="size-5" />
+          </button>
+        )}
       </div>
     </div>
   );
