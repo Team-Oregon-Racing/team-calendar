@@ -126,13 +126,14 @@ function addUp(data: Data, choices: ReportChoices): Report {
   const wtfnb = new Set(data.members.filter((m) => m.wtfnb).map((m) => m.id));
   const wtfnbOnly = rows.filter((e) => e.wtfnbOnly);
 
-  const by = (label: (e: Row) => string | null) => {
-    const totals = new Map<string, number>();
+  // `always` are listed even at 0, so it's clear what nobody came to.
+  const by = (label: (e: Row) => string | null, always: string[] = []) => {
+    const totals = new Map<string, number>(always.map((l) => [l, 0]));
     for (const e of rows) {
       const l = label(e);
       if (l) totals.set(l, (totals.get(l) ?? 0) + e.people.length);
     }
-    return [...totals].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+    return [...totals].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
   };
 
   return {
@@ -176,7 +177,7 @@ function addUp(data: Data, choices: ReportChoices): Report {
       .filter((b) => b.value > 0)
       .sort((a, b) => b.value - a.value),
     byMonth: months(rows, choices),
-    byKind: by((e) => kindName(e.type)),
+    byKind: by((e) => kindName(e.type), choices.kind ? [] : (Object.keys(eventTypeLabels) as EventType[]).map(kindName)),
     byDiscipline: by((e) => e.discipline),
     members: data.members
       .map((m) => {

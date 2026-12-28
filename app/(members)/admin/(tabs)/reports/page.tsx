@@ -195,7 +195,7 @@ function EventRows({ report }: { report: Report }) {
           title={e.title}
           note={[`${formatShortDay(e.day)}, ${e.day.slice(0, 4)}`, e.kind, e.discipline]}
           value={e.attendance}
-          unit={e.attendance === 1 ? "person" : "people"}
+          unit="attended"
         />
       ))}
     </ul>

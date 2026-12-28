@@ -35,7 +35,7 @@ export function BarList({
             )}
             <span className="font-semibold whitespace-nowrap text-strong tabular-nums">
               {b.value}
-              {total ? <span className="font-normal text-weak"> · {percent(b.value, total)}</span> : null}
+              {total && b.value > 0 ? <span className="font-normal text-weak"> · {percent(b.value, total)}</span> : null}
             </span>
           </span>
         </li>
