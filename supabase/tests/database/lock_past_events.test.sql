@@ -53,7 +53,7 @@ select lives_ok('update public.events set location_name = ''Elsewhere'' where id
 select lives_ok('delete from public.events where id = pg_temp.ev(2)', 'Or deleted');
 
 select pg_temp.become(2);
-select throws_ok('select admin_update_past_event(pg_temp.ev(1), ''Mine'', '''', ''[]'')', '42501', 'Only admins can change events.', 'Members can''t change it');
+select throws_ok('select admin_update_past_event(pg_temp.ev(1), ''Mine'', '''', ''[]'')', '42501', 'Only admins and event managers can change events.', 'Members can''t change it');
 reset role;
 select set_config('request.jwt.claims', '', true);
 select lives_ok('update public.events set location_name = ''From OBRA'' where id = pg_temp.ev(1)', 'The nightly sync isn''t held back');

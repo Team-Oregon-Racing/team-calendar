@@ -26,7 +26,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 
 select throws_ok(
   $$ select public.admin_save_event('{"type":"ride","title":"Sneaky","start_date":"2027-03-02"}') $$,
-  'P0001', 'Only admins can add or change events.',
+  'P0001', 'Only admins and event managers can add or change events.',
   'A member cannot save an event'
 );
 

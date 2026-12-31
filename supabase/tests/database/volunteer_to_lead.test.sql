@@ -41,7 +41,7 @@ select throws_ok($$ insert into public.lead_offers (pace_group_id, role, member_
   '42501', null, 'Nobody can offer for someone else');
 select throws_ok($$ update public.lead_offers set status = 'accepted' $$, '42501', null, 'Members can not accept their own offer');
 select throws_ok($$ select public.admin_answer_offer((select id from public.lead_offers where role = 'lead'), true) $$,
-  '42501', 'Only admins can answer offers.', 'Only admins answer');
+  '42501', 'Only admins and event managers can answer offers.', 'Only admins answer');
 
 select pg_temp.become('e3');
 select is_empty('select 1 from public.lead_offers', 'Members do not see each other''s offers');

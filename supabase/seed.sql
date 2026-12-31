@@ -12,6 +12,7 @@
 insert into public.invites (email, full_name, role) values
   ('alex.admin@example.com', 'Alex Admin', 'admin'),
   ('lee.lead@example.com', 'Lee Lead', 'admin'),
+  ('eve.events@example.com', 'Eve Events', 'event_manager'),
   ('sam.sweep@example.com', 'Sam Sweep', 'member'),
   ('riley.racer@example.com', 'Riley Racer', 'member'),
   ('morgan.member@example.com', 'Morgan Member', 'member'),
@@ -37,7 +38,8 @@ from (values
   ('a0000000-0000-0000-0000-000000000003'::uuid, 'sam.sweep@example.com'),
   ('a0000000-0000-0000-0000-000000000004'::uuid, 'riley.racer@example.com'),
   ('a0000000-0000-0000-0000-000000000005'::uuid, 'morgan.member@example.com'),
-  ('a0000000-0000-0000-0000-000000000006'::uuid, 'wren.wtfnb@example.com')
+  ('a0000000-0000-0000-0000-000000000006'::uuid, 'wren.wtfnb@example.com'),
+  ('a0000000-0000-0000-0000-000000000007'::uuid, 'eve.events@example.com')
 ) as p (id, email);
 
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)

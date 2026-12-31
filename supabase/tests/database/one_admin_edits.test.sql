@@ -35,7 +35,7 @@ select is(event_editor(pg_temp.ev(1)), 'Person 1', 'Or end someone else''s edit'
 
 select pg_temp.become(3);
 select is(event_editor(pg_temp.ev(1)), null, 'Members aren''t told');
-select throws_ok('select start_editing(pg_temp.ev(1))', '42501', 'Only admins can change events.', 'And can''t edit');
+select throws_ok('select start_editing(pg_temp.ev(1))', '42501', 'Only admins and event managers can change events.', 'And can''t edit');
 select lives_ok('update public.rsvps set response = ''not_going'' where event_id = pg_temp.ev(1) and member_id = auth.uid()', 'But a lead can still step down');
 
 reset role;

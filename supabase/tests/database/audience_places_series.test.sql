@@ -21,7 +21,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000f9","role":"authenticated"}', true);
 select throws_ok(
   $$ select public.admin_save_events('[{"type":"ride","title":"Sneaky","start_date":"2027-03-02"}]') $$,
-  'P0001', 'Only admins can add or change events.', 'A member cannot save dates');
+  'P0001', 'Only admins and event managers can add or change events.', 'A member cannot save dates');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e9","role":"authenticated"}', true);
 

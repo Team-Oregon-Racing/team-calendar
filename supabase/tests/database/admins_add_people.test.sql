@@ -22,7 +22,7 @@ from (values (1, interval '-1 day', 'team', null::timestamptz, false), (2, '-60 
 
 set local role authenticated;
 select pg_temp.become(2);
-select throws_ok('select admin_update_attendance(pg_temp.ev(1), array[pg_temp.who(3)], ''{}'')', '42501', 'Only admins can do this.', 'Members can''t add others');
+select throws_ok('select admin_update_attendance(pg_temp.ev(1), array[pg_temp.who(3)], ''{}'')', '42501', 'Only admins and event managers can do this.', 'Members can''t add others');
 select set_attendance(pg_temp.ev(1), false);
 
 select pg_temp.become(1);
