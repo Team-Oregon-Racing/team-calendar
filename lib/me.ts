@@ -9,7 +9,7 @@ export type MyProfile = {
   id: string;
   name: string;
   email: string;
-  role: "admin" | "member";
+  role: "admin" | "event_manager" | "member";
   units: Units;
   wtfnb: boolean;
   /** Link to their Slack profile, or "". */

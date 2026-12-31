@@ -2,13 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { ButtonLink, Heading, TabLinks } from "@/components/ui";
-import { isAdmin } from "@/lib/admin-events";
+import { getMyRole } from "@/lib/admin-events";
 import { countSpots, getLeadNeeds } from "@/lib/lead-needs";
 import { getObraOverview, obraToReview } from "@/lib/obra";
 import { countWaiting } from "@/lib/suggestions";
 import { getWsbaOverview, wsbaToReview } from "@/lib/wsba";
 
-/** Admins only: the Admin pages, as tabs. */
+/** Admins: the Admin pages, as tabs. Event managers: the To do page only, called Manage. */
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
@@ -20,8 +20,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 }
 
 async function AdminTabs({ children }: { children: ReactNode }) {
-  // Members who aren't admins get the same "not found" as a missing page.
-  if (!(await isAdmin())) notFound();
+  const role = await getMyRole();
+  // Other members get the same "not found" as a missing page.
+  if (role === "event_manager") return <ManagerHeader>{children}</ManagerHeader>;
+  if (role !== "admin") notFound();
   // Each thing counts on one tab only, so together they make the number on Admin in the navigation.
   const [needs, waiting, obra, wsba] = await Promise.all([getLeadNeeds(), countWaiting(), getObraOverview(), getWsbaOverview()]);
   return (
@@ -41,6 +43,24 @@ async function AdminTabs({ children }: { children: ReactNode }) {
           { href: "/admin/organizers", label: "Organizers" },
         ]}
       />
+      {children}
+    </>
+  );
+}
+
+/** Event managers look after Team Oregon's events, so there are no other tabs. Those pages say "not found" to them. */
+function ManagerHeader({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
+        <div className="flex flex-col gap-1">
+          <Heading level={1}>Manage</Heading>
+          <p className="text-weak">As an event manager, you look after Team Oregon&apos;s events.</p>
+        </div>
+        <ButtonLink as={Link} href="/admin/events/new" size="sm">
+          Add event
+        </ButtonLink>
+      </div>
       {children}
     </>
   );

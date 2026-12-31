@@ -52,9 +52,10 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
               <Heading level={1} size={2}>
                 {member.name}
               </Heading>
-              {(member.admin || member.wtfnb) && (
+              {(member.admin || member.eventManager || member.wtfnb) && (
                 <div className="flex flex-wrap gap-2">
                   {member.admin && <Badge size="sm">Admin</Badge>}
+                  {member.eventManager && <Badge size="sm">Event manager</Badge>}
                   {member.wtfnb && (
                     <Tooltip text="Only admins can see this tag">
                       <Badge size="sm" tone="brand">

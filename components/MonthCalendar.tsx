@@ -81,7 +81,7 @@ export function MonthCalendar({
               events={shown}
               todayKey={todayKey}
               initialDay={initialDay}
-              below={(day) => filterChoices.admin && <AddToDay key={day} day={day} todayKey={todayKey} />}
+              below={(day) => filterChoices.canAdd && <AddToDay key={day} day={day} todayKey={todayKey} />}
               empty={
                 filtered ? (
                   <NoMatches title="No events on this day match" chosen={chosen} onClear={clear} />

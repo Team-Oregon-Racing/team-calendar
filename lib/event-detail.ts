@@ -593,7 +593,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       row.canceled_at === null &&
       new Date(row.starts_at) > new Date() &&
       (!row.wtfnb_only || wtfnb.has(me ?? "")) &&
-      byId.get(me ?? "")?.role !== "admin",
+      // Admins and event managers choose leads themselves.
+      !["admin", "event_manager"].includes(byId.get(me ?? "")?.role ?? ""),
     myOffers: offers.data.map((o) => ({ id: o.id, groupId: o.pace_group_id, role: o.role, status: o.status, reply: o.reply })),
     praised: titles,
     myUnits: (byId.get(me ?? "")?.units as Units | undefined) ?? "mph",

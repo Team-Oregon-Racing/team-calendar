@@ -77,7 +77,7 @@ function useLatest(sent: NavBadges, path: string): NavBadges {
  * address is known, and then no tab is marked.
  */
 export function SiteNavLinks({ badges, path }: { badges: NavBadges | null; path: string | null }) {
-  const all = badges && badges.admin !== null ? [...items, adminItem] : items;
+  const all = badges && badges.admin !== null ? [...items, badges.manager ? { ...adminItem, label: "Manage" } : adminItem] : items;
   const isCurrent = (href: string) => path !== null && (path === href || (href !== "/" && path.startsWith(`${href}/`)));
   // A number for things to do, a plain "New" for events, or nothing.
   const badgeFor = (href: string): number | "New" | null => {

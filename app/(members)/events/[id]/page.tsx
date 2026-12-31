@@ -13,7 +13,7 @@ import { FeatureButton } from "@/components/admin/FeatureButton";
 import { LeadsButton, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { Alert, ButtonLink } from "@/components/ui";
 import { getAfterEvent } from "@/lib/after-event";
-import { isAdmin } from "@/lib/admin-events";
+import { canManage, getMyRole } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
 import { getEditor } from "@/lib/editing";
 import { getEventDetail, type EventDetail as Detail } from "@/lib/event-detail";
@@ -103,28 +103,30 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   const { id } = await params;
   // A real visit only: the loads below read the clock and the member's data.
   await io();
-  const [event, calendarEvent, origin, admin] = await Promise.all([
+  const [event, calendarEvent, origin, role] = await Promise.all([
     getEventDetail(id),
     getCalendarEvent(id),
     siteOrigin(),
-    isAdmin(),
+    getMyRole(),
   ]);
   if (!event) notFound();
+  // Admins look after every event; event managers Team Oregon's own.
+  const manager = canManage(role, event);
   const schedule = event.type === "camp" ? await getCampSchedule(id) : undefined;
   const after = event.ended && !event.canceled ? await getAfterEvent(event) : undefined;
-  const editor = admin ? await getEditor(id) : null;
+  const editor = manager ? await getEditor(id) : null;
   // Changing leads while someone has the form open would clash with it.
-  const canManage = admin && event.ledByTeam && !event.canceled && !editor;
-  const manage = canManage ? await manageLeads(event) : undefined;
-  const peopleToAdd = admin && after ? await getPeopleToAdd(id) : null;
+  const leadsOpen = manager && event.ledByTeam && !event.canceled && !editor;
+  const manage = leadsOpen ? await manageLeads(event) : undefined;
+  const peopleToAdd = manager && after ? await getPeopleToAdd(id) : null;
   const calendar = calendarEvent && {
     google: googleEventUrl(calendarEvent.event, calendarEvent.units, origin),
     download: `/events/${id}/event.ics`,
   };
   return (
     <>
-      {admin && (
-        <AdminBar>
+      {manager && (
+        <AdminBar label={role === "admin" ? "Admin" : "Event manager"}>
           {event.type === "camp" && !event.canceled && !event.ended && (
             <ButtonLink as={Link} href={`/admin/events/new?camp=${id}`} size="sm">
               Add to the schedule
@@ -140,7 +142,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
           {peopleToAdd && (
             <AddPeople eventId={id} event={`${event.title} · ${formatShortDate(event.startsAt)}`} people={peopleToAdd} />
           )}
-          {!event.canceled && !event.ended && <FeatureButton id={id} featured={event.featured} />}
+          {role === "admin" && !event.canceled && !event.ended && <FeatureButton id={id} featured={event.featured} />}
           <ButtonLink as={Link} href={`/admin/events/new?copy=${id}`} variant="secondary" size="sm">
             Duplicate
           </ButtonLink>
@@ -155,7 +157,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
       )}
       {editor && (
         <Alert tone="warning" title={`${editor} is editing this event`}>
-          Other admins can edit it when they&apos;re done.
+          Others can edit it when they&apos;re done.
         </Alert>
       )}
       <MarkSeen event={id} />

@@ -8,7 +8,7 @@ import { EventDangerZone } from "@/components/admin/EventDangerZone";
 import { EventForm } from "@/components/admin/EventForm";
 import { ObraPanel } from "@/components/admin/ObraPanel";
 import { Heading, ArrowLink } from "@/components/ui";
-import { getEventForm, getFormChoices } from "@/lib/admin-events";
+import { formAllowed, getEventForm, getFormChoices } from "@/lib/admin-events";
 import { getEditor } from "@/lib/editing";
 
 export const metadata: Metadata = {
@@ -31,7 +31,8 @@ async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edi
   const choices = await getFormChoices();
   if (!choices) notFound();
   const event = await getEventForm(id, choices.units);
-  if (!event) notFound();
+  // Event managers only reach Team Oregon's own events.
+  if (!event || !formAllowed(choices, event.form)) notFound();
   // Once it's over, the few things that can still change are on its own page.
   if (event.locked) redirect(`/events/${id}`);
   const editor = await getEditor(id);

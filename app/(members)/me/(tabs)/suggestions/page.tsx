@@ -5,7 +5,7 @@ import { MarkSeen } from "@/components/MarkSeen";
 import { SuggestionCard } from "@/components/SuggestionCard";
 import { WithdrawSuggestion } from "@/components/WithdrawSuggestion";
 import { ButtonLink, CalendarIcon, EmptyState } from "@/components/ui";
-import { isAdmin } from "@/lib/admin-events";
+import { canAddEvents } from "@/lib/admin-events";
 import { ANSWERED_DAYS, getMySuggestions } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default function SuggestionsPage() {
 }
 
 async function Suggestions() {
-  const [suggestions, admin] = await Promise.all([getMySuggestions(), isAdmin()]);
+  const [suggestions, admin] = await Promise.all([getMySuggestions(), canAddEvents()]);
   // Admins add events themselves.
   const suggest = !admin && (
     <div>
@@ -37,7 +37,7 @@ async function Suggestions() {
         {suggest}
         <EmptyState icon={CalendarIcon} title="You haven't suggested any events yet">
           {admin
-            ? "As an admin, you can add events to the calendar yourself."
+            ? "You can add events to the calendar yourself."
             : "Know a good ride, race or get-together? Suggest it, and an admin can add it to the calendar."}
         </EmptyState>
       </>

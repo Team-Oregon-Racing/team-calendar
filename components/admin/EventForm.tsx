@@ -129,7 +129,13 @@ export function EventForm({
   /** Extra fields before the save button. */
   children?: ReactNode;
 }) {
-  const [form, setForm] = useState<Form>({ ...initial, units: initial.units ?? choices.units });
+  /** Event managers add Team Oregon's own events only, so the organizer is set for them. */
+  const managerOnly = !suggesting && !choices.admin;
+  const [form, setForm] = useState<Form>({
+    ...initial,
+    units: initial.units ?? choices.units,
+    organizerId: managerOnly && !initial.organizerId ? (choices.organizers.find((o) => o.isTeam)?.id ?? "") : initial.organizerId,
+  });
   /** On when it came from a camp's "Add to the schedule", or is on one already. */
   const [inCamp, setInCamp] = useState(Boolean(initial.campId));
   const [state, save, saving] = useActionState(action, idle);
@@ -509,7 +515,7 @@ export function EventForm({
               {o.name}
             </option>
           ))}
-          <option value={NEW_ORGANIZER}>Add new…</option>
+          {!managerOnly && <option value={NEW_ORGANIZER}>Add new…</option>}
         </Select>
         {form.organizerId === NEW_ORGANIZER && (
           <TextInput
@@ -539,7 +545,7 @@ export function EventForm({
               checked={form.audience === "team"}
               onChange={() => set({ audience: "team" })}
             />
-            {!suggesting && (
+            {!suggesting && !managerOnly && (
               <Radio
                 name="audience"
                 value="admins"

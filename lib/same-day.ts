@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { addDays, dayKey, formatTimeRange, startOfDay } from "@/lib/format";
-import { isAdmin } from "@/lib/admin-events";
+import { canAddEvents } from "@/lib/admin-events";
 import { createClient } from "@/lib/supabase/server";
 
 /** What's already on the calendar on one day. */
@@ -26,7 +26,7 @@ const MOST_DAYS = 400;
 export async function getBusyDays(asked: string[], self: { id: string; campId: string }): Promise<BusyDay[]> {
   await io();
   const days = [...new Set(asked)].filter((d) => /^2\d{3}-\d{2}-\d{2}$/.test(d)).sort().slice(0, MOST_DAYS);
-  if (days.length === 0 || !(await isAdmin())) return [];
+  if (days.length === 0 || !(await canAddEvents())) return [];
 
   const supabase = await createClient();
   const from = startOfDay(days[0]).toISOString();

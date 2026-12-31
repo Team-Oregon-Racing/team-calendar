@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventForm } from "@/components/admin/EventForm";
 import { Heading, ArrowLink } from "@/components/ui";
-import { getEventForm, getFormChoices } from "@/lib/admin-events";
+import { formAllowed, getEventForm, getFormChoices } from "@/lib/admin-events";
 import { emptyEventForm } from "@/lib/event-form";
 import { duplicateForm } from "@/lib/series";
 
@@ -30,6 +30,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
 
   // Starting from an event that's already there.
   const original = typeof copy === "string" ? await getEventForm(copy, choices.units) : null;
+  if (original && !formAllowed(choices, original.form)) notFound();
   if (original) {
     const isCamp = original.form.type === "camp";
     return (
@@ -51,6 +52,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
 
   // Adding to a team camp's schedule: starts with the camp's first day and place.
   const camp = typeof campId === "string" ? await getEventForm(campId, choices.units) : null;
+  if (camp && !formAllowed(choices, camp.form)) notFound();
   if (camp?.form.type === "camp") {
     const { id = "", startDate, locationName, address, mapUrl, organizerId } = camp.form;
     return (
@@ -87,7 +89,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
         ? { href: `/calendar?month=${day.slice(0, 7)}&day=${day}`, label: "Calendar" }
         : typeof from === "string" && /^\d{4}-\d{2}$/.test(from)
           ? { href: `/calendar?month=${from}`, label: "Calendar" }
-          : { href: "/admin", label: "Admin" };
+          : { href: "/admin", label: choices.admin ? "Admin" : "Manage" };
   return (
     <>
       <ArrowLink as={Link} href={back.href}>

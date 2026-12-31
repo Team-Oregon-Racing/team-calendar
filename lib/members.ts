@@ -18,6 +18,7 @@ export type MemberProfile = {
   name: string;
   photo: string | null;
   admin: boolean;
+  eventManager: boolean;
   /** Whether they identify as WTFNB+. Only ever true for an admin looking at someone else. */
   wtfnb: boolean;
   slackUrl: string | null;
@@ -46,7 +47,7 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
   await io();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  const [{ data, error }, wtfnb, leading] = await Promise.all([
+  const [{ data, error }, wtfnb, leading, viewer] = await Promise.all([
     supabase
       .from("members")
       .select("full_name, avatar_path, role, slack_url")
@@ -60,6 +61,7 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
       }>(),
     getWtfnbIds(supabase),
     getLeading(id),
+    supabase.from("members").select("role").eq("id", auth?.claims?.sub ?? "").maybeSingle<{ role: string }>(),
   ]);
   if (error) throw new Error(`Could not load the member: ${error.message}`);
   if (!data) return null;
@@ -68,8 +70,10 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
     name: data.full_name || "Member",
     photo: avatarUrl(data.avatar_path),
     admin: data.role === "admin",
+    eventManager: data.role === "event_manager",
     // Your own page is the way others see it, so it leaves out what they don't.
-    wtfnb: wtfnb.has(id.toLowerCase()) && !isMe,
+    // Event managers know too, to choose leads, but only admins see the label.
+    wtfnb: wtfnb.has(id.toLowerCase()) && !isMe && viewer.data?.role === "admin",
     slackUrl: data.slack_url,
     isMe,
     leading,

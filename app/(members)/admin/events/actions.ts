@@ -207,7 +207,7 @@ async function setCanceled(id: string, scope: Scope, canceledAt: string | null):
   if (error || !data?.length) {
     if (error?.code === "P0001") return { status: "error", message: error.message };
     if (error) console.error("Cancel or restore failed", error.code, error.message);
-    return { status: "error", message: "Couldn't change the event. Only admins can cancel events." };
+    return { status: "error", message: "Couldn't change the event. Only admins and event managers can cancel events." };
   }
   await announceStatus(event, canceledAt ? "canceled" : "restored", data.length);
   redirect(`/events/${id}`);
@@ -221,7 +221,7 @@ export async function deleteEvent(id: string, scope: Scope): Promise<SaveState> 
   if (error || !data?.length) {
     if (error?.code === "P0001") return { status: "error", message: error.message };
     if (error) console.error("Delete failed", error.code, error.message);
-    return { status: "error", message: "Couldn't delete the event. Only admins can delete events." };
+    return { status: "error", message: "Couldn't delete the event. Only admins and event managers can delete events." };
   }
   await announceStatus(event, "deleted", data.length);
   redirect("/");

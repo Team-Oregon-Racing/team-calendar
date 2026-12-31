@@ -1,4 +1,5 @@
 import { io } from "next/cache";
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NO_SUBTYPE, type EventForm, type FormChoices, type LinkKind, type SeriesInfo } from "@/lib/event-form";
 import { isRideOrRun, type Audience, type EventType, type GroupVibe, type Vibe } from "@/lib/event-types";
@@ -8,15 +9,45 @@ import { describeRule } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
 
-/** Whether the signed-in member is an admin. */
-export async function isAdmin() {
+/**
+ * The three roles. Event managers add and look after Team Oregon's own events
+ * (not admins only ones); admins can do everything.
+ */
+export type Role = "admin" | "event_manager" | "member";
+
+/** The signed-in member's role, or null when signed out. Asked once per page load. */
+export const getMyRole = cache(async (): Promise<Role | null> => {
   await io();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;
-  if (!me) return false;
-  const { data } = await supabase.from("members").select("role").eq("id", me).single<{ role: string }>();
-  return data?.role === "admin";
+  if (!me) return null;
+  const { data } = await supabase.from("members").select("role").eq("id", me).single<{ role: Role }>();
+  return data?.role ?? null;
+});
+
+/** Whether the signed-in member is an admin. */
+export async function isAdmin() {
+  return (await getMyRole()) === "admin";
+}
+
+/** Whether these form choices let them change an event with this form: event managers only Team Oregon's own. */
+export function formAllowed(choices: FormChoices, form: Pick<EventForm, "organizerId" | "audience">) {
+  return choices.admin || (choices.organizers.some((o) => o.id === form.organizerId) && form.audience !== "admins");
+}
+
+/** Whether they can add events: admins and event managers. */
+export async function canAddEvents() {
+  const role = await getMyRole();
+  return role === "admin" || role === "event_manager";
+}
+
+/**
+ * Whether they can change this event: admins any, event managers only
+ * Team Oregon's own events that aren't admins only. The database checks the same.
+ */
+export function canManage(role: Role | null, event: { ledByTeam: boolean; audience: Audience | null }) {
+  return role === "admin" || (role === "event_manager" && event.ledByTeam && event.audience !== "admins");
 }
 
 /** A lead or sweep spot that needs someone, on an event that's still to come. */
@@ -118,14 +149,20 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
     supabase.from("events").select("id, title, starts_at").eq("type", "camp").order("starts_at", { ascending: false }).limit(20),
     getWtfnbIds(supabase),
   ]);
-  if (!member.data || (member.data.role !== "admin" && !forSuggesting)) return null;
+  const admin = member.data?.role === "admin";
+  if (!member.data || (!admin && member.data.role !== "event_manager" && !forSuggesting)) return null;
+  // Event managers add Team Oregon's own events only.
+  const managerOnly = !admin && !forSuggesting;
   for (const r of [organizers, disciplines, members, camps]) {
     if (r.error) throw new Error(`Could not load the form: ${r.error.message}`);
   }
 
   return {
     units: member.data.units,
-    organizers: (organizers.data ?? []).map((o) => ({ id: o.id, name: o.name, isTeam: o.is_team })),
+    admin,
+    organizers: (organizers.data ?? [])
+      .filter((o) => !managerOnly || o.is_team)
+      .map((o) => ({ id: o.id, name: o.name, isTeam: o.is_team })),
     disciplines: (disciplines.data ?? []).map((d) => ({
       id: d.id,
       name: d.name,

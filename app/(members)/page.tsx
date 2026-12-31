@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { UpcomingList } from "@/components/UpcomingList";
 import { ButtonLink, Heading } from "@/components/ui";
-import { isAdmin } from "@/lib/admin-events";
+import { canAddEvents } from "@/lib/admin-events";
 import { getFilterChoices, getUpcomingEvents, searchEvents } from "@/lib/events";
 import { cleanSearch } from "@/lib/search";
 
@@ -31,9 +31,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
   );
 }
 
-/** Admins add events themselves; everyone else suggests them. */
+/** Admins and event managers add events themselves; everyone else suggests them. */
 async function AddEvent() {
-  const admin = await isAdmin();
+  const admin = await canAddEvents();
   return (
     <ButtonLink as={Link} href={admin ? "/admin/events/new?from=upcoming" : "/suggestions/new"} size="sm">
       {admin ? "Add event" : "Suggest an event"}

@@ -100,7 +100,7 @@ function BeingEdited({ eventId, by, onFree }: { eventId: string; by: string; onF
   }
   return (
     <Alert tone="warning" title={`${now} is editing this event`}>
-      Only one admin can edit an event at a time, so you don&apos;t undo each other&apos;s changes. This page tells
+      Only one person can edit an event at a time, so you don&apos;t undo each other&apos;s changes. This page tells
       you when they&apos;re done. If they leave it open, it frees up after 5 minutes without activity.
     </Alert>
   );

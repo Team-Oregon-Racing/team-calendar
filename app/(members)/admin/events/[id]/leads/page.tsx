@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SeriesLeads } from "@/components/admin/SeriesLeads";
 import { ArrowLink, Heading } from "@/components/ui";
-import { isAdmin } from "@/lib/admin-events";
+import { canAddEvents } from "@/lib/admin-events";
 import { getLeadDates, getLeadPeople } from "@/lib/leads";
 
 export const metadata: Metadata = {
@@ -24,7 +24,8 @@ export default function SeriesLeadsPage({ params }: PageProps<"/admin/events/[id
 
 async function Leads({ params }: { params: PageProps<"/admin/events/[id]/leads">["params"] }) {
   const { id } = await params;
-  if (!(await isAdmin())) notFound();
+  // Leads are only on Team Oregon's events, which event managers look after too.
+  if (!(await canAddEvents())) notFound();
   const event = await getLeadDates(id);
   if (!event) notFound();
   const people = await getLeadPeople(event.dates.map((d) => d.id));

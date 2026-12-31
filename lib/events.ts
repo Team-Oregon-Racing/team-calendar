@@ -1,5 +1,5 @@
 import { io } from "next/cache";
-import { isAdmin } from "@/lib/admin-events";
+import { getMyRole } from "@/lib/admin-events";
 import { addDays, addMonths, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
 import { CAFE_STOP, NO_DROP, dateChangedLately, eventTypeLabels, importedFrom, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Hidden, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getCancellations, type Cancellation } from "@/lib/cancellations";
@@ -491,6 +491,8 @@ export type FilterChoices = {
   disciplines: string[];
   /** Whether to offer "Admin only". */
   admin: boolean;
+  /** Whether they can add events from a calendar day: admins and event managers. */
+  canAdd: boolean;
   /** Whether the member sees WSBA races, or null when none are coming up. */
   showsWsba: boolean | null;
 };
@@ -499,13 +501,17 @@ export type FilterChoices = {
 export async function getFilterChoices(): Promise<FilterChoices> {
   await io();
   const supabase = await createClient();
-  const [{ data, error }, admin, wsba, viewer] = await Promise.all([
+  const [{ data, error }, role, wsba, viewer] = await Promise.all([
     supabase.from("disciplines").select("name").is("parent_id", null).order("sort").order("name"),
-    isAdmin(),
+    getMyRole(),
     supabase.from("events").select("id").eq("source", "wsba").gte("starts_at", new Date().toISOString()).limit(1),
     supabase.from("wsba_viewers").select("member_id").limit(1),
   ]);
   if (error) throw new Error(`Could not load disciplines: ${error.message}`);
   for (const r of [wsba, viewer]) if (r.error) console.error("Could not check for WSBA races", r.error.code, r.error.message);
-  return { disciplines: (data ?? []).map((d) => d.name as string), admin, showsWsba: wsba.data?.length ? !!viewer.data?.length : null };
+  return {
+    disciplines: (data ?? []).map((d) => d.name as string),
+    admin: role === "admin",
+    canAdd: role === "admin" || role === "event_manager",
+    showsWsba: wsba.data?.length ? !!viewer.data?.length : null };
 }

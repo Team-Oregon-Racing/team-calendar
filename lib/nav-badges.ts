@@ -1,5 +1,5 @@
 import { io } from "next/cache";
-import { isAdmin } from "@/lib/admin-events";
+import { getMyRole } from "@/lib/admin-events";
 import { upcomingUntil } from "@/lib/events";
 import { countSpots, getLeadNeeds } from "@/lib/lead-needs";
 import { getObraOverview, obraToReview } from "@/lib/obra";
@@ -9,8 +9,10 @@ import { getWsbaOverview, wsbaToReview } from "@/lib/wsba";
 
 /** What the navigation's badges show, and when that was worked out. */
 export type NavBadges = {
-  /** How many things need an admin, or null for members who aren't one. */
+  /** How many things need an admin or event manager, or null for other members. */
   admin: number | null;
+  /** Event managers get the Admin page with only what's theirs, called Manage. */
+  manager: boolean;
   /** Whether events were added since the member last opened each page. */
   upcoming: boolean;
   calendar: boolean;
@@ -24,8 +26,13 @@ export async function getNavBadges(): Promise<NavBadges> {
   await io();
   const asOf = Date.now();
   await noteActivity();
-  const [admin, news, me] = await Promise.all([isAdmin().then((yes) => (yes ? countForAdmin() : null)), getNews(), hasNewAnswer()]);
-  return { admin, ...news, me, asOf };
+  const role = await getMyRole();
+  const [admin, news, me] = await Promise.all([
+    role === "admin" ? countForAdmin() : role === "event_manager" ? countForManager() : null,
+    getNews(),
+    hasNewAnswer(),
+  ]);
+  return { admin, manager: role === "event_manager", ...news, me, asOf };
 }
 
 /** Lead and sweep spots to fill or answer, suggested events and OBRA races to review: the same as the Admin page lists. */
@@ -35,6 +42,16 @@ async function countForAdmin() {
     return countSpots(needs) + waiting + (obra ? obraToReview(obra) : 0) + (wsba ? wsbaToReview(wsba) : 0);
   } catch (e) {
     console.error("Could not count what needs an admin", e);
+    return 0;
+  }
+}
+
+/** Event managers: the lead and sweep spots on Team Oregon's events, the same as their Manage page lists. */
+async function countForManager() {
+  try {
+    return countSpots(await getLeadNeeds());
+  } catch (e) {
+    console.error("Could not count what needs an event manager", e);
     return 0;
   }
 }

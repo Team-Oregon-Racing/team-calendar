@@ -105,7 +105,7 @@ export function Highlights() {
 
       <Band color="bg-nav-press">
         <div className="on-brand">
-          <Heading>Admins see what needs attention</Heading>
+          <Heading>Admins and event managers see what needs attention</Heading>
         </div>
         <Sample className="grid gap-4 md:grid-cols-2">
           {/* The To do list, as on the Admin page. */}
@@ -198,10 +198,11 @@ export function Highlights() {
             There&apos;s no public page. Each event says if it&apos;s just for the team or if friends are welcome.
           </Column>
           <Column title="Room for WTFNB+ events">
-            Only members who identify as WTFNB+ can reply. That setting stays between them and the admins.
+            Only members who identify as WTFNB+ can reply. That setting stays between them, admins and event managers.
           </Column>
           <Column title="Board business stays with admins">
-            Board meetings can be admin only. Written feedback about a lead goes only to them and the admins.
+            Board meetings can be admin only. Written feedback about a lead goes only to them and the admins. Event
+            managers look after Team Oregon&apos;s own events, without the rest of the admin tools.
           </Column>
         </Columns>
       </Band>

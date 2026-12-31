@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Heading, TabLinks } from "@/components/ui";
-import { isAdmin } from "@/lib/admin-events";
+import { canAddEvents } from "@/lib/admin-events";
 import { getMySuggestions, hasNewAnswer } from "@/lib/suggestions";
 
 const tabs = (suggestions: boolean, newAnswer = false) => [
@@ -27,6 +27,6 @@ export default function MyEventsLayout({ children }: LayoutProps<"/me">) {
  * events themselves, so they only get Suggestions if they have some.
  */
 async function MyTabs() {
-  const [admin, mine, newAnswer] = await Promise.all([isAdmin(), getMySuggestions(), hasNewAnswer()]);
+  const [admin, mine, newAnswer] = await Promise.all([canAddEvents(), getMySuggestions(), hasNewAnswer()]);
   return <TabLinks label="My events" tabs={tabs(!admin || mine.length > 0, newAnswer)} />;
 }

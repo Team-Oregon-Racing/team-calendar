@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { MonthCalendar } from "@/components/MonthCalendar";
 import { ButtonLink, Heading } from "@/components/ui";
-import { isAdmin } from "@/lib/admin-events";
+import { canAddEvents } from "@/lib/admin-events";
 import { getFilterChoices, getMonthEvents, getNewMonths, pickMonth, searchEvents } from "@/lib/events";
 import { dayKey } from "@/lib/format";
 import { cleanSearch } from "@/lib/search";
@@ -30,9 +30,9 @@ export default function CalendarPage({ searchParams }: PageProps<"/calendar">) {
   );
 }
 
-/** For admins. Going back from the form opens the month they were on. */
+/** For admins and event managers. Going back from the form opens the month they were on. */
 async function AddEvent({ searchParams }: Pick<PageProps<"/calendar">, "searchParams">) {
-  if (!(await isAdmin())) return null;
+  if (!(await canAddEvents())) return null;
   const { month } = await searchParams;
   return (
     <ButtonLink as={Link} href={`/admin/events/new?from=${pickMonth(month, dayKey(new Date()))}`} size="sm">
