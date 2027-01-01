@@ -20,6 +20,7 @@ import {
   TextArea,
   TextInput,
 } from "@/components/ui";
+import { CalendarIcon, PinIcon } from "@/components/ui/icons";
 import {
   EVENT_PAGES,
   NEW_ORGANIZER,
@@ -545,14 +546,12 @@ export function EventForm({
           />
         )}
         {hasAudience(form.type) && !isCamp && (
-          <ChoiceGroup
-            legend="Who it's open to"
-            hint={form.audience === "community" ? "Only invited Team Oregon members will be able to RSVP on this app." : undefined}
-          >
+          <ChoiceGroup legend="Who it's open to">
             <Radio
               name="audience"
               value="community"
               label="Open to the community"
+              hint="Only invited Team Oregon members will be able to RSVP on this app."
               checked={form.audience === "community"}
               onChange={() => set({ audience: "community" })}
             />
@@ -633,7 +632,7 @@ export function EventForm({
       </Section>
 
       {step >= 3 && (
-        <Section title="When" note="Oregon time.">
+        <Section title="When" icon={CalendarIcon} note="Oregon time.">
           <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
             <TextInput
               label="Date"
@@ -741,7 +740,7 @@ export function EventForm({
 
       {step >= 4 && (
         <>
-          <Section title="Where">
+          <Section title="Where" icon={PinIcon}>
             <ChoiceGroup legend="Location">
               <Radio
                 name="locationType"
@@ -1096,12 +1095,29 @@ export function EventForm({
 
 // ---------------------------------------------------------------------------
 
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+function Section({
+  title,
+  icon: Icon,
+  note,
+  children,
+}: {
+  title: string;
+  icon?: typeof CalendarIcon;
+  note?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <Heading level={2} size={3}>
-          {title}
+          {Icon ? (
+            <span className="inline-flex items-center gap-2">
+              <Icon className="size-6 text-icon" />
+              {title}
+            </span>
+          ) : (
+            title
+          )}
         </Heading>
         {note && <p className="text-small text-weak">{note}</p>}
       </div>

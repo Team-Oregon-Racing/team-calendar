@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HereLink } from "@/components/HereLink";
-import { Accordion, Alert, ButtonLink, StaffName, TextLink } from "@/components/ui";
+import { Accordion, Alert, Badge, ButtonLink, StaffName, TextLink } from "@/components/ui";
+import { CheckIcon, XIcon } from "@/components/ui/icons";
 import { eventTypeLabels } from "@/lib/event-types";
 import { formatShortDay } from "@/lib/format";
 import type { Suggestion } from "@/lib/suggestions";
@@ -54,20 +55,31 @@ export function DecidedSuggestions({ suggestions }: { suggestions: Suggestion[] 
       <ul className="flex flex-col gap-4">
         {suggestions.map((s) => (
           <li key={s.id} className="flex flex-col gap-1 border-t border-stroke-weak pt-4">
+            <div className="self-start">
+              {s.status === "approved" ? (
+                <Badge size="sm" tone="success">
+                  <CheckIcon className="size-4" />
+                  Added to the calendar
+                </Badge>
+              ) : (
+                <Badge size="sm" tone="error">
+                  <XIcon className="size-4" />
+                  Declined
+                </Badge>
+              )}
+            </div>
             <p>
               <TextLink as={HereLink} href={s.eventId ? `/events/${s.eventId}` : `/admin/suggestions/${s.id}`} className="font-semibold">
                 {s.form.title}
               </TextLink>
             </p>
             <p className="text-small text-weak">
-              {s.status === "approved" ? "Added to the calendar" : "Declined"}
               {s.decidedBy && (
                 <>
-                  {" "}
-                  by <StaffName staff={s.decidedByStaff}>{s.decidedBy === "You" ? "you" : s.decidedBy}</StaffName>
+                  By <StaffName staff={s.decidedByStaff}>{s.decidedBy === "You" ? "you" : s.decidedBy}</StaffName> ·{" "}
                 </>
-              )}{" "}
-              · <About suggestion={s} />
+              )}
+              <About suggestion={s} />
             </p>
             {s.reply && (
               <p className="text-small whitespace-pre-line text-strong">

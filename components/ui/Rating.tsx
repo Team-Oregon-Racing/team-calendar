@@ -75,8 +75,9 @@ export function RatingInput({
   );
 }
 
-/** A rating to read, such as an average of 4.3 stars. */
+/** A rating to read, such as an average of 4.3 stars, to the nearest half. */
 export function RatingMarks({ value, max, kind = "star" }: { value: number; max: number; kind?: "star" | "spice" }) {
+  const shown = Math.round(value * 2) / 2;
   return (
     <span
       role="img"
@@ -84,7 +85,14 @@ export function RatingMarks({ value, max, kind = "star" }: { value: number; max:
       className="inline-flex items-center gap-0.5 align-middle"
     >
       {Array.from({ length: max }, (_, i) => (
-        <Mark key={i} kind={kind} on={i < Math.round(value)} className="size-5" />
+        <span key={i} className="relative">
+          <Mark kind={kind} on={i + 1 <= shown} className="size-5" />
+          {i + 0.5 === shown && (
+            <span className="absolute inset-0 [clip-path:inset(0_50%_0_0)]">
+              <Mark kind={kind} on className="size-5" />
+            </span>
+          )}
+        </span>
       ))}
     </span>
   );

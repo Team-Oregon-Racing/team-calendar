@@ -90,7 +90,7 @@ async function Profile() {
               <div className="flex flex-col gap-4">
                 {testLoginEnabled() && (
                   <Alert title="These links don't work in the prototype">
-                    You can still add one event at a time: open the event and look for &ldquo;Add to calendar&rdquo;.
+                    You can still add one event at a time: open the event and look for &ldquo;Send to a different calendar&rdquo;.
                   </Alert>
                 )}
                 <Card>

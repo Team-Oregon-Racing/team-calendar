@@ -90,6 +90,15 @@ export function CalendarIcon(props: IconProps) {
   );
 }
 
+export function PinIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 21c4.5-4.6 7-8 7-11.2a7 7 0 1 0-14 0C5 13 7.5 16.4 12 21z" />
+      <circle cx="12" cy="9.8" r="2.5" />
+    </Icon>
+  );
+}
+
 export function BookmarkIcon(props: IconProps) {
   return (
     <Icon {...props}>

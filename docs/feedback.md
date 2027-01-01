@@ -281,20 +281,20 @@ The list to work from now. These numbers belong to this list only. Items that ar
 
 ## Wording, icons and layout
 
-- [ ] 9. Download icon on the calendar file (was 18)
+- [ ] 9. Download icon on the calendar file (was 18; done, waiting to be checked)
 - [ ] 10. Dark mode in a deep purple-blue (was 20)
-- [ ] 18. Calendar and location icons on the event page and form (was 30)
-- [ ] 23. "Also there" is unclear (was 37)
+- [ ] 18. Calendar and location icons on the event page and form (was 30; done, waiting to be checked)
+- [ ] 23. No more "Also there": whoever came without replying is in the normal list, and on races under "Came to the race" (was 37; done, waiting to be checked)
 - [ ] 31. Your race results in columns (was 45)
 - [ ] 40. The details on an event page look busy
-- [ ] 41. "Add to calendar" becomes "Send to a different calendar"
-- [ ] 45. "Only invited Team Oregon members…" directly under "Open to the community" (now it's under all the choices)
-- [ ] 51. Half stars for ratings
+- [ ] 41. "Add to calendar" becomes "Send to a different calendar" (done, waiting to be checked)
+- [ ] 45. "Only invited Team Oregon members…" directly under "Open to the community" (done, waiting to be checked)
+- [ ] 51. Half stars for ratings (done, waiting to be checked)
 - [ ] 52. Flip through the feedback for leads and sweeps
-- [ ] 53. Achievements: one card has a title and the other doesn't
-- [ ] 57. "Said not going" becomes "Can't make it"
-- [ ] 58. "Added to the calendar" and "Declined" stand out more in Past suggestions
-- [ ] 63. "Distance" becomes "Distance / Pace groups"
+- [ ] 53. Achievements: both cards have a title, "Leading and sweeping" and "Badges" (done, waiting to be checked)
+- [ ] 57. "Said not going" becomes "Can't make it" (done, waiting to be checked)
+- [ ] 58. "Added to the calendar" and "Declined" stand out more in Past suggestions (done, waiting to be checked)
+- [ ] 63. "Distance" becomes "Distance / Pace groups" on events that have both (done, waiting to be checked)
 - [x] ~~24. Your suggestions and You volunteered are easier to scan~~ (was 38)
 - [x] ~~32. "Your race results"~~ (was 46)
 - [x] ~~33. Admins have a Suggestions tab only if they suggested something~~ (was 50)

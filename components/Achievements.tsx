@@ -53,6 +53,9 @@ function Results({ of, title }: { of: Achievements; title: string }) {
 export function MyAchievements({ mine }: { mine: Achievements }) {
   return (
     <Card className="flex flex-col gap-6">
+      <Heading level={2} size={4}>
+        Badges
+      </Heading>
       <BadgeGrid badges={badges(mine)} />
       <Results of={mine} title="Your race results" />
     </Card>

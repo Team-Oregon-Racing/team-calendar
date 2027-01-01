@@ -195,7 +195,7 @@ export function PeopleOptions({ people, taken }: { people: LeadPerson[]; taken: 
     { label: "Going", people: people.filter((p) => p.reply === "going") },
     { label: "Maybe", people: people.filter((p) => p.reply === "maybe") },
     { label: "Haven't replied", people: people.filter((p) => p.reply === null) },
-    { label: "Said not going", people: people.filter((p) => p.reply === "not_going") },
+    { label: "Can't make it", people: people.filter((p) => p.reply === "not_going") },
   ];
   return sections
     .filter((s) => s.people.length > 0)

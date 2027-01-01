@@ -257,6 +257,7 @@ export default function DesignPage() {
           <RatingInput legend="How spicy was it really?" name="demo-spice" kind="spice" labels={spiceLabels} defaultValue={2} />
           <div className="flex flex-col gap-2">
             <RatingMarks value={4} max={5} />
+            <RatingMarks value={3.5} max={5} />
             <RatingMarks kind="spice" value={2} max={3} />
           </div>
         </div>

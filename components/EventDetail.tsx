@@ -10,6 +10,7 @@ import { TeamOnly } from "@/components/TeamOnly";
 import { Volunteer } from "@/components/Volunteer";
 import { FillSpot, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { YourReply } from "@/components/YourReply";
+import { CalendarIcon, DownloadIcon, PinIcon } from "@/components/ui/icons";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, PartnerLogo, RolePlate, Tag, TextLink } from "@/components/ui";
 import type { AfterEvent as After } from "@/lib/after-event";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
@@ -29,7 +30,7 @@ import {
 } from "@/lib/format";
 import { titleFor } from "@/lib/ratings";
 
-/** "Add to calendar" links for one event. */
+/** "Send to a different calendar" links for one event. */
 export type CalendarLinks = { google: string; download: string };
 
 /** What's on a team camp's schedule. */
@@ -62,7 +63,10 @@ export function EventDetail({
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
-        <p className="text-small font-semibold text-weak">{when}</p>
+        <p className="flex items-start gap-2 text-small font-semibold text-weak">
+          <CalendarIcon className="mt-1 size-4 shrink-0" />
+          {when}
+        </p>
         {/* A preview sits under its page's own title. */}
         <Heading level={preview ? 2 : 1} size={preview ? 2 : 1}>
           {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
@@ -221,7 +225,7 @@ function Details({ event, calendar, manage }: { event: Detail; calendar?: Calend
         )}
         {event.rideArea && <DetailRow label="Route">{event.rideArea}</DetailRow>}
         {(where || event.rolloutTime) && (
-          <DetailRow label={whereLabel}>
+          <DetailRow label={whereLabel} icon={<PinIcon className="mt-0.5 size-4 shrink-0" />}>
             {event.rolloutTime && (
               <p className="font-semibold">
                 {formatMeeting(event.startsAt, event.rolloutTime)}
@@ -282,14 +286,14 @@ function Details({ event, calendar, manage }: { event: Detail; calendar?: Calend
         )}
         <Plan event={event} manage={manage} />
         {calendar && (
-          <DetailRow label="Add to calendar">
+          <DetailRow label="Send to a different calendar">
             <ul className="flex flex-col gap-1">
               <li>
                 <ExternalLink url={calendar.google}>Google Calendar</ExternalLink>
               </li>
               <li>
                 <TextLink href={calendar.download} download className="text-small">
-                  Apple Calendar, Outlook or other (.ics file)
+                  Apple Calendar, Outlook or other (.ics file) <DownloadIcon className="inline size-4 align-text-bottom" />
                 </TextLink>
               </li>
             </ul>
@@ -305,7 +309,9 @@ function Details({ event, calendar, manage }: { event: Detail; calendar?: Calend
 function Plan({ event, manage }: { event: Detail; manage?: ManageLeads }) {
   const units = event.myUnits;
   const many = event.options.length > 1;
-  const label = event.type === "race" ? (many ? "Categories" : "Category") : many ? "Distances" : "Distance";
+  const distances = many ? "Distances" : "Distance";
+  const withGroups = event.options.some((o) => o.paceGroups.length > 0);
+  const label = event.type === "race" ? (many ? "Categories" : "Category") : withGroups ? `${distances} / Pace groups` : distances;
   return (
     <>
       {event.options.length > 0 && (
@@ -399,10 +405,13 @@ function Place({ name, address, url }: { name: string | null; address: string | 
   );
 }
 
-function DetailRow({ label, children }: { label: string; children: ReactNode }) {
+function DetailRow({ label, icon, children }: { label: string; icon?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 sm:contents">
-      <dt className="text-tiny font-semibold text-weak sm:pt-0.5">{label}</dt>
+      <dt className="flex items-start gap-1 text-tiny font-semibold text-weak sm:pt-0.5">
+        {icon}
+        {label}
+      </dt>
       <dd className="flex flex-col gap-1 text-strong">{children}</dd>
     </div>
   );
@@ -448,20 +457,14 @@ function whoTitle(event: Detail) {
 const maybeTitle = (event: Detail) => (event.ended ? "Said maybe" : "Maybe");
 
 /** People who came to a past event without having said they would. */
-function AlsoThere({ event }: { event: Detail }) {
-  if (!tookPlace(event) || event.cameToo.length === 0) return null;
-  return (
-    <Card size="sm">
-      <Roster title="Also there" people={event.cameToo} />
-    </Card>
-  );
-}
+const cameToo = (event: Detail) => (tookPlace(event) ? event.cameToo : []);
 
 function RideRosters({ event }: { event: Detail }) {
   const was = tookPlace(event);
   const riders = `${event.type === "run" ? "Runners" : "Riders"}${was ? "" : " going"}`;
   const units = event.myUnits;
   const hasPlan = event.options.length > 0 || event.paceGroups.length > 0;
+  const others = [...event.goingOther, ...cameToo(event)];
   return (
     <section className="flex flex-col gap-6" aria-labelledby="whos-going">
       <Heading level={2} size={3}>
@@ -490,16 +493,15 @@ function RideRosters({ event }: { event: Detail }) {
         </RosterSection>
       )}
 
-      {(event.goingOther.length > 0 || !hasPlan) && (
+      {(others.length > 0 || !hasPlan) && (
         <Card size="sm">
           <Roster
             title={!hasPlan ? (was ? "There" : "Going") : event.options.length > 0 ? "Distance not chosen" : "Pace group not chosen"}
-            people={withRoles(event.goingOther, event.wholeRide)}
+            people={withRoles(others, event.wholeRide)}
             notes
           />
         </Card>
       )}
-      <AlsoThere event={event} />
       {(!was || event.maybe.length > 0) && (
         <Card size="sm">
           <Roster title={maybeTitle(event)} people={event.maybe} />
@@ -617,7 +619,7 @@ function CampRosters({ event }: { event: Detail }) {
         <span id="whos-going">{whoTitle(event)}</span>
       </Heading>
       <Card size="sm" className="flex flex-col gap-4">
-        <Roster title={there} people={withDays(goingOther)} notes />
+        <Roster title={there} people={[...withDays(goingOther), ...cameToo(event)]} notes />
         {campDays.length > 1 && goingOther.length > 0 && (
           <div className="flex flex-col gap-2 border-t border-stroke-weak pt-4">
             <h4 className="text-tiny font-semibold text-weak">{there} each day</h4>
@@ -632,7 +634,6 @@ function CampRosters({ event }: { event: Detail }) {
           </div>
         )}
       </Card>
-      <AlsoThere event={event} />
       <Card size="sm">
         <Roster title={maybeTitle(event)} people={withDays(event.maybe)} notes />
       </Card>
@@ -697,8 +698,9 @@ function RaceRosters({ event }: { event: Detail }) {
           <Roster title="Volunteering" people={event.volunteers} notes />
           <Roster title="Spectating" people={event.spectators} />
           {event.maybe.length > 0 && <Roster title={maybeTitle(event)} people={event.maybe} />}
+          {/* Nobody knows yet whether they raced, helped or watched. */}
+          {cameToo(event).length > 0 && <Roster title="Came to the race" people={cameToo(event)} />}
         </Card>
-        <AlsoThere event={event} />
       </section>}
     </>
   );
