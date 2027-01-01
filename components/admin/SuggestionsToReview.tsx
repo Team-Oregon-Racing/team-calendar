@@ -55,24 +55,26 @@ export function DecidedSuggestions({ suggestions }: { suggestions: Suggestion[] 
       <ul className="flex flex-col gap-4">
         {suggestions.map((s) => (
           <li key={s.id} className="flex flex-col gap-1 border-t border-stroke-weak pt-4">
-            <div className="self-start">
-              {s.status === "approved" ? (
-                <Badge size="sm" tone="success">
-                  <CheckIcon className="size-4" />
-                  Added to the calendar
-                </Badge>
-              ) : (
-                <Badge size="sm" tone="error">
-                  <XIcon className="size-4" />
-                  Not added
-                </Badge>
-              )}
+            <div className="flex items-start justify-between gap-3">
+              <p className="min-w-0">
+                <TextLink as={HereLink} href={s.eventId ? `/events/${s.eventId}` : `/admin/suggestions/${s.id}`} className="font-semibold">
+                  {s.form.title}
+                </TextLink>
+              </p>
+              <div className="shrink-0">
+                {s.status === "approved" ? (
+                  <Badge size="sm" tone="success">
+                    <CheckIcon className="size-4" />
+                    Added to the calendar
+                  </Badge>
+                ) : (
+                  <Badge size="sm" tone="error">
+                    <XIcon className="size-4" />
+                    Not added
+                  </Badge>
+                )}
+              </div>
             </div>
-            <p>
-              <TextLink as={HereLink} href={s.eventId ? `/events/${s.eventId}` : `/admin/suggestions/${s.id}`} className="font-semibold">
-                {s.form.title}
-              </TextLink>
-            </p>
             <p className="text-small text-weak">
               {s.decidedBy && (
                 <>
