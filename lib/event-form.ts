@@ -142,6 +142,19 @@ export type FormChoices = {
 /** What the lead and sweep of a ride or run without pace groups are saved under. */
 export const wholeName = (type: EventType) => (type === "run" ? "Entire run" : "Entire ride");
 
+/**
+ * Who already has a spot, and which, such as "leading A group". Each person can
+ * have only one on an event, so menus for the other spots don't offer them.
+ * `except` is the spot the menu is for.
+ */
+export function takenSpots(spots: { groupId: string; group: string; role: "lead" | "sweep"; who: string }[], except: { groupId: string; role: "lead" | "sweep" }) {
+  return new Map(
+    spots
+      .filter((s) => s.who && !(s.groupId === except.groupId && s.role === except.role))
+      .map((s) => [s.who, `${s.role === "lead" ? "leading" : "sweeping"}${s.group && !s.group.startsWith("Entire ") ? ` ${s.group}` : ""}`]),
+  );
+}
+
 export const VIRTUAL_PLATFORMS = ["Zwift", "Rouvy", "Slack Huddle", "Google Meet"];
 
 export function emptyEventForm(): EventForm {

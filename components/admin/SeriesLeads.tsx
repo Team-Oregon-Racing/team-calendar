@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { saveLeads } from "@/app/(members)/admin/leads/actions";
 import { PeopleOptions, spotName } from "@/components/admin/LeadsDrawer";
 import { Alert, Button, Card, Heading, Select } from "@/components/ui";
+import { takenSpots } from "@/lib/event-form";
 import { formatShortDate } from "@/lib/format";
 import type { LeadDate, LeadPerson } from "@/lib/leads";
 
@@ -81,7 +82,10 @@ export function SeriesLeads({ dates, people }: { dates: LeadDate[]; people: Reco
                           onChange={(e) => choose({ [spotName(s)]: e.target.value })}
                         >
                           <option value="">Not assigned</option>
-                          <PeopleOptions people={people[date.id] ?? []} />
+                          <PeopleOptions
+                            people={people[date.id] ?? []}
+                            taken={takenSpots(date.spots.map((o) => ({ ...o, who: valueOf(o) })), s)}
+                          />
                         </Select>
                       ))}
                     </div>

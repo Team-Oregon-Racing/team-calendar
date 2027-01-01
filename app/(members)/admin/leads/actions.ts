@@ -30,30 +30,14 @@ export async function saveLeads(changes: LeadChange[]): Promise<LeadState> {
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims?.sub) return { status: "error", message: "You've been signed out. Sign in again, then try once more." };
 
-  let saved = 0;
-  // Shows what did get saved before something went wrong.
-  const failed = (message: string): LeadState => {
-    if (saved > 0) refresh();
-    return { status: "error", message };
-  };
-  for (const { groupId, role, from, to } of changes) {
-    const column = role === "lead" ? "lead_id" : "sweep_id";
-    const update = supabase.from("pace_groups").update({ [column]: to || null }).eq("id", groupId);
-    // Only if the spot is still as this admin saw it, so two admins don't undo each other.
-    const { data, error } = await (from ? update.eq(column, from) : update.is(column, null)).select("lead_id, sweep_id");
-    if (error) {
-      if (error.code === "P0001") return failed(error.message);
-      console.error("Saving a lead or sweep failed", error.code, error.message);
-      return failed("Something went wrong saving. Try again in a minute.");
-    }
-    if (!data.length) {
-      return failed("Someone changed this in the meantime. Reload the page to see who's assigned now.");
-    }
-    // The database leaves out leads and sweeps on other clubs' rides.
-    if (to && data[0][column] !== to) {
-      return failed("Only rides and runs organized by Team Oregon can have a lead and sweep.");
-    }
-    saved += 1;
+  // All of them or none, so two people can swap spots.
+  const { error } = await supabase.rpc("save_leads", {
+    changes: changes.map((c) => ({ group_id: c.groupId, role: c.role, was: c.from || null, now: c.to || null })),
+  });
+  if (error) {
+    if (error.code === "P0001") return { status: "error", message: error.message };
+    console.error("Saving leads and sweeps failed", error.code, error.message);
+    return { status: "error", message: "Something went wrong saving. Try again in a minute." };
   }
   refresh();
   return { status: "saved" };

@@ -50,6 +50,13 @@ select pg_temp.offer(1, 'sweep');
 
 select pg_temp.become('e1');
 select is((select count(*)::int from public.lead_offers), 4, 'Admins see them all');
+select public.admin_answer_offer((select id from public.lead_offers where role = 'sweep' and member_id = '00000000-0000-0000-0000-0000000000e2'), false, ' Next time! ');
+select is((select status || ':' || reply from public.lead_offers where role = 'sweep' and member_id = '00000000-0000-0000-0000-0000000000e2'),
+  'declined:Next time!', 'Declining can say why');
+select pg_temp.become('e2');
+select throws_ok($$ select pg_temp.offer(1, 'sweep') $$, 'P0001', 'An admin has already answered your offer for this spot.', 'A declined offer can not be repeated');
+
+select pg_temp.become('e1');
 select public.admin_answer_offer((select id from public.lead_offers where role = 'lead' and member_id = '00000000-0000-0000-0000-0000000000e2'), true);
 select is((select lead_id from public.pace_groups where id = '00000000-0000-0000-0000-0000000002a1'),
   '00000000-0000-0000-0000-0000000000e2'::uuid, 'Accepting makes them the lead');
@@ -58,13 +65,7 @@ select is((select response from public.rsvps where event_id = '00000000-0000-000
 select is((select string_agg(status, ',' order by member_id) from public.lead_offers where role = 'lead'), 'accepted,filled', 'The other offer closes');
 select throws_ok($$ select public.admin_answer_offer((select id from public.lead_offers where status = 'filled'), true) $$,
   'P0001', 'This offer was already answered or taken back.', 'An answer is final');
-select public.admin_answer_offer((select id from public.lead_offers where role = 'sweep' and member_id = '00000000-0000-0000-0000-0000000000e2'), false, ' Next time! ');
-select is((select status || ':' || reply from public.lead_offers where role = 'sweep' and member_id = '00000000-0000-0000-0000-0000000000e2'),
-  'declined:Next time!', 'Declining can say why');
 select is((select count(*)::int from public.lead_offers where status = 'waiting'), 1, 'And leaves the others waiting');
-
-select pg_temp.become('e2');
-select throws_ok($$ select pg_temp.offer(1, 'sweep') $$, 'P0001', 'An admin has already answered your offer for this spot.', 'A declined offer can not be repeated');
 
 select pg_temp.become('e3');
 select throws_ok('select pg_temp.offer(1)', 'P0001', 'Someone already has this spot. Reload the page to see who.', 'A taken spot takes no offers');

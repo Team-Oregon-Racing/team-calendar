@@ -73,7 +73,7 @@ select lives_ok(
   'admins can reply');
 select throws_ok(
   $$update public.pace_groups set lead_id = '00000000-0000-0000-0000-0000000000f1' where id = '00000000-0000-0000-0000-00000000b002'$$,
-  'P0001', 'Leads and sweeps on an admins only event must be admins.', 'only admins can lead one');
+  'P0001', 'Leads and sweeps on an admin only event must be admins.', 'only admins can lead one');
 select lives_ok(
   $$delete from public.pace_groups where id = '00000000-0000-0000-0000-00000000b002'$$,
   'an earlier reply from a member does not get in the way of edits');

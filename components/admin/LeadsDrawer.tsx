@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { saveLeads, type LeadChange } from "@/app/(members)/admin/leads/actions";
 import { answerOffer } from "@/app/(members)/events/[id]/offer-actions";
+import { KeepFromLink } from "@/components/HereLink";
 import { Volunteers } from "@/components/admin/Volunteers";
 import { Alert, Button, Drawer, NavBadge, RolePlate, Select, TextArea, TextLink } from "@/components/ui";
+import { takenSpots } from "@/lib/event-form";
 import type { Volunteer } from "@/lib/lead-needs";
 import type { LeadPerson, LeadSpot } from "@/lib/leads";
 
@@ -24,6 +25,7 @@ export function LeadsDrawer({
   title,
   event,
   spots,
+  otherSpots = [],
   people,
   seriesHref,
   past,
@@ -35,6 +37,8 @@ export function LeadsDrawer({
   /** The event's name and date, shown at the top. */
   event: string;
   spots: LeadSpot[];
+  /** The event's spots that aren't chosen here, whose people can't take another. */
+  otherSpots?: LeadSpot[];
   people: LeadPerson[];
   /** For a recurring event: where to choose for all of its dates. */
   seriesHref?: string;
@@ -47,6 +51,10 @@ export function LeadsDrawer({
   const [declining, setDeclining] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [busy, start] = useTransition();
+  /** Only what's been changed here, by spot. */
+  const [chosen, setChosen] = useState<Record<string, string>>({});
+  const valueOf = (s: LeadSpot) => chosen[spotName(s)] ?? s.current;
+  const held = [...spots, ...otherSpots].map((s) => ({ ...s, who: valueOf(s) }));
   const groups = [...new Set(spots.map((s) => s.groupId))].map((id) => spots.filter((s) => s.groupId === id));
 
   // Opened to fill one empty spot, so someone has to be chosen.
@@ -57,6 +65,7 @@ export function LeadsDrawer({
     setError(null);
     setDone(null);
     setDeclining(null);
+    setChosen({});
     onClose();
   }
 
@@ -74,13 +83,11 @@ export function LeadsDrawer({
     });
   }
 
-  // Not a form action: React would clear the choices after an error.
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
     const changes: LeadChange[] = spots
       .filter((s) => !s.volunteers?.length)
-      .map((s) => ({ groupId: s.groupId, role: s.role, from: s.current, to: String(form.get(spotName(s)) ?? "") }))
+      .map((s) => ({ groupId: s.groupId, role: s.role, from: s.current, to: valueOf(s) }))
       .filter((c) => c.from !== c.to);
     if (changes.length === 0) return close();
     setError(null);
@@ -123,7 +130,7 @@ export function LeadsDrawer({
           <p className="font-semibold text-strong">{event}</p>
           <p className="text-small text-weak">{past ? "Say who really led and swept. They're listed under who was there." : "Anyone you choose is signed up as going."}</p>
           {seriesHref && (
-            <TextLink as={Link} href={seriesHref} className="self-start text-small">
+            <TextLink as={KeepFromLink} href={seriesHref} className="self-start text-small">
               Choose for every date instead
             </TextLink>
           )}
@@ -156,10 +163,11 @@ export function LeadsDrawer({
                 optional={!filling}
                 missing={`Please select a ${s.role} from the list`}
                 name={spotName(s)}
-                defaultValue={s.current}
+                value={valueOf(s)}
+                onChange={(e) => setChosen((now) => ({ ...now, [spotName(s)]: e.target.value }))}
               >
                 <option value="">{filling ? "Choose a member" : "Not assigned"}</option>
-                <PeopleOptions people={people} />
+                <PeopleOptions people={people} taken={takenSpots(held, s)} />
               </Select>
             ))}
           </fieldset>
@@ -180,8 +188,8 @@ export function LeadsDrawer({
   );
 }
 
-/** Everyone who could do it, starting with those already coming. */
-export function PeopleOptions({ people }: { people: LeadPerson[] }) {
+/** Everyone who could do it, starting with those already coming. Anyone `taken` has another spot. */
+export function PeopleOptions({ people, taken }: { people: LeadPerson[]; taken: Map<string, string> }) {
   const sections = [
     { label: "Going", people: people.filter((p) => p.reply === "going") },
     { label: "Maybe", people: people.filter((p) => p.reply === "maybe") },
@@ -193,8 +201,9 @@ export function PeopleOptions({ people }: { people: LeadPerson[] }) {
     .map((s) => (
       <optgroup key={s.label} label={s.label}>
         {s.people.map((p) => (
-          <option key={p.id} value={p.id}>
+          <option key={p.id} value={p.id} disabled={taken.has(p.id)}>
             {p.name}
+            {taken.has(p.id) && ` (${taken.get(p.id)})`}
           </option>
         ))}
       </optgroup>
@@ -289,6 +298,7 @@ export function FillSpot({
         title={`Choose a ${role}`}
         event={manage.event}
         spots={[spot]}
+        otherSpots={manage.spots.filter((s) => s !== spot)}
         people={manage.people}
       />
     </>

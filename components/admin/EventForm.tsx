@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useActionState, useState, type ReactNode } from "react";
 import { RepeatFields } from "./RepeatFields";
 import { SameDay } from "./SameDay";
@@ -24,6 +25,7 @@ import {
   NEW_ORGANIZER,
   NO_SUBTYPE,
   WORKOUT,
+  takenSpots,
   wholeName,
   VIRTUAL_PLATFORMS,
   type EventForm as Form,
@@ -129,6 +131,8 @@ export function EventForm({
   /** Extra fields before the save button. */
   children?: ReactNode;
 }) {
+  /** Where they came from, for the event's way back once it's saved. */
+  const from = useSearchParams().get("from");
   /** Event managers add Team Oregon's own events only, so the organizer is set for them. */
   const managerOnly = !suggesting && !choices.admin;
   const [form, setForm] = useState<Form>({
@@ -318,11 +322,25 @@ export function EventForm({
       />
     );
 
+  /** The ride's own spot goes once there are pace groups, and so does whoever had it. */
+  const spotGroups = realGroups.length > 0 ? realGroups : form.paceGroups;
+  const taken = (g: FormPaceGroup | undefined, role: "lead" | "sweep") =>
+    takenSpots(
+      spotGroups.flatMap(({ key, name, wholeRide: whole, leadId, sweepId }) => {
+        const group = whole ? "" : name || "another group";
+        return [
+          { groupId: key, group, role: "lead" as const, who: leadId },
+          { groupId: key, group, role: "sweep" as const, who: sweepId },
+        ];
+      }),
+      { groupId: g?.key ?? "", role },
+    );
+
   const leadFields = (g: FormPaceGroup | undefined, update: (patch: Partial<FormPaceGroup>) => void) =>
     hideLeads ? null : ledByTeam ? (
       <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-        <PersonSelect label="Lead" value={g?.leadId ?? ""} people={people} onChange={(leadId) => update({ leadId })} />
-        <PersonSelect label="Sweep" value={g?.sweepId ?? ""} people={people} onChange={(sweepId) => update({ sweepId })} />
+        <PersonSelect label="Lead" value={g?.leadId ?? ""} people={people} taken={taken(g, "lead")} onChange={(leadId) => update({ leadId })} />
+        <PersonSelect label="Sweep" value={g?.sweepId ?? ""} people={people} taken={taken(g, "sweep")} onChange={(sweepId) => update({ sweepId })} />
       </div>
     ) : (
       <p className="text-small text-weak">
@@ -572,6 +590,7 @@ export function EventForm({
     <form action={save} className="flex flex-col gap-8">
       {/* Without leads for another club's ride. The choices stay on screen in case the organizer is switched back. */}
       {updatedAt && <input type="hidden" name="updatedAt" value={updatedAt} />}
+      {from && <input type="hidden" name="from" value={from} />}
       <input type="hidden" name="form" value={JSON.stringify(ledByTeam && !hideLeads ? form : withoutLeads(form))} />
 
       <Section title="What">
@@ -1148,19 +1167,23 @@ function PersonSelect({
   label,
   value,
   people,
+  taken,
   onChange,
 }: {
   label: string;
   value: string;
   people: { id: string; name: string }[];
+  /** Who has another spot, and which. */
+  taken: Map<string, string>;
   onChange: (id: string) => void;
 }) {
   return (
     <Select label={label} optional value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">Not assigned</option>
       {people.map((p) => (
-        <option key={p.id} value={p.id}>
+        <option key={p.id} value={p.id} disabled={taken.has(p.id)}>
           {p.name || "Unnamed member"}
+          {taken.has(p.id) && ` (${taken.get(p.id)})`}
         </option>
       ))}
     </Select>
