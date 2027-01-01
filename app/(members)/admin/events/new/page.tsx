@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventForm } from "@/components/admin/EventForm";
-import { ArrowLink, Heading, TextLink } from "@/components/ui";
+import { ArrowLink, ButtonLink, Heading } from "@/components/ui";
 import { formAllowed, getEventForm, getFormChoices } from "@/lib/admin-events";
 import { eventIn, readFrom, withFrom } from "@/lib/back";
 import { emptyEventForm } from "@/lib/event-form";
@@ -92,15 +92,20 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
       <ArrowLink as={Link} href={back.href}>
         {back.label}
       </ArrowLink>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <Heading level={1}>New event</Heading>
         {!choices.admin && (
-          <p className="text-weak">
-            This is for Team Oregon&apos;s events. Is it another club&apos;s?{" "}
-            <TextLink as={Link} href={withFrom("/suggestions/new", typeof from === "string" ? from : null)}>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <p className="text-strong">This is for Team Oregon&apos;s events. Is it another org&apos;s?</p>
+            <ButtonLink
+              as={Link}
+              href={withFrom("/suggestions/new", typeof from === "string" ? from : null)}
+              variant="secondary"
+              size="sm"
+            >
               Suggest it instead
-            </TextLink>
-          </p>
+            </ButtonLink>
+          </div>
         )}
       </div>
       <EventForm

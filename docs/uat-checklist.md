@@ -66,7 +66,7 @@ Event managers look after Team Oregon's own events, without the rest of Admin.
 - [ ] **Add event:** the organizer is already Team Oregon, with no other clubs and no
       **Add new…**. "Who it's open to" has no **Admin only**. Add a ride, change its
       time, then cancel it.
-- [ ] **Suggest another club's event:** under the title of **New event**, tap **Suggest it instead**. Or use
+- [ ] **Suggest another org's event:** under the title of **New event**, tap **Suggest it instead**. Or use
       **My events** > **Suggestions** > **Suggest an event**. Any organizer can be chosen. An admin answers it.
 - [ ] On a Team Oregon event, such as 🚀 Rocket Ride, the bar at the top says
       **Event manager** with **Leads and sweeps**, **Duplicate** and **Edit event**.
