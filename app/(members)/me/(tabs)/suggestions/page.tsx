@@ -6,7 +6,7 @@ import { MarkSeen } from "@/components/MarkSeen";
 import { SuggestionCard } from "@/components/SuggestionCard";
 import { WithdrawSuggestion } from "@/components/WithdrawSuggestion";
 import { ButtonLink, CalendarIcon, EmptyState } from "@/components/ui";
-import { canAddEvents } from "@/lib/admin-events";
+import { getMyRole } from "@/lib/admin-events";
 import { ANSWERED_DAYS, getMySuggestions } from "@/lib/suggestions";
 
 export const metadata: Metadata = {
@@ -23,8 +23,9 @@ export default function SuggestionsPage() {
 }
 
 async function Suggestions() {
-  const [suggestions, admin] = await Promise.all([getMySuggestions(), canAddEvents()]);
-  // Admins add events themselves.
+  const [suggestions, role] = await Promise.all([getMySuggestions(), getMyRole()]);
+  // Admins add events themselves. Event managers add only Team Oregon's.
+  const admin = role === "admin";
   const suggest = !admin && (
     <div>
       <ButtonLink as={HereLink} href="/suggestions/new" size="sm">

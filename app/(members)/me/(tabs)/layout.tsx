@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Heading, TabLinks } from "@/components/ui";
-import { canAddEvents } from "@/lib/admin-events";
+import { getMyRole } from "@/lib/admin-events";
 import { getMySuggestions, hasNewAnswer } from "@/lib/suggestions";
 
 const tabs = (suggestions: boolean, newAnswer = false) => [
@@ -24,9 +24,10 @@ export default function MyEventsLayout({ children }: LayoutProps<"/me">) {
 
 /**
  * The tabs, with "New" on Suggestions when an admin has answered one. Admins add
- * events themselves, so they only get Suggestions if they have some.
+ * events themselves, so they only get Suggestions if they have some. Event managers can
+ * add only Team Oregon's, so they suggest the rest.
  */
 async function MyTabs() {
-  const [admin, mine, newAnswer] = await Promise.all([canAddEvents(), getMySuggestions(), hasNewAnswer()]);
-  return <TabLinks label="My events" tabs={tabs(!admin || mine.length > 0, newAnswer)} />;
+  const [role, mine, newAnswer] = await Promise.all([getMyRole(), getMySuggestions(), hasNewAnswer()]);
+  return <TabLinks label="My events" tabs={tabs(role !== "admin" || mine.length > 0, newAnswer)} />;
 }
