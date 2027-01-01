@@ -22,7 +22,7 @@ export type Response = "going" | "maybe" | "not_going" | "registered" | "conside
 /** What an event is. Rides, runs, races and skills clinics have a drawing instead of an emoji (see EventTypeIcon). In the database, "community" means a skills clinic. */
 export const eventTypeLabels: Record<EventType, string> = {
   ride: "Group ride",
-  run: "Group run",
+  run: "Run",
   race: "Race",
   community: "Skills clinic",
   off_bike: "Off-bike",

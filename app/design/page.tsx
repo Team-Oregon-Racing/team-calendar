@@ -229,7 +229,7 @@ export default function DesignPage() {
           </Tag>
           <Tag>
             <EventTypeIcon type="run" />
-            Group run
+            Run
           </Tag>
           <Tag>
             <EventTypeIcon type="community" />
