@@ -95,7 +95,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
       <div className="flex flex-col gap-4">
         <Heading level={1}>New event</Heading>
         {!choices.admin && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-md bg-fill-brand-weak p-4">
             <p className="text-strong">This is for Team Oregon&apos;s events. Is it another org&apos;s?</p>
             <ButtonLink
               as={Link}
