@@ -65,7 +65,7 @@ export function DecidedSuggestions({ suggestions }: { suggestions: Suggestion[] 
                 {s.status === "approved" ? (
                   <Badge size="sm" tone="success">
                     <CheckIcon className="size-4" />
-                    Added to the calendar
+                    Added
                   </Badge>
                 ) : (
                   <Badge size="sm" tone="error">
