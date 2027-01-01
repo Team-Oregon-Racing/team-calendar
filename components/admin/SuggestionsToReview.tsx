@@ -64,7 +64,7 @@ export function DecidedSuggestions({ suggestions }: { suggestions: Suggestion[] 
               ) : (
                 <Badge size="sm" tone="error">
                   <XIcon className="size-4" />
-                  Declined
+                  Not added
                 </Badge>
               )}
             </div>
