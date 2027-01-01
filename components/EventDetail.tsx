@@ -10,7 +10,7 @@ import { TeamOnly } from "@/components/TeamOnly";
 import { Volunteer } from "@/components/Volunteer";
 import { FillSpot, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { YourReply } from "@/components/YourReply";
-import { CalendarIcon, PinIcon, RepeatIcon } from "@/components/ui/icons";
+import { CalendarIcon, PinIcon, RepeatIcon, RouteIcon } from "@/components/ui/icons";
 import { Alert, Avatar, Badge, Card, DownloadLink, ExternalLink, Heading, PartnerLogo, RolePlate, Tag, TextLink } from "@/components/ui";
 import type { AfterEvent as After } from "@/lib/after-event";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
@@ -227,7 +227,7 @@ function Details({ event, manage }: { event: Detail; manage?: ManageLeads }) {
             </p>
           </DetailRow>
         )}
-        {event.rideArea && <DetailRow label="Route">{event.rideArea}</DetailRow>}
+        {event.rideArea && <DetailRow label="Route" icon={<RouteIcon className="mt-0.5 size-4 shrink-0" />}>{event.rideArea}</DetailRow>}
         {(where || event.rolloutTime) && (
           <DetailRow label={whereLabel} icon={<PinIcon className="mt-0.5 size-4 shrink-0" />}>
             {event.rolloutTime && (
