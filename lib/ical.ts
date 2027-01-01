@@ -2,7 +2,7 @@
 // written by hand following the iCalendar standard (RFC 5545), and the
 // one-tap "Add to Google Calendar" addresses. No database access here.
 
-import { addDays, dayKey, formatDistance, formatMeeting, isAllDay, isDistanceName, type Units } from "@/lib/format";
+import { addDays, dayKey, formatDistance, formatMeeting, formatShortDate, formatShortDay, formatTime, isAllDay, isDistanceName, type Units } from "@/lib/format";
 import type { EventType } from "@/lib/event-types";
 
 /** One event, as the feed function (calendar_feed) returns it. */
@@ -30,11 +30,20 @@ export type CalendarEvent = {
   registration_url: string | null;
   canceled: boolean;
   updated_at: string;
-  options: { name: string; distance_km: number | null }[];
+  /** `event_day` is the day of a race weekend a category is on, such as "2027-01-10". */
+  options: { name: string; distance_km: number | null; event_day?: string | null }[];
 };
 
 /** Events with no end time are shown as two hours long. */
 const DEFAULT_LENGTH_MS = 2 * 60 * 60 * 1000;
+
+/** Longer than this and into another day, it's a weekend or a camp rather than a late night. */
+const OVERNIGHT_MS = 12 * 60 * 60 * 1000;
+
+/** Over several days with a start and end time: calendars would show one block right through the night. */
+function overDays(start: Date, end: Date | null): end is Date {
+  return end !== null && !isAllDay(start, end) && dayKey(end) !== dayKey(start) && end.getTime() - start.getTime() > OVERNIGHT_MS;
+}
 
 /** A whole calendar: a feed, or a file with one event. */
 export function buildCalendar({
@@ -128,13 +137,13 @@ export function icsFileName(title: string) {
 // ---------------------------------------------------------------------------
 
 /**
- * Start and end as calendar files write them. An event with no time takes up
- * whole days; the end is then the day after the last one, as the standard says.
+ * Start and end as calendar files write them. An event with no time, or one
+ * over several days, takes up whole days; the end is then the day after the last one, as the standard says.
  */
 function when(e: CalendarEvent) {
   const start = new Date(e.starts_at);
   const end = e.ends_at ? new Date(e.ends_at) : null;
-  if (isAllDay(start, end)) {
+  if (isAllDay(start, end) || overDays(start, end)) {
     const day = (key: string) => key.replaceAll("-", "");
     return { allDay: true, start: day(dayKey(start)), end: day(addDays(dayKey(end ?? start), 1)) };
   }
@@ -157,6 +166,13 @@ function details(e: CalendarEvent, units: Units, page: string) {
   if (e.description.trim()) parts.push(e.description.trim());
 
   if (e.times_tbd) parts.push("Time to be decided.");
+  // The whole days don't say when to be there.
+  const [starts, ends] = [new Date(e.starts_at), e.ends_at ? new Date(e.ends_at) : null];
+  if (overDays(starts, ends)) {
+    // Ending at 11:59 PM means only the last day was given.
+    const last = formatTime(ends) === "11:59 PM" ? "" : `\nEnds ${formatShortDate(ends)}, ${formatTime(ends)}`;
+    parts.push(`Starts ${formatShortDate(starts)}, ${formatTime(starts)}${last}`);
+  }
 
   const end = [e.end_name, e.end_address].filter(Boolean).join(", ");
   const ride = [
@@ -168,14 +184,24 @@ function details(e: CalendarEvent, units: Units, page: string) {
   if (ride.length > 0) parts.push(ride.join("\n"));
 
   if (e.options.length > 0) {
-    const names = e.options.map((o) =>
-      isDistanceName(o.name, o.distance_km)
-        ? formatDistance(o.distance_km, units)
-        : o.distance_km != null
-          ? `${o.name} (${formatDistance(o.distance_km, units)})`
-          : o.name,
-    );
-    parts.push(`${e.type === "race" ? "Categories" : "Distances"}: ${names.join(", ")}`);
+    const names = (options: CalendarEvent["options"]) =>
+      options
+        .map((o) =>
+          isDistanceName(o.name, o.distance_km)
+            ? formatDistance(o.distance_km, units)
+            : o.distance_km != null
+              ? `${o.name} (${formatDistance(o.distance_km, units)})`
+              : o.name,
+        )
+        .join("; ");
+    const label = e.type === "race" ? "Categories" : "Distances";
+    const days = [...new Set(e.options.map((o) => o.event_day ?? ""))].sort();
+    if (days.length === 1 && !days[0]) parts.push(`${label}: ${names(e.options)}`);
+    else {
+      // A line for each day of a race weekend, and any without a day first.
+      const lines = days.map((d) => `${d ? formatShortDay(d) : "Any day"}: ${names(e.options.filter((o) => (o.event_day ?? "") === d))}`);
+      parts.push([label, ...lines].join("\n"));
+    }
   }
 
   const links = [

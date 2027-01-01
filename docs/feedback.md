@@ -259,13 +259,13 @@ The list to work from now. These numbers belong to this list only. Items that ar
 
 ## Bugs and things that don't add up
 
-- [ ] 60. An event you confirm afterwards says so in My events, but not in Upcoming
-- [ ] 43. The event count in reports seems off (the total leaves out events nobody went to, the list below includes them)
-- [ ] 44. Some ways back lead somewhere other than where you came from
-- [ ] 16. Multi-day and multi-category events in personal calendars (was 26)
-- [ ] 66. The app loads slowly
-- [ ] 50. Nobody leads and sweeps the same ride, or leads two pace groups at once
-- [ ] 59. "Your message" on past suggestions should say which admin wrote it
+- [ ] 60. An event you confirm afterwards says so in Upcoming, the calendar and search too (done, waiting to be checked)
+- [ ] 43. The report says how many of its events were attended, such as "10 of 204 events", so the total and the list agree (done, waiting to be checked)
+- [ ] 44. The way back leads to where you came from, also through camps, edits, messages and members (done, waiting to be checked)
+- [ ] 16. In personal calendars, a race weekend covers its days instead of one block through the night, and says which day each category is on (was 26; done, waiting to be checked)
+- [ ] 66. The app loads slowly (measured December 31: the first visit after a quiet spell takes about 3 seconds while the host wakes up, later pages under 2)
+- [ ] 50. Nobody leads and sweeps the same ride, or leads two pace groups at once (done, waiting to be checked)
+- [ ] 59. Past suggestions say which admin answered and wrote the message (done, waiting to be checked)
 - [x] ~~6. Empty section on a past OBRA event~~ (was 14)
 - [x] ~~7. Duplicates from OBRA~~ (was 15)
 

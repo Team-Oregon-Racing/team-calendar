@@ -197,6 +197,11 @@ Event managers look after Team Oregon's own events, without the rest of Admin.
 - [ ] **Organizers:** **Admin** > **Organizers** lists them with how many events each has.
       Rename one, and its events show the new name. Add one, then delete it. One with
       events can't be deleted, and neither can Team Oregon.
+- [ ] **One spot each:** in **Leads and sweeps** or **Edit event**, someone who already leads or sweeps
+      a group is grayed out for the other spots, with the spot they have. Two leads can still swap groups.
+- [ ] **The way back:** open an event from the calendar, My events, Admin or a team camp, then edit it or
+      open a member from it. The link at the top always leads back the way you came.
+- [ ] **Past suggestions** in **Admin** > **To do** say which admin answered, and who wrote the message.
 - [ ] **Reports:** **Admin** > **Reports** shows how many events there were and who came, this
       year to start with, with percentages. Tap **Filter** to change the dates or which events,
       and the numbers follow. What's counted always shows under the dates. **Print PDF** leaves out the menus and has nobody's name. **Export .csv**

@@ -23,7 +23,7 @@ export async function getCalendarEvent(id: string): Promise<{ event: CalendarEve
         `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
          ride_area, rollout_time, times_tbd, end_name, end_address, cafe_stop, cafe_name, cafe_address,
          virtual_platform, join_url, registration_url, canceled_at, updated_at,
-         options:event_options (name, distance_km, sort)`,
+         options:event_options (name, distance_km, event_day, sort)`,
       )
       .eq("id", id)
       .maybeSingle(),
@@ -34,7 +34,7 @@ export async function getCalendarEvent(id: string): Promise<{ event: CalendarEve
 
   const { canceled_at, options, ...rest } = event.data as Omit<CalendarEvent, "canceled" | "options"> & {
     canceled_at: string | null;
-    options: { name: string; distance_km: number | null; sort: number }[];
+    options: { name: string; distance_km: number | null; event_day: string | null; sort: number }[];
   };
   return {
     event: {
@@ -42,7 +42,7 @@ export async function getCalendarEvent(id: string): Promise<{ event: CalendarEve
       canceled: canceled_at !== null,
       options: [...options]
         .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name))
-        .map(({ name, distance_km }) => ({ name, distance_km: distance_km == null ? null : Number(distance_km) })),
+        .map(({ name, distance_km, event_day }) => ({ name, distance_km: distance_km == null ? null : Number(distance_km), event_day })),
     },
     units: member.data?.units ?? "mph",
   };

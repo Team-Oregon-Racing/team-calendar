@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(9);
+select plan(10);
 
 -- Made-up people (never real members)
 insert into public.invites (email, full_name, role) values
@@ -38,6 +38,7 @@ insert into public.rsvps (event_id, member_id, response) values
 update public.events set organizer_id = (select id from public.organizers where is_team);
 insert into public.pace_groups (event_id, name, lead_id) values
   ('00000000-0000-0000-0000-00000000e003', 'A', '00000000-0000-0000-0000-0000000000f1');
+insert into public.event_options (event_id, name, event_day) values ('00000000-0000-0000-0000-00000000e001', 'Criterium', '2027-01-10');
 
 -- Calendar apps ask without signing in.
 set local role anon;
@@ -61,6 +62,11 @@ select is(
 select is(
   jsonb_array_length(public.calendar_feed('jo-test-token', true)->'events'), 0,
   'Another member''s "only mine" feed doesn''t include Kai''s events'
+);
+
+select is(
+  public.calendar_feed('kai-test-token', true)->'events'->0->'options'->0->>'event_day', '2027-01-10',
+  'A category says which day it is on'
 );
 
 select throws_ok(
