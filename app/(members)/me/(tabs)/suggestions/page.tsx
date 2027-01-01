@@ -54,20 +54,10 @@ async function Suggestions() {
         {suggestions.map((s) => (
           <li key={s.id}>
             <SuggestionCard suggestion={s}>
-              {s.status === "waiting" ? (
-                <>
-                  <ButtonLink as={Link} href={`/suggestions/${s.id}`} variant="secondary" size="sm">
-                    Edit
-                  </ButtonLink>
-                  <WithdrawSuggestion id={s.id} />
-                </>
-              ) : (
-                s.eventId && (
-                  <ButtonLink as={Link} href={`/events/${s.eventId}`} variant="tertiary" size="sm">
-                    See the event
-                  </ButtonLink>
-                )
-              )}
+              <ButtonLink as={Link} href={`/suggestions/${s.id}`} variant="secondary" size="sm">
+                Edit
+              </ButtonLink>
+              <WithdrawSuggestion id={s.id} />
             </SuggestionCard>
           </li>
         ))}

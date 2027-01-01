@@ -120,6 +120,8 @@ Event managers look after Team Oregon's own events, without the rest of Admin.
 - [ ] **Suggestion answered:** as Alex, decline one of Morgan's suggestions with a message. Morgan sees
       "Your suggestion wasn't added" at the top, with your message. With the app already open, both kinds
       of message show up by themselves within a minute.
+- [ ] **Answered suggestions open:** as Riley, My events > Suggestions: tap anywhere on Midnight Century to see
+      what was suggested and the answer. As Lee, E-bike Social Ride opens the event.
 - [ ] **Event canceled:** as Morgan, a message at the top of every page says Thursday Hill Repeats is canceled,
       until you close it. As Alex, cancel a ride Morgan is going to: Morgan is told, and Alex isn't.
 - [ ] **One date or the whole series:** the canceled Tuesday No-Drop says "This date is canceled" on its card.

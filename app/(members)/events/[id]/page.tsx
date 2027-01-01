@@ -51,6 +51,7 @@ async function Back({ searchParams }: { searchParams: PageProps<"/events/[id]">[
   const report = reportHref(from);
   if (report) return <BackLink href={report}>Reports</BackLink>;
   if (from === "past") return <BackLink href="/me/past">Past events</BackLink>;
+  if (from === "suggestions") return <BackLink href="/me/suggestions">Your suggestions</BackLink>;
   if (from === "me") return <BackLink href="/me">My events</BackLink>;
   // A day on the calendar in My events.
   if (typeof from === "string" && /^me-\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(from)) {

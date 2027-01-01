@@ -128,7 +128,11 @@ function Leads({ leads, onDismiss }: { leads: LeadNotice[]; onDismiss: () => voi
 
 function Answers({ answers, onDismiss }: { answers: AnswerNotice[]; onDismiss: () => void }) {
   const [only] = answers;
-  const title = (a: AnswerNotice) => (a.eventId ? eventLink(a.eventId, a.title) : a.title);
+  const title = (a: AnswerNotice) => (
+    <TextLink as={Link} href={a.eventId ? `/events/${a.eventId}?from=suggestions` : `/suggestions/${a.id}`}>
+      {a.title}
+    </TextLink>
+  );
   if (answers.length === 1) {
     return (
       <Alert

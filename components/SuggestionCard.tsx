@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge, Card, Heading, Tag } from "@/components/ui";
 import type { Suggestion, SuggestionStatus } from "@/lib/suggestions";
@@ -11,19 +12,34 @@ const statuses: Record<SuggestionStatus, { label: string; tone: "warning" | "suc
   declined: { label: "Not added", tone: "neutral" },
 };
 
-/** One of the member's own suggestions, in a list. `children` are its links and buttons. */
-export function SuggestionCard({
+/**
+ * One of the member's own suggestions, in a list. Once it's answered, the whole card
+ * links to the event, or to what they suggested if there isn't one. While it waits,
+ * `children` are its buttons.
+ */
+export function SuggestionCard({ suggestion: s, children }: { suggestion: Suggestion; children?: ReactNode }) {
+  if (s.status === "waiting") return <CardFace suggestion={s}>{children}</CardFace>;
+  return (
+    <Link href={s.eventId ? `/events/${s.eventId}?from=suggestions` : `/suggestions/${s.id}`} className="block rounded-lg">
+      <CardFace suggestion={s} interactive />
+    </Link>
+  );
+}
+
+function CardFace({
   suggestion: s,
   children,
+  interactive,
 }: {
   suggestion: Suggestion;
   children?: ReactNode;
+  interactive?: boolean;
 }) {
   const { form } = s;
   const time = form.timing === "set" && (form.startTime || form.rolloutTime);
   const status = statuses[s.status];
   return (
-    <Card size="sm" className="flex flex-col gap-3">
+    <Card size="sm" interactive={interactive} className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         {/* As on event cards, the status keeps the right corner and a long date wraps beside it. */}
         <div className="flex items-start justify-between gap-2">
