@@ -220,7 +220,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 9. The fun title on a lead or sweep plate says lead or sweep
 - [ ] 19. Lead and sweep plates are the same size (the labels are, the plates aren't yet)
 - [ ] 18, 30. Download icon on the calendar file; calendar and location icons for date and place
-- [ ] 22. Confirm that a suggestion was approved or declined (done, waiting to be checked)
+- [ ] 22. Confirm that a suggestion was approved or declined (admins see it; telling the person who suggested it is 12 on the third list)
 - [ ] 38. You volunteered folds up with a count, and suggestions have their own tab (already there, waiting to be checked)
 - [ ] 40. "You're leading this ride" (done, waiting to be checked)
 - [ ] 41. Canceled events at the top of My events
@@ -251,3 +251,104 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - [ ] 28. Keep past years in a small file and clear them from the database
 - [ ] 39. Leads post an announcement, also to Slack
 - [ ] 49. Races from the WSBA calendar: cyclocross, road, XC and gravel only, with a switch to show or hide them (done, waiting to be checked)
+
+# Third list, December 31, 2026
+
+The list to work from now. These numbers belong to this list only. Items that are crossed out are done.
+"Was" is the number on the second list.
+
+## Bugs and things that don't add up
+
+- [ ] 60. An event you confirm afterwards says so in My events, but not in Upcoming
+- [ ] 43. The event count in reports seems off (the total leaves out events nobody went to, the list below includes them)
+- [ ] 44. Some ways back lead somewhere other than where you came from
+- [ ] 16. Multi-day and multi-category events in personal calendars (was 26)
+- [ ] 66. The app loads slowly
+- [ ] 50. Nobody leads and sweeps the same ride, or leads two pace groups at once
+- [ ] 59. "Your message" on past suggestions should say which admin wrote it
+- [x] ~~6. Empty section on a past OBRA event~~ (was 14)
+- [x] ~~7. Duplicates from OBRA~~ (was 15)
+
+## Telling people things
+
+- [ ] 22. A dismissable message on every page when an admin makes you lead or sweep (was 36)
+- [ ] 12. The same when your suggestion is approved or declined; an email too if declined, once email is set up (was 22; admins already see a confirmation)
+- [ ] 26. Canceled events at the top of My events, folding up with a count (was 41)
+- [ ] 34. Warn when you say you're going to events that overlap
+- [ ] 25. Leads post an announcement, also to Slack (was 39)
+- [ ] 47. Turn on alerts for an event
+- [x] ~~2. Say whether one date or the whole series is canceled~~ (was 6)
+
+## Wording, icons and layout
+
+- [ ] 9. Download icon on the calendar file (was 18)
+- [ ] 10. Dark mode in a deep purple-blue (was 20)
+- [ ] 18. Calendar and location icons on the event page and form (was 30)
+- [ ] 23. "Also there" is unclear (was 37)
+- [ ] 31. Your race results in columns (was 45)
+- [ ] 40. The details on an event page look busy
+- [ ] 41. "Add to calendar" becomes "Send to a different calendar"
+- [ ] 45. "Only invited Team Oregon members…" directly under "Open to the community" (now it's under all the choices)
+- [ ] 51. Half stars for ratings
+- [ ] 52. Flip through the feedback for leads and sweeps
+- [ ] 53. Achievements: one card has a title and the other doesn't
+- [ ] 57. "Said not going" becomes "Can't make it"
+- [ ] 58. "Added to the calendar" and "Declined" stand out more in Past suggestions
+- [ ] 63. "Distance" becomes "Distance / Pace groups"
+- [x] ~~24. Your suggestions and You volunteered are easier to scan~~ (was 38)
+- [x] ~~32. "Your race results"~~ (was 46)
+- [x] ~~33. Admins have a Suggestions tab only if they suggested something~~ (was 50)
+
+## Event form, admin and reports
+
+- [ ] 4. A less segmented event form (was 12)
+- [ ] 11. Simpler leads and sweeps for a long series (was 21)
+- [ ] 14. The same way of choosing leads and sweeps everywhere (was 24)
+- [ ] 49. Choose whether a ride needs a lead or sweep at all
+- [ ] 5. Add attendees from a dropdown (was 13)
+- [ ] 13. Choose the virtual platform from a dropdown (was 23; it suggests names as you type)
+- [ ] 38. A second organizer
+- [ ] 42. Add and remove members
+- [ ] 36. Clear the filters on reports
+- [ ] 37. Turn off the export buttons instead of hiding them when there's nothing to export
+
+## New for members
+
+- [ ] 3. Calendars show what's yours and what you lead or sweep (was 10)
+- [ ] 19. Overlapping photos for maybe and not going, opening a drawer of names (was 31)
+- [ ] 21. Suggest an event from a calendar day
+- [ ] 46. Reply to one, several or all dates of a series
+- [ ] 35. Share an event: copy link, text message, calendar
+- [ ] 61. Confirm, rate and add results from the card of a past event
+- [ ] 27. Add or change your race category afterwards (was 42)
+- [ ] 28, 29. Badges: GOAT for 10 wins, Next big thing for 5 (was 43, 44)
+- [ ] 30. More badges for finishing many races
+- [ ] 68. The Dalles Omnium badge
+- [ ] 56. "Run" instead of "Group run", with road or trail
+- [ ] 62. Kinds of workout: tempo, recovery, endurance, sweet spot and so on
+- [ ] 1. Year wrapped (was 4; the admin reports are done)
+
+## Needs a decision first
+
+- [ ] 17. Feedback and bug reports in the app (was 27)
+- [ ] 20. Filter by organizer, without too many tags (was 34)
+- [ ] 48. Show a WSBA race to everyone when a teammate is going
+- [ ] 54. Racing for another club: who's there, without counting it for Team Oregon
+- [ ] 55. Fair weather rides
+- [ ] 67. How long replies, results and ratings stay open
+
+## For launch
+
+- [ ] 8. The calendar file asks for a Vercel login, on the test site only (was 17)
+- [ ] 15. Subscribe to a filtered calendar (was 25)
+- [ ] 39. First visit: name, profile and WTFNB+
+- [ ] 65. A full security review
+- [x] ~~64. No secret keys in the code, its history or the browser~~ (checked December 31)
+
+## Left from earlier lists, not on this one
+
+- [ ] The fun title on a lead or sweep plate says lead or sweep (second list, 9)
+- [ ] Lead and sweep plates are the same size (second list, 19; the labels are)
+- [ ] Filter by your own events (second list, part of 10)
+- [ ] Keep past years in a small file and clear them from the database (second list, 28)
+- [ ] Comments on events (first list, 13)
