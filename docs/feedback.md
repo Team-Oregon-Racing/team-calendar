@@ -217,13 +217,15 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 
 ## Round B: wording, icons and layout
 
-- [ ] 9, 19. Lead and sweep plates: the fun title says lead or sweep, and the plates and labels are the same size
+- [ ] 9. The fun title on a lead or sweep plate says lead or sweep
+- [ ] 19. Lead and sweep plates are the same size (the labels are, the plates aren't yet)
 - [ ] 18, 30. Download icon on the calendar file; calendar and location icons for date and place
 - [ ] 22. Confirm that a suggestion was approved or declined (done, waiting to be checked)
 - [ ] 38. You volunteered folds up with a count, and suggestions have their own tab (already there, waiting to be checked)
 - [ ] 40. "You're leading this ride" (done, waiting to be checked)
 - [ ] 41. Canceled events at the top of My events
-- [ ] 45, 46. "Your race results", in columns
+- [ ] 45. Your race results in columns
+- [ ] 46. "Your race results" (done, waiting to be checked)
 - [ ] 20. Dark mode in a deep purple-blue instead of black
 
 ## Round C: forms and admin
