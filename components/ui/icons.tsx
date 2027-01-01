@@ -99,13 +99,13 @@ export function PinIcon(props: IconProps) {
   );
 }
 
-/** Two stops joined by a road with one bend, so it stays clear when small. */
+/** Two stops joined by a winding road. */
 export function RouteIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <circle cx="5" cy="18.5" r="2.5" />
-      <circle cx="19" cy="5.5" r="2.5" />
-      <path d="M7.5 18.5H9a3 3 0 0 0 3-3v-7a3 3 0 0 1 3-3h1.5" />
+      <circle cx="5.5" cy="18.5" r="2.5" />
+      <circle cx="18.5" cy="5.5" r="2.5" />
+      <path d="M8 18.5h8.25a3.25 3.25 0 0 0 0-6.5h-8.5a3.25 3.25 0 0 1 0-6.5H16" />
     </Icon>
   );
 }
