@@ -115,6 +115,13 @@ Event managers look after Team Oregon's own events, without the rest of Admin.
       the community, such as Saturday Coffee Ride, have no tag for it.
 - [ ] Thursday Hill Repeats is marked Canceled, and so is one Tuesday No-Drop. You
       can't reply to them. On the calendar they have a red tint.
+- [ ] **Chosen to lead:** as Alex, make Morgan the lead of a ride. Switch to Morgan: a message at the top of
+      every page says so, until you close it. Make Morgan the lead of several rides, and one message lists them all.
+- [ ] **Suggestion answered:** as Alex, decline one of Morgan's suggestions with a message. Morgan sees
+      "Your suggestion wasn't added" at the top, with your message. With the app already open, both kinds
+      of message show up by themselves within a minute.
+- [ ] **Canceled in My events:** as Morgan, My events has "Canceled" at the top with a count. Open it to see
+      Thursday Hill Repeats, which isn't in the list below.
 - [ ] **One date or the whole series:** the canceled Tuesday No-Drop says "This date is canceled" on its card.
       Its page says "This date in the series is canceled" and links to the next one. As Alex, cancel a recurring event's date and all later ones: they say
       "Rest of the series canceled". Cancel every date: "Whole series canceled". Restore them after.

@@ -5,6 +5,7 @@ import { EventDayGroups } from "@/components/EventDayGroups";
 import { MonthGrid } from "@/components/MonthGrid";
 import { MonthNav } from "@/components/MonthNav";
 import { Accordion, BookmarkIcon, CalendarIcon, EmptyState, ListIcon, TextLink, ViewSwitch, cn } from "@/components/ui";
+import { canceledLabels } from "@/lib/event-types";
 import { getMyEvents, type EventSummary } from "@/lib/events";
 import { dayKey, formatShortDate } from "@/lib/format";
 import { getMyOffers, type Offer } from "@/lib/offers";
@@ -28,9 +29,13 @@ async function Me({ searchParams }: { searchParams: Search }) {
   const { view, month, day } = await searchParams;
   const calendar = view === "calendar";
   const [{ events, todayKey }, offers] = await Promise.all([getMyEvents(), getMyOffers()]);
+  // Listed by themselves at the top, so they aren't missed among the rest.
+  const canceled = events.filter((e) => e.canceled);
+  const on = events.filter((e) => !e.canceled);
 
   return (
     <>
+      {canceled.length > 0 && <Canceled events={canceled} />}
       {offers.length > 0 && <MyOffers offers={offers} />}
 
       <section aria-label="Coming up" className={cn("flex flex-col", calendar ? "gap-4" : "gap-6")}>
@@ -50,8 +55,13 @@ async function Me({ searchParams }: { searchParams: Search }) {
             />
             {calendar ? (
               <MyMonth events={events} todayKey={todayKey} askedMonth={month} askedDay={day} />
+            ) : on.length > 0 ? (
+              <EventDayGroups events={on} todayKey={todayKey} from="me" />
             ) : (
-              <EventDayGroups events={events} todayKey={todayKey} from="me" />
+              <EmptyState icon={BookmarkIcon} title="Nothing else coming up">
+                Everything you replied to is canceled. Find something new on the{" "}
+                <TextLink as={Link} href="/">upcoming list</TextLink>.
+              </EmptyState>
             )}
           </>
         )}
@@ -103,6 +113,28 @@ function MyMonth({
         }
       />
     </>
+  );
+}
+
+/** Events the member was part of that won't happen, or not on that date. */
+function Canceled({ events }: { events: EventSummary[] }) {
+  return (
+    <Accordion title="Canceled" count={events.length}>
+      <ul className="flex flex-col gap-3">
+        {events.map((e) => (
+          <li key={e.id} className="flex flex-col gap-1">
+            <p className="text-small text-strong">
+              <TextLink as={Link} href={`/events/${e.id}?from=me`}>
+                {e.title}
+              </TextLink>
+            </p>
+            <p className="text-tiny text-weak">
+              {[formatShortDate(e.startsAt), e.canceledPart && canceledLabels[e.canceledPart]].filter(Boolean).join(" · ")}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Accordion>
   );
 }
 

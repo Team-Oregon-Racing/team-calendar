@@ -271,9 +271,9 @@ The list to work from now. These numbers belong to this list only. Items that ar
 
 ## Telling people things
 
-- [ ] 22. A dismissable message on every page when an admin makes you lead or sweep (was 36)
-- [ ] 12. The same when your suggestion is approved or declined; an email too if declined, once email is set up (was 22; admins already see a confirmation)
-- [ ] 26. Canceled events at the top of My events, folding up with a count (was 41)
+- [ ] 22. A dismissable message on every page when an admin makes you lead or sweep (was 36; done, waiting to be checked)
+- [ ] 12. The same when your suggestion is approved or declined (was 22; done, waiting to be checked). Still to come: an email when it's declined, once email is set up
+- [ ] 26. Canceled events at the top of My events, folding up with a count (was 41; done, waiting to be checked)
 - [ ] 34. Warn when you say you're going to events that overlap
 - [ ] 25. Leads post an announcement, also to Slack (was 39)
 - [ ] 47. Turn on alerts for an event

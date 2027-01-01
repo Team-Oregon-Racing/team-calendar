@@ -86,7 +86,7 @@ export function Highlights() {
                 ["Pick a pace group", "See each group’s speed, lead and sweep, in miles or kilometers."],
                 ["Reply in a few taps", "Going, maybe or not going. For races, racing or spectating."],
                 ["See your own plans", "Everything you’ve replied to, as a list or a calendar."],
-                ["Step up to help", "Volunteer to lead or sweep, or suggest an event."],
+                ["Step up to help", "Volunteer to lead or suggest an event, and see the answer in the app."],
               ]}
             />
           </Column>
