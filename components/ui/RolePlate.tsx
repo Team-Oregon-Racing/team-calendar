@@ -58,10 +58,10 @@ export function RolePlate<T extends ElementType = "span">({
       <span className={cn("flex min-w-0 items-center gap-2 px-2", longAction && "max-sm:hidden")}>
         {name && <Avatar name={name} src={photo} size="xs" />}
         <span className={cn("flex min-w-0 flex-col", title && "max-sm:py-1")}>
-          <span className="flex min-w-0 items-center gap-1">
+          <span className="flex min-w-0 items-center">
             <span className={cn("truncate", name ? "font-semibold text-strong" : "text-weak")}>{name ?? "Not yet assigned"}</span>
             <StaffShield staff={staff} />
-            {isMe && <span className="shrink-0 text-weak">(you)</span>}
+            {isMe && <span className="ml-1 shrink-0 text-weak">(you)</span>}
           </span>
           {title && <span className="text-tiny text-weak sm:hidden">{title}</span>}
         </span>

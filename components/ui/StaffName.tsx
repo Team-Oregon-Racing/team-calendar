@@ -23,7 +23,8 @@ export function StaffShield({ staff }: { staff?: Shown | null }) {
 export function StaffName({ staff, children }: { staff?: Shown | null; children: ReactNode }) {
   if (!staff) return children;
   return (
-    <span className="inline-flex max-w-full items-center gap-1">
+    // No gap: the icon has a little room of its own, and it should sit closer to the name than to what follows.
+    <span className="inline-flex max-w-full items-center">
       <span className="min-w-0">{children}</span>
       <StaffShield staff={staff} />
     </span>
