@@ -7,6 +7,7 @@ import { importedFrom, type ImportSource } from "@/lib/event-types";
 import { clockTime, dayKey, eventLocked, fromKm, isDistanceName, paceFromKph, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
+import { staffOf, type Staff } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -58,7 +59,7 @@ export type OpenSpot = {
   /** The pace group's name, or null for the entire ride. */
   group: string | null;
   /** Who had it and stepped down, or null when no one has had it yet. */
-  who: string | null;
+  was: { name: string; staff: Staff | null } | null;
   eventId: string;
   title: string;
   startsAt: Date;
@@ -83,7 +84,7 @@ export async function getOpenSpots(client?: SupabaseClient): Promise<OpenSpot[]>
     .select(
       `id, name, whole_ride, event:events!inner (id, title, type, starts_at, audience, wtfnb_only, organizer:organizers (is_team)),
        lead_id,
-       lead_out:members!pace_groups_lead_out_id_fkey (full_name), sweep_out:members!pace_groups_sweep_out_id_fkey (full_name)`,
+       lead_out:members!pace_groups_lead_out_id_fkey (full_name, role), sweep_out:members!pace_groups_sweep_out_id_fkey (full_name, role)`,
     )
     .or("lead_id.is.null,lead_out_id.not.is.null,sweep_out_id.not.is.null")
     .gte("event.starts_at", new Date().toISOString())
@@ -95,8 +96,8 @@ export async function getOpenSpots(client?: SupabaseClient): Promise<OpenSpot[]>
         whole_ride: boolean;
         lead_id: string | null;
         event: { id: string; title: string; type: EventType; starts_at: string; audience: Audience | null; wtfnb_only: boolean; organizer: { is_team: boolean } | null };
-        lead_out: { full_name: string } | null;
-        sweep_out: { full_name: string } | null;
+        lead_out: { full_name: string; role: string } | null;
+        sweep_out: { full_name: string; role: string } | null;
       }[]
     >();
   if (error) throw new Error(`Could not load open lead and sweep spots: ${error.message}`);
@@ -117,7 +118,7 @@ export async function getOpenSpots(client?: SupabaseClient): Promise<OpenSpot[]>
           role,
           groupId: g.id,
           group: g.whole_ride ? null : g.name,
-          who: out && (out.full_name || "A member"),
+          was: out && { name: out.full_name || "A member", staff: staffOf(out.role) },
           eventId: g.event.id,
           title: g.event.title,
           startsAt: new Date(g.event.starts_at),

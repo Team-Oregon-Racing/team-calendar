@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { avatarUrl } from "@/lib/avatar";
 import type { Praise } from "@/lib/ratings";
+import { staffOf, type Staff } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -17,8 +18,7 @@ export async function getWtfnbIds(supabase: Awaited<ReturnType<typeof createClie
 export type MemberProfile = {
   name: string;
   photo: string | null;
-  admin: boolean;
-  eventManager: boolean;
+  staff: Staff | null;
   /** Whether they identify as WTFNB+. Only ever true for an admin looking at someone else. */
   wtfnb: boolean;
   slackUrl: string | null;
@@ -69,8 +69,7 @@ export async function getMember(id: string): Promise<MemberProfile | null> {
   return {
     name: data.full_name || "Member",
     photo: avatarUrl(data.avatar_path),
-    admin: data.role === "admin",
-    eventManager: data.role === "event_manager",
+    staff: staffOf(data.role),
     // Your own page is the way others see it, so it leaves out what they don't.
     // Event managers know too, to choose leads, but only admins see the label.
     wtfnb: wtfnb.has(id.toLowerCase()) && !isMe && viewer.data?.role === "admin",

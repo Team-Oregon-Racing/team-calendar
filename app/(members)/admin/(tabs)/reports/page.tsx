@@ -6,7 +6,8 @@ import { fromReport } from "@/components/BackLink";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { ReportFilters } from "@/components/admin/ReportFilters";
 import { ReportTotals } from "@/components/admin/ReportTotals";
-import { Accordion, BarList, ButtonLink, Card, DownloadIcon, EmptyState, Heading, Logo, SearchIcon, TextLink } from "@/components/ui";
+import { Accordion, BarList, ButtonLink, Card, DownloadIcon, EmptyState, Heading, Logo, SearchIcon, StaffName, TextLink } from "@/components/ui";
+import type { Staff } from "@/lib/staff";
 import { eventTypeLabels } from "@/lib/event-types";
 import { formatMonthDay, percent } from "@/lib/format";
 import { getReport, RANGES, reportQuery, SCOPES, type Report, type SearchParams } from "@/lib/reports";
@@ -139,6 +140,7 @@ function Numbers({ report, open }: { report: Report; open: SearchParams[string] 
                     key={m.id}
                     href={`/members/${m.id}?from=${encodeURIComponent(fromReport(query, "members"))}`}
                     title={m.name}
+                    staff={m.staff}
                     note={[m.races > 0 && `Raced ${m.races}`, m.volunteered > 0 && `Volunteered ${m.volunteered}`, m.led > 0 && `Led ${m.led}`, m.swept > 0 && `Swept ${m.swept}`]}
                     value={m.events}
                     unit={m.events === 1 ? "event" : "events"}
@@ -214,14 +216,16 @@ function EventList({ report, events, from }: { report: Report; events: Report["e
   );
 }
 
-function Row({ href, title, note, value, unit }: { href: string; title: string; note: (string | false | null)[]; value: number; unit: string }) {
+function Row({ href, title, staff, note, value, unit }: { href: string; title: string; staff: Staff | null; note: (string | false | null)[]; value: number; unit: string }) {
   const notes = note.filter(Boolean).join(" · ");
   return (
     <li className="flex break-inside-avoid items-center justify-between gap-4 py-2 text-small">
       <span className="flex min-w-0 flex-col">
-        <TextLink as={Link} href={href} className="self-start">
-          {title}
-        </TextLink>
+        <StaffName staff={staff}>
+          <TextLink as={Link} href={href} className="self-start">
+            {title}
+          </TextLink>
+        </StaffName>
         {notes && <span className="text-tiny text-weak">{notes}</span>}
       </span>
       <span className="shrink-0 text-weak">

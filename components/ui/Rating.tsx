@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { cn } from "./cn";
 import { LabelText } from "./Field";
 import { StarIcon } from "./icons";
@@ -25,7 +25,7 @@ export function RatingInput({
   defaultValue,
   onChange,
 }: {
-  legend: string;
+  legend: ReactNode;
   name: string;
   labels: string[];
   kind?: "star" | "spice";

@@ -37,6 +37,7 @@ import {
   NoteLockIcon,
   PrintIcon,
   ShieldLockIcon,
+  StaffName,
   Switch,
   SuccessIcon,
   Tag,
@@ -243,8 +244,8 @@ export default function DesignPage() {
         </div>
         <p className="text-tiny text-weak">Lead and sweep name plates:</p>
         <div className="flex flex-wrap items-center gap-2">
-          <RolePlate as={Link} href="/design" role="lead" name="Lee Lead" title={"🌶️\u00a0 Spiciest"} />
-          <RolePlate as={Link} href="/design" role="sweep" name="Sam Sweep" isMe />
+          <RolePlate as={Link} href="/design" role="lead" name="Lee Lead" staff="admin" title={"🌶️\u00a0 Spiciest"} />
+          <RolePlate as={Link} href="/design" role="sweep" name="Sam Sweep" staff="event_manager" isMe />
           <RolePlate as={Link} href="/design" role="sweep" name="Someone With A Long Name" title={"☕\u00a0 Café connoisseur"} />
           <RolePlate role="sweep" name={null} />
           <RolePlate as="button" type="button" role="lead" name={null} action="Choose" />
@@ -297,7 +298,9 @@ export default function DesignPage() {
           <div className="flex items-center gap-3">
             <Avatar name="Lee Lead" />
             <div className="flex flex-col">
-              <span>Lee Lead</span>
+              <span>
+                <StaffName staff="admin">Lee Lead</StaffName>
+              </span>
               <span className="text-tiny text-weak">Ride lead, 16–18 mph group</span>
             </div>
           </div>

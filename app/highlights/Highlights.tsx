@@ -52,7 +52,7 @@ export function Highlights() {
               <RolePlate role="sweep" name={null} />
             </PaceGroup>
             <PaceGroup name="Explorers" speed="5–7 mph" vibe={vibeLabels.social}>
-              <RolePlate role="lead" name="Lee Lead" title="🧭&nbsp; Human GPS" />
+              <RolePlate role="lead" name="Lee Lead" staff="admin" title="🧭&nbsp; Human GPS" />
               <RolePlate role="sweep" name="Wren WTFNB" />
             </PaceGroup>
           </Card>

@@ -5,7 +5,7 @@ import { saveLeads, type LeadChange } from "@/app/(members)/admin/leads/actions"
 import { answerOffer } from "@/app/(members)/events/[id]/offer-actions";
 import { KeepFromLink } from "@/components/HereLink";
 import { Volunteers } from "@/components/admin/Volunteers";
-import { Alert, Button, Drawer, NavBadge, RolePlate, Select, TextArea, TextLink } from "@/components/ui";
+import { Alert, Button, Drawer, NavBadge, RolePlate, Select, StaffName, TextArea, TextLink } from "@/components/ui";
 import { takenSpots } from "@/lib/event-form";
 import type { Volunteer } from "@/lib/lead-needs";
 import type { LeadPerson, LeadSpot } from "@/lib/leads";
@@ -46,7 +46,7 @@ export function LeadsDrawer({
   past?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<ReactNode>(null);
   // The volunteer being declined, and the message to them.
   const [declining, setDeclining] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -79,7 +79,8 @@ export function LeadsDrawer({
       // Nothing else to do here, and the page now shows who has it.
       if (accept && spots.length === 1) return close();
       setDeclining(null);
-      setDone(accept ? `${v.who} has the spot.` : `Offer declined. ${v.who} will see that on the event and in My events.`);
+      const who = <StaffName staff={v.staff}>{v.who}</StaffName>;
+      setDone(accept ? <>{who} has the spot.</> : <>Offer declined. {who} will see that on the event and in My events.</>);
     });
   }
 

@@ -1,5 +1,6 @@
 import { io } from "next/cache";
 import type { EventType } from "@/lib/event-types";
+import { staffOf, type Staff } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 
 export type LeadRole = "lead" | "sweep";
@@ -18,6 +19,8 @@ export type Offer = {
   /** The pace group's name, or null for the entire ride. */
   group: string | null;
   who: string;
+  /** Whether they're an admin or event manager. */
+  staff: Staff | null;
   eventId: string;
   title: string;
   type: EventType;
@@ -30,7 +33,7 @@ type Row = {
   note: string;
   status: OfferStatus;
   reply: string;
-  member: { full_name: string } | null;
+  member: { full_name: string; role: string } | null;
   spot: {
     id: string;
     name: string;
@@ -41,7 +44,7 @@ type Row = {
   };
 };
 
-const COLUMNS = `id, role, note, status, reply, member:members!lead_offers_member_id_fkey (full_name),
+const COLUMNS = `id, role, note, status, reply, member:members!lead_offers_member_id_fkey (full_name, role),
   spot:pace_groups!inner (id, name, whole_ride, lead_id, sweep_id, event:events!inner (id, title, type, starts_at))`;
 
 const toOffer = (r: Row): Offer => ({
@@ -53,6 +56,7 @@ const toOffer = (r: Row): Offer => ({
   groupId: r.spot.id,
   group: r.spot.whole_ride ? null : r.spot.name,
   who: r.member?.full_name || "A member",
+  staff: staffOf(r.member?.role),
   eventId: r.spot.event.id,
   title: r.spot.event.title,
   type: r.spot.event.type,

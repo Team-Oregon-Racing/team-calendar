@@ -1,8 +1,9 @@
 import { getOpenSpots } from "@/lib/admin-events";
 import { getDeclinedOffers, getWaitingOffers, type LeadRole } from "@/lib/offers";
+import type { Staff } from "@/lib/staff";
 
 /** Someone who volunteered for a spot and is waiting for an answer. */
-export type Volunteer = { id: string; who: string; note: string };
+export type Volunteer = { id: string; who: string; staff: Staff | null; note: string };
 
 /** A lead or sweep spot that needs an admin: it's empty, someone volunteered, or both. */
 export type NeededSpot = {
@@ -12,7 +13,7 @@ export type NeededSpot = {
   group: string | null;
   role: LeadRole;
   /** Who had it and can't make it any more, or null when no one has had it yet. */
-  was: string | null;
+  was: { name: string; staff: Staff | null } | null;
   /** First to volunteer first. */
   volunteers: Volunteer[];
 };
@@ -35,10 +36,10 @@ export async function getLeadNeeds(): Promise<EventNeeds[]> {
     }
     return spot;
   };
-  for (const s of open) spotFor(s).was = s.who;
+  for (const s of open) spotFor(s).was = s.was;
   // Listed even when nobody is waiting, so an admin can choose someone else.
   for (const o of declined) spotFor(o);
-  for (const o of offers) spotFor(o).volunteers.push({ id: o.id, who: o.who, note: o.note });
+  for (const o of offers) spotFor(o).volunteers.push({ id: o.id, who: o.who, staff: o.staff, note: o.note });
 
   for (const e of events.values()) {
     e.spots.sort((a, b) => (a.group ?? "").localeCompare(b.group ?? "") || a.role.localeCompare(b.role));

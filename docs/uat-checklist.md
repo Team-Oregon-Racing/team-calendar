@@ -66,6 +66,8 @@ Event managers look after Team Oregon's own events, without the rest of Admin.
 - [ ] **Add event:** the organizer is already Team Oregon, with no other clubs and no
       **Add new…**. "Who it's open to" has no **Admin only**. Add a ride, change its
       time, then cancel it.
+- [ ] **Suggest another club's event:** under the title of **New event**, tap **Suggest it instead**. Or use
+      **My events** > **Suggestions** > **Suggest an event**. Any organizer can be chosen. An admin answers it.
 - [ ] On a Team Oregon event, such as 🚀 Rocket Ride, the bar at the top says
       **Event manager** with **Leads and sweeps**, **Duplicate** and **Edit event**.
       There's no **Feature** button: featuring stays with admins.
@@ -199,6 +201,8 @@ Event managers look after Team Oregon's own events, without the rest of Admin.
       events can't be deleted, and neither can Team Oregon.
 - [ ] **One spot each:** in **Leads and sweeps** or **Edit event**, someone who already leads or sweeps
       a group is grayed out for the other spots, with the spot they have. Two leads can still swap groups.
+- [ ] **Shield:** admins' and event managers' names have a small shield after them, such as Lee Lead on
+      🚀 Rocket Ride. Other members' names don't. The menus for choosing a person show names only.
 - [ ] **The way back:** open an event from the calendar, My events, Admin or a team camp, then edit it or
       open a member from it. The link at the top always leads back the way you came.
 - [ ] **Past suggestions** in **Admin** > **To do** say which admin answered, and who wrote the message.

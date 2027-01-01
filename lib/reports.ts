@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import { eventTypeLabels, type EventType } from "@/lib/event-types";
 import { getFilterChoices } from "@/lib/events";
 import { addMonths, dayKey, formatMonth, formatShortDay, percent } from "@/lib/format";
+import { staffOf, type Staff } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -99,7 +100,7 @@ export type Report = {
   byMonth: Bar[];
   byKind: Bar[];
   byDiscipline: Bar[];
-  members: { id: string; name: string; events: number; confirmed: number; races: number; volunteered: number; led: number; swept: number }[];
+  members: { id: string; name: string; staff: Staff | null; events: number; confirmed: number; races: number; volunteered: number; led: number; swept: number }[];
 };
 
 /** The words for a kind of event, without the emoji. */
@@ -110,18 +111,20 @@ export async function getReport(params: SearchParams): Promise<Report | null> {
   await io();
   const choices = readChoices(params, dayKey(new Date()));
   const supabase = await createClient();
-  const [{ data, error }, { disciplines }] = await Promise.all([
+  const [{ data, error }, { disciplines }, staff] = await Promise.all([
     supabase.rpc("participation", { from_day: choices.from, to_day: choices.to }),
     getFilterChoices(),
+    supabase.from("members").select("id, role").neq("role", "member").returns<{ id: string; role: string }[]>(),
   ]);
   if (error?.code === "42501") return null;
   if (error) throw new Error(`Could not load the report: ${error.message}`);
-  return addUp(data as Data, choices, disciplines);
+  if (staff.error) throw new Error(`Could not load who is an admin: ${staff.error.message}`);
+  return addUp(data as Data, choices, disciplines, new Map(staff.data.map((m) => [m.id, staffOf(m.role)])));
 }
 
 const sum = <T>(list: T[], of: (item: T) => number) => list.reduce((n, item) => n + of(item), 0);
 
-function addUp(data: Data, choices: ReportChoices, disciplines: string[]): Report {
+function addUp(data: Data, choices: ReportChoices, disciplines: string[], staff: Map<string, Staff | null>): Report {
   const rows = data.events.filter(
     (e) =>
       (choices.scope === "all" || (choices.scope === "team" ? e.team : e.wtfnbOnly)) &&
@@ -197,6 +200,7 @@ function addUp(data: Data, choices: ReportChoices, disciplines: string[]): Repor
         return {
           id: m.id,
           name: m.name,
+          staff: staff.get(m.id) ?? null,
           events: theirs.length,
           confirmed: theirs.filter((p) => p.confirmed).length,
           races: theirs.filter((p) => p.racing).length,

@@ -6,7 +6,7 @@ import { EventDetail } from "@/components/EventDetail";
 import { DecideSuggestion } from "@/components/admin/DecideSuggestion";
 import { EventForm } from "@/components/admin/EventForm";
 import { SameDay } from "@/components/admin/SameDay";
-import { Alert, ArrowLink, Card, Heading } from "@/components/ui";
+import { Alert, ArrowLink, Card, Heading, StaffName } from "@/components/ui";
 import { getFormChoices } from "@/lib/admin-events";
 import type { EventForm as Form } from "@/lib/event-form";
 import { datesOf, toPayload } from "@/lib/event-payload";
@@ -44,7 +44,7 @@ async function Review({ params, searchParams }: Pick<PageProps<"/admin/suggestio
   if (!choices) notFound();
   const suggestion = await getSuggestion(id);
   if (!suggestion) notFound();
-  const { form, by, note, status } = suggestion;
+  const { form, by, byStaff, note, status } = suggestion;
   const waiting = status === "waiting";
 
   const top = (title: string) => (
@@ -52,13 +52,13 @@ async function Review({ params, searchParams }: Pick<PageProps<"/admin/suggestio
       <div className="flex flex-col gap-3">
         <Heading level={1}>{title}</Heading>
         <p className="text-weak">
-          Suggested by {by} on {formatShortDate(suggestion.createdAt)}.
+          Suggested by <StaffName staff={byStaff}>{by}</StaffName> on {formatShortDate(suggestion.createdAt)}.
           {waiting && " It isn't on the calendar yet."}
         </p>
       </div>
       {note && (
         <Card size="sm" className="flex flex-col gap-1">
-          <p className="text-tiny font-semibold text-weak">Note from {by}</p>
+          <p className="text-tiny font-semibold text-weak">Note from <StaffName staff={byStaff}>{by}</StaffName></p>
           <p className="whitespace-pre-line text-strong">{note}</p>
         </Card>
       )}

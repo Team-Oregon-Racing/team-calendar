@@ -11,7 +11,7 @@ import { AdminBar } from "@/components/admin/AdminBar";
 import { EditPastEvent } from "@/components/admin/EditPastEvent";
 import { FeatureButton } from "@/components/admin/FeatureButton";
 import { LeadsButton, type ManageLeads } from "@/components/admin/LeadsDrawer";
-import { Alert, ButtonLink } from "@/components/ui";
+import { Alert, ButtonLink, StaffName } from "@/components/ui";
 import { eventIn, readFrom } from "@/lib/back";
 import { getAfterEvent } from "@/lib/after-event";
 import { canManage, getMyRole } from "@/lib/admin-events";
@@ -80,7 +80,7 @@ async function manageLeads(event: Detail): Promise<ManageLeads> {
       ...s,
       volunteers: offers
         .filter((o) => o.groupId === s.groupId && o.role === s.role)
-        .map((o) => ({ id: o.id, who: o.who, note: o.note })),
+        .map((o) => ({ id: o.id, who: o.who, staff: o.staff, note: o.note })),
     })),
     people: (people[event.id] ?? []).filter((p) => !event.absent.includes(p.id)),
   };
@@ -144,7 +144,11 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
         </AdminBar>
       )}
       {editor && (
-        <Alert tone="warning" title={`${editor} is editing this event`}>
+        <Alert tone="warning" title={
+            <>
+              <StaffName staff="either">{editor}</StaffName> is editing this event
+            </>
+          }>
           Others can edit it when they&apos;re done.
         </Alert>
       )}

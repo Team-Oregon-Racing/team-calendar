@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon, Tooltip } from "@/components/ui";
+import { Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon, StaffName, Tooltip } from "@/components/ui";
 import { BackLink } from "@/components/BackLink";
 import { EarnedBadges } from "@/components/Achievements";
 import { LeadingSection } from "@/components/LeadingSection";
@@ -41,12 +41,12 @@ async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">,
             <Avatar name={member.name} src={member.photo} size="lg" />
             <div className="flex flex-col gap-3">
               <Heading level={1} size={2}>
-                {member.name}
+                <StaffName staff={member.staff}>{member.name}</StaffName>
               </Heading>
-              {(member.admin || member.eventManager || member.wtfnb) && (
+              {(member.staff || member.wtfnb) && (
                 <div className="flex flex-wrap gap-2">
-                  {member.admin && <Badge size="sm">Admin</Badge>}
-                  {member.eventManager && <Badge size="sm">Event manager</Badge>}
+                  {member.staff === "admin" && <Badge size="sm">Admin</Badge>}
+                  {member.staff === "event_manager" && <Badge size="sm">Event manager</Badge>}
                   {member.wtfnb && (
                     <Tooltip text="Only admins can see this tag">
                       <Badge size="sm" tone="brand">

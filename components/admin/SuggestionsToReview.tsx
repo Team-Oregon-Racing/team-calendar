@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { HereLink } from "@/components/HereLink";
-import { Accordion, Alert, ButtonLink, TextLink } from "@/components/ui";
+import { Accordion, Alert, ButtonLink, StaffName, TextLink } from "@/components/ui";
 import { eventTypeLabels } from "@/lib/event-types";
 import { formatShortDay } from "@/lib/format";
 import type { Suggestion } from "@/lib/suggestions";
 
-const about = ({ form, by }: Suggestion) =>
-  [form.startDate && formatShortDay(form.startDate), eventTypeLabels[form.type], `Suggested by ${by}`].filter(Boolean).join(" · ");
+/** The day, the kind of event and who suggested it. */
+function About({ suggestion: { form, by, byStaff } }: { suggestion: Suggestion }) {
+  return (
+    <>
+      {[form.startDate && formatShortDay(form.startDate), eventTypeLabels[form.type]].filter(Boolean).join(" · ")} · Suggested by{" "}
+      <StaffName staff={byStaff}>{by}</StaffName>
+    </>
+  );
+}
 
 /** Events members suggested, waiting for an admin. `open` is for coming back from reviewing one. */
 export function SuggestionsToReview({ suggestions, open }: { suggestions: Suggestion[]; open: boolean }) {
@@ -18,7 +25,9 @@ export function SuggestionsToReview({ suggestions, open }: { suggestions: Sugges
           <li key={s.id} className="flex items-center justify-between gap-4 border-t border-stroke-weak pt-4">
             <div className="flex min-w-0 flex-col gap-1">
               <p className="font-semibold text-strong">{s.form.title}</p>
-              <p className="text-small text-weak">{about(s)}</p>
+              <p className="text-small text-weak">
+                <About suggestion={s} />
+              </p>
             </div>
             <ButtonLink
               as={Link}
@@ -52,9 +61,26 @@ export function DecidedSuggestions({ suggestions }: { suggestions: Suggestion[] 
             </p>
             <p className="text-small text-weak">
               {s.status === "approved" ? "Added to the calendar" : "Declined"}
-              {s.decidedBy && ` by ${s.decidedBy === "You" ? "you" : s.decidedBy}`} · {about(s)}
+              {s.decidedBy && (
+                <>
+                  {" "}
+                  by <StaffName staff={s.decidedByStaff}>{s.decidedBy === "You" ? "you" : s.decidedBy}</StaffName>
+                </>
+              )}{" "}
+              · <About suggestion={s} />
             </p>
-            {s.reply && <p className="text-small whitespace-pre-line text-strong">{s.decidedBy ? `${s.decidedBy} wrote` : "Message"}: {s.reply}</p>}
+            {s.reply && (
+              <p className="text-small whitespace-pre-line text-strong">
+                {s.decidedBy ? (
+                  <>
+                    <StaffName staff={s.decidedByStaff}>{s.decidedBy}</StaffName> wrote
+                  </>
+                ) : (
+                  "Message"
+                )}
+                : {s.reply}
+              </p>
+            )}
           </li>
         ))}
       </ul>
@@ -67,7 +93,7 @@ export function SuggestionAnswered({ suggestion: s }: { suggestion: Suggestion |
   if (!s || s.status === "waiting") return null;
   return s.status === "approved" ? (
     <Alert tone="success" title={`${s.form.title} is on the calendar`}>
-      {s.by} will see that in My events.{" "}
+      <StaffName staff={s.byStaff}>{s.by}</StaffName> will see that in My events.{" "}
       {s.eventId && (
         <TextLink as={HereLink} href={`/events/${s.eventId}`}>
           See the event
@@ -76,7 +102,7 @@ export function SuggestionAnswered({ suggestion: s }: { suggestion: Suggestion |
     </Alert>
   ) : (
     <Alert tone="success" title={`${s.form.title} was declined`}>
-      {s.by} will see that in My events{s.reply && ", with your message"}.
+      <StaffName staff={s.byStaff}>{s.by}</StaffName> will see that in My events{s.reply && ", with your message"}.
     </Alert>
   );
 }

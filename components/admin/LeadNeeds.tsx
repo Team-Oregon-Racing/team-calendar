@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { answerOffer, type OfferState } from "@/app/(members)/events/[id]/offer-actions";
 import { HereLink } from "@/components/HereLink";
 import { LeadsDrawer } from "@/components/admin/LeadsDrawer";
 import { Volunteers } from "@/components/admin/Volunteers";
-import { Accordion, Alert, Button, Drawer, TextArea, TextLink, cn } from "@/components/ui";
+import { Accordion, Alert, Button, Drawer, StaffName, TextArea, TextLink, cn } from "@/components/ui";
 import { formatShortDate } from "@/lib/format";
 import type { EventNeeds, NeededSpot, Volunteer } from "@/lib/lead-needs";
 import type { LeadPerson } from "@/lib/leads";
@@ -26,7 +26,7 @@ type Chosen = { event: EventNeeds; spot: NeededSpot };
 export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Record<string, LeadPerson[]> }) {
   const [declining, setDeclining] = useState<(Chosen & { volunteer: Volunteer }) | null>(null);
   const [choosing, setChoosing] = useState<Chosen | null>(null);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<ReactNode>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
 
@@ -35,7 +35,7 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
     setDone(null);
   }
 
-  function send(action: () => Promise<OfferState>, message: string) {
+  function send(action: () => Promise<OfferState>, message: ReactNode) {
     clear();
     start(async () => {
       const result = await action();
@@ -48,9 +48,9 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
   function decline(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!declining) return;
-    const { id, who } = declining.volunteer;
+    const { id, who, staff } = declining.volunteer;
     const message = String(new FormData(e.currentTarget).get("message") ?? "");
-    send(() => answerOffer(id, false, message), `Offer declined. ${who} will see that on the event and in My events.`);
+    send(() => answerOffer(id, false, message), <>Offer declined. <StaffName staff={staff}>{who}</StaffName> will see that on the event and in My events.</>);
   }
 
   const open = withSpots(events, (spot) => spot.volunteers.length === 0);
@@ -58,7 +58,7 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
   const actions: SpotActions = {
     busy,
     onYes: ({ event, spot }, v) =>
-      send(() => answerOffer(v.id, true), `${v.who} has the spot: ${spot.role} for ${event.title}.`),
+      send(() => answerOffer(v.id, true), <><StaffName staff={v.staff}>{v.who}</StaffName> has the spot: {spot.role} for {event.title}.</>),
     onNo: (chosen, volunteer) => {
       clear();
       setDeclining({ ...chosen, volunteer });
@@ -91,7 +91,7 @@ export function LeadNeeds({ events, people }: { events: EventNeeds[]; people: Re
       <Drawer open={declining !== null} onClose={() => setDeclining(null)} title="Decline this offer">
         <form onSubmit={decline} className="flex flex-col gap-6">
           <p className="text-weak">
-            {declining?.volunteer.who} offered to {declining?.spot.role} {declining?.event.title}. The spot stays open.
+            <StaffName staff={declining?.volunteer.staff}>{declining?.volunteer.who}</StaffName> offered to {declining?.spot.role} {declining?.event.title}. The spot stays open.
           </p>
           <TextArea
             label={`Message to ${declining?.volunteer.who}`}
@@ -184,7 +184,7 @@ function Spot({ event, spot, busy, onYes, onNo, onChoose }: Chosen & SpotActions
             {spot.group && ` · ${spot.group}`}
           </p>
           {spot.was ? (
-            <p className="text-tiny text-weak">{spot.was} can&apos;t make it any more</p>
+            <p className="text-tiny text-weak"><StaffName staff={spot.was.staff}>{spot.was.name}</StaffName> can&apos;t make it any more</p>
           ) : (
             !hasVolunteers && <p className="text-tiny text-weak">No {spot.role} yet</p>
           )}

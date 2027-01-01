@@ -1,8 +1,9 @@
 import { getLeadPeople } from "@/lib/leads";
+import type { Staff } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 
 /** A member an admin can add to a past event, or already has. */
-export type PersonToAdd = { id: string; name: string; added: boolean };
+export type PersonToAdd = { id: string; name: string; staff: Staff | null; added: boolean };
 
 /**
  * For admins: who isn't listed at a past event yet, plus whoever an admin
@@ -23,5 +24,5 @@ export async function getPeopleToAdd(eventId: string): Promise<PersonToAdd[]> {
   const answers = new Map(data.map((a) => [a.member_id, a.attended && a.added_by !== null]));
   return (people[eventId] ?? [])
     .filter((p) => p.reply !== "going" && p.reply !== "registered" && answers.get(p.id) !== false)
-    .map((p) => ({ id: p.id, name: p.name, added: answers.has(p.id) }));
+    .map((p) => ({ id: p.id, name: p.name, staff: p.staff, added: answers.has(p.id) }));
 }

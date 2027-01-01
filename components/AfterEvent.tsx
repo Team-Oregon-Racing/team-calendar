@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { saveFeedback, saveNote, setAttendance, type AfterState, type Feedback } from "@/app/(members)/events/[id]/after-actions";
-import { Alert, Button, Card, Checkbox, ChoiceGroup, Drawer, ExternalLink, Heading, Radio, RatingInput, RatingMarks, Select, TextArea, TextInput } from "@/components/ui";
+import { Alert, Button, Card, Checkbox, ChoiceGroup, Drawer, ExternalLink, Heading, Radio, RatingInput, RatingMarks, Select, StaffName, TextArea, TextInput } from "@/components/ui";
 import type { AfterEvent as After, LeadRating, RaceResult } from "@/lib/after-event";
 import type { Person } from "@/lib/event-detail";
 import { isRideOrRun, type EventType } from "@/lib/event-types";
@@ -94,7 +94,7 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
           )}
           {ratedLeads.map((l) => (
             <p key={l.person.id} className="text-small text-weak">
-              {l.person.name}, {l.role}: <RatingMarks value={mine!.leads[l.person.id].stars} max={5} />
+              <StaffName staff={l.person.staff}>{l.person.name}</StaffName>, {l.role}: <RatingMarks value={mine!.leads[l.person.id].stars} max={5} />
             </p>
           ))}
           {after.canRate && (
@@ -371,7 +371,11 @@ function LeadFields({ lead: { person, role }, mine, cafeStop }: { lead: Rated; m
   return (
     <div className="flex flex-col gap-6 border-t border-stroke-weak pt-6">
       <RatingInput
-        legend={`${person.name}, ${role}`}
+        legend={
+          <>
+            <StaffName staff={person.staff}>{person.name}</StaffName>, {role}
+          </>
+        }
         name={`stars-${person.id}`}
         labels={starLabels}
         defaultValue={mine?.stars}

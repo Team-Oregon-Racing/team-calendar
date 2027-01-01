@@ -7,6 +7,7 @@ import { hasAudience, isRideOrRun } from "@/lib/event-types";
 import { atTime, dayKey, kphFromPace, startOfDay, toKm } from "@/lib/format";
 import { organizerLogo } from "@/lib/organizer-logo";
 import { describeRule, endWorthSaying, repeatsText, toRule, withEnd } from "@/lib/recurrence";
+import { staffOf } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 
 type Organizer = {
@@ -46,7 +47,7 @@ export async function previewSuggestion(id: string, f: EventForm, choices: FormC
     leadIds.length > 0
       ? supabase
           .from("members")
-          .select("id, full_name, avatar_path")
+          .select("id, full_name, avatar_path, role")
           .in("id", choices.members.map((m) => m.id).filter((m) => leadIds.includes(m)))
       : null,
   ]);
@@ -55,7 +56,7 @@ export async function previewSuggestion(id: string, f: EventForm, choices: FormC
   const org = organizer?.data ?? null;
   const person = (memberId: string): Person | null => {
     const m = members?.data?.find((x) => x.id === memberId);
-    return m ? { id: m.id, name: m.full_name || "Member", photo: avatarUrl(m.avatar_path), isMe: false } : null;
+    return m ? { id: m.id, name: m.full_name || "Member", photo: avatarUrl(m.avatar_path), staff: staffOf(m.role), isMe: false } : null;
   };
 
   // Times, as the database works them out.

@@ -2,10 +2,11 @@ import { io } from "next/cache";
 import { isRideOrRun, type Audience, type EventType, type Response } from "@/lib/event-types";
 import type { Volunteer } from "@/lib/lead-needs";
 import { getWtfnbIds } from "@/lib/members";
+import { staffOf, type Staff } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 
 /** Someone who could lead or sweep an event, with their reply to it. */
-export type LeadPerson = { id: string; name: string; reply: Response | null };
+export type LeadPerson = { id: string; name: string; staff: Staff | null; reply: Response | null };
 
 /** Who could lead or sweep each of these events, by event id. Names are in alphabetical order. */
 export async function getLeadPeople(eventIds: string[]): Promise<Record<string, LeadPerson[]>> {
@@ -36,7 +37,7 @@ export async function getLeadPeople(eventIds: string[]): Promise<Record<string, 
       (members.data ?? [])
         // The database has the same rules (see check_lead_sweep_wtfnb).
         .filter((m) => (!e.wtfnb_only || wtfnb.has(m.id)) && (e.audience !== "admins" || m.role === "admin"))
-        .map((m) => ({ id: m.id, name: m.full_name || "Unnamed member", reply: replies.get(`${e.id} ${m.id}`) ?? null })),
+        .map((m) => ({ id: m.id, name: m.full_name || "Unnamed member", staff: staffOf(m.role), reply: replies.get(`${e.id} ${m.id}`) ?? null })),
     ]),
   );
 }

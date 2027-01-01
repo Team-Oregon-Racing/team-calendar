@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useState, type ReactNode } from "react";
 import { checkEditing, startEditing, stopEditing } from "@/app/(members)/admin/events/editing-actions";
-import { Alert, Button } from "@/components/ui";
+import { Alert, Button, StaffName } from "@/components/ui";
 
 /** How often activity keeps the lock. It lets go after 5 minutes without any. */
 const KEEP_EVERY = 60_000;
@@ -66,7 +66,7 @@ export function EditGate({ eventId, editor, children }: { eventId: string; edito
   return (
     <>
       {lostTo && (
-        <Alert tone="warning" title={`${lostTo} is editing this event now`}>
+        <Alert tone="warning" title={<><StaffName staff="either">{lostTo}</StaffName> is editing this event now</>}>
           You were away for more than 5 minutes, so they could start. Your changes can&apos;t be saved. Copy
           anything you want to keep, then reload the page.
         </Alert>
@@ -91,7 +91,7 @@ function BeingEdited({ eventId, by, onFree }: { eventId: string; by: string; onF
   if (now === null) {
     return (
       <div className="flex flex-col items-start gap-4">
-        <Alert tone="success" title={`${by} is done editing`}>
+        <Alert tone="success" title={<><StaffName staff="either">{by}</StaffName> is done editing</>}>
           You can edit this event now.
         </Alert>
         <Button onClick={onFree}>Edit event</Button>
@@ -99,7 +99,7 @@ function BeingEdited({ eventId, by, onFree }: { eventId: string; by: string; onF
     );
   }
   return (
-    <Alert tone="warning" title={`${now} is editing this event`}>
+    <Alert tone="warning" title={<><StaffName staff="either">{now}</StaffName> is editing this event</>}>
       Only one person can edit an event at a time, so you don&apos;t undo each other&apos;s changes. This page tells
       you when they&apos;re done. If they leave it open, it frees up after 5 minutes without activity.
     </Alert>

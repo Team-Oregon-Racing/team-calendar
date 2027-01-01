@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { addPeople } from "@/app/(members)/events/[id]/after-actions";
-import { Alert, Button, Checkbox, ChoiceGroup, Drawer, TextInput } from "@/components/ui";
+import { Alert, Button, Checkbox, ChoiceGroup, Drawer, StaffName, TextInput } from "@/components/ui";
 import type { PersonToAdd } from "@/lib/people-to-add";
 
 /** The "Add attendees" button on a past event's page, for those who came but aren't listed. */
@@ -61,7 +61,7 @@ function PeopleForm({ eventId, event, people, onClose }: { eventId: string; even
           <TextInput label="Find a member" type="search" optional value={search} onChange={(e) => setSearch(e.target.value)} />
           <ChoiceGroup marker={false} legend="Who was there?" hint="Untick someone to take them off again.">
             {found.map((p) => (
-              <Checkbox key={p.id} label={p.name} checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
+              <Checkbox key={p.id} label={<StaffName staff={p.staff}>{p.name}</StaffName>} checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
             ))}
           </ChoiceGroup>
           {found.length === 0 && <p className="text-small text-weak">No one by that name is left to add.</p>}

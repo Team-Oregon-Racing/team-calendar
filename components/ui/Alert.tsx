@@ -20,7 +20,7 @@ export function Alert({
   onDismiss,
 }: {
   tone?: Tone;
-  title: string;
+  title: ReactNode;
   children?: ReactNode;
   /** Adds a close button, for messages that are done once read. */
   onDismiss?: () => void;

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui";
+import { Button, StaffName } from "@/components/ui";
 import type { Volunteer } from "@/lib/lead-needs";
 
 /** Everyone who volunteered for one spot, each with Approve and Decline. */
@@ -25,7 +25,9 @@ export function Volunteers({
       {volunteers.map((v) => (
         <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-stroke-weak pt-3">
           <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-small">
-            <p className="text-strong">{v.who} volunteered</p>
+            <p className="text-strong">
+              <StaffName staff={v.staff}>{v.who}</StaffName> volunteered
+            </p>
             {v.note && <p className="whitespace-pre-line text-weak">&ldquo;{v.note}&rdquo;</p>}
           </div>
           {answering?.id === v.id ? (
