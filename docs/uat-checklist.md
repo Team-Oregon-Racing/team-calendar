@@ -120,8 +120,8 @@ Event managers look after Team Oregon's own events, without the rest of Admin.
 - [ ] **Suggestion answered:** as Alex, decline one of Morgan's suggestions with a message. Morgan sees
       "Your suggestion wasn't added" at the top, with your message. With the app already open, both kinds
       of message show up by themselves within a minute.
-- [ ] **Canceled in My events:** as Morgan, My events has "Canceled" at the top with a count. Open it to see
-      Thursday Hill Repeats, which isn't in the list below.
+- [ ] **Event canceled:** as Morgan, a message at the top of every page says Thursday Hill Repeats is canceled,
+      until you close it. As Alex, cancel a ride Morgan is going to: Morgan is told, and Alex isn't.
 - [ ] **One date or the whole series:** the canceled Tuesday No-Drop says "This date is canceled" on its card.
       Its page says "This date in the series is canceled" and links to the next one. As Alex, cancel a recurring event's date and all later ones: they say
       "Rest of the series canceled". Cancel every date: "Whole series canceled". Restore them after.

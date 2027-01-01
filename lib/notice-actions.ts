@@ -21,6 +21,15 @@ export async function dismissLeads(ids: string[]): Promise<boolean> {
   return true;
 }
 
+/** The member has read that these events are canceled. */
+export async function dismissCanceled(ids: string[]): Promise<boolean> {
+  if (!areIds(ids)) return false;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("dismiss_canceled", { events: ids });
+  if (error) console.error("Could not dismiss cancellations", error.code, error.message);
+  return !error;
+}
+
 /** The member has read the answers to these suggestions. */
 export async function dismissAnswers(ids: string[]): Promise<boolean> {
   if (!areIds(ids)) return false;

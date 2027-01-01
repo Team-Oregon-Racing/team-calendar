@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Alert, TextLink } from "@/components/ui";
 import { formatShortDate } from "@/lib/format";
-import { dismissAnswers, dismissLeads } from "@/lib/notice-actions";
-import type { AnswerNotice, LeadNotice, Notices } from "@/lib/notices";
+import { dismissAnswers, dismissCanceled, dismissLeads } from "@/lib/notice-actions";
+import type { AnswerNotice, CanceledNotice, LeadNotice, Notices } from "@/lib/notices";
 
 /** How often to look for new messages while the app is on screen. */
 const EVERY_MS = 60_000;
@@ -56,11 +56,15 @@ export function NoticeList({ sent }: { sent: Notices }) {
     if (!saved) setDismissed((before) => new Set([...before].filter((id) => !ids.includes(id))));
   }
 
+  const canceled = notices.canceled.filter((c) => !c.eventIds.every((id) => dismissed.has(id)));
   const leads = notices.leads.filter((l) => !l.ids.every((id) => dismissed.has(id)));
   const answers = notices.answers.filter((a) => !dismissed.has(a.id));
-  if (leads.length + answers.length === 0) return null;
+  if (canceled.length + leads.length + answers.length === 0) return null;
   return (
     <section aria-label="Messages for you" className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pt-4 sm:px-8 print:hidden">
+      {canceled.length > 0 && (
+        <Canceled canceled={canceled} onDismiss={() => dismiss(canceled.flatMap((c) => c.eventIds), dismissCanceled)} />
+      )}
       {leads.length > 0 && <Leads leads={leads} onDismiss={() => dismiss(leads.flatMap((l) => l.ids), dismissLeads)} />}
       {answers.length > 0 && <Answers answers={answers} onDismiss={() => dismiss(answers.map((a) => a.id), dismissAnswers)} />}
     </section>
@@ -74,15 +78,37 @@ const eventLink = (id: string, text: string) => (
 );
 
 /** "Tue, Jan 5", or "12 dates from Tue, Jan 5". */
-const datesOf = ({ ids, startsAt }: LeadNotice) =>
-  `${ids.length > 1 ? `${ids.length} dates from ` : ""}${formatShortDate(new Date(startsAt))}`;
+const datesOf = (count: number, startsAt: string) =>
+  `${count > 1 ? `${count} dates from ` : ""}${formatShortDate(new Date(startsAt))}`;
+
+function Canceled({ canceled, onDismiss }: { canceled: CanceledNotice[]; onDismiss: () => void }) {
+  const [only] = canceled;
+  if (canceled.length === 1) {
+    return (
+      <Alert tone="error" title={`${only.title} is canceled`} onDismiss={onDismiss}>
+        {datesOf(only.eventIds.length, only.startsAt)}. {eventLink(only.eventIds[0], "See the event")}
+      </Alert>
+    );
+  }
+  return (
+    <Alert tone="error" title="Some of your events are canceled" onDismiss={onDismiss}>
+      <ul className="flex flex-col gap-1">
+        {canceled.map((c) => (
+          <li key={c.eventIds[0]}>
+            {eventLink(c.eventIds[0], c.title)} · {datesOf(c.eventIds.length, c.startsAt)}
+          </li>
+        ))}
+      </ul>
+    </Alert>
+  );
+}
 
 function Leads({ leads, onDismiss }: { leads: LeadNotice[]; onDismiss: () => void }) {
   const [only] = leads;
   if (leads.length === 1) {
     return (
       <Alert tone="brand" title={`You're ${only.role === "lead" ? "leading" : "sweeping"} ${only.title}`} onDismiss={onDismiss}>
-        {datesOf(only)}. We&apos;ve marked you as going. Can&apos;t make it? Change your reply on {eventLink(only.eventId, "the event's page")}.
+        {datesOf(only.ids.length, only.startsAt)}. We&apos;ve marked you as going. Can&apos;t make it? Change your reply on {eventLink(only.eventId, "the event's page")}.
       </Alert>
     );
   }
@@ -91,7 +117,7 @@ function Leads({ leads, onDismiss }: { leads: LeadNotice[]; onDismiss: () => voi
       <ul className="flex flex-col gap-1">
         {leads.map((l) => (
           <li key={l.ids[0]}>
-            {l.role === "lead" ? "Lead" : "Sweep"} {eventLink(l.eventId, l.title)} · {datesOf(l)}
+            {l.role === "lead" ? "Lead" : "Sweep"} {eventLink(l.eventId, l.title)} · {datesOf(l.ids.length, l.startsAt)}
           </li>
         ))}
       </ul>
