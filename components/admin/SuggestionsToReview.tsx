@@ -78,7 +78,7 @@ export function DecidedSuggestions({ suggestions }: { suggestions: Suggestion[] 
             <p className="text-small text-weak">
               {s.decidedBy && (
                 <>
-                  By <StaffName staff={s.decidedByStaff}>{s.decidedBy === "You" ? "you" : s.decidedBy}</StaffName> ·{" "}
+                  {s.status === "approved" ? "Added" : "Declined"} by <StaffName staff={s.decidedByStaff}>{s.decidedBy === "You" ? "you" : s.decidedBy}</StaffName> ·{" "}
                 </>
               )}
               <About suggestion={s} />
