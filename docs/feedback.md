@@ -201,7 +201,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 
 ## Round A: bugs and confusing things
 
-- [ ] 32. Reply drawer cut off on an iPhone 13 Pro in Safari (done, waiting for a check on that phone)
+- [x] 32. Reply drawer cut off on an iPhone 13 Pro in Safari
 - [x] 2. The Calendar tab says "New" but the calendar doesn't show which event. Upcoming only covers the next 60 days, so later events count for Calendar alone
 - [ ] 7. "New" goes once the event has been opened, also when swiping back, and otherwise after 14 days (done, waiting to be checked)
 - [ ] 48. A time that was still to be decided shows as "New time", with "was TBD" (done, waiting to be checked)
