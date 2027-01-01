@@ -243,7 +243,7 @@ function Details({ event }: { event: Detail }) {
           </DetailRow>
         )}
         {event.cafeStop && (
-          <DetailRow label="Café stop" icon={<span aria-hidden className="mr-1 text-strong">☕</span>}>
+          <DetailRow label="Café stop" icon={<span aria-hidden className="flex w-4 shrink-0 justify-center text-strong">☕</span>}>
             {event.cafeName ? <Place name={event.cafeName} address={event.cafeAddress} url={null} /> : <p>TBD</p>}
           </DetailRow>
         )}
