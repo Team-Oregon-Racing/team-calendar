@@ -239,7 +239,7 @@ function Details({ event, manage }: { event: Detail; manage?: ManageLeads }) {
           </DetailRow>
         )}
         {event.cafeStop && (
-          <DetailRow label="Café stop">
+          <DetailRow label="Café stop" icon={<span aria-hidden className="mr-1 text-strong">☕</span>}>
             {event.cafeName ? <Place name={event.cafeName} address={event.cafeAddress} url={null} /> : <p>TBD</p>}
           </DetailRow>
         )}
