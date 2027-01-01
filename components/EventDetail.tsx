@@ -111,9 +111,11 @@ export function EventDetail({
         (!event.canceled || event.myRsvp) && <YourReply event={rsvpPart(event)} />
       )}
 
-      <Details event={event} manage={manage} />
-
-      {calendar && !event.canceled && !event.ended && <OtherCalendars {...calendar} />}
+      {/* As close as two event cards on the same date. */}
+      <div className="flex flex-col gap-3">
+        <Details event={event} manage={manage} />
+        {calendar && !event.canceled && !event.ended && <OtherCalendars {...calendar} />}
+      </div>
 
       {event.type === "camp" && schedule && <CampSchedule schedule={schedule} />}
 
