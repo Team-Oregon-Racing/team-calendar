@@ -10,7 +10,7 @@ import { TeamOnly } from "@/components/TeamOnly";
 import { Volunteer } from "@/components/Volunteer";
 import { FillSpot, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { YourReply } from "@/components/YourReply";
-import { CalendarIcon, PinIcon, RepeatIcon, RouteIcon } from "@/components/ui/icons";
+import { CalendarIcon, CoffeeIcon, PinIcon, RepeatIcon, RouteIcon } from "@/components/ui/icons";
 import { Alert, Avatar, Badge, Card, DownloadLink, ExternalLink, Heading, PartnerLogo, RolePlate, Tag, TextLink } from "@/components/ui";
 import type { AfterEvent as After } from "@/lib/after-event";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
@@ -243,7 +243,7 @@ function Details({ event }: { event: Detail }) {
           </DetailRow>
         )}
         {event.cafeStop && (
-          <DetailRow label="Café stop" icon={<span aria-hidden className="flex w-4 shrink-0 justify-center text-strong">☕</span>}>
+          <DetailRow label="Café stop" icon={<CoffeeIcon className="mt-0.5 size-4 shrink-0" />}>
             {event.cafeName ? <Place name={event.cafeName} address={event.cafeAddress} url={null} /> : <p>TBD</p>}
           </DetailRow>
         )}

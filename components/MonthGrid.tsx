@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { EventCard } from "@/components/EventCard";
 import { Drawer, NavBadge, cn } from "@/components/ui";
+import { CoffeeIcon } from "@/components/ui/icons";
 import type { EventSummary } from "@/lib/event-types";
 import { addDays, dayKey, formatDayHeading, formatShortDay } from "@/lib/format";
 import { weekdayOf } from "@/lib/recurrence";
@@ -182,7 +183,7 @@ function DayCell({
               e.canceled ? "bg-fill-error-weak text-error line-through" : "bg-fill-brand-weak text-brand",
             )}
           >
-            {e.cafeStop && "☕ "}
+            {e.cafeStop && <CoffeeIcon className="mr-1 inline size-3.5 align-[-2px]" />}
             {e.title}
           </span>
         ))}

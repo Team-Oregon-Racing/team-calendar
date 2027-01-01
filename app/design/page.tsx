@@ -51,6 +51,7 @@ import {
 import { helperBadges, levels, mixBadges, praiseBadges, raceBadges } from "@/lib/badges";
 import { spiceLabels, starLabels } from "@/lib/ratings";
 import { CAFE_STOP, vibeLabels } from "@/lib/event-types";
+import { CoffeeIcon } from "@/components/ui/icons";
 import { FilterTagDemo } from "./FilterTagDemo";
 import { SearchInputDemo } from "./SearchInputDemo";
 
@@ -217,7 +218,10 @@ export default function DesignPage() {
           <Tag>Gravel</Tag>
           <Tag>No-drop</Tag>
           <Tag>45 mi</Tag>
-          <Tag>{CAFE_STOP}</Tag>
+          <Tag>
+            <CoffeeIcon className="size-4 shrink-0" />
+            {CAFE_STOP}
+          </Tag>
           <Tag size="sm">Small tag</Tag>
           <Tag>
             <EventTypeIcon type="ride" />
@@ -293,7 +297,10 @@ export default function DesignPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Tag>Road</Tag>
-            <Tag>{CAFE_STOP}</Tag>
+            <Tag>
+            <CoffeeIcon className="size-4 shrink-0" />
+            {CAFE_STOP}
+          </Tag>
             <Badge tone="success">Going</Badge>
           </div>
           <div className="flex items-center gap-3">

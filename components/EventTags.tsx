@@ -1,6 +1,7 @@
 import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { EventTypeIcon } from "@/components/EventTypeIcon";
 import { Badge, ShieldLockIcon, Tag } from "@/components/ui";
+import { CoffeeIcon } from "@/components/ui/icons";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import {
   CAFE_STOP,
@@ -64,7 +65,12 @@ export function EventTags({
 
       {event.vibe && <Tag size={size}>{vibeLabels[event.vibe]}</Tag>}
       {event.noDrop && <Tag size={size}>{NO_DROP}</Tag>}
-      {event.cafeStop && <Tag size={size}>{CAFE_STOP}</Tag>}
+      {event.cafeStop && (
+        <Tag size={size}>
+          <CoffeeIcon className="size-4 shrink-0" />
+          {CAFE_STOP}
+        </Tag>
+      )}
 
       {/* The shield and lock tell admins it's private. */}
       {event.audience === "admins" && (

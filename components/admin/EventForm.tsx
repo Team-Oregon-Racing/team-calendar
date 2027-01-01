@@ -20,7 +20,7 @@ import {
   TextArea,
   TextInput,
 } from "@/components/ui";
-import { CalendarIcon, PinIcon } from "@/components/ui/icons";
+import { CalendarIcon, CoffeeIcon, PinIcon } from "@/components/ui/icons";
 import {
   EVENT_PAGES,
   NEW_ORGANIZER,
@@ -770,8 +770,9 @@ export function EventForm({
                 {outside && (
                   // Its own box, so it isn't lost among the other places.
                   <section aria-label="Café stop" className="flex flex-col gap-4 rounded-md border border-stroke-weak bg-sunken p-4">
-                    <Heading level={3} size={4}>
-                      ☕{"\u00a0"} Café stop
+                    <Heading level={3} size={4} className="flex items-center gap-2">
+                      <CoffeeIcon className="size-5 shrink-0 text-icon" />
+                      Café stop
                     </Heading>
                     <Switch
                       label={`This ${noun} stops at a café`}

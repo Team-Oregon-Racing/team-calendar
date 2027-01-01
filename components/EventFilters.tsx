@@ -6,6 +6,7 @@ import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { EventTypeIcon } from "@/components/EventTypeIcon";
 import { WsbaSwitch } from "@/components/WsbaSwitch";
 import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, LogoMark, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
+import { CoffeeIcon } from "@/components/ui/icons";
 import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, highlightLabels, vibeLabels, type EventSummary, type EventType, type Highlight } from "@/lib/event-types";
 import type { FilterChoices } from "@/lib/events";
 
@@ -66,6 +67,7 @@ const filterGroups = ({ disciplines, admin, showsWsba }: FilterChoices): Group[]
     every: true,
     either: [EXTRAS.obra, EXTRAS.wsba],
     icon: (o) => {
+      if (o === EXTRAS.cafe) return <CoffeeIcon className="size-4 shrink-0" />;
       if (o === EXTRAS.virtual) return <ScreenIcon className="size-4 shrink-0" />;
       const highlight = (Object.keys(highlightLabels) as Highlight[]).find((h) => highlightLabels[h] === o);
       return highlight && <HighlightIcon kind={highlight} />;

@@ -110,6 +110,17 @@ export function RouteIcon(props: IconProps) {
   );
 }
 
+/** A cup on a saucer, for café stops. One wisp of steam: two look like eyes. */
+export function CoffeeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 8h12.5v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16.5 9.5h1a2.5 2.5 0 0 1 0 5h-1.25" />
+      <path d="M3 21.5h15" />
+      <path d="M10.25 4.75c-1.2-.9 1.2-2 0-3.25" />
+    </Icon>
+  );
+}
+
 export function BookmarkIcon(props: IconProps) {
   return (
     <Icon {...props}>
