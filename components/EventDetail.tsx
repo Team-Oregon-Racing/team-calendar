@@ -113,7 +113,8 @@ export function EventDetail({
 
       {/* As close as two event cards on the same date. */}
       <div className="flex flex-col gap-3">
-        <Details event={event} manage={manage} />
+        <Details event={event} />
+        <Plan event={event} manage={manage} />
         {calendar && !event.canceled && !event.ended && <OtherCalendars {...calendar} />}
       </div>
 
@@ -198,7 +199,10 @@ function countText({ type, counts, ended, cameToo }: Detail) {
   return parts.join(" · ");
 }
 
-function Details({ event, manage }: { event: Detail; manage?: ManageLeads }) {
+/** Labels on the left of what they name, or above it on phones. */
+const detailRows = "grid gap-4 sm:grid-cols-[8rem_1fr] sm:gap-x-6";
+
+function Details({ event }: { event: Detail }) {
   const where =
     event.locationType === "virtual" ? (
       <>
@@ -217,7 +221,7 @@ function Details({ event, manage }: { event: Detail; manage?: ManageLeads }) {
 
   return (
     <Card size="sm">
-      <dl className="grid gap-4 sm:grid-cols-[8rem_1fr] sm:gap-x-6">
+      <dl className={detailRows}>
         {event.camp && (
           <DetailRow label="Part of">
             <p>
@@ -293,7 +297,6 @@ function Details({ event, manage }: { event: Detail; manage?: ManageLeads }) {
             <p className="whitespace-pre-line">{event.description}</p>
           </DetailRow>
         )}
-        <Plan event={event} manage={manage} />
       </dl>
     </Card>
   );
@@ -317,38 +320,42 @@ function OtherCalendars({ google, download }: CalendarLinks) {
   );
 }
 
-/** What's on offer: distances or categories, and pace groups with their lead and sweep. */
+/** What's on offer, in a card of its own: distances or categories, and pace groups with their lead and sweep. */
 function Plan({ event, manage }: { event: Detail; manage?: ManageLeads }) {
   const units = event.myUnits;
   const many = event.options.length > 1;
   const distances = many ? "Distances" : "Distance";
   const withGroups = event.options.some((o) => o.paceGroups.length > 0);
   const label = event.type === "race" ? (many ? "Categories" : "Category") : withGroups ? `${distances} / Pace groups` : distances;
+  const wholeRide = event.ledByTeam ? event.wholeRide : null;
+  if (event.options.length === 0 && event.paceGroups.length === 0 && !wholeRide) return null;
   return (
-    <>
-      {event.options.length > 0 && (
-        <DetailRow label={label}>
-          <ul className="flex flex-col gap-4">
-            {event.options.map((o) => (
-              <li key={o.id} className="flex flex-col gap-3">
-                <OptionInfo option={o} units={units} />
-                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} event={event} manage={manage} />}
-              </li>
-            ))}
-          </ul>
-        </DetailRow>
-      )}
-      {event.paceGroups.length > 0 && (
-        <DetailRow label="Pace groups">
-          <PaceGroupList groups={event.paceGroups} event={event} manage={manage} />
-        </DetailRow>
-      )}
-      {event.wholeRide && event.ledByTeam && (
-        <DetailRow label="Lead and sweep">
-          <LeadAndSweep of={{ ...event.wholeRide, name: null }} event={event} manage={manage} />
-        </DetailRow>
-      )}
-    </>
+    <Card size="sm">
+      <dl className={detailRows}>
+        {event.options.length > 0 && (
+          <DetailRow label={label}>
+            <ul className="flex flex-col gap-4">
+              {event.options.map((o) => (
+                <li key={o.id} className="flex flex-col gap-3">
+                  <OptionInfo option={o} units={units} />
+                  {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} event={event} manage={manage} />}
+                </li>
+              ))}
+            </ul>
+          </DetailRow>
+        )}
+        {event.paceGroups.length > 0 && (
+          <DetailRow label="Pace groups">
+            <PaceGroupList groups={event.paceGroups} event={event} manage={manage} />
+          </DetailRow>
+        )}
+        {wholeRide && (
+          <DetailRow label="Lead and sweep">
+            <LeadAndSweep of={{ ...wholeRide, name: null }} event={event} manage={manage} />
+          </DetailRow>
+        )}
+      </dl>
+    </Card>
   );
 }
 
