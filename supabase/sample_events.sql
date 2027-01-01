@@ -367,13 +367,13 @@ insert into public.event_series (id, rrule, start_date, end_date, local_start_ti
 values ('d0000000-0000-0000-0000-000000000002', 'FREQ=WEEKLY;BYDAY=WE',
   current_date + pg_temp.next(3), current_date + pg_temp.next(3) + 21, '18:00', 'a0000000-0000-0000-0000-000000000001');
 insert into public.events (id, type, title, description, starts_at, ends_at, location_name, address, ride_area,
-  organizer_id, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, series_id, created_by)
+  organizer_id, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, series_id, created_by, run_type)
 select ('e0000000-0000-0000-0000-0000000002' || lpad(n::text, 2, '0'))::uuid, 'run', 'Not-So-Secret Run Club',
   'Easy miles along the river, then something warm. Runners of every speed are welcome.',
   pg_temp.at(pg_temp.next(3) + 7 * n, '18:00'), pg_temp.at(pg_temp.next(3) + 7 * n, '19:15'),
   'The fountain', 'SW Naito Pkwy, Portland', 'Eastbank Esplanade', pg_temp.org('Team Oregon'), 'social', true,
   true, 'The roastery', 'SE Division St, Portland', 'team',
-  'd0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001'
+  'd0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001', 'road'
 from generate_series(0, 3) n;
 insert into public.event_options (event_id, name, distance_km, sort)
 select id, '4 mi', 6.4, 1 from public.events where series_id = 'd0000000-0000-0000-0000-000000000002';

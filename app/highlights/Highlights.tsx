@@ -376,6 +376,7 @@ const ride: EventSummary = {
   rideArea: null,
   discipline: { id: "road", name: "Road" },
   subdiscipline: null,
+  runType: null,
   wtfnbOnly: false,
   canceled: false,
   canceledPart: null,

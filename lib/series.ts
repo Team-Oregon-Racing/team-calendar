@@ -57,6 +57,7 @@ const FIELDS = [
   "newOrganizer",
   "disciplineId",
   "subdisciplineId",
+  "runType",
   "vibe",
   "noDrop",
   "registrationUrl",

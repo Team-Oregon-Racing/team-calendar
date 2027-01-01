@@ -9,6 +9,7 @@ import {
   audienceLabels,
   disciplineLabel,
   eventTypeLabels,
+  kindLabel,
   vibeLabels,
   type EventSummary,
   type MyStatus,
@@ -17,6 +18,7 @@ import {
 type Tagged = Pick<
   EventSummary,
   | "type"
+  | "runType"
   | "wtfnbOnly"
   | "audience"
   | "vibe"
@@ -53,7 +55,7 @@ export function EventTags({
 
       <Tag size={size}>
         <EventTypeIcon type={event.type} />
-        {eventTypeLabels[event.type]}
+        {kindLabel(event.type, event.runType)}
       </Tag>
       {inCamp && <Tag size={size}>{eventTypeLabels.camp}</Tag>}
       {discipline && (

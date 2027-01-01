@@ -2,7 +2,7 @@ import { io } from "next/cache";
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NO_SUBTYPE, type EventForm, type FormChoices, type LinkKind, type SeriesInfo } from "@/lib/event-form";
-import { isRideOrRun, type Audience, type EventType, type GroupVibe, type Vibe } from "@/lib/event-types";
+import { isRideOrRun, type Audience, type EventType, type GroupVibe, type RunType, type Vibe } from "@/lib/event-types";
 import { importedFrom, type ImportSource } from "@/lib/event-types";
 import { clockTime, dayKey, eventLocked, fromKm, isDistanceName, paceFromKph, type Units } from "@/lib/format";
 import { describeRule } from "@/lib/recurrence";
@@ -212,6 +212,7 @@ type EventRow = {
   organizer_id: string | null;
   discipline_id: string | null;
   subdiscipline_id: string | null;
+  run_type: RunType | null;
   vibe: Vibe | null;
   no_drop: boolean;
   cafe_stop: boolean;
@@ -253,7 +254,7 @@ type EventRow = {
 };
 
 const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, vibe, no_drop, cafe_stop, cafe_name, cafe_address,
+  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, run_type, vibe, no_drop, cafe_stop, cafe_name, cafe_address,
   audience, ride_area, rollout_time, times_tbd, end_name, end_address, series_id, series:event_series (rrule),
   registration_url, website_url, wtfnb_only, camp_id, canceled_at, created_at, updated_at,
   source, pinned_fields, sync_flag, obra_values,
@@ -382,6 +383,7 @@ function toForm(data: EventRow, units: Units): EventForm {
     fromObra: data.source !== "manual",
     disciplineId: data.discipline_id ?? "",
     subdisciplineId: data.subdiscipline_id ?? (data.discipline_id ? NO_SUBTYPE : ""),
+    runType: data.run_type ?? "",
     vibe: data.vibe ?? "",
     noDrop: data.no_drop,
     audience: data.audience ?? "",

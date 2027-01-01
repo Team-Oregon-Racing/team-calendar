@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Badge, Card, Heading, Tag } from "@/components/ui";
 import type { Suggestion, SuggestionStatus } from "@/lib/suggestions";
 import { EventTypeIcon } from "@/components/EventTypeIcon";
-import { eventTypeLabels } from "@/lib/event-types";
+import { kindLabel } from "@/lib/event-types";
 import { formatClock, formatShortDate, formatShortDay } from "@/lib/format";
 
 const statuses: Record<SuggestionStatus, { label: string; tone: "warning" | "success" | "neutral" }> = {
@@ -61,7 +61,7 @@ function CardFace({
       <div className="flex flex-wrap items-center gap-2">
         <Tag size="sm">
           <EventTypeIcon type={form.type} />
-          {eventTypeLabels[form.type]}
+          {kindLabel(form.type, form.runType || null)}
         </Tag>
         {form.repeat && <Tag size="sm">Recurring</Tag>}
       </div>

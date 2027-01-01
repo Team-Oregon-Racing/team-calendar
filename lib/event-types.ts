@@ -29,6 +29,14 @@ export const eventTypeLabels: Record<EventType, string> = {
   camp: "⛺\u00a0 Team camp",
 };
 
+/** What a run is on. Rides have disciplines instead. */
+export type RunType = "road" | "trail" | "track";
+export const runTypeLabels: Record<RunType, string> = { road: "Road", trail: "Trail", track: "Track" };
+
+/** What an event is, for its tag, such as "Race" or "Run · Trail". */
+export const kindLabel = (type: EventType, runType: RunType | null) =>
+  type === "run" && runType ? `${eventTypeLabels.run} · ${runTypeLabels[runType]}` : eventTypeLabels[type];
+
 /** Rides and runs, which have a vibe, distances, pace groups, and a lead and sweep. */
 export const isRideOrRun = (type: EventType) => type === "ride" || type === "run";
 
@@ -146,6 +154,8 @@ export type EventSummary = {
   rideArea: string | null;
   discipline: { id: string; name: string } | null;
   subdiscipline: string | null;
+  /** Runs: on roads, trails or a track, when it says. */
+  runType: RunType | null;
   wtfnbOnly: boolean;
   canceled: boolean;
   /** How much of a recurring event is off with it, or null when it isn't canceled or doesn't repeat. */

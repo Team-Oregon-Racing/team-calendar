@@ -7,7 +7,7 @@ import { EventTypeIcon } from "@/components/EventTypeIcon";
 import { WsbaSwitch } from "@/components/WsbaSwitch";
 import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, LogoMark, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
 import { CoffeeIcon } from "@/components/ui/icons";
-import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, highlightLabels, vibeLabels, type EventSummary, type EventType, type Highlight } from "@/lib/event-types";
+import { CAFE_STOP, NO_DROP, audienceLabel, audienceLabels, eventTypeLabels, highlightLabels, vibeLabels, type EventSummary, type EventType, type Highlight, type RunType } from "@/lib/event-types";
 import type { FilterChoices } from "@/lib/events";
 
 type Group = {
@@ -33,6 +33,8 @@ const WTFNB = "WTFNB+ only";
 const HIDDEN = "Hidden by you";
 const hiddenByThem = (e: EventSummary) => e.hidden !== null && e.hidden !== "wsba";
 
+const RUNS: Record<RunType, string> = { road: "Road run", trail: "Trail run", track: "Track run" };
+
 const NEW = "New";
 const CANCELED = "Canceled";
 const RESCHEDULED = "Rescheduled";
@@ -50,6 +52,7 @@ const filterGroups = ({ disciplines, admin, showsWsba }: FilterChoices): Group[]
     options: [audienceLabels.team, COMMUNITY, WTFNB, ...(admin ? [audienceLabels.admins] : [])],
   },
   { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines, icon: (o) => <DisciplineIcon name={o} /> },
+  { label: "Runs", of: (e) => [e.runType && RUNS[e.runType]], options: Object.values(RUNS) },
   { label: "Changes", of: (e) => [e.isNew && NEW, e.canceled ? CANCELED : e.dateChanged && RESCHEDULED], options: [NEW, CANCELED, RESCHEDULED] },
   {
     label: "More",

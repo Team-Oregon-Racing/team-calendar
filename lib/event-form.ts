@@ -2,7 +2,7 @@
 // action (server). Distances and speeds here are in the form's `units`;
 // the save action turns them into kilometres. No database access here.
 
-import type { Audience, EventType, GroupVibe, Vibe } from "@/lib/event-types";
+import type { Audience, EventType, GroupVibe, RunType, Vibe } from "@/lib/event-types";
 import type { Units } from "@/lib/format";
 import { noRepeat, type Repeat } from "@/lib/recurrence";
 
@@ -96,6 +96,8 @@ export type EventForm = {
   newOrganizer: string;
   disciplineId: string;
   subdisciplineId: string;
+  /** Runs: on roads, trails or a track. */
+  runType: RunType | "";
   /** Rides: what it's like, and whether nobody gets left behind. */
   vibe: Vibe | "";
   noDrop: boolean;
@@ -185,6 +187,7 @@ export function emptyEventForm(): EventForm {
     newOrganizer: "",
     disciplineId: "",
     subdisciplineId: "",
+    runType: "",
     vibe: "",
     noDrop: false,
     audience: "community",
@@ -213,6 +216,7 @@ export function cleanForm(raw: unknown): EventForm {
   if (from.rideType === "no_drop") form.noDrop = true;
   if (!form.vibe) form.vibe = from.social === true ? "social" : from.rideType === "spirited" ? "spicy" : "";
   if (!["social", "spicy", "extra_spicy", "mixed"].includes(form.vibe)) form.vibe = "";
+  if (!["road", "trail", "track"].includes(form.runType)) form.runType = "";
   // Members can't suggest admin only events, or put one on a camp's schedule.
   form.campId = "";
   if (form.audience !== "team") form.audience = "community";

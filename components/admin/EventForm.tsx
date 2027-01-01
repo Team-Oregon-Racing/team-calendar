@@ -37,7 +37,7 @@ import {
   type SeriesInfo,
 } from "@/lib/event-form";
 import { EventTypeIcon } from "@/components/EventTypeIcon";
-import { NO_DROP, eventTypeLabels, hasAudience, isRideOrRun, vibeHints, vibeLabels, type EventType, type GroupVibe, type Vibe } from "@/lib/event-types";
+import { NO_DROP, eventTypeLabels, hasAudience, isRideOrRun, runTypeLabels, vibeHints, vibeLabels, type EventType, type GroupVibe, type RunType, type Vibe } from "@/lib/event-types";
 import { addDays, formatShortDay, fromKm, kphFromPace, paceFromKph, toKm, type Units } from "@/lib/format";
 import { daysOf, noRepeat } from "@/lib/recurrence";
 import { withoutLeads } from "@/lib/series";
@@ -521,6 +521,21 @@ export function EventForm({
             )}
           </div>
         )}
+        {isRun && (
+          <Select
+            label="Subtype"
+            optional
+            value={form.runType}
+            onChange={(e) => set({ runType: e.target.value as RunType | "" })}
+          >
+            <option value="">None</option>
+            {(Object.keys(runTypeLabels) as RunType[]).map((t) => (
+              <option key={t} value={t}>
+                {runTypeLabels[t]}
+              </option>
+            ))}
+          </Select>
+        )}
         <Select
           label="Organizer"
           optional={form.fromObra}
@@ -614,6 +629,7 @@ export function EventForm({
                   type,
                   disciplineId: "",
                   subdisciplineId: "",
+                  runType: "",
                   // Speeds for rides and paces for runs don't mean the same.
                   ...((type === "run") !== isRun
                     ? { paceGroups: form.paceGroups.map((g) => ({ ...g, speedMin: "", speedMax: "" })) }

@@ -1,7 +1,7 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
 import { getCancellations } from "@/lib/cancellations";
-import { dateChangedLately, importedFrom, type Audience, type Camp, type CanceledPart, type EventType, type GroupVibe, type Hidden, type ImportSource, type MyStatus, type Response, type Vibe } from "@/lib/event-types";
+import { dateChangedLately, importedFrom, type Audience, type Camp, type CanceledPart, type EventType, type GroupVibe, type Hidden, type ImportSource, type MyStatus, type Response, type RunType, type Vibe } from "@/lib/event-types";
 import { addDays, dayKey, eventEnd, eventLocked, formatResult, type Units } from "@/lib/format";
 import { getSeriesEnds } from "@/lib/events";
 import { describeRule, repeatsText, withEnd } from "@/lib/recurrence";
@@ -78,6 +78,7 @@ export type EventDetail = {
   wholeRide: { id: string; lead: Person | null; sweep: Person | null } | null;
   discipline: string | null;
   subdiscipline: string | null;
+  runType: RunType | null;
   vibe: Vibe | null;
   noDrop: boolean;
   cafeStop: boolean;
@@ -190,6 +191,7 @@ type Row = {
   map_url: string | null;
   virtual_platform: string | null;
   join_url: string | null;
+  run_type: RunType | null;
   vibe: Vibe | null;
   no_drop: boolean;
   cafe_stop: boolean;
@@ -284,7 +286,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .from("events")
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
+       virtual_platform, join_url, run_type, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        created_at, updated_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at, featured,
        website_url, date_changed_at, moved_from, was_tbd, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team, ridewithgps_url, logo_path, logo_dark_path),
@@ -509,6 +511,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       : null,
     discipline: row.discipline?.name ?? null,
     subdiscipline: row.subdiscipline?.name ?? null,
+    runType: row.run_type,
     vibe: row.vibe,
     noDrop: row.no_drop,
     cafeStop: row.cafe_stop,

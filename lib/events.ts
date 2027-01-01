@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { getMyRole } from "@/lib/admin-events";
 import { addDays, addMonths, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
-import { CAFE_STOP, NO_DROP, dateChangedLately, eventTypeLabels, importedFrom, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Hidden, type Highlight, type Response, type Vibe } from "@/lib/event-types";
+import { CAFE_STOP, NO_DROP, dateChangedLately, eventTypeLabels, importedFrom, runTypeLabels, type RunType, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Hidden, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getCancellations, type Cancellation } from "@/lib/cancellations";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
@@ -20,6 +20,7 @@ type Row = {
   location_type: "in_person" | "virtual";
   location_name: string | null;
   virtual_platform: string | null;
+  run_type: RunType | null;
   vibe: Vibe | null;
   no_drop: boolean;
   cafe_stop: boolean;
@@ -175,6 +176,8 @@ function searchText(row: Row) {
     row.subdiscipline?.name,
     row.camp?.title,
     eventTypeLabels[row.type],
+    // So "trail run" finds it.
+    row.run_type && `${runTypeLabels[row.run_type]} run`,
     row.vibe && vibeLabels[row.vibe],
     row.no_drop && NO_DROP,
     // People look for "coffee" as much as "café".
@@ -272,7 +275,7 @@ async function withPast(supabase: Awaited<ReturnType<typeof createClient>>, me: 
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-  vibe, no_drop, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, was_tbd, source, featured,
+  run_type, vibe, no_drop, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, was_tbd, source, featured,
   organizer:organizers (is_team, name),
   series_id, series:event_series (rrule),
   discipline:disciplines!events_discipline_id_fkey (id, name),
@@ -458,6 +461,7 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, u
     timesTbd: row.times_tbd,
     discipline: row.discipline,
     subdiscipline: row.subdiscipline?.name ?? null,
+    runType: row.run_type,
     wtfnbOnly: row.wtfnb_only,
     canceled: row.canceled_at !== null,
     canceledPart: cancellations.get(row.id)?.part ?? null,
