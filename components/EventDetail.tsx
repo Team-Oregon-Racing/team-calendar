@@ -10,8 +10,8 @@ import { TeamOnly } from "@/components/TeamOnly";
 import { Volunteer } from "@/components/Volunteer";
 import { FillSpot, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { YourReply } from "@/components/YourReply";
-import { CalendarIcon, DownloadIcon, PinIcon, RepeatIcon } from "@/components/ui/icons";
-import { Alert, Avatar, Badge, Card, ExternalLink, Heading, PartnerLogo, RolePlate, Tag, TextLink } from "@/components/ui";
+import { CalendarIcon, PinIcon, RepeatIcon } from "@/components/ui/icons";
+import { Alert, Avatar, Badge, Card, DownloadLink, ExternalLink, Heading, PartnerLogo, RolePlate, Tag, TextLink } from "@/components/ui";
 import type { AfterEvent as After } from "@/lib/after-event";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
 import { rescheduledText, vibeLabels, type EventSummary } from "@/lib/event-types";
@@ -111,7 +111,9 @@ export function EventDetail({
         (!event.canceled || event.myRsvp) && <YourReply event={rsvpPart(event)} />
       )}
 
-      <Details event={event} calendar={event.canceled || event.ended ? undefined : calendar} manage={manage} />
+      <Details event={event} manage={manage} />
+
+      {calendar && !event.canceled && !event.ended && <OtherCalendars {...calendar} />}
 
       {event.type === "camp" && schedule && <CampSchedule schedule={schedule} />}
 
@@ -194,7 +196,7 @@ function countText({ type, counts, ended, cameToo }: Detail) {
   return parts.join(" · ");
 }
 
-function Details({ event, calendar, manage }: { event: Detail; calendar?: CalendarLinks; manage?: ManageLeads }) {
+function Details({ event, manage }: { event: Detail; manage?: ManageLeads }) {
   const where =
     event.locationType === "virtual" ? (
       <>
@@ -212,7 +214,7 @@ function Details({ event, calendar, manage }: { event: Detail; calendar?: Calend
   const whereLabel = event.locationType === "virtual" ? "Where (virtual)" : meets ? "Meet and roll out" : "Where";
 
   return (
-    <Card size="sm" className="flex flex-col gap-5">
+    <Card size="sm">
       <dl className="grid gap-4 sm:grid-cols-[8rem_1fr] sm:gap-x-6">
         {event.camp && (
           <DetailRow label="Part of">
@@ -284,23 +286,31 @@ function Details({ event, calendar, manage }: { event: Detail; calendar?: Calend
             <LinkList links={event.links} />
           </DetailRow>
         )}
-        <Plan event={event} manage={manage} />
-        {calendar && (
-          <DetailRow label="Send to a different calendar">
-            <ul className="flex flex-col gap-1">
-              <li>
-                <ExternalLink url={calendar.google}>Google Calendar</ExternalLink>
-              </li>
-              <li>
-                <TextLink href={calendar.download} download className="text-small">
-                  Apple Calendar, Outlook or other (.ics file) <DownloadIcon className="inline size-4 align-text-bottom" />
-                </TextLink>
-              </li>
-            </ul>
+        {event.description && (
+          <DetailRow label="About">
+            <p className="whitespace-pre-line">{event.description}</p>
           </DetailRow>
         )}
+        <Plan event={event} manage={manage} />
       </dl>
-      {event.description && <p className="whitespace-pre-line text-strong">{event.description}</p>}
+    </Card>
+  );
+}
+
+/** Links for putting the event in the member's own calendar. */
+function OtherCalendars({ google, download }: CalendarLinks) {
+  return (
+    <Card size="sm" className="flex flex-col gap-1">
+      {/* A label like the ones in the details, since this is a small extra. */}
+      <h2 className="text-tiny font-semibold text-weak">Send to a different calendar</h2>
+      <ul className="flex flex-col gap-1">
+        <li>
+          <ExternalLink url={google}>Google Calendar</ExternalLink>
+        </li>
+        <li>
+          <DownloadLink url={download}>Apple Calendar, Outlook or other (.ics file)</DownloadLink>
+        </li>
+      </ul>
     </Card>
   );
 }

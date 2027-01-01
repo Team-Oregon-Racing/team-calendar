@@ -62,4 +62,4 @@ export { StaffName, StaffShield } from "./StaffName";
 export { TabLinks, Tabs } from "./Tabs";
 export { FilterTag, Tag } from "./Tag";
 export { ViewSwitch } from "./ViewSwitch";
-export { ArrowLink, Divider, ExternalLink, Eyebrow, Heading, TextLink } from "./Text";
+export { ArrowLink, Divider, DownloadLink, ExternalLink, Eyebrow, Heading, TextLink } from "./Text";

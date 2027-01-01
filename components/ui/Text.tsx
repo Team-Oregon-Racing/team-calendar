@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 import { cn } from "./cn";
-import { ExternalIcon } from "./icons";
+import { DownloadIcon, ExternalIcon } from "./icons";
 
 const headingStyles = {
   1: "text-h2 sm:text-h1 font-semibold",
@@ -87,6 +87,16 @@ export function ExternalLink({ url, logo, children }: { url: string; logo?: "rid
       <span className="underline underline-offset-2 group-hover/link:decoration-2">{children}</span>
       <ExternalIcon className="ml-1 inline size-4 align-[-2px]" />
       <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+/** Link that saves a file instead of opening a page. */
+export function DownloadLink({ url, children }: { url: string; children: ReactNode }) {
+  return (
+    <a href={url} download className="group/link text-small text-brand">
+      <span className="underline underline-offset-2 group-hover/link:decoration-2">{children}</span>
+      <DownloadIcon className="ml-1 inline size-4 align-[-2px]" />
     </a>
   );
 }
