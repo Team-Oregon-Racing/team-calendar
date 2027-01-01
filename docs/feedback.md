@@ -181,7 +181,7 @@ Numbers match the second list (18 and 20 were blank). Tick an item when it is on
 - [x] 22. Spot recurring races from OBRA and make them a series
 - [x] 23. Hide events or series you're not interested in
 - [x] 5, 6. Highlight popular events, ones that need people, and certain kinds
-- [ ] 13. Comments on events
+- 13. Comments on events (dropped December 31)
 - [x] 10, 12. Badges: events attended, first in a series, leading and sweeping, finishes and podiums in races, and mixing it up
 - [ ] 29. Team Oregon Wrapped at the end of the year
 
@@ -217,8 +217,8 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 
 ## Round B: wording, icons and layout
 
-- [ ] 9. The fun title on a lead or sweep plate says lead or sweep
-- [ ] 19. Lead and sweep plates are the same size (the labels are, the plates aren't yet)
+- [x] 9. The fun title on a lead or sweep plate says lead or sweep
+- [x] 19. Lead and sweep plates are the same size
 - [ ] 18, 30. Download icon on the calendar file; calendar and location icons for date and place
 - [ ] 22. Confirm that a suggestion was approved or declined (admins see it; telling the person who suggested it is 12 on the third list)
 - [ ] 38. You volunteered folds up with a count, and suggestions have their own tab (already there, waiting to be checked)
@@ -248,7 +248,7 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 
 - [ ] 25. Subscribe to a filtered calendar
 - [ ] 27. Feedback and bug reports in the app
-- [ ] 28. Keep past years in a small file and clear them from the database
+- 28. Keep past years in a small file and clear them from the database (dropped December 31)
 - [ ] 39. Leads post an announcement, also to Slack
 - [ ] 49. Races from the WSBA calendar: cyclocross, road, XC and gravel only, with a switch to show or hide them (done, waiting to be checked)
 
@@ -345,10 +345,13 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [ ] 65. A full security review
 - [x] ~~64. No secret keys in the code, its history or the browser~~ (checked December 31)
 
-## Left from earlier lists, not on this one
+## Left from earlier lists
 
-- [ ] The fun title on a lead or sweep plate says lead or sweep (second list, 9)
-- [ ] Lead and sweep plates are the same size (second list, 19; the labels are)
-- [ ] Filter by your own events (second list, part of 10)
-- [ ] Keep past years in a small file and clear them from the database (second list, 28)
-- [ ] Comments on events (first list, 13)
+- [x] ~~The fun title on a lead or sweep plate says lead or sweep~~ (second list, 9)
+- [x] ~~Lead and sweep plates are the same size~~ (second list, 19)
+
+Dropped on December 31, either for good or for now:
+
+- Filter by your own events (second list, part of 10)
+- Keep past years in a small file and clear them from the database (second list, 28)
+- Comments on events (first list, 13)
