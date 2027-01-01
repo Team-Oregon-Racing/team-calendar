@@ -71,14 +71,7 @@ export function DecidedSuggestions({ suggestions }: { suggestions: Suggestion[] 
             </p>
             {s.reply && (
               <p className="text-small whitespace-pre-line text-strong">
-                {s.decidedBy ? (
-                  <>
-                    <StaffName staff={s.decidedByStaff}>{s.decidedBy}</StaffName> wrote
-                  </>
-                ) : (
-                  "Message"
-                )}
-                : {s.reply}
+                <StaffName staff={s.decidedByStaff}>{s.decidedBy ?? "Message"}</StaffName>: {s.reply}
               </p>
             )}
           </li>
