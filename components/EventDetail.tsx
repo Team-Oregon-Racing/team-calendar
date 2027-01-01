@@ -10,7 +10,7 @@ import { TeamOnly } from "@/components/TeamOnly";
 import { Volunteer } from "@/components/Volunteer";
 import { FillSpot, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { YourReply } from "@/components/YourReply";
-import { CalendarIcon, DownloadIcon, PinIcon } from "@/components/ui/icons";
+import { CalendarIcon, DownloadIcon, PinIcon, RepeatIcon } from "@/components/ui/icons";
 import { Alert, Avatar, Badge, Card, ExternalLink, Heading, PartnerLogo, RolePlate, Tag, TextLink } from "@/components/ui";
 import type { AfterEvent as After } from "@/lib/after-event";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
@@ -245,7 +245,7 @@ function Details({ event, calendar, manage }: { event: Detail; calendar?: Calend
           </DetailRow>
         )}
         {event.series && (
-          <DetailRow label="Repeats">
+          <DetailRow label="Repeats" icon={<RepeatIcon className="mt-0.5 size-4 shrink-0" />}>
             <p>{event.series.summary}</p>
             {event.series.next.length > 0 && (
               <ul className="flex flex-wrap gap-x-4 gap-y-1">
