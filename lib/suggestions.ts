@@ -9,8 +9,10 @@ export type Suggestion = {
   form: EventForm;
   note: string;
   status: SuggestionStatus;
-  /** What the admin wrote when declining. */
+  /** What the admin wrote when answering. */
   reply: string;
+  /** Which admin answered: "You", their name, or null when it's waiting or they've left. */
+  decidedBy: string | null;
   /** The event it became, unless that was deleted since. */
   eventId: string | null;
   /** Who suggested it. */
@@ -32,10 +34,12 @@ type Row = {
   created_at: string;
   answer_seen_at: string | null;
   member: { full_name: string } | null;
+  decided_by: string | null;
+  decider: { full_name: string } | null;
 };
 
 const COLUMNS =
-  "id, form, note, status, reply, event_id, member_id, created_at, answer_seen_at, member:members!event_suggestions_member_id_fkey (full_name)";
+  "id, form, note, status, reply, event_id, member_id, created_at, answer_seen_at, member:members!event_suggestions_member_id_fkey (full_name), decided_by, decider:members!event_suggestions_decided_by_fkey (full_name)";
 
 // Row-level security decides what comes back: members get their own, admins get all.
 async function load() {
@@ -49,6 +53,7 @@ async function load() {
     note: r.note,
     status: r.status,
     reply: r.reply,
+    decidedBy: r.decided_by && r.decided_by === me ? "You" : r.decider?.full_name || null,
     eventId: r.event_id,
     by: r.member?.full_name || "A member",
     mine: r.member_id === me,

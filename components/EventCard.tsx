@@ -5,30 +5,32 @@ import { HighlightIcon } from "@/components/HighlightIcon";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { TeamOnly } from "@/components/TeamOnly";
 import { Badge, CalendarIcon, Card, ErrorIcon, Heading, NoteLockIcon, RatingMarks } from "@/components/ui";
-import { canceledLabels, highlightLabels, rescheduledText, type EventSummary } from "@/lib/event-types";
-import type { PastInfo } from "@/lib/events";
+import { canceledLabels, highlightLabels, rescheduledText, type EventSummary, type PastInfo } from "@/lib/event-types";
+import { eventIn, withFrom } from "@/lib/back";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
 /**
  * One event in a list. The whole card links to the event page. `from` says
  * where the member is, so the event page can offer the way back: "me", or a
  * calendar day such as "2027-03-13" ("me-2027-03-13" on My events), or a
- * search such as "search:coffee" ("calendar-search:coffee" on the calendar), or the id of the team camp whose schedule
- * this is in. `past` is what they said about an event that's over.
+ * search such as "search:coffee" ("calendar-search:coffee" on the calendar),
+ * or the address of the page, such as the team camp whose schedule this is
+ * in (see readFrom in lib/back).
  */
 export function EventCard(props: CardProps) {
   const { event, from } = props;
   return (
-    <Link href={`/events/${event.id}${from ? `?from=${encodeURIComponent(from)}` : ""}`} className="block rounded-lg">
+    <Link href={withFrom(`/events/${event.id}`, from)} className="block rounded-lg">
       <EventCardFace {...props} interactive />
     </Link>
   );
 }
 
-type CardProps = { event: EventSummary; from?: string; past?: PastInfo };
+type CardProps = { event: EventSummary; from?: string };
 
 /** What an event's card looks like, without the link. The highlights page shows sample ones. */
-export function EventCardFace({ event, from, past, interactive }: CardProps & { interactive?: boolean }) {
+export function EventCardFace({ event, from, interactive }: CardProps & { interactive?: boolean }) {
+  const { past } = event;
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
@@ -68,7 +70,7 @@ export function EventCardFace({ event, from, past, interactive }: CardProps & { 
         discipline={event.discipline?.name}
         subdiscipline={event.subdiscipline}
         // Goes without saying on the camp's own schedule.
-        inCamp={!!event.camp && event.camp.id !== from}
+        inCamp={!!event.camp && event.camp.id !== eventIn(from)}
         size="sm"
       />
 

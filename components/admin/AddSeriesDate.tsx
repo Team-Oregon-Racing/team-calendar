@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import { addSeriesDate, type SaveState } from "@/app/(members)/admin/events/actions";
 import { Alert, Button, Card, Heading, TextInput } from "@/components/ui";
@@ -8,6 +9,7 @@ const idle: SaveState = { status: "idle" };
 
 /** Adds one more date to a recurring event, as a copy of the one being edited. */
 export function AddSeriesDate({ id }: { id: string }) {
+  const from = useSearchParams().get("from");
   const [state, add, adding] = useActionState(addSeriesDate.bind(null, id), idle);
   return (
     <section className="flex flex-col gap-4">
@@ -20,6 +22,7 @@ export function AddSeriesDate({ id }: { id: string }) {
         </p>
         {state.status === "error" && <Alert tone="error" title={state.message} />}
         <form action={add}>
+          {from && <input type="hidden" name="from" value={from} />}
           <TextInput
             label="Date"
             type="date"

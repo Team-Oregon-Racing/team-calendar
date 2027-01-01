@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
 import { cancelEvent, deleteEvent, restoreEvent, type SaveState, type Scope } from "@/app/(members)/admin/events/actions";
 import { Alert, Button, Card, ChoiceGroup, Heading, Radio } from "@/components/ui";
@@ -22,11 +23,12 @@ export function EventDangerZone({
   /** How many later dates a recurring event has. */
   laterDates?: number;
 }) {
+  const from = useSearchParams().get("from");
   const [scope, setScope] = useState<Scope>("this");
   const [confirm, setConfirm] = useState<"cancel" | "delete" | null>(null);
-  const [cancelState, cancel, canceling] = useActionState(() => cancelEvent(id, scope), idle);
-  const [restoreState, restore, restoring] = useActionState(() => restoreEvent(id, scope), idle);
-  const [deleteState, remove, deleting] = useActionState(() => deleteEvent(id, scope), idle);
+  const [cancelState, cancel, canceling] = useActionState(() => cancelEvent(id, scope, from), idle);
+  const [restoreState, restore, restoring] = useActionState(() => restoreEvent(id, scope, from), idle);
+  const [deleteState, remove, deleting] = useActionState(() => deleteEvent(id, scope, from), idle);
   const error = [cancelState, restoreState, deleteState].find((s) => s.status === "error");
   const busy = canceling || restoring || deleting;
   const many = scope === "future";

@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { HereLink } from "@/components/HereLink";
 import { ButtonLink, Heading, TabLinks } from "@/components/ui";
 import { getMyRole } from "@/lib/admin-events";
 import { countSpots, getLeadNeeds } from "@/lib/lead-needs";
@@ -30,7 +30,7 @@ async function AdminTabs({ children }: { children: ReactNode }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         <Heading level={1}>Admin</Heading>
-        <ButtonLink as={Link} href="/admin/events/new" size="sm">
+        <ButtonLink as={HereLink} href="/admin/events/new" size="sm">
           Add event
         </ButtonLink>
       </div>
@@ -57,7 +57,7 @@ function ManagerHeader({ children }: { children: ReactNode }) {
           <Heading level={1}>Manage</Heading>
           <p className="text-weak">As an event manager, you look after Team Oregon&apos;s events.</p>
         </div>
-        <ButtonLink as={Link} href="/admin/events/new" size="sm">
+        <ButtonLink as={HereLink} href="/admin/events/new" size="sm">
           Add event
         </ButtonLink>
       </div>

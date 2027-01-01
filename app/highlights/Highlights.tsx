@@ -139,7 +139,7 @@ export function Highlights() {
           </div>
           {/* The top of a report. */}
           <div className="flex flex-col gap-4">
-            <ReportTotals attended={48} people={49} teamSize={60} average="9.4" />
+            <ReportTotals attended={48} events={56} people={49} teamSize={60} average="9.4" />
             <Card className="flex flex-1 flex-col gap-4">
               <Heading level={3} size={4}>
                 How members took part
@@ -390,6 +390,7 @@ const ride: EventSummary = {
   highlights: [],
   leadlessGroups: [],
   ended: false,
+  past: null,
   camp: null,
   counts: { going: 0, maybe: 0 },
   my: null,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { HereLink } from "@/components/HereLink";
 import { MarkSeen } from "@/components/MarkSeen";
 import { SuggestionCard } from "@/components/SuggestionCard";
 import { WithdrawSuggestion } from "@/components/WithdrawSuggestion";
@@ -26,7 +27,7 @@ async function Suggestions() {
   // Admins add events themselves.
   const suggest = !admin && (
     <div>
-      <ButtonLink as={Link} href="/suggestions/new" size="sm">
+      <ButtonLink as={HereLink} href="/suggestions/new" size="sm">
         Suggest an event
       </ButtonLink>
     </div>

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { hideEvent, showWsba, unhideEvent, type HideState } from "@/app/(members)/events/[id]/hide-actions";
+import { HereLink } from "@/components/HereLink";
 import { Alert, Button, Drawer, TextLink } from "@/components/ui";
 import type { Camp, Hidden } from "@/lib/event-types";
 
@@ -59,7 +59,7 @@ export function HiddenNotice({ id, how, camp }: { id: string; how: Hidden; camp:
     return (
       <Alert tone="neutral" title="You've hidden the camp this is part of">
         To see it in your lists again, show{" "}
-        <TextLink as={Link} href={`/events/${camp.id}`}>
+        <TextLink as={HereLink} href={`/events/${camp.id}`}>
           {camp.title}
         </TextLink>{" "}
         again.

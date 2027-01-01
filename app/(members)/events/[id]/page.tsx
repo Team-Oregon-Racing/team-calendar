@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink, reportHref } from "@/components/BackLink";
+import { BackLink } from "@/components/BackLink";
 import { EventDetail } from "@/components/EventDetail";
+import { HereLink, KeepFromLink } from "@/components/HereLink";
 import { MarkSeen } from "@/components/MarkSeen";
 import { AddPeople } from "@/components/admin/AddPeople";
 import { AdminBar } from "@/components/admin/AdminBar";
@@ -12,13 +12,14 @@ import { EditPastEvent } from "@/components/admin/EditPastEvent";
 import { FeatureButton } from "@/components/admin/FeatureButton";
 import { LeadsButton, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { Alert, ButtonLink } from "@/components/ui";
+import { eventIn, readFrom } from "@/lib/back";
 import { getAfterEvent } from "@/lib/after-event";
 import { canManage, getMyRole } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
 import { getEditor } from "@/lib/editing";
 import { getEventDetail, type EventDetail as Detail } from "@/lib/event-detail";
-import { getCampSchedule } from "@/lib/events";
-import { formatDistance, formatMonth, formatShortDate, isDistanceName } from "@/lib/format";
+import { getCampSchedule, getEventTitle } from "@/lib/events";
+import { formatDistance, formatShortDate, isDistanceName } from "@/lib/format";
 import { googleEventUrl } from "@/lib/ical";
 import { wholeName } from "@/lib/event-form";
 import { getLeadPeople, type LeadSpot } from "@/lib/leads";
@@ -45,27 +46,13 @@ export default function EventPage({ params, searchParams }: PageProps<"/events/[
   );
 }
 
-/** Back to where the member came from: their events, a calendar day, a report, or the list. */
+/** Back to where the member came from, or the list. Another event, such as the team camp this is on, goes by its name. */
 async function Back({ searchParams }: { searchParams: PageProps<"/events/[id]">["searchParams"] }) {
   const { from } = await searchParams;
-  const report = reportHref(from);
-  if (report) return <BackLink href={report}>Reports</BackLink>;
-  if (from === "past") return <BackLink href="/me/past">Past events</BackLink>;
-  if (from === "suggestions") return <BackLink href="/me/suggestions">Your suggestions</BackLink>;
-  if (from === "me") return <BackLink href="/me">My events</BackLink>;
-  // A day on the calendar in My events.
-  if (typeof from === "string" && /^me-\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(from)) {
-    return <BackLink href={`/me?view=calendar&month=${from.slice(3, 10)}&day=${from.slice(3)}`}>My events</BackLink>;
-  }
-  if (typeof from === "string" && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(from)) {
-    const month = from.slice(0, 7);
-    return <BackLink href={`/calendar?month=${month}&day=${from}`}>{`Calendar, ${formatMonth(month)}`}</BackLink>;
-  }
-  const search = typeof from === "string" && /^(calendar-)?search:(.+)$/.exec(from);
-  if (search) return <BackLink href={`${search[1] ? "/calendar" : "/"}?q=${encodeURIComponent(search[2])}`}>Search results</BackLink>;
-  // From the schedule of a team camp, by its id.
-  if (typeof from === "string" && /^[0-9a-f-]{36}$/i.test(from)) return <BackLink href={`/events/${from}`}>Team camp</BackLink>;
-  return <BackLink href="/">Upcoming</BackLink>;
+  const back = readFrom(from) ?? { href: "/", label: "Upcoming" };
+  const event = eventIn(from);
+  const title = event && (await getEventTitle(event));
+  return <BackLink href={back.href}>{title || back.label}</BackLink>;
 }
 
 /** The lead and sweep of the whole ride or of every pace group, with the distance in the name when there are several. */
@@ -129,7 +116,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
       {manager && (
         <AdminBar label={role === "admin" ? "Admin" : "Event manager"}>
           {event.type === "camp" && !event.canceled && !event.ended && (
-            <ButtonLink as={Link} href={`/admin/events/new?camp=${id}`} size="sm">
+            <ButtonLink as={HereLink} href={`/admin/events/new?camp=${id}`} size="sm">
               Add to the schedule
             </ButtonLink>
           )}
@@ -144,13 +131,13 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
             <AddPeople eventId={id} event={`${event.title} · ${formatShortDate(event.startsAt)}`} people={peopleToAdd} />
           )}
           {role === "admin" && !event.canceled && !event.ended && <FeatureButton id={id} featured={event.featured} />}
-          <ButtonLink as={Link} href={`/admin/events/new?copy=${id}`} variant="secondary" size="sm">
+          <ButtonLink as={HereLink} href={`/admin/events/new?copy=${id}`} variant="secondary" size="sm">
             Duplicate
           </ButtonLink>
           {event.locked ? (
             <EditPastEvent editor={editor} event={{ id, updatedAt: event.updatedAt, title: event.title, description: event.description, links: event.links }} />
           ) : (
-            <ButtonLink as={Link} href={`/admin/events/${id}/edit`} size="sm">
+            <ButtonLink as={KeepFromLink} href={`/admin/events/${id}/edit`} size="sm">
               Edit event
             </ButtonLink>
           )}

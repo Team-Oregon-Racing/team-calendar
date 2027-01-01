@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { markRegistered, removeRsvp, saveRsvp, type RsvpState } from "@/app/(members)/events/[id]/actions";
+import { HereLink } from "@/components/HereLink";
 import {
   Alert,
   Button,
@@ -134,7 +134,7 @@ export function YourReply({ event }: { event: ReplyEvent }) {
               It&apos;s for women, trans, femme, non-binary and gender-expansive riders. Tick &ldquo;I identify as
               WTFNB+&rdquo; on your profile once, and you can reply to all of these events.
             </p>
-            <ButtonLink as={Link} href={`/profile?event=${event.id}`} variant="secondary" size="sm">
+            <ButtonLink as={HereLink} href="/profile" variant="secondary" size="sm">
               Go to my profile
             </ButtonLink>
           </div>

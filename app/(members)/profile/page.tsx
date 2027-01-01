@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { MyAchievements } from "@/components/Achievements";
+import { BackLink } from "@/components/BackLink";
 import { AppearanceChoice } from "@/components/AppearanceChoice";
 import { CalendarLinks } from "@/components/CalendarLinks";
+import { HereLink } from "@/components/HereLink";
 import { LeadingSection } from "@/components/LeadingSection";
 import { MyDetailsForm } from "@/components/MyDetailsForm";
 import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { SignOutButton } from "@/components/SignOutButton";
-import { Alert, Card, Heading, Tabs, ArrowLink, TextLink } from "@/components/ui";
+import { Alert, Card, Heading, Tabs, TextLink } from "@/components/ui";
+import { readFrom } from "@/lib/back";
 import { getAchievements } from "@/lib/badges";
 import { getMyProfile } from "@/lib/me";
 import { getLeading } from "@/lib/members";
@@ -24,7 +26,7 @@ export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
       <div className="flex flex-col gap-4">
         <Suspense fallback={null}>
-          <BackToEvent searchParams={searchParams} />
+          <Back searchParams={searchParams} />
         </Suspense>
         <div className="flex items-center justify-between gap-4">
           <Heading level={1}>Profile</Heading>
@@ -38,15 +40,10 @@ export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
   );
 }
 
-/** For members sent here from an event, such as a WTFNB+ only one. */
-async function BackToEvent({ searchParams }: { searchParams: PageProps<"/profile">["searchParams"] }) {
-  const { event } = await searchParams;
-  if (typeof event !== "string" || !/^[0-9a-f-]{36}$/i.test(event)) return null;
-  return (
-    <ArrowLink as={Link} href={`/events/${event}`}>
-      Back to the event
-    </ArrowLink>
-  );
+/** For members sent here from somewhere, such as a WTFNB+ only event. */
+async function Back({ searchParams }: { searchParams: PageProps<"/profile">["searchParams"] }) {
+  const back = readFrom((await searchParams).from);
+  return back && <BackLink href={back.href}>{back.label}</BackLink>;
 }
 
 async function Profile() {
@@ -69,7 +66,7 @@ async function Profile() {
                   <ProfilePhoto name={profile.name} photo={profile.photo} />
                   <MyDetailsForm profile={{ name: profile.name, units: profile.units, wtfnb: profile.wtfnb, slackUrl: profile.slackUrl }} />
                   <p className="text-small text-weak">
-                    <TextLink as={Link} href={`/members/${profile.id}`}>
+                    <TextLink as={HereLink} href={`/members/${profile.id}`}>
                       See your profile
                     </TextLink>{" "}
                     the way other members do.

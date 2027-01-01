@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar, Badge, ButtonLink, Card, ExternalLink, Heading, ShieldLockIcon, Tooltip } from "@/components/ui";
-import { BackLink, reportHref } from "@/components/BackLink";
+import { BackLink } from "@/components/BackLink";
 import { EarnedBadges } from "@/components/Achievements";
 import { LeadingSection } from "@/components/LeadingSection";
+import { readFrom } from "@/lib/back";
 import { getAchievements } from "@/lib/badges";
 import { getMember } from "@/lib/members";
 
@@ -25,21 +26,11 @@ export default function MemberPage({ params, searchParams }: PageProps<"/members
 }
 
 async function Member({ params, searchParams }: Pick<PageProps<"/members/[id]">, "params" | "searchParams">) {
-  const [{ id }, { event, from }] = await Promise.all([params, searchParams]);
+  const [{ id }, { from }] = await Promise.all([params, searchParams]);
   const member = await getMember(id);
   if (!member) notFound();
   const earned = await getAchievements(id);
-  const fromEvent = typeof event === "string" && /^[0-9a-f-]{36}$/i.test(event) ? event : null;
-  const report = reportHref(from);
-  // An event keeps where the member came from before it, so they can go all the way back.
-  const before = typeof from === "string" ? `?from=${encodeURIComponent(from)}` : "";
-  const back = fromEvent
-    ? { href: `/events/${fromEvent}${before}`, label: "Back to the event" }
-    : report
-      ? { href: report, label: "Reports" }
-      : member.isMe
-        ? { href: "/profile", label: "Profile" }
-        : { href: "/", label: "Upcoming" };
+  const back = readFrom(from) ?? (member.isMe ? { href: "/profile", label: "Profile" } : { href: "/", label: "Upcoming" });
 
   return (
     <>

@@ -115,6 +115,17 @@ export type ImportSource = "OBRA" | "WSBA";
 export const importedFrom = (source: "manual" | "obra" | "wsba"): ImportSource | null =>
   source === "manual" ? null : source === "obra" ? "OBRA" : "WSBA";
 
+/** What the member said about a past event, for its card. */
+export type PastInfo = {
+  attended: boolean | null;
+  confirmed: boolean;
+  /** How their race went, such as "2nd place in 42:05", with one for each category. */
+  result: string | null;
+  stars: number | null;
+  hasNote: boolean;
+  canRate: boolean;
+};
+
 export type EventSummary = {
   id: string;
   type: EventType;
@@ -163,4 +174,6 @@ export type EventSummary = {
   camp: Camp | null;
   counts: { going: number; maybe: number };
   my: MyStatus;
+  /** Once it's over: what they said about it. Null when they weren't part of it. */
+  past: PastInfo | null;
 };

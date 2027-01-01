@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import {
@@ -17,6 +16,7 @@ import {
   ungroupRaces,
 } from "@/app/(members)/admin/obra/actions";
 import { postRoundupNow } from "@/app/(members)/admin/slack-actions";
+import { HereLink } from "@/components/HereLink";
 import { DuplicateReview } from "@/components/admin/DuplicateReview";
 import { ObraButton } from "@/components/admin/ObraButton";
 import { RoundupSettings } from "@/components/admin/RoundupSettings";
@@ -346,7 +346,7 @@ function Obra({ data }: { data: ObraOverview }) {
               event={e}
               note={e.obraDiscipline ? `OBRA calls it “${e.obraDiscipline}”` : "OBRA doesn't give one"}
             >
-              <TextLink as={Link} href={`/admin/events/${e.id}/edit`} className="text-small">
+              <TextLink as={HereLink} href={`/admin/events/${e.id}/edit`} className="text-small">
                 Edit event
               </TextLink>
             </Item>
@@ -396,7 +396,7 @@ function Races({ of: { title, repeats, races }, isNew = false }: { of: Recurring
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {races.map((r) => (
           <li key={r.id}>
-            <TextLink as={Link} href={`/events/${r.id}`} className="text-small">
+            <TextLink as={HereLink} href={`/events/${r.id}`} className="text-small">
               {formatShortDate(r.startsAt)}
             </TextLink>
           </li>
@@ -468,7 +468,7 @@ function Item({ event, note, children }: { event: ObraEvent; note?: string; chil
 function EventSummary({ event, note }: { event: ObraEvent; note?: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <TextLink as={Link} href={`/events/${event.id}`} className="self-start">
+      <TextLink as={HereLink} href={`/events/${event.id}`} className="self-start">
         {event.title}
       </TextLink>
       <p className="text-tiny text-weak">

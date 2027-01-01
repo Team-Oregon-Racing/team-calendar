@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getEventForm, getLaterForms } from "@/lib/admin-events";
+import { readFrom, withFrom } from "@/lib/back";
 import { CHANGED, changedSince } from "@/lib/editing";
 import type { EventForm } from "@/lib/event-form";
 import { isRideOrRun } from "@/lib/event-types";
@@ -100,12 +101,14 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
     console.error("Saving event failed", error.code, error.message);
     return { status: "error", message: "Something went wrong saving the event. Check the fields and try again." };
   }
+  // Where the admin came from, for the way back.
+  const from = data.get("from");
   const saved = await eventForSlack(supabase, form.id || String(id));
   if (form.id) await announceChange(before, saved, form.scope === "future" ? others.length : 0);
   else await announceNew(saved, payloads.length);
   // Different leads for each date: that's the next thing to fill in.
-  if (form.leadsVary && isRideOrRun(form.type) && others.length > 0) redirect(`/admin/events/${id}/leads`);
-  redirect(suggestion ? `/admin?suggestion=${suggestion}` : `/events/${id}`);
+  if (form.leadsVary && isRideOrRun(form.type) && others.length > 0) redirect(withFrom(`/admin/events/${id}/leads`, from));
+  redirect(suggestion ? `/admin?suggestion=${suggestion}` : withFrom(`/events/${id}`, from));
 }
 
 /** Adds a date to a recurring event, copied from one of its dates. */
@@ -142,20 +145,20 @@ export async function addSeriesDate(id: string, _prev: SaveState, data: FormData
     return { status: "error", message: "Something went wrong adding the date. Try again in a minute." };
   }
   await announceNew(await eventForSlack(supabase, String(added)), 1);
-  redirect(`/events/${added}`);
+  redirect(withFrom(`/events/${added}`, data.get("from")));
 }
 
 /** Just this event, or it and the later dates of the same recurring event. */
 export type Scope = "this" | "future";
 
 /** Marks an event canceled. It stays on the calendar with a Canceled label. */
-export async function cancelEvent(id: string, scope: Scope): Promise<SaveState> {
-  return setCanceled(id, scope, new Date().toISOString());
+export async function cancelEvent(id: string, scope: Scope, from: string | null): Promise<SaveState> {
+  return setCanceled(id, scope, new Date().toISOString(), from);
 }
 
 /** Undoes a cancellation. */
-export async function restoreEvent(id: string, scope: Scope): Promise<SaveState> {
-  return setCanceled(id, scope, null);
+export async function restoreEvent(id: string, scope: Scope, from: string | null): Promise<SaveState> {
+  return setCanceled(id, scope, null, from);
 }
 
 /** The ids a scope covers. */
@@ -176,7 +179,7 @@ async function idsFor(id: string, scope: Scope): Promise<string[]> {
   return [id, ...(data ?? []).map((e) => e.id as string)];
 }
 
-async function setCanceled(id: string, scope: Scope, canceledAt: string | null): Promise<SaveState> {
+async function setCanceled(id: string, scope: Scope, canceledAt: string | null, from: string | null): Promise<SaveState> {
   const supabase = await createClient();
   const { data: before } = await supabase
     .from("events")
@@ -210,11 +213,11 @@ async function setCanceled(id: string, scope: Scope, canceledAt: string | null):
     return { status: "error", message: "Couldn't change the event. Only admins and event managers can cancel events." };
   }
   await announceStatus(event, canceledAt ? "canceled" : "restored", data.length);
-  redirect(`/events/${id}`);
+  redirect(withFrom(`/events/${id}`, from));
 }
 
 /** Deletes an event with its replies, for good. */
-export async function deleteEvent(id: string, scope: Scope): Promise<SaveState> {
+export async function deleteEvent(id: string, scope: Scope, from: string | null): Promise<SaveState> {
   const supabase = await createClient();
   const event = await eventForSlack(supabase, id);
   const { data, error } = await supabase.from("events").delete().in("id", await idsFor(id, scope)).select("id");
@@ -224,5 +227,6 @@ export async function deleteEvent(id: string, scope: Scope): Promise<SaveState> 
     return { status: "error", message: "Couldn't delete the event. Only admins and event managers can delete events." };
   }
   await announceStatus(event, "deleted", data.length);
-  redirect("/");
+  // Back to the list they came from, now without it.
+  redirect(readFrom(from)?.href ?? "/");
 }

@@ -28,7 +28,7 @@ export default function PastPage() {
 }
 
 async function Past() {
-  const { events, info, todayKey } = await getMyPastEvents();
+  const { events, todayKey } = await getMyPastEvents();
   if (events.length === 0) {
     return (
       <EmptyState icon={BookmarkIcon} title="Nothing here yet">
@@ -36,5 +36,5 @@ async function Past() {
       </EmptyState>
     );
   }
-  return <EventDayGroups events={events} todayKey={todayKey} from="past" past={info} />;
+  return <EventDayGroups events={events} todayKey={todayKey} from="past" />;
 }

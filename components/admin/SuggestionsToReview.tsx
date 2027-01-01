@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HereLink } from "@/components/HereLink";
 import { Accordion, Alert, ButtonLink, TextLink } from "@/components/ui";
 import { eventTypeLabels } from "@/lib/event-types";
 import { formatShortDay } from "@/lib/format";
@@ -45,14 +46,15 @@ export function DecidedSuggestions({ suggestions }: { suggestions: Suggestion[] 
         {suggestions.map((s) => (
           <li key={s.id} className="flex flex-col gap-1 border-t border-stroke-weak pt-4">
             <p>
-              <TextLink as={Link} href={s.eventId ? `/events/${s.eventId}` : `/admin/suggestions/${s.id}`} className="font-semibold">
+              <TextLink as={HereLink} href={s.eventId ? `/events/${s.eventId}` : `/admin/suggestions/${s.id}`} className="font-semibold">
                 {s.form.title}
               </TextLink>
             </p>
             <p className="text-small text-weak">
-              {s.status === "approved" ? "Added to the calendar" : "Declined"} · {about(s)}
+              {s.status === "approved" ? "Added to the calendar" : "Declined"}
+              {s.decidedBy && ` by ${s.decidedBy === "You" ? "you" : s.decidedBy}`} · {about(s)}
             </p>
-            {s.reply && <p className="text-small whitespace-pre-line text-strong">Your message: {s.reply}</p>}
+            {s.reply && <p className="text-small whitespace-pre-line text-strong">{s.decidedBy ? `${s.decidedBy} wrote` : "Message"}: {s.reply}</p>}
           </li>
         ))}
       </ul>
@@ -67,7 +69,7 @@ export function SuggestionAnswered({ suggestion: s }: { suggestion: Suggestion |
     <Alert tone="success" title={`${s.form.title} is on the calendar`}>
       {s.by} will see that in My events.{" "}
       {s.eventId && (
-        <TextLink as={Link} href={`/events/${s.eventId}`}>
+        <TextLink as={HereLink} href={`/events/${s.eventId}`}>
           See the event
         </TextLink>
       )}

@@ -1,9 +1,9 @@
-import NextLink from "next/link";
 import type { ReactNode } from "react";
 import { AfterEvent, type Rated } from "@/components/AfterEvent";
-import { EventDayGroups } from "@/components/EventDayGroups";
+import { CampEvents } from "@/components/CampSchedule";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
+import { HereLink, KeepFromLink } from "@/components/HereLink";
 import { HiddenNotice, HideEvent } from "@/components/HideEvent";
 import { LeadSweepPlate, MemberLink } from "@/components/MemberLink";
 import { TeamOnly } from "@/components/TeamOnly";
@@ -109,7 +109,7 @@ export function EventDetail({
 
       <Details event={event} calendar={event.canceled || event.ended ? undefined : calendar} manage={manage} />
 
-      {event.type === "camp" && schedule && <CampSchedule camp={event.id} schedule={schedule} />}
+      {event.type === "camp" && schedule && <CampSchedule schedule={schedule} />}
 
       {preview ? null : event.type === "race" ? (
         <RaceRosters event={event} />
@@ -213,7 +213,7 @@ function Details({ event, calendar, manage }: { event: Detail; calendar?: Calend
         {event.camp && (
           <DetailRow label="Part of">
             <p>
-              <TextLink as={NextLink} href={`/events/${event.camp.id}`}>
+              <TextLink as={HereLink} href={`/events/${event.camp.id}`}>
                 {event.camp.title}
               </TextLink>
             </p>
@@ -247,7 +247,7 @@ function Details({ event, calendar, manage }: { event: Detail; calendar?: Calend
               <ul className="flex flex-wrap gap-x-4 gap-y-1">
                 {event.series.next.map((d) => (
                   <li key={d.id}>
-                    <TextLink as={NextLink} href={`/events/${d.id}`} className="text-small">
+                    <TextLink as={KeepFromLink} href={`/events/${d.id}`} className="text-small">
                       {formatShortDate(d.startsAt)}
                     </TextLink>
                   </li>
@@ -423,7 +423,7 @@ function CanceledNotice({ event }: { event: Detail }) {
       {next && (
         <>
           The next one is{" "}
-          <TextLink as={NextLink} href={`/events/${next.id}`}>
+          <TextLink as={KeepFromLink} href={`/events/${next.id}`}>
             {formatShortDate(next.startsAt)}
           </TextLink>
           .{" "}
@@ -530,7 +530,7 @@ function LeadAndSweep({
   // On a mixed ride, titles go by the group's own vibe.
   const ride = { vibe: of.vibe ?? event.vibe, noDrop: event.noDrop, cafeStop: event.cafeStop };
   const open = (["lead", "sweep"] as const).filter((role) => !of[role]);
-  const taking = event.canVolunteer && open.length > 0 && !of.lead?.isMe && !of.sweep?.isMe;
+  const taking = event.canVolunteer && open.length > 0 && event.my?.kind !== "lead" && event.my?.kind !== "sweep";
   return (
     <>
       <ul className="flex flex-wrap gap-2 pt-1">
@@ -576,7 +576,7 @@ function withRoles(people: Person[], of: { lead: Person | null; sweep: Person | 
 // ---------------------------------------------------------------------------
 
 /** The camp's rides, meals and clinics by day. Each has its own page and replies. */
-function CampSchedule({ camp, schedule }: { camp: string; schedule: Schedule }) {
+function CampSchedule({ schedule }: { schedule: Schedule }) {
   return (
     <section className="flex flex-col gap-6" aria-labelledby="schedule">
       <div className="flex flex-col gap-1">
@@ -592,7 +592,7 @@ function CampSchedule({ camp, schedule }: { camp: string; schedule: Schedule }) 
           <p className="text-small text-weak">Nothing on the schedule yet.</p>
         </Card>
       ) : (
-        <EventDayGroups events={schedule.events} todayKey={schedule.todayKey} level={3} from={camp} />
+        <CampEvents {...schedule} />
       )}
     </section>
   );

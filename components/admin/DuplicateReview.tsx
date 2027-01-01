@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { keepObraVersion, linkDuplicate, notDuplicate, type ObraState } from "@/app/(members)/admin/obra/actions";
+import { HereLink } from "@/components/HereLink";
 import { Alert, Button, Card, cn, TextLink } from "@/components/ui";
 import type { ComparedEvent, DuplicatePair } from "@/lib/obra";
 
@@ -67,7 +67,7 @@ function Version({ label, event, other }: { label: string; event: ComparedEvent;
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-col gap-1">
         <p className="text-tiny font-semibold text-weak">{label}</p>
-        <TextLink as={Link} href={`/events/${event.id}`} className="self-start">
+        <TextLink as={HereLink} href={`/events/${event.id}`} className="self-start">
           {event.title}
         </TextLink>
       </div>

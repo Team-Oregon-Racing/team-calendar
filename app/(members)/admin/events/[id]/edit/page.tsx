@@ -9,6 +9,7 @@ import { EventForm } from "@/components/admin/EventForm";
 import { ObraPanel } from "@/components/admin/ObraPanel";
 import { Heading, ArrowLink } from "@/components/ui";
 import { formAllowed, getEventForm, getFormChoices } from "@/lib/admin-events";
+import { withFrom } from "@/lib/back";
 import { getEditor } from "@/lib/editing";
 
 export const metadata: Metadata = {
@@ -16,31 +17,33 @@ export const metadata: Metadata = {
 };
 
 /** Admins only: change, cancel or delete an event. */
-export default function EditEventPage({ params }: PageProps<"/admin/events/[id]/edit">) {
+export default function EditEventPage({ params, searchParams }: PageProps<"/admin/events/[id]/edit">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
       <Suspense fallback={<p className="text-weak">Loading…</p>}>
-        <EditEvent params={params} />
+        <EditEvent params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edit">["params"] }) {
-  const { id } = await params;
+async function EditEvent({ params, searchParams }: Pick<PageProps<"/admin/events/[id]/edit">, "params" | "searchParams">) {
+  const [{ id }, { from }] = await Promise.all([params, searchParams]);
+  // The event keeps its own way back.
+  const back = withFrom(`/events/${id}`, from);
   const choices = await getFormChoices();
   if (!choices) notFound();
   const event = await getEventForm(id, choices.units);
   // Event managers only reach Team Oregon's own events.
   if (!event || !formAllowed(choices, event.form)) notFound();
   // Once it's over, the few things that can still change are on its own page.
-  if (event.locked) redirect(`/events/${id}`);
+  if (event.locked) redirect(back);
   const editor = await getEditor(id);
 
   return (
     <>
       <div className="flex flex-col gap-3">
-        <ArrowLink as={Link} href={`/events/${id}`}>
+        <ArrowLink as={Link} href={back}>
           Back to the event
         </ArrowLink>
         <Heading level={1}>Edit {event.title}</Heading>
@@ -53,7 +56,7 @@ async function EditEvent({ params }: { params: PageProps<"/admin/events/[id]/edi
           initial={event.form}
           updatedAt={event.updatedAt}
           choices={choices}
-          cancelHref={`/events/${id}`}
+          cancelHref={back}
           series={event.series}
           canRepeat={event.obra === null}
         />

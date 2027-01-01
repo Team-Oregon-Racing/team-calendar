@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { HereLink } from "@/components/HereLink";
 import { Alert, TextLink } from "@/components/ui";
 import { formatShortDate } from "@/lib/format";
 import { dismissAnswers, dismissCanceled, dismissLeads } from "@/lib/notice-actions";
@@ -72,7 +72,7 @@ export function NoticeList({ sent }: { sent: Notices }) {
 }
 
 const eventLink = (id: string, text: string) => (
-  <TextLink as={Link} href={`/events/${id}`}>
+  <TextLink as={HereLink} href={`/events/${id}`}>
     {text}
   </TextLink>
 );
@@ -129,7 +129,7 @@ function Leads({ leads, onDismiss }: { leads: LeadNotice[]; onDismiss: () => voi
 function Answers({ answers, onDismiss }: { answers: AnswerNotice[]; onDismiss: () => void }) {
   const [only] = answers;
   const title = (a: AnswerNotice) => (
-    <TextLink as={Link} href={a.eventId ? `/events/${a.eventId}?from=suggestions` : `/suggestions/${a.id}`}>
+    <TextLink as={HereLink} href={a.eventId ? `/events/${a.eventId}` : `/suggestions/${a.id}`}>
       {a.title}
     </TextLink>
   );

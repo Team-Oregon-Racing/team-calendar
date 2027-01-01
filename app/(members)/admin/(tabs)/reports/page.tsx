@@ -76,7 +76,7 @@ function Numbers({ report, open }: { report: Report; open: SearchParams[string] 
   const query = reportQuery(report.choices);
   return (
     <>
-      <ReportTotals attended={report.attended} people={report.people} teamSize={report.teamSize} average={report.average} />
+      <ReportTotals attended={report.attended} events={report.events.length} people={report.people} teamSize={report.teamSize} average={report.average} />
       {report.more.length > 0 && (
         <Section title="Highlights">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 print:grid-cols-3">
@@ -118,7 +118,7 @@ function Numbers({ report, open }: { report: Report; open: SearchParams[string] 
       )}
       {/* The keys: Next.js keeps a page's state between visits, so without them a list would stay as it was last time. */}
       <div className="print:hidden">
-        <Accordion key={`events ${open}`} id="events" startOpen={open === "events"} size="md" title="Events" count={report.events.length}>
+        <Accordion key={`events ${open}`} id="events" startOpen={open === "events"} size="md" title="All events" count={report.events.length}>
           <EventList report={report} events={report.events} from={fromReport(query, "events")} />
         </Accordion>
       </div>

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/components/BackLink";
 import { EventDetail } from "@/components/EventDetail";
 import { SuggestForm } from "@/components/SuggestForm";
-import { Alert, ArrowLink, Card, Heading } from "@/components/ui";
+import { Alert, Card, Heading } from "@/components/ui";
 import { getFormChoices } from "@/lib/admin-events";
+import { readFrom } from "@/lib/back";
 import type { FormChoices } from "@/lib/event-form";
 import { formatShortDate } from "@/lib/format";
 import { previewSuggestion } from "@/lib/suggestion-preview";
@@ -16,17 +17,22 @@ export const metadata: Metadata = {
 };
 
 /** Your own suggestion: change it while it's waiting, or look back at it once it's answered. */
-export default function SuggestionPage({ params }: PageProps<"/suggestions/[id]">) {
+export default function SuggestionPage({ params, searchParams }: PageProps<"/suggestions/[id]">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
-      <ArrowLink as={Link} href="/me/suggestions">
-        Your suggestions
-      </ArrowLink>
+      <Suspense fallback={<BackLink href="/me/suggestions">Your suggestions</BackLink>}>
+        <Back searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<p className="text-weak">Loading…</p>}>
         <Mine params={params} />
       </Suspense>
     </main>
   );
+}
+
+async function Back({ searchParams }: Pick<PageProps<"/suggestions/[id]">, "searchParams">) {
+  const back = readFrom((await searchParams).from) ?? { href: "/me/suggestions", label: "Your suggestions" };
+  return <BackLink href={back.href}>{back.label}</BackLink>;
 }
 
 async function Mine({ params }: { params: PageProps<"/suggestions/[id]">["params"] }) {

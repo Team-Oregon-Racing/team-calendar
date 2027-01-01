@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { EventForm } from "@/components/admin/EventForm";
 import { Heading, ArrowLink } from "@/components/ui";
 import { formAllowed, getEventForm, getFormChoices } from "@/lib/admin-events";
+import { eventIn, readFrom, withFrom } from "@/lib/back";
 import { emptyEventForm } from "@/lib/event-form";
 import { duplicateForm } from "@/lib/series";
 
@@ -28,6 +29,9 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
   // Members who aren't admins get the same "not found" as a missing page.
   if (!choices) notFound();
 
+  // From an event's own page, which keeps where the admin came from before it.
+  const before = eventIn(from) && new URLSearchParams(String(from).split("?")[1]).get("from");
+
   // Starting from an event that's already there.
   const original = typeof copy === "string" ? await getEventForm(copy, choices.units) : null;
   if (original && !formAllowed(choices, original.form)) notFound();
@@ -35,7 +39,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
     const isCamp = original.form.type === "camp";
     return (
       <>
-        <ArrowLink as={Link} href={`/events/${copy}`}>
+        <ArrowLink as={Link} href={withFrom(`/events/${copy}`, before)}>
           Back to the event
         </ArrowLink>
         <div className="flex flex-col gap-3">
@@ -45,7 +49,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
             Pick a new date, change what you like, then add it.
           </p>
         </div>
-        <EventForm initial={duplicateForm(original.form)} choices={choices} cancelHref={`/events/${copy}`} />
+        <EventForm initial={duplicateForm(original.form)} choices={choices} cancelHref={withFrom(`/events/${copy}`, before)} />
       </>
     );
   }
@@ -57,7 +61,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
     const { id = "", startDate, locationName, address, mapUrl, organizerId } = camp.form;
     return (
       <>
-        <ArrowLink as={Link} href={`/events/${id}`}>
+        <ArrowLink as={Link} href={withFrom(`/events/${id}`, before)}>
           {camp.title}
         </ArrowLink>
         <Heading level={1}>Add to {camp.title}</Heading>
@@ -74,22 +78,15 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
             organizerId,
           }}
           choices={choices}
-          cancelHref={`/events/${id}`}
+          cancelHref={withFrom(`/events/${id}`, before)}
         />
       </>
     );
   }
 
-  // Back to wherever the admin came from: Upcoming, a month of the calendar such as "2027-01", a day of it such as "2027-01-09", or Admin.
+  // Added from a day of the calendar, such as "2027-01-09": that's the date.
   const day = typeof from === "string" && isDay(from) ? from : null;
-  const back =
-    from === "upcoming"
-      ? { href: "/", label: "Upcoming" }
-      : day
-        ? { href: `/calendar?month=${day.slice(0, 7)}&day=${day}`, label: "Calendar" }
-        : typeof from === "string" && /^\d{4}-\d{2}$/.test(from)
-          ? { href: `/calendar?month=${from}`, label: "Calendar" }
-          : { href: "/admin", label: choices.admin ? "Admin" : "Manage" };
+  const back = readFrom(from) ?? { href: "/admin", label: choices.admin ? "Admin" : "Manage" };
   return (
     <>
       <ArrowLink as={Link} href={back.href}>

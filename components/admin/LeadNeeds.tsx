@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { answerOffer, type OfferState } from "@/app/(members)/events/[id]/offer-actions";
+import { HereLink } from "@/components/HereLink";
 import { LeadsDrawer } from "@/components/admin/LeadsDrawer";
 import { Volunteers } from "@/components/admin/Volunteers";
 import { Accordion, Alert, Button, Drawer, TextArea, TextLink, cn } from "@/components/ui";
@@ -154,7 +154,7 @@ function SpotList({ title, note, events, ...actions }: { title: string; note: st
         {events.map((event) => (
           <li key={event.eventId} className="flex flex-col gap-3 border-t border-stroke-weak pt-4">
             <p className="text-small text-weak">
-              <TextLink as={Link} href={`/events/${event.eventId}`} className="font-semibold">
+              <TextLink as={HereLink} href={`/events/${event.eventId}`} className="font-semibold">
                 {event.title}
               </TextLink>{" "}
               · {formatShortDate(event.startsAt)}

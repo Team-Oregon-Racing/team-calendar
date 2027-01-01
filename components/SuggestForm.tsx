@@ -11,11 +11,14 @@ export function SuggestForm({
   initial,
   choices,
   suggestion,
+  cancelHref = "/me/suggestions",
 }: {
   initial: Form;
   choices: FormChoices;
   /** Set when changing one that's still waiting. */
   suggestion?: { id: string; note: string };
+  /** Where discarding it goes. */
+  cancelHref?: string;
 }) {
   const [note, setNote] = useState(suggestion?.note ?? "");
   return (
@@ -24,7 +27,7 @@ export function SuggestForm({
       choices={choices}
       action={saveSuggestion}
       suggesting
-      cancelHref={suggestion ? "/me/suggestions" : "/"}
+      cancelHref={cancelHref}
       submitLabel={suggestion ? "Save changes" : "Send to admins"}
       cancelLabel={suggestion ? "Discard changes" : "Discard suggestion"}
     >

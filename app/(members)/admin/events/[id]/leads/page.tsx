@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { SeriesLeads } from "@/components/admin/SeriesLeads";
 import { ArrowLink, Heading } from "@/components/ui";
 import { canAddEvents } from "@/lib/admin-events";
+import { withFrom } from "@/lib/back";
 import { getLeadDates, getLeadPeople } from "@/lib/leads";
 
 export const metadata: Metadata = {
@@ -12,18 +13,18 @@ export const metadata: Metadata = {
 };
 
 /** Admins only: who leads and sweeps each date of a recurring event. */
-export default function SeriesLeadsPage({ params }: PageProps<"/admin/events/[id]/leads">) {
+export default function SeriesLeadsPage({ params, searchParams }: PageProps<"/admin/events/[id]/leads">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-8">
       <Suspense fallback={<p className="text-weak">Loading…</p>}>
-        <Leads params={params} />
+        <Leads params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function Leads({ params }: { params: PageProps<"/admin/events/[id]/leads">["params"] }) {
-  const { id } = await params;
+async function Leads({ params, searchParams }: Pick<PageProps<"/admin/events/[id]/leads">, "params" | "searchParams">) {
+  const [{ id }, { from }] = await Promise.all([params, searchParams]);
   // Leads are only on Team Oregon's events, which event managers look after too.
   if (!(await canAddEvents())) notFound();
   const event = await getLeadDates(id);
@@ -31,7 +32,7 @@ async function Leads({ params }: { params: PageProps<"/admin/events/[id]/leads">
   const people = await getLeadPeople(event.dates.map((d) => d.id));
   return (
     <>
-      <ArrowLink as={Link} href={`/events/${id}`}>
+      <ArrowLink as={Link} href={withFrom(`/events/${id}`, from)}>
         Back to the event
       </ArrowLink>
       <div className="flex flex-col gap-3">

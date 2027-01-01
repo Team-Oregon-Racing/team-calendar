@@ -211,17 +211,6 @@ export async function getMyEvents(): Promise<{ events: EventSummary[]; todayKey:
 
 const isMine = (e: EventSummary) => e.my !== null && !(e.my.kind === "rsvp" && e.my.response === "not_going");
 
-/** What the member said about a past event, for its card. */
-export type PastInfo = {
-  attended: boolean | null;
-  confirmed: boolean;
-  /** How their race went, such as "2nd place in 42:05", with one for each category. */
-  result: string | null;
-  stars: number | null;
-  hasNote: boolean;
-  canRate: boolean;
-};
-
 /** How far back "Past" goes. */
 const PAST_DAYS = 730;
 
@@ -229,16 +218,22 @@ const PAST_DAYS = 730;
  * Past events the signed-in member said they'd go to, led, rated or wrote a
  * note about, latest first.
  */
-export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info: Record<string, PastInfo>; todayKey: string }> {
+export async function getMyPastEvents(): Promise<{ events: EventSummary[]; todayKey: string }> {
   await io();
   const now = new Date();
   const todayKey = dayKey(now);
-  const from = startOfDay(addDays(todayKey, -PAST_DAYS));
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  const me = auth?.claims?.sub ?? "";
-  const [all, attendance, ratings, notes, results, wtfnb] = await Promise.all([
-    loadEvents(from, now, now, ""),
+  const all = await loadEvents(startOfDay(addDays(todayKey, -PAST_DAYS)), now, now, "");
+  return { events: all.filter((e) => e.past !== null).reverse(), todayKey };
+}
+
+/**
+ * Adds what the member said about the events that are over, so every list says
+ * the same about them: whether they were there, their result and their rating.
+ */
+async function withPast(supabase: Awaited<ReturnType<typeof createClient>>, me: string, events: EventSummary[]): Promise<EventSummary[]> {
+  const over = (e: EventSummary) => e.ended && !e.canceled;
+  if (!events.some(over)) return events;
+  const [attendance, ratings, notes, results, wtfnb] = await Promise.all([
     // Admins can read everyone's attendance, and everyone can read results, so ask for the member's own.
     supabase.from("attendance").select("event_id, attended, added_by").eq("member_id", me).returns<{ event_id: string; attended: boolean; added_by: string | null }[]>(),
     supabase.from("event_ratings").select("event_id, stars").returns<{ event_id: string; stars: number | null }[]>(),
@@ -259,24 +254,21 @@ export async function getMyPastEvents(): Promise<{ events: EventSummary[]; info:
   const confirmed = new Set((attendance.data ?? []).filter((a) => a.added_by === null).map((a) => a.event_id));
   const stars = new Map((ratings.data ?? []).map((r) => [r.event_id, r.stars]));
   const noted = new Set((notes.data ?? []).map((n) => n.event_id));
-  const events = all
-    .filter((e) => e.ended && !e.canceled && (isMine(e) || attended.get(e.id) || noted.has(e.id)))
-    .reverse();
-  const info = Object.fromEntries(
-    events.map((e): [string, PastInfo] => [
-      e.id,
-      {
+  return events.map((e) => {
+    if (!over(e) || !(isMine(e) || attended.get(e.id) || noted.has(e.id))) return e;
+    return {
+      ...e,
+      past: {
         attended: attended.get(e.id) ?? null,
         confirmed: confirmed.has(e.id),
         result: (results.data ?? []).filter((r) => r.event_id === e.id).map(formatResult).join(", ") || null,
         stars: stars.get(e.id) ?? null,
         hasNote: noted.has(e.id),
         canRate:
-          now.getTime() - eventEnd(e.startsAt, e.endsAt).getTime() < RATING_DAYS * 86_400_000 && (!e.wtfnbOnly || wtfnb.has(me)),
+          Date.now() - eventEnd(e.startsAt, e.endsAt).getTime() < RATING_DAYS * 86_400_000 && (!e.wtfnbOnly || wtfnb.has(me)),
       },
-    ]),
-  );
-  return { events, info, todayKey };
+    };
+  });
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
@@ -289,6 +281,14 @@ const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_na
   rsvps (member_id, response, racing, volunteering, spectating),
   pace_groups (name, sort, lead_id, sweep_id, option:event_options (id, name, distance_km, sort))`;
 
+/** An event's name, or null when it's gone. */
+export async function getEventTitle(id: string): Promise<string | null> {
+  await io();
+  const supabase = await createClient();
+  const { data } = await supabase.from("events").select("title").eq("id", id).maybeSingle<{ title: string }>();
+  return data?.title ?? null;
+}
+
 /** Everything on a team camp's schedule, in order. */
 export async function getCampSchedule(campId: string): Promise<{ events: EventSummary[]; todayKey: string }> {
   await io();
@@ -300,7 +300,9 @@ export async function getCampSchedule(campId: string): Promise<{ events: EventSu
   ]);
   if (error) throw new Error(`Could not load the camp's schedule: ${error.message}`);
   const cancellations = await getCancellations(supabase, data ?? []);
-  return { events: (data ?? []).map((row) => toSummary(row, auth?.claims?.sub, marks, cancellations)), todayKey: dayKey(new Date()) };
+  const me = auth?.claims?.sub;
+  const events = (data ?? []).map((row) => toSummary(row, me, marks, cancellations));
+  return { events: await withPast(supabase, me ?? "", events), todayKey: dayKey(new Date()) };
 }
 
 /**
@@ -327,7 +329,7 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
 
   const rows = (data ?? []).filter(only);
   const cancellations = await getCancellations(supabase, rows);
-  return rows.map((row) => toSummary(row, me, marks, cancellations, earliestDay));
+  return withPast(supabase, me ?? "", rows.map((row) => toSummary(row, me, marks, cancellations, earliestDay)));
 }
 
 /** Events added since the member's last session that they haven't opened. If it can't tell, nothing is marked. */
@@ -483,6 +485,7 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, u
         : mine
           ? { kind: "rsvp", ...mine }
           : null,
+    past: null,
   };
 }
 
