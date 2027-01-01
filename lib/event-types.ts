@@ -52,7 +52,7 @@ export const vibeHints: Record<Vibe, string> = {
 export const NO_DROP = "No-drop";
 
 /** On rides that stop at a café, whatever their type. */
-export const CAFE_STOP = "w/Café stop";
+export const CAFE_STOP = "Café stop";
 
 /** "Road · Criterium", but just "Gravel" for a gravel race, since the Race tag says the rest. */
 export function disciplineLabel(discipline: string, subdiscipline: string | null) {
