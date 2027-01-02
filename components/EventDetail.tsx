@@ -350,7 +350,8 @@ function Plan({ event, manage }: { event: Detail; manage?: ManageLeads }) {
     <Card size="sm" className="flex flex-col gap-6">
       {event.options.length > 0 && (
         <PlanSection label={label}>
-          <ul className="flex flex-col gap-4">
+          {/* Their names are nearly as big as the card's title, so they need room of their own. */}
+          <ul className="flex flex-col gap-6 pt-2">
             {event.options.map((o) => (
               <li key={o.id} className="flex flex-col gap-3">
                 <OptionInfo option={o} units={units} />
@@ -398,7 +399,9 @@ function OptionInfo({ option, units }: { option: Option; units: Units }) {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="font-semibold">{optionTitle(option, units)}</p>
+        <Heading level={3} size={5}>
+          {optionTitle(option, units)}
+        </Heading>
         {option.womensSpecific && (
           <Badge size="sm" tone="brand">
             WTFNB+
@@ -767,7 +770,7 @@ function RosterSection({ title, children }: { title: string | null; children: Re
   return (
     <Card size="sm" className="flex flex-col gap-4">
       {title && (
-        <Heading level={3} size={5}>
+        <Heading level={3} size={6}>
           {title}
         </Heading>
       )}

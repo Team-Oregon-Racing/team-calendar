@@ -326,6 +326,9 @@
   --text-tiny--line-height: 20px;
   --text-small: 16px;
   --text-small--line-height: 24px;
+  /* Ours, not the kit's: it has nothing between 16 and 20. */
+  --text-h5: 18px;
+  --text-h5--line-height: 24px;
   --text-h4: 20px;
   --text-h4--line-height: 28px;
   --text-h3: 24px;

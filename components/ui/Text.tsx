@@ -8,7 +8,8 @@ const headingStyles = {
   2: "text-h3 sm:text-h2 font-semibold",
   3: "text-h4 sm:text-h3 font-semibold",
   4: "text-h4 font-semibold",
-  5: "text-small font-semibold",
+  5: "text-h5 font-semibold",
+  6: "text-small font-semibold",
 } as const;
 
 /**
@@ -22,7 +23,7 @@ export function Heading({
   children,
 }: {
   level?: 1 | 2 | 3 | 4;
-  size?: 1 | 2 | 3 | 4 | 5;
+  size?: 1 | 2 | 3 | 4 | 5 | 6;
   className?: string;
   children: ReactNode;
 }) {

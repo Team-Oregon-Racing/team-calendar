@@ -141,7 +141,8 @@ export default function DesignPage() {
         <Heading level={2}>Heading 2</Heading>
         <Heading level={3}>Heading 3</Heading>
         <Heading level={4}>Heading 4</Heading>
-        <Heading level={4} size={5}>Size 5, for a title inside a card</Heading>
+        <Heading level={4} size={5}>Size 5, for parts of a card</Heading>
+        <Heading level={4} size={6}>Size 6, for a small title inside a card</Heading>
         <p>Body text. Saturday Coffee Ride leaves from the shop at 9:00 AM.</p>
         <p className="text-weak">Secondary text, for details like distance and pace.</p>
         <p className="text-tiny text-weak">Tiny text, for hints and footnotes.</p>
