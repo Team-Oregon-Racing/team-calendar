@@ -300,7 +300,7 @@ The list to work from now. These numbers belong to this list only. Items that ar
 
 ## Event form, admin and reports
 
-- [ ] 4. A less segmented event form (was 12)
+- [ ] 4. A less segmented event form (was 12). **Next** now opens each part early, and Where and When open together; open until Katie has tried it
 - [ ] 11. Simpler leads and sweeps for a long series (was 21)
 - [ ] 14. The same way of choosing leads and sweeps everywhere (was 24)
 - [ ] 49. Choose whether a ride needs a lead or sweep at all

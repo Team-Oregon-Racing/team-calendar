@@ -640,7 +640,7 @@ function Fields({
       <input type="hidden" name="form" value={JSON.stringify(ledByTeam && !hideLeads ? form : withoutLeads(form))} />
 
       <Section title="What">
-        <ChoiceGroup legend="Kind of event">
+        <ChoiceGroup legend="Kind of event" missing="Please choose a kind of event">
           {types.map((type) => (
             <Radio
               key={type}
@@ -652,6 +652,7 @@ function Fields({
                   {eventTypeLabels[type]}
                 </span>
               }
+              required
               checked={kindChosen && form.type === type}
               hint={type === "camp" ? "Several days away, with its own schedule. Add its rides and meals after saving." : undefined}
               onChange={() => {
@@ -1119,8 +1120,23 @@ function Fields({
         )}
         {state.status === "error" && <Alert tone="error" title={state.message} />}
         <div className="flex flex-wrap items-center gap-4">
+          {step < 4 && (
+            // Parts open by themselves once filled in. This opens the next one early; saving still asks for what's missing.
+            <Button
+              key="next"
+              onClick={(e) => {
+                if (kindChosen) return setStep(step + 1);
+                const form = e.currentTarget.form;
+                form?.reportValidity();
+                // The message is under the last kind, so bring that into view.
+                [...(form?.querySelectorAll("input[name=kind]") ?? [])].at(-1)?.scrollIntoView({ block: "center" });
+              }}
+            >
+              Next
+            </Button>
+          )}
           {step >= 4 && (
-            <Button type="submit" disabled={saving}>
+            <Button key="save" type="submit" disabled={saving}>
               {saving ? "Saving…" : (submitLabel ?? (form.id ? "Save changes" : "Add event"))}
             </Button>
           )}
