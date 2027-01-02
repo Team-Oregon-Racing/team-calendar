@@ -1139,9 +1139,10 @@ function Fields({
         </Section>
       )}
 
-      <Section title="Details">
+      <Section title="Description" aside="(optional)">
         <TextArea
           label="Description"
+          labelHidden
           optional
           rows={5}
           value={form.description}

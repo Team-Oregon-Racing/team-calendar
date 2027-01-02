@@ -54,6 +54,8 @@ type FieldProps = {
   optional?: boolean;
   /** false: no star or "(optional)", for parts of a question that already says. */
   marker?: boolean;
+  /** For screen readers only, when a heading just above says the same. */
+  labelHidden?: boolean;
   children: (ids: { id: string; describedBy?: string; invalid: boolean }) => ReactNode;
 };
 
@@ -61,12 +63,12 @@ type FieldProps = {
  * Label above a form control, and a hint below it, so controls side by side
  * line up. An error takes the hint's place until it's fixed.
  */
-export function Field({ label, hint, error, optional, marker, children }: FieldProps) {
+export function Field({ label, hint, error, optional, marker, labelHidden, children }: FieldProps) {
   const id = useId();
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className="flex w-full flex-col gap-1">
-      <label htmlFor={id}>
+      <label htmlFor={id} className={labelHidden ? "sr-only" : undefined}>
         <LabelText label={label} optional={optional} marker={marker} />
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
@@ -169,12 +171,13 @@ export function TextArea({
   error,
   optional,
   missing,
+  labelHidden,
   className,
   ...props
-}: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+}: Common & { labelHidden?: boolean } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const { errorFor, onInvalid, clear } = useFieldError(error, missing);
   return (
-    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional}>
+    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional} labelHidden={labelHidden}>
       {({ id, describedBy, invalid }) => (
         <textarea
           id={id}
