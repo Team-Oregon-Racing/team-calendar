@@ -2,7 +2,7 @@
 
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "./cn";
-import { ErrorMessage, LabelText } from "./Field";
+import { ErrorMessage, Hint, LabelText } from "./Field";
 import { CheckIcon } from "./icons";
 import { useFieldError } from "./useFieldError";
 
@@ -162,9 +162,7 @@ export function ChoiceGroup({
           {shown ? (
             <ErrorMessage id={`${id}-error`}>{shown}</ErrorMessage>
           ) : (
-            <p id={`${id}-hint`} className="text-tiny text-weak">
-              {hint}
-            </p>
+            <Hint id={`${id}-hint`}>{hint}</Hint>
           )}
         </div>
       )}
