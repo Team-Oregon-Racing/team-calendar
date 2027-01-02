@@ -384,13 +384,14 @@ function OptionInfo({ option, units }: { option: Option; units: Units }) {
   );
 }
 
+/** Each pace group in a light box of its own, so they're easy to tell apart. */
 function PaceGroupList({ groups, event, manage }: { groups: PaceGroup[]; event: Detail; manage?: ManageLeads }) {
   return (
-    <ul className="flex flex-col gap-4">
+    <ul className="flex flex-col gap-2">
       {groups.map((g) => {
         const speed = formatGroupSpeed(g, event.myUnits, event.type === "run");
         return (
-          <li key={g.id} className="flex flex-col gap-1 border-l-2 border-stroke-weak pl-4">
+          <li key={g.id} className="flex flex-col gap-1 rounded-md bg-fill-weak p-3">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <p>
                 <span className="font-semibold">{g.name}</span>
