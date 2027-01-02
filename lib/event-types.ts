@@ -19,7 +19,7 @@ export type GroupVibe = Exclude<Vibe, "mixed">;
 export type Audience = "team" | "community" | "admins";
 export type Response = "going" | "maybe" | "not_going" | "registered" | "considering";
 
-/** What an event is. Rides, runs, races and skills clinics have a drawing, and camps a tent (see EventTypeIcon). In the database, "community" means a skills clinic. Forms, filters and reports list them in this order. */
+/** What an event is. Each has a drawing, and camps a tent (see EventTypeIcon). In the database, "community" means a skills clinic. Forms, filters and reports list them in this order. */
 export const eventTypeLabels: Record<EventType, string> = {
   ride: "Group ride",
   race: "Race",

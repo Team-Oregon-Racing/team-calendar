@@ -53,6 +53,7 @@ export {
   ShieldLockIcon,
   ShoeIcon,
   CapIcon,
+  ChatIcon,
   RaceFlagIcon,
   SignOutIcon,
   StarIcon,

@@ -1,9 +1,15 @@
-import { CapIcon, GroupIcon, RaceFlagIcon, ShoeIcon } from "@/components/ui";
+import { CapIcon, ChatIcon, GroupIcon, RaceFlagIcon, ShoeIcon } from "@/components/ui";
 import type { EventType } from "@/lib/event-types";
 
-const icons: Partial<Record<EventType, typeof GroupIcon>> = { ride: GroupIcon, run: ShoeIcon, race: RaceFlagIcon, community: CapIcon };
+const icons: Record<Exclude<EventType, "camp">, typeof GroupIcon> = {
+  ride: GroupIcon,
+  race: RaceFlagIcon,
+  community: CapIcon,
+  off_bike: ChatIcon,
+  run: ShoeIcon,
+};
 
-/** A small picture for a kind of event, before its label: our own drawing, or a tent for a camp. Off-bike has none. */
+/** A small picture for a kind of event, before its label: our own drawing, or a tent for a camp. */
 export function EventTypeIcon({ type }: { type: EventType }) {
   // As wide as the drawings, so the labels line up in a list.
   if (type === "camp") {
@@ -14,5 +20,5 @@ export function EventTypeIcon({ type }: { type: EventType }) {
     );
   }
   const Icon = icons[type];
-  return Icon ? <Icon className="h-5 w-auto shrink-0" /> : null;
+  return <Icon className="h-5 w-auto shrink-0" />;
 }

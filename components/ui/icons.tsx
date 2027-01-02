@@ -236,6 +236,15 @@ export function ShoeIcon(props: IconProps) {
   );
 }
 
+/** Two speech bubbles, for an off-bike event: a dinner, a meeting or a talk. */
+export function ChatIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth={1.6} {...props}>
+      <path d="M4.5 3.5h9a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 3v-3A2.5 2.5 0 0 1 2 10V6a2.5 2.5 0 0 1 2.5-2.5zM19 8.5a2.5 2.5 0 0 1 3 2.5v4a2.5 2.5 0 0 1-2.5 2.5v3l-3.5-3h-4a2.5 2.5 0 0 1-2.2-1.5" />
+    </Icon>
+  );
+}
+
 /** A graduation cap with its tassel, for a skills clinic. As thin as the bikes, in one path like the shoe. */
 export function CapIcon(props: IconProps) {
   return (
