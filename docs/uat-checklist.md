@@ -143,8 +143,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 - [ ] **Cancel from the event's page:** as Alex, open an event, then **Admin** > **Cancel event**. It asks the same as
       the end of the edit form, with a choice of dates for a recurring event. **Keep it** changes nothing. Once it's
       canceled, the list has **Restore event** instead. An event that's over has neither.
-- [ ] **Who was going:** a canceled event's page says **Who was going** and lists only the people who had replied. Its
-      count says "1 was going · 1 maybe", on the card too. With no replies, both are gone. So are lead
+- [ ] **Who said they were going:** a canceled event's page has that heading and lists only the people who had replied. Its
+      count says "1 said they were going · 1 maybe", on the card too. With no replies, both are gone. So are lead
       and sweep spots no one had. Restore it, and everything is back as it was.
 - [ ] Trail Work Day says "All day". Track Intro Night says "Time TBD".
       Bikepacking Overnighter shows both of its days.

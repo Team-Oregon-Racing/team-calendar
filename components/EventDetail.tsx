@@ -523,7 +523,7 @@ const tookPlace = (event: Detail) => event.ended && !event.canceled;
 const isOff = (event: Detail) => event.ended || event.canceled;
 
 function whoTitle(event: Detail) {
-  return tookPlace(event) ? "Who was there" : isOff(event) ? "Who was going" : "Who's going";
+  return tookPlace(event) ? "Who was there" : isOff(event) ? "Who said they were going" : "Who's going";
 }
 
 const maybeTitle = (event: Detail) => (event.ended ? "Said maybe" : "Maybe");
@@ -748,7 +748,7 @@ function RaceRosters({ event }: { event: Detail }) {
 
       {showRacing && <section className="flex flex-col gap-6" aria-labelledby="racing">
         <Heading level={2} size={3}>
-          <span id="racing">{off ? "Who was racing" : "Who's racing"}</span>
+          <span id="racing">{canceled ? "Who said they were racing" : off ? "Who was racing" : "Who's racing"}</span>
         </Heading>
         {options.map((o) => (
           <RosterSection key={o.id} title={optionTitle(o, units)}>
