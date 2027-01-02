@@ -6,6 +6,7 @@ import { MonthGrid } from "@/components/MonthGrid";
 import { MonthNav } from "@/components/MonthNav";
 import { Accordion, BookmarkIcon, CalendarIcon, EmptyState, ListIcon, TextLink, ViewSwitch, cn } from "@/components/ui";
 import { getMyEvents, type EventSummary } from "@/lib/events";
+import { canceledLabels } from "@/lib/event-types";
 import { dayKey, formatShortDate } from "@/lib/format";
 import { getMyOffers, type Offer } from "@/lib/offers";
 
@@ -28,10 +29,16 @@ async function Me({ searchParams }: { searchParams: Search }) {
   const { view, month, day } = await searchParams;
   const calendar = view === "calendar";
   const [{ events, todayKey }, offers] = await Promise.all([getMyEvents(), getMyOffers()]);
+  const canceled = events.filter((e) => e.canceled);
 
   return (
     <>
-      {offers.length > 0 && <MyOffers offers={offers} />}
+      {offers.length + canceled.length > 0 && (
+        <div className="flex flex-col gap-3">
+          {canceled.length > 0 && <Canceled events={canceled} />}
+          {offers.length > 0 && <MyOffers offers={offers} />}
+        </div>
+      )}
 
       <section aria-label="Coming up" className={cn("flex flex-col", calendar ? "gap-4" : "gap-6")}>
         {events.length === 0 ? (
@@ -103,6 +110,28 @@ function MyMonth({
         }
       />
     </>
+  );
+}
+
+/** The member's canceled events in one place. They stay in the list too. */
+function Canceled({ events }: { events: EventSummary[] }) {
+  return (
+    <Accordion title="Canceled" count={events.length}>
+      <ul className="flex flex-col gap-3">
+        {events.map((e) => (
+          <li key={e.id} className="flex flex-col gap-1">
+            <p className="text-small text-strong">
+              <TextLink as={Link} href={`/events/${e.id}?from=me`}>
+                {e.title}
+              </TextLink>
+            </p>
+            <p className="text-tiny text-weak">
+              {[formatShortDate(e.startsAt), e.canceledPart && canceledLabels[e.canceledPart]].filter(Boolean).join(" · ")}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Accordion>
   );
 }
 

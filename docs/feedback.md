@@ -262,7 +262,6 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [x] ~~60. An event you confirm afterwards says so in Upcoming, the calendar and search too~~
 - [x] ~~43. The report says how many of its events were attended, such as "10 of 204 events", so the total and the list agree~~
 - [x] ~~44. The way back leads to where you came from, also through camps, edits, messages and members~~
-- [ ] 16. Multi-day and multi-category events in personal calendars (was 26; first fix made December 31, Katie isn't sure it's solved)
 - [ ] 66. The app loads slowly (measured December 31: the first visit after a quiet spell takes about 3 seconds while the host wakes up, later pages under 2)
 - [x] ~~50. Nobody leads and sweeps the same ride, or leads two pace groups at once~~
 - [x] ~~59. Past suggestions say which admin answered and wrote the message~~
@@ -273,7 +272,7 @@ The list to work from now. These numbers belong to this list only. Items that ar
 
 - [x] ~~22. A dismissable message on every page when an admin makes you lead or sweep (was 36)~~
 - [ ] 12. An email when your suggestion is declined, once email is set up (was 22; the message in the app is done)
-- [ ] 26. A dismissable message on every page when an event you're part of is canceled, instead of a section in My events (was 41; done, waiting to be checked)
+- [ ] 26. Canceled events: they stay in your list, a message at the top tells you, and My events has a Canceled section when there are any. Messages at the top show one at a time (was 41; done, waiting to be checked)
 - [ ] 34. Warn when you say you're going to events that overlap
 - [ ] 25. Leads post an announcement, also to Slack (was 39)
 - [ ] 47. Turn on alerts for an event
@@ -343,6 +342,11 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [ ] 39. First visit: name, profile and WTFNB+
 - [ ] 65. A full security review
 - [x] ~~64. No secret keys in the code, its history or the browser~~ (checked December 31)
+
+## Backlog, not now
+
+- [ ] 16. Your own calendar fills only the days you're going: the day your category races, or the camp days you
+      picked. Today a two-day race fills both days, whatever you replied (was 26; January 1: later)
 
 ## Left from earlier lists
 

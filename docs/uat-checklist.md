@@ -117,14 +117,15 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 - [ ] Thursday Hill Repeats is marked Canceled, and so is one Tuesday No-Drop. You
       can't reply to them. On the calendar they have a red tint.
 - [ ] **Chosen to lead:** as Alex, make Morgan the lead of a ride. Switch to Morgan: a message at the top of
-      every page says so, until you close it. Make Morgan the lead of several rides, and one message lists them all.
+      every page says so, until you close it. Messages show one at a time: close it, and the next one slides in.
 - [ ] **Suggestion answered:** as Alex, decline one of Morgan's suggestions with a message. Morgan sees
       "Your suggestion wasn't added" at the top, with your message. With the app already open, both kinds
       of message show up by themselves within a minute.
 - [ ] **Answered suggestions open:** as Riley, My events > Suggestions: tap anywhere on Midnight Century to see
       what was suggested and the answer. As Lee, E-bike Social Ride opens the event.
 - [ ] **Event canceled:** as Morgan, a message at the top of every page says Thursday Hill Repeats is canceled,
-      until you close it. As Alex, cancel a ride Morgan is going to: Morgan is told, and Alex isn't.
+      until you close it. It stays in My events, and under **Canceled** there too. Someone with nothing canceled
+      has no **Canceled** section. As Alex, cancel a ride Morgan is going to: Morgan is told, and Alex isn't.
 - [ ] **One date or the whole series:** the canceled Tuesday No-Drop says "This date is canceled" on its card.
       Its page says "This date in the series is canceled" and links to the next one. As Alex, cancel a recurring event's date and all later ones: they say
       "Rest of the series canceled". Cancel every date: "Whole series canceled". Restore them after.

@@ -448,6 +448,21 @@ body {
     animation: none;
   }
 }
+/* The next message at the top of the app, once the one before is dismissed (components/NoticeList.tsx). */
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+.slide-in {
+  animation: slide-in 240ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-in {
+    animation: none;
+  }
+}
 html:has(.drawer[open]) {
   overflow: hidden;
 }
