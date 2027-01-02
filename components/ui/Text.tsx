@@ -77,16 +77,27 @@ export function ArrowLink<T extends ElementType = "a">({
 }
 
 /** Opens in a new tab, since it leaves the calendar; the arrow says so. Only the words are underlined. `logo` puts the site's own logo in front. */
-export function ExternalLink({ url, logo, children }: { url: string; logo?: "ridewithgps"; children: ReactNode }) {
+export function ExternalLink({
+  url,
+  logo,
+  app,
+  children,
+}: {
+  url: string;
+  logo?: "ridewithgps";
+  /** Opens the calendar app on the device, rather than a page. */
+  app?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="group/link text-small text-brand">
+    <a href={url} {...(app ? {} : { target: "_blank", rel: "noopener noreferrer" })} className="group/link text-small text-brand">
       {/* Their own file, unchanged, as their rules ask. The link's words name the site. */}
       {logo && (
         <Image src={`/brands/${logo}.svg`} alt="" width={23} height={16} unoptimized className="mr-2 inline h-4 w-auto align-[-3px]" />
       )}
       <span className="underline underline-offset-2 group-hover/link:decoration-2">{children}</span>
       <ExternalIcon className="ml-1 inline size-4 align-[-2px]" />
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only">{app ? " (opens your calendar app)" : " (opens in a new tab)"}</span>
     </a>
   );
 }

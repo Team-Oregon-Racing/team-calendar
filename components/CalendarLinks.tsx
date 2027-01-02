@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import { resetCalendarLinks, type FormState } from "@/app/(members)/profile/actions";
-import { Alert, Button, Heading, TextLink } from "@/components/ui";
+import { Alert, Button, ExternalLink, Heading } from "@/components/ui";
 import { googleSubscribeUrl, webcalUrl } from "@/lib/ical";
 import type { MyProfile } from "@/lib/me";
 
@@ -90,14 +90,15 @@ function FeedLink({ title, hint, url }: { title: string; hint: string; url: stri
         </Heading>
         <p className="text-tiny text-weak">{hint}</p>
       </div>
-      <ul className="flex flex-col gap-1 text-small">
+      {/* The same names as on an event's page. These keep themselves up to date, so there's no file to save. */}
+      <ul className="flex flex-col gap-1">
         <li>
-          <TextLink href={googleSubscribeUrl(url)} target="_blank" rel="noopener noreferrer">
-            Add to Google Calendar<span className="sr-only"> (opens in a new tab)</span>
-          </TextLink>
+          <ExternalLink url={googleSubscribeUrl(url)}>Google Calendar</ExternalLink>
         </li>
         <li>
-          <TextLink href={webcalUrl(url)}>Add to Apple Calendar or Outlook</TextLink>
+          <ExternalLink url={webcalUrl(url)} app>
+            iCal, Outlook/other
+          </ExternalLink>
         </li>
       </ul>
       <p className="text-tiny text-weak">Or copy the link into another calendar app:</p>

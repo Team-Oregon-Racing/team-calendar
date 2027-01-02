@@ -97,7 +97,7 @@ async function Profile() {
                   <CalendarLinks feeds={profile.feeds} />
                 </Card>
                 <p className="text-small text-weak">
-                  Add either link to Google Calendar, Apple Calendar or Outlook, and club events appear there and stay
+                  Add either calendar to Google Calendar, iCal, Outlook or another app, and club events appear there and stay
                   up to date. Each link is private to you: anyone who has it can see the calendar, so don&apos;t
                   share it.
                 </p>
