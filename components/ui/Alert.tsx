@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
-import { ErrorIcon, InfoIcon, SuccessIcon, WarningIcon, XIcon } from "./icons";
+import { CanceledIcon, ErrorIcon, InfoIcon, SuccessIcon, WarningIcon, XIcon } from "./icons";
 import type { Tone } from "./Badge";
 
 const tones: Record<Tone, { box: string; bar: string; icon: string; Icon: typeof InfoIcon }> = {
@@ -16,16 +16,20 @@ const tones: Record<Tone, { box: string; bar: string; icon: string; Icon: typeof
 export function Alert({
   tone = "info",
   title,
+  canceled = false,
   children,
   onDismiss,
 }: {
   tone?: Tone;
   title: ReactNode;
+  /** For a canceled event: the same crossed-out circle the calendar uses. */
+  canceled?: boolean;
   children?: ReactNode;
   /** Adds a close button, for messages that are done once read. */
   onDismiss?: () => void;
 }) {
   const t = tones[tone];
+  const Icon = canceled ? CanceledIcon : t.Icon;
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
@@ -33,7 +37,7 @@ export function Alert({
     >
       <div aria-hidden className={cn("w-1 shrink-0", t.bar)} />
       <div className="flex flex-1 items-start gap-3 p-4">
-        <t.Icon className={cn("size-6 shrink-0", t.icon)} />
+        <Icon className={cn("size-6 shrink-0", t.icon)} />
         <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5 text-tiny">
           <p className="font-semibold text-strong">{title}</p>
           {children && <div className="text-weak">{children}</div>}

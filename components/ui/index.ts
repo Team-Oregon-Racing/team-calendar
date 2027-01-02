@@ -27,6 +27,7 @@ export {
   CopyIcon,
   DownloadIcon,
   ErrorIcon,
+  CanceledIcon,
   ExternalIcon,
   FilterIcon,
   GlobeIcon,

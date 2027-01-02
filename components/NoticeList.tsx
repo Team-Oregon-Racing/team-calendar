@@ -102,7 +102,7 @@ const datesOf = (count: number, startsAt: string) =>
 
 function Canceled({ canceled, onDismiss }: { canceled: CanceledNotice; onDismiss: () => void }) {
   return (
-    <Alert tone="error" title={`${canceled.title} is canceled`} onDismiss={onDismiss}>
+    <Alert tone="error" canceled title={`${canceled.title} is canceled`} onDismiss={onDismiss}>
       {datesOf(canceled.eventIds.length, canceled.startsAt)}. {eventLink(canceled.eventIds[0], "See the event")}
     </Alert>
   );

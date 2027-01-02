@@ -27,6 +27,7 @@ import {
   ChoiceGroup,
   Divider,
   ErrorIcon,
+  CanceledIcon,
   Eyebrow,
   Heading,
   NavBadge,
@@ -296,7 +297,7 @@ export default function DesignPage() {
         <Alert tone="warning" title="Weather watch">
           Rain is likely. The organizer will post an update by 7 AM.
         </Alert>
-        <Alert tone="error" title="This event has been canceled" />
+        <Alert tone="error" canceled title="This event has been canceled" />
         <Alert tone="brand" title="WTFNB+ only">
           This ride is for women, trans, femme and non-binary riders.
         </Alert>
@@ -428,6 +429,7 @@ export default function DesignPage() {
           <SuccessIcon className="size-6 text-icon-success" />
           <WarningIcon className="size-6 text-icon-warning" />
           <ErrorIcon className="size-6 text-icon-error" />
+          <CanceledIcon className="size-6 text-icon-error" />
         </div>
       </Section>
 

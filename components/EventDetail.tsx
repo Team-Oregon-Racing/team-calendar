@@ -482,13 +482,13 @@ function CanceledNotice({ event }: { event: Detail }) {
   const { canceledPart: part, canceledNext: next } = event;
   if (part === "series" || part === "rest") {
     return (
-      <Alert tone="error" title={part === "series" ? "The whole series is canceled" : "The rest of this series is canceled"}>
+      <Alert tone="error" canceled title={part === "series" ? "The whole series is canceled" : "The rest of this series is canceled"}>
         {part === "rest" && "This date and every later one are off. "}The dates stay on the calendar so everyone who replied sees the change.
       </Alert>
     );
   }
   return (
-    <Alert tone="error" title={part ? "This date in the series is canceled" : "This event is canceled"}>
+    <Alert tone="error" canceled title={part ? "This date in the series is canceled" : "This event is canceled"}>
       {next && (
         <>
           The next one is{" "}
