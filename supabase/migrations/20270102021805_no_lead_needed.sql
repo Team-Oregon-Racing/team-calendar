@@ -270,6 +270,13 @@ begin
   delete from public.pace_groups g
   where g.event_id = saved_id
     and g.id::text not in (select coalesce(x->>'id', '') from jsonb_array_elements(coalesce(form->'pace_groups', '[]')) x);
+  -- What's staying on the event lets go of a distance that's being removed, or it would go with it.
+  update public.pace_groups g set option_id = null
+  where g.event_id = saved_id and g.option_id::text not in
+    (select coalesce(x->>'id', '') from jsonb_array_elements(coalesce(form->'options', '[]')) x);
+  update public.event_links l set option_id = null
+  where l.event_id = saved_id and l.option_id::text not in
+    (select coalesce(x->>'id', '') from jsonb_array_elements(coalesce(form->'options', '[]')) x);
   delete from public.event_options o
   where o.event_id = saved_id
     and o.id::text not in (select coalesce(x->>'id', '') from jsonb_array_elements(coalesce(form->'options', '[]')) x);

@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { avatarUrl } from "@/lib/avatar";
 import { linkSite, type EventDetail, type Person } from "@/lib/event-detail";
-import { isBlankGroup, isLoneGroup, wholeName, type EventForm, type FormChoices } from "@/lib/event-form";
+import { isBlankGroup, isLoneGroup, settleDistances, wholeName, type EventForm, type FormChoices } from "@/lib/event-form";
 import { datesOf, webAddress } from "@/lib/event-payload";
 import { hasAudience, isRideOrRun } from "@/lib/event-types";
 import { atTime, dayKey, kphFromPace, startOfDay, toKm } from "@/lib/format";
@@ -23,7 +23,8 @@ type Organizer = {
  * same rules as saving one (lib/event-payload.ts), but forgives gaps, so an
  * unfinished one can still be looked at. Null without a date.
  */
-export async function previewSuggestion(id: string, f: EventForm, choices: FormChoices): Promise<EventDetail | null> {
+export async function previewSuggestion(id: string, form: EventForm, choices: FormChoices): Promise<EventDetail | null> {
+  const f = settleDistances(form);
   if (!f.startDate) return null;
   await io();
   const supabase = await createClient();

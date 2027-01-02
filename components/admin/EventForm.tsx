@@ -180,6 +180,8 @@ function Fields({
   /** Optional fields on show, and the one just added, which gets the cursor. */
   const [extras, setExtras] = useState<Extra[]>(() => filledExtras(initial));
   const [added, setAdded] = useState<Extra | null>(null);
+  // With only one distance there's nothing to tell apart, so a name is asked for once there are more.
+  const [nameDistance, setNameDistance] = useState(() => initial.options.some((o) => o.name.trim() || o.womensSpecific));
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
 
   /** Until a kind is chosen, only what every event has is asked, as for an off-bike one. */
@@ -243,6 +245,23 @@ function Fields({
       paceGroups: form.paceGroups.filter((g) => g.optionKey !== key),
       links: form.links.filter((l) => l.optionKey !== key),
     });
+  /** Most rides have one distance, so its field is always there. It becomes a row once it's filled in. */
+  const firstDistance = form.options[0];
+  const withFirstDistance = (patch: Partial<FormOption>) => {
+    const first = { ...blankOption(), ...patch };
+    return {
+      options: [first],
+      paceGroups: form.paceGroups.map((g) => (g.wholeRide || g.optionKey ? g : { ...g, optionKey: first.key })),
+    };
+  };
+  const updateFirstDistance = (patch: Partial<FormOption>) =>
+    firstDistance ? updateOption(firstDistance.key, patch) : set(withFirstDistance(patch));
+  const addDistance = () => {
+    setNameDistance(true);
+    if (firstDistance) return set({ options: [...form.options, blankOption()] });
+    const { options, paceGroups } = withFirstDistance({});
+    set({ options: [...options, blankOption()], paceGroups });
+  };
   const updateGroup = (key: string, patch: Partial<FormPaceGroup>) =>
     set({ paceGroups: form.paceGroups.map((g) => (g.key === key ? { ...g, ...patch } : g)) });
   const updateLink = (key: string, patch: Partial<FormLink>) =>
@@ -929,59 +948,99 @@ function Fields({
               note={
                 mixed
                   ? `A mixed ${noun} needs at least two pace groups, each with its own vibe.`
-                  : "Optional. Add a distance for each route, with its pace groups and route links."
+                  : "More than one route? Add a distance for each."
               }
             >
-              {(form.options.length > 0 || realGroups.length > 0) && unitChoice}
-              {form.options.map((o) => (
-                <Card key={o.key} size="sm" className="flex flex-col gap-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <Heading level={3} size={4}>
-                      {o.name || (o.distance ? `${o.distance} ${units === "mph" ? "miles" : "km"}` : "New distance")}
-                    </Heading>
-                    <RemoveButton onClick={() => removeOption(o.key)}>Remove distance</RemoveButton>
+              {form.options.length > 1 ? (
+                <>
+                  {unitChoice}
+                  {form.options.map((o) => (
+                    <Card key={o.key} size="sm" className="flex flex-col gap-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <Heading level={3} size={4}>
+                          {o.name || (o.distance ? `${o.distance} ${units === "mph" ? "miles" : "km"}` : "New distance")}
+                        </Heading>
+                        <RemoveButton onClick={() => removeOption(o.key)}>Remove distance</RemoveButton>
+                      </div>
+                      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+                        <TextInput
+                          label={`Distance (${distanceUnit})`}
+                          missing="Please enter a distance"
+                          inputMode="decimal"
+                          value={o.distance}
+                          onChange={(e) => updateOption(o.key, { distance: e.target.value })}
+                        />
+                        <TextInput
+                          label="Name"
+                          optional
+                          hint="Leave empty to use the distance."
+                          placeholder="Long route"
+                          value={o.name}
+                          onChange={(e) => updateOption(o.key, { name: e.target.value })}
+                        />
+                      </div>
+                      <Checkbox
+                        label="WTFNB+ distance"
+                        checked={o.womensSpecific}
+                        onChange={(e) => updateOption(o.key, { womensSpecific: e.target.checked })}
+                      />
+                      <SubList title="Pace groups" addLabel="Add pace group" onAdd={() => addGroup(o.key)}>
+                        {groupsFor(o.key).map(paceGroupFields)}
+                      </SubList>
+                      <SubList title="Route links" addLabel="Add route link" onAdd={() => set({ links: [...form.links, blankLink(o.key)] })}>
+                        {linksFor(o.key).map((l) => linkFields(l, "Ride with GPS"))}
+                      </SubList>
+                    </Card>
+                  ))}
+                  <div>
+                    <AddButton onClick={addDistance}>Add distance</AddButton>
                   </div>
+                </>
+              ) : (
+                <>
                   <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
                     <TextInput
                       label={`Distance (${distanceUnit})`}
-                      missing="Please enter a distance"
-                      inputMode="decimal"
-                      value={o.distance}
-                      onChange={(e) => updateOption(o.key, { distance: e.target.value })}
-                    />
-                    <TextInput
-                      label="Name"
                       optional
-                      hint="Leave empty to use the distance."
-                      placeholder="Long route"
-                      value={o.name}
-                      onChange={(e) => updateOption(o.key, { name: e.target.value })}
+                      inputMode="decimal"
+                      value={firstDistance?.distance ?? ""}
+                      onChange={(e) => updateFirstDistance({ distance: e.target.value })}
                     />
+                    {nameDistance && (
+                      <TextInput
+                        label="Name"
+                        optional
+                        hint="Leave empty to use the distance."
+                        placeholder="Long route"
+                        value={firstDistance?.name ?? ""}
+                        onChange={(e) => updateFirstDistance({ name: e.target.value })}
+                      />
+                    )}
                   </div>
-                  <Checkbox
-                    label="WTFNB+ distance"
-                    checked={o.womensSpecific}
-                    onChange={(e) => updateOption(o.key, { womensSpecific: e.target.checked })}
-                  />
-                  <SubList title="Pace groups" addLabel="Add pace group" onAdd={() => addGroup(o.key)}>
-                    {groupsFor(o.key).map(paceGroupFields)}
+                  {nameDistance && (
+                    <Checkbox
+                      label="WTFNB+ distance"
+                      checked={firstDistance?.womensSpecific ?? false}
+                      onChange={(e) => updateFirstDistance({ womensSpecific: e.target.checked })}
+                    />
+                  )}
+                  <div>
+                    <AddButton onClick={addDistance}>Add distance</AddButton>
+                  </div>
+                  {(firstDistance || realGroups.length > 0) && unitChoice}
+                  <SubList title="Pace groups" addLabel="Add pace group" onAdd={() => addGroup(firstDistance?.key ?? "")}>
+                    {groupsFor(firstDistance?.key ?? "").map(paceGroupFields)}
                   </SubList>
-                  <SubList title="Route links" addLabel="Add route link" onAdd={() => set({ links: [...form.links, blankLink(o.key)] })}>
-                    {linksFor(o.key).map((l) => linkFields(l, "Ride with GPS"))}
-                  </SubList>
-                </Card>
-              ))}
-              <div>
-                <AddButton onClick={() => set({ options: [...form.options, blankOption()] })}>Add distance</AddButton>
-              </div>
-              {form.options.length === 0 && (
-                <SubList
-                  title="Pace groups"
-                  addLabel="Add pace group"
-                  onAdd={() => addGroup("")}
-                >
-                  {groupsFor("").map(paceGroupFields)}
-                </SubList>
+                  {firstDistance && (
+                    <SubList
+                      title="Route links"
+                      addLabel="Add route link"
+                      onAdd={() => set({ links: [...form.links, blankLink(firstDistance.key)] })}
+                    >
+                      {linksFor(firstDistance.key).map((l) => linkFields(l, "Ride with GPS"))}
+                    </SubList>
+                  )}
+                </>
               )}
             </Section>
       )}
@@ -991,7 +1050,6 @@ function Fields({
           {ledByTeam && (
             <Checkbox
               label="No lead or sweep needed"
-              hint="Nobody is asked to fill the spots."
               checked={form.noLeads}
               onChange={(e) => set({ noLeads: e.target.checked })}
             />

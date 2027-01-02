@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getEventForm, getLaterForms } from "@/lib/admin-events";
 import { readFrom, withFrom } from "@/lib/back";
 import { CHANGED, changedSince } from "@/lib/editing";
-import type { EventForm } from "@/lib/event-form";
+import { settleDistances, type EventForm } from "@/lib/event-form";
 import { isRideOrRun } from "@/lib/event-types";
 import { datesOf, toPayload } from "@/lib/event-payload";
 import { formatShortDay, startOfDay, addDays, type Units } from "@/lib/format";
@@ -40,6 +40,7 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
   const { data: member } = await supabase.from("members").select("units").eq("id", me).single<{ units: Units }>();
   const units = form.units === "mph" || form.units === "km" ? form.units : (member?.units ?? "mph");
 
+  form = settleDistances(form);
   const checked = toPayload(form, units);
   if ("error" in checked) return { status: "error", message: checked.error };
 

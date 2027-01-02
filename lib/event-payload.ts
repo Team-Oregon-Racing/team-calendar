@@ -1,7 +1,7 @@
 // Checks the event form and turns it into what the database saves. Used when
 // an admin saves an event and when a member suggests one. Server only.
 
-import { EVENT_PAGES, NEW_ORGANIZER, NO_SUBTYPE, isBlankGroup, isLoneGroup, wholeName, type EventForm } from "@/lib/event-form";
+import { EVENT_PAGES, NEW_ORGANIZER, NO_SUBTYPE, isBlankGroup, isLoneGroup, settleDistances, wholeName, type EventForm } from "@/lib/event-form";
 import { hasAudience, isRideOrRun } from "@/lib/event-types";
 import { kphFromPace, toKm, type Units } from "@/lib/format";
 import { repeatDates } from "@/lib/recurrence";
@@ -22,7 +22,8 @@ export function datesOf(form: EventForm): { dates: string[] } | { error: string 
 }
 
 /** Checks the form, drops empty rows and fields that don't apply, and converts units. */
-export function toPayload(f: EventForm, units: Units): { payload: Record<string, unknown> } | { error: string } {
+export function toPayload(form: EventForm, units: Units): { payload: Record<string, unknown> } | { error: string } {
+  const f = settleDistances(form);
   const unitLabel = units === "mph" ? "mi" : "km";
   if (!TYPES.includes(f.type)) return { error: "Choose what kind of event this is." };
   if (!f.title.trim()) return { error: "Give the event a title." };

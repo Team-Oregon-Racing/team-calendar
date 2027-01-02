@@ -203,6 +203,9 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       Add a distance with a pace group, pick a lead and sweep, add a route
       link. Save. The event page shows everything, in Oregon time, and the
       lead and sweep are listed as riding.
+- [ ] **Distance:** one field, which can stay empty. **Add distance** gives each route its own box, with a
+      name, pace groups and route links. Empty the only distance on a saved ride, and its pace groups and
+      whoever picked them stay.
 - [ ] **Ride without pace groups:** with Team Oregon as organizer, choose a **Lead** and
       **Sweep** for the entire ride. Its page shows both, and **Leads and sweeps**
       changes them. E-bike Social Ride is an example, led by Riley.

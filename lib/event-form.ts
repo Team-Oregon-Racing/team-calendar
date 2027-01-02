@@ -157,6 +157,21 @@ export const isLoneGroup = (distance: string | null, all: (string | null)[], dis
   all.filter((d) => (d || null) === (distance || null)).length === 1 &&
   (distance ? all.every(Boolean) : distances === 0);
 
+/**
+ * A ride whose distance was left empty has no distances, so its pace groups and
+ * route links are for the whole ride.
+ */
+export function settleDistances(f: EventForm): EventForm {
+  if (f.type !== "ride" && f.type !== "run") return f;
+  if (f.options.length === 0 || f.options.some((o) => o.name.trim() || o.distance.trim())) return f;
+  return {
+    ...f,
+    options: [],
+    paceGroups: f.paceGroups.map((g) => ({ ...g, optionKey: "" })),
+    links: f.links.map((l) => ({ ...l, optionKey: "" })),
+  };
+}
+
 /** Nothing was filled in, so it isn't saved. */
 export const isBlankGroup = (g: FormPaceGroup) =>
   ![g.name, g.speedMin, g.speedMax, g.description].some((v) => v.trim()) && !g.leadId && !g.sweepId;
