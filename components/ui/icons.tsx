@@ -95,6 +95,16 @@ export function XIcon(props: IconProps) {
   );
 }
 
+/** A crossed-out circle. */
+export function CanceledIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M5.5 5.5l13 13" />
+    </Icon>
+  );
+}
+
 export function PlusIcon(props: IconProps) {
   return (
     <Icon {...props}>

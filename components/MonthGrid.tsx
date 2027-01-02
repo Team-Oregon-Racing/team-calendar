@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { EventCard } from "@/components/EventCard";
 import { Drawer, NavBadge, cn } from "@/components/ui";
-import { CoffeeIcon, XIcon } from "@/components/ui/icons";
+import { CanceledIcon, CoffeeIcon, XIcon } from "@/components/ui/icons";
 import type { EventSummary } from "@/lib/event-types";
 import { addDays, dayKey, formatDayHeading, formatShortDay } from "@/lib/format";
 import { weekdayOf } from "@/lib/recurrence";
@@ -22,41 +22,47 @@ export function eventsByDay(month: string, events: EventSummary[]) {
   return byDay;
 }
 
-/** What an event is to the member, which is how the calendar draws it. */
-type Mine = "leading" | "going" | "maybe" | "not_going" | "none";
+/** What an event is to the member, which is how the calendar draws it. Canceled comes before anything else. */
+type Kind = "leading" | "going" | "maybe" | "not_going" | "none" | "canceled";
 
-function mineOf({ my }: EventSummary): Mine {
+function kindOf({ my, canceled }: EventSummary): Kind {
+  if (canceled) return "canceled";
   if (!my) return "none";
   if (my.kind !== "rsvp") return "leading";
   if (my.response === "not_going") return "not_going";
   return my.response === "maybe" || my.response === "considering" ? "maybe" : "going";
 }
 
-/** What the marks mean, for the key under the calendar. My events only has the first three. */
-const KEY: [Mine, string][] = [
+/** What the marks mean, for the key under the calendar. */
+const KEY: [Kind, string][] = [
   ["leading", "Leading or sweeping"],
   ["going", "Going"],
   ["maybe", "Maybe"],
   ["not_going", "Not going"],
   ["none", "Haven't replied"],
+  ["canceled", "Canceled"],
 ];
+/** My events never has these. */
+const NOT_MINE: Kind[] = ["not_going", "none"];
 
-/** Phones: a diamond for what the member leads or sweeps, a cross for what they're not going to, and dots for the rest. */
-function Mark({ mine, canceled = false }: { mine: Mine; canceled?: boolean }) {
-  if (mine === "not_going" && !canceled) return <XIcon strokeWidth={4} className="-m-0.5 size-3 shrink-0 text-icon" />;
+/**
+ * Phones: a diamond for what the member leads or sweeps, a cross for what
+ * they're not going to, a crossed-out circle for canceled, and dots for the rest.
+ */
+function Mark({ kind }: { kind: Kind }) {
+  if (kind === "canceled") return <CanceledIcon strokeWidth={4} className="-m-px size-2.5 shrink-0 text-icon-error" />;
+  if (kind === "not_going") return <XIcon strokeWidth={4} className="-m-0.5 size-3 shrink-0 text-icon" />;
   return (
     <span
       className={cn(
-        "shrink-0",
-        mine === "leading" ? "size-2 rotate-45 rounded-[1px]" : "size-2 rounded-full",
-        canceled
-          ? "bg-fill-error"
-          : mine === "maybe"
-            ? // Its line sits a little over the edge, so the ring looks as big as a dot.
-              "outline-[1.5px] -outline-offset-1 outline-stroke-selected"
-            : mine === "none"
-              ? "bg-icon opacity-50"
-              : "bg-fill-brand",
+        "size-2 shrink-0",
+        kind === "leading" ? "rotate-45 rounded-[1px]" : "rounded-full",
+        kind === "maybe"
+          ? // Its line sits a little over the edge, so the ring looks as big as a dot.
+            "outline-[1.5px] -outline-offset-1 outline-stroke-selected"
+          : kind === "none"
+            ? "bg-icon opacity-50"
+            : "bg-fill-brand",
       )}
     />
   );
@@ -127,15 +133,17 @@ export function MonthGrid({
           ))}
         </ol>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-4 text-tiny text-weak">
-          {(mine ? KEY.slice(0, 3) : KEY).map(([mark, label]) => (
+          {KEY.filter(([mark]) => !mine || !NOT_MINE.includes(mark)).map(([mark, label]) => (
             <li key={mark} className="flex items-center gap-2">
               <span className="flex sm:hidden">
-                <Mark mine={mark} />
+                <Mark kind={mark} />
               </span>
               {/* Wider screens: a small box that looks like the titles do. */}
               <span className={cn("hidden size-4 place-items-center rounded-[4px] border sm:grid", BOX[mark] ?? TITLE[mark])}>
                 {mark === "leading" && <Diamond />}
                 {mark === "not_going" && <XIcon strokeWidth={3} className="size-3" />}
+                {/* Crossed out, as its title is. */}
+                {mark === "canceled" && <span className="h-0.5 w-2 rounded-full bg-current" />}
               </span>
               {label}
             </li>
@@ -176,12 +184,14 @@ const TITLE = {
   maybe: "border-stroke-selected bg-fill-brand-weak text-brand",
   not_going: "border-transparent bg-fill-weak text-weak",
   none: "border-transparent bg-fill-brand-weak text-brand",
+  canceled: "border-transparent bg-fill-error-weak text-error line-through",
 };
 
 /** In the key, the palest ones need an edge to be seen at all. */
-const BOX: Partial<Record<Mine, string>> = {
+const BOX: Partial<Record<Kind, string>> = {
   not_going: "border-stroke-weak bg-fill-weak text-weak",
   none: "border-stroke-brand bg-fill-brand-weak",
+  canceled: "border-stroke-error bg-fill-error-weak text-error",
 };
 
 /** Wider screens show this many titles in a day before "+2 more". */
@@ -202,7 +212,7 @@ function DayCell({
 }) {
   const canceled = events.filter((e) => e.canceled).length;
   const fresh = events.filter((e) => e.isNew).length;
-  const on = events.filter((e) => !e.canceled).map(mineOf);
+  const on = events.map(kindOf);
   const yours = on.filter((m) => m === "going" || m === "maybe").length;
   const leading = on.filter((m) => m === "leading").length;
   const notGoing = on.filter((m) => m === "not_going").length;
@@ -212,8 +222,8 @@ function DayCell({
   const extra = events.length - TITLES_SHOWN;
   // The member's own events get the room there is, then Team Oregon's. What they're not going to comes last. The drawer lists everything by time.
   const rank = (e: EventSummary) => {
-    const mine = mineOf(e);
-    return mine === "not_going" ? 3 : mine !== "none" ? 0 : e.ours ? 1 : 2;
+    const response = e.my?.kind === "rsvp" ? e.my.response : null;
+    return response === "not_going" ? 3 : e.my ? 0 : e.ours ? 1 : 2;
   };
   const sorted = [...events].sort((a, b) => rank(a) - rank(b));
   const titles = sorted.slice(0, TITLES_SHOWN);
@@ -249,7 +259,7 @@ function DayCell({
       {/* Phones: a dot per event, up to three. */}
       <span className="flex items-center gap-1 sm:hidden">
         {sorted.slice(0, 3).map((e) => (
-          <Mark key={e.id} mine={mineOf(e)} canceled={e.canceled} />
+          <Mark key={e.id} kind={kindOf(e)} />
         ))}
       </span>
       {fresh > 0 && <span className="text-tiny leading-none font-semibold text-brand sm:hidden">New</span>}
@@ -263,13 +273,13 @@ function DayCell({
               "rounded-[4px] border px-1 text-left text-tiny",
               // One line each when there's more to come, so "+2 more" fits.
               extra > 0 ? "line-clamp-1 shrink-0 break-all" : "line-clamp-2 break-words",
-              e.canceled ? "border-transparent bg-fill-error-weak text-error line-through" : TITLE[mineOf(e)],
+              TITLE[kindOf(e)],
             )}
           >
-            {mineOf(e) === "leading" && (
+            {kindOf(e) === "leading" && (
               <Diamond className="mr-1 ml-0.5 align-[1px]" />
             )}
-            {mineOf(e) === "not_going" && !e.canceled && <XIcon strokeWidth={3} className="mr-0.5 inline size-3.5 align-[-2px]" />}
+            {kindOf(e) === "not_going" && <XIcon strokeWidth={3} className="mr-0.5 inline size-3.5 align-[-2px]" />}
             {e.cafeStop && <CoffeeIcon className="mr-1 inline size-3.5 align-[-2px]" />}
             {e.title}
           </span>
