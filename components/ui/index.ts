@@ -59,6 +59,7 @@ export {
   TrackIcon,
   TrendingIcon,
   WarningIcon,
+  PlusIcon,
   XIcon,
 } from "./icons";
 export { Logo, LogoMark } from "./Logo";

@@ -55,6 +55,7 @@ import {
   TextLink,
   ViewSwitch,
   WarningIcon,
+  PlusIcon,
   XIcon,
 } from "@/components/ui";
 import { helperBadges, levels, mixBadges, praiseBadges, raceBadges } from "@/lib/badges";
@@ -408,6 +409,7 @@ export default function DesignPage() {
         <div className="flex flex-wrap items-center gap-4">
           <CheckIcon className="size-6 text-icon" />
           <XIcon className="size-6 text-icon" />
+          <PlusIcon className="size-6 text-icon" />
           <ChevronDownIcon className="size-6 text-icon" />
           <ShieldLockIcon className="size-6 text-icon" />
           <NoteLockIcon className="size-6 text-icon" />

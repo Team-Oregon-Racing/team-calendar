@@ -20,7 +20,7 @@ import {
   TextArea,
   TextInput,
 } from "@/components/ui";
-import { CalendarIcon, CoffeeIcon, PinIcon } from "@/components/ui/icons";
+import { CalendarIcon, CoffeeIcon, PinIcon, PlusIcon } from "@/components/ui/icons";
 import {
   EVENT_PAGES,
   NEW_ORGANIZER,
@@ -315,19 +315,17 @@ function Fields({
     const left = (Object.entries(offered) as [Extra, string][]).filter(([extra]) => !has(extra));
     if (left.length === 0) return null;
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col items-start gap-1">
         {left.map(([extra, label]) => (
-          <Button
+          <AddButton
             key={extra}
-            variant="secondary"
-            size="sm"
             onClick={() => {
               setExtras([...extras, extra]);
               setAdded(extra);
             }}
           >
             {label}
-          </Button>
+          </AddButton>
         ))}
       </div>
     );
@@ -975,14 +973,11 @@ function Fields({
                 </Card>
               ))}
               <div>
-                <Button variant="secondary" size="sm" onClick={() => set({ options: [...form.options, blankOption()] })}>
-                  Add distance
-                </Button>
+                <AddButton onClick={() => set({ options: [...form.options, blankOption()] })}>Add distance</AddButton>
               </div>
               {form.options.length === 0 && (
                 <SubList
                   title="Pace groups"
-                  note={`For a ${noun} without set distances.`}
                   addLabel="Add pace group"
                   onAdd={() => addGroup("")}
                 >
@@ -1188,6 +1183,16 @@ function Section({
   );
 }
 
+/** Adds a field or a row. Looks like a link, so several can be stacked without weighing down the form. */
+function AddButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <Button variant="tertiary" size="sm" onClick={onClick}>
+      <PlusIcon className="size-4 shrink-0" />
+      {children}
+    </Button>
+  );
+}
+
 /** A heading, its rows and an Add button. */
 function SubList({
   title,
@@ -1212,9 +1217,7 @@ function SubList({
       </div>
       {children}
       <div>
-        <Button variant="secondary" size="sm" onClick={onAdd}>
-          {addLabel}
-        </Button>
+        <AddButton onClick={onAdd}>{addLabel}</AddButton>
       </div>
     </div>
   );
