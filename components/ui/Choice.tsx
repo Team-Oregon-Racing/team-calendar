@@ -47,23 +47,24 @@ export function Radio(props: ChoiceProps) {
 }
 
 /**
- * One of a few short choices joined in a row, each with an icon. Use them in a
+ * One of a few short choices joined in a row, with or without icons. Use them in a
  * ChoiceGroup with `joined`. The chosen one is filled and bolder.
  */
-export function RadioSegment({ label, icon, className, ...props }: Omit<ChoiceProps, "hint"> & { icon: ReactNode }) {
+export function RadioSegment({ label, icon, className, ...props }: Omit<ChoiceProps, "hint"> & { icon?: ReactNode }) {
   return (
     <label
       className={cn(
-        "state-layer group/choice relative flex h-10 cursor-pointer items-center gap-1 border border-stroke-strong bg-raised px-2 sm:gap-2 sm:px-3 text-tiny whitespace-nowrap text-strong " +
+        "state-layer group/choice relative flex h-10 cursor-pointer items-center gap-1 border border-stroke-strong bg-raised text-tiny whitespace-nowrap text-strong " +
           "not-first:-ml-px first:rounded-l-sm last:rounded-r-sm " +
           "has-checked:z-10 has-checked:border-transparent has-checked:bg-fill-selected has-checked:font-semibold has-checked:text-on-fill " +
           "has-focus-visible:z-20 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-fill-selected " +
           "has-disabled:cursor-not-allowed has-disabled:border-stroke-disabled has-disabled:text-disabled",
+        icon ? "px-2 sm:gap-2 sm:px-3" : "px-4",
         className,
       )}
     >
       <input type="radio" className="sr-only" {...props} />
-      <span className="shrink-0 *:size-4">{icon}</span>
+      {icon && <span className="shrink-0 *:size-4">{icon}</span>}
       {label}
     </label>
   );
@@ -100,6 +101,7 @@ export function Switch({ label, hint, className, ...props }: ChoiceProps) {
  */
 export function ChoiceGroup({
   legend,
+  legendHidden,
   hint,
   error,
   missing,
@@ -110,6 +112,8 @@ export function ChoiceGroup({
   children,
 }: {
   legend: string;
+  /** Keeps the legend for screen readers only, when the choices speak for themselves. */
+  legendHidden?: boolean;
   hint?: ReactNode;
   error?: string;
   /** What to say when a required choice isn't made. */
@@ -143,12 +147,12 @@ export function ChoiceGroup({
         clear();
       }}
     >
-      <legend className="contents">
+      <legend className={legendHidden ? "sr-only" : "contents"}>
         <LabelText label={legend} optional={optional} marker={marker} />
       </legend>
       {joined ? (
         // isolate: the chosen one sits over its neighbours' borders, not over the navigation.
-        <div className="isolate flex pt-2">{children}</div>
+        <div className={cn("isolate flex", !legendHidden && "pt-2")}>{children}</div>
       ) : (
         <div className="flex flex-col gap-4 pt-2">{children}</div>
       )}

@@ -253,6 +253,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       replies to it, **Different races** keeps both.
 - [ ] **Kinds of run:** as an admin, add or edit a run and choose Road, Trail or Track under "Subtype". Its tag
       says so, such as "Run · Trail", and **Filter** finds it under "Runs". The form for suggesting an event has it too.
+- [ ] **Miles or kilometers:** in the event form, switch between **Miles** and **Kilometers** above the distances. Distances and speeds already
+      typed in are converted.
 - [ ] **Several dates:** add an event and press **Add another date** twice. Choose dates in any order, and save. Each
       date is its own event, and its page links to the others. With more than one date, **Add an end date** and
       **Recurring?** go away. Remove the extra dates with the ×, and they come back.

@@ -461,6 +461,10 @@ export default function DesignPage() {
             <RadioSegment label="Light" icon={<SunIcon />} name="appearance-joined" />
             <RadioSegment label="Dark" icon={<MoonIcon />} name="appearance-joined" />
           </ChoiceGroup>
+          <ChoiceGroup legend="Units" legendHidden hint="Joined, without icons or a label." marker={false} joined>
+            <RadioSegment label="Miles" name="units-joined" defaultChecked />
+            <RadioSegment label="Kilometers" name="units-joined" />
+          </ChoiceGroup>
           <ChoiceGroup legend="Ride type" error="Please choose a ride type">
             <Radio label="No-drop" name="ride-type" />
             <Radio label={vibeLabels.spicy} name="ride-type" />

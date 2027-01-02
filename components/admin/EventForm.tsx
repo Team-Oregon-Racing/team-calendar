@@ -17,6 +17,7 @@ import {
   Heading,
   Hint,
   Radio,
+  RadioSegment,
   Select,
   Switch,
   TextArea,
@@ -250,11 +251,9 @@ function Fields({
     });
   };
   const unitChoice = (
-    <ChoiceGroup legend={isRun ? "Enter distances and paces in" : "Enter distances and speeds in"} hint="Members see them in their own unit." marker={false}>
-      <div className="flex flex-wrap gap-6">
-        <Radio name="units" value="mph" label="Miles" checked={units === "mph"} onChange={() => switchUnits("mph")} />
-        <Radio name="units" value="km" label="Kilometers" checked={units === "km"} onChange={() => switchUnits("km")} />
-      </div>
+    <ChoiceGroup legend="Units" legendHidden hint="Members see distances in their own unit." marker={false} joined>
+      <RadioSegment name="units" value="mph" label="Miles" checked={units === "mph"} onChange={() => switchUnits("mph")} />
+      <RadioSegment name="units" value="km" label="Kilometers" checked={units === "km"} onChange={() => switchUnits("km")} />
     </ChoiceGroup>
   );
   const repeat = form.repeat ?? noRepeat;
@@ -1062,9 +1061,9 @@ function Fields({
                 mixed ? `A mixed ${noun} needs at least two pace groups, each with its own vibe.` : undefined
               }
             >
+              {unitChoice}
               {form.options.length > 1 ? (
                 <>
-                  {unitChoice}
                   {form.options.map((o) => (
                     <Card key={o.key} size="sm" className="flex flex-col gap-5">
                       <div className="flex items-start justify-between gap-3">
@@ -1139,7 +1138,6 @@ function Fields({
                     <AddButton onClick={addDistance}>Add distance</AddButton>
                     <Hint>More than one route? Add a distance for each.</Hint>
                   </div>
-                  {(firstDistance || realGroups.length > 0) && unitChoice}
                   <SubList title="Pace groups" addLabel="Add pace group" onAdd={() => addGroup(firstDistance?.key ?? "")}>
                     {groupsFor(firstDistance?.key ?? "").map(paceGroupFields)}
                   </SubList>
