@@ -2,7 +2,7 @@ import { io } from "next/cache";
 import { cache } from "react";
 import { getMyBasics, getMyRole } from "@/lib/admin-events";
 import { addDays, addMonths, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
-import { CAFE_STOP, NO_DROP, dateChangedLately, eventTypeLabels, importedFrom, runTypeLabels, type RunType, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Hidden, type Highlight, type Response, type Vibe } from "@/lib/event-types";
+import { CAFE_STOP, NO_DROP, TRACK_WORKOUT, dateChangedLately, eventTypeLabels, importedFrom, runTypeLabels, type RunType, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Hidden, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getCancellations, type Cancellation } from "@/lib/cancellations";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
@@ -181,7 +181,7 @@ function searchText(row: Row) {
     eventTypeLabels[row.type],
     // So "trail run" finds it.
     row.run_type && `${runTypeLabels[row.run_type]} run`,
-    row.run_workout && `${row.run_type ? runTypeLabels[row.run_type] : "Run"} workout`,
+    row.run_workout && TRACK_WORKOUT,
     row.vibe && vibeLabels[row.vibe],
     row.no_drop && NO_DROP,
     // People look for "coffee" as much as "café".

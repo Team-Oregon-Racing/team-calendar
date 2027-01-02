@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Badge, Card, Heading, Tag } from "@/components/ui";
 import type { Suggestion, SuggestionStatus } from "@/lib/suggestions";
 import { EventTypeIcon } from "@/components/EventTypeIcon";
+import { canBeRunWorkout } from "@/lib/event-form";
 import { kindLabel } from "@/lib/event-types";
 import { formatClock, formatShortDate, formatShortDay } from "@/lib/format";
 
@@ -61,7 +62,7 @@ function CardFace({
       <div className="flex flex-wrap items-center gap-2">
         <Tag size="sm">
           <EventTypeIcon type={form.type} />
-          {kindLabel(form.type, form.runType || null, form.runWorkout && form.vibe !== "social")}
+          {kindLabel(form.type, form.runType || null, canBeRunWorkout(form) && form.runWorkout)}
         </Tag>
         {form.repeat && <Tag size="sm">Recurring</Tag>}
       </div>

@@ -1,9 +1,9 @@
--- Runs that are workouts
+-- Track runs that are workouts
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(8);
+select plan(9);
 
 -- Made-up people (never real members)
 insert into public.invites (email, full_name, role) values ('amy@example.com', 'Amy Admin', 'admin');
@@ -29,6 +29,9 @@ select pg_temp.save('{"run_workout":true}');
 select pg_temp.save('{"vibe":"social"}');
 select is(pg_temp.now(), false, 'A run that becomes social loses it');
 select pg_temp.save('{"run_workout":true}');
+select pg_temp.save('{"run_type":"road"}');
+select is(pg_temp.now(), false, 'and so does one that moves off the track');
+select pg_temp.save('{"run_type":"track","run_workout":true}');
 select pg_temp.save('{"type":"ride"}');
 select is(pg_temp.now(), false, 'and so does one that becomes a ride');
 create temp table other as select public.admin_save_event('{"type":"off_bike","title":"Test","start_date":"2027-03-02","run_workout":true}') as id;

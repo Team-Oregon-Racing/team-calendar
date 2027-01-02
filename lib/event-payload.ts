@@ -1,7 +1,7 @@
 // Checks the event form and turns it into what the database saves. Used when
 // an admin saves an event and when a member suggests one. Server only.
 
-import { EVENT_PAGES, NEW_ORGANIZER, NO_SUBTYPE, isBlankGroup, isLoneGroup, settleDistances, wholeName, type EventForm } from "@/lib/event-form";
+import { EVENT_PAGES, NEW_ORGANIZER, NO_SUBTYPE, canBeRunWorkout, isBlankGroup, isLoneGroup, settleDistances, wholeName, type EventForm } from "@/lib/event-form";
 import { hasAudience, isRideOrRun } from "@/lib/event-types";
 import { kphFromPace, toKm, type Units } from "@/lib/format";
 import { repeatDates } from "@/lib/recurrence";
@@ -188,7 +188,7 @@ export function toPayload(form: EventForm, units: Units): { payload: Record<stri
       discipline_id: noDiscipline ? "" : f.disciplineId,
       subdiscipline_id: subtype,
       run_type: isRun ? f.runType : "",
-      run_workout: isRun && f.vibe !== "social" && f.runWorkout,
+      run_workout: canBeRunWorkout(f) && f.runWorkout,
       vibe: isRide ? f.vibe : "",
       no_drop: isRide && f.noDrop,
       no_leads: isRide && f.noLeads,

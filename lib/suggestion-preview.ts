@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { avatarUrl } from "@/lib/avatar";
 import { linkSite, type EventDetail, type Person } from "@/lib/event-detail";
-import { isBlankGroup, isLoneGroup, settleDistances, wholeName, type EventForm, type FormChoices } from "@/lib/event-form";
+import { canBeRunWorkout, isBlankGroup, isLoneGroup, settleDistances, wholeName, type EventForm, type FormChoices } from "@/lib/event-form";
 import { datesOf, webAddress } from "@/lib/event-payload";
 import { hasAudience, isRideOrRun } from "@/lib/event-types";
 import { atTime, dayKey, kphFromPace, startOfDay, toKm } from "@/lib/format";
@@ -152,7 +152,7 @@ export async function previewSuggestion(id: string, form: EventForm, choices: Fo
     discipline: noDiscipline ? null : discipline(f.disciplineId),
     subdiscipline: noDiscipline ? null : discipline(f.subdisciplineId),
     runType: (f.type === "run" && f.runType) || null,
-    runWorkout: f.type === "run" && f.vibe !== "social" && f.runWorkout,
+    runWorkout: canBeRunWorkout(f) && f.runWorkout,
     vibe: (isRide && f.vibe) || null,
     noDrop: isRide && f.noDrop,
     cafeStop: outside && f.cafeStop,

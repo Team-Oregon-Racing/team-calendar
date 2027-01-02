@@ -33,11 +33,12 @@ export const eventTypeLabels: Record<EventType, string> = {
 export type RunType = "road" | "trail" | "track";
 export const runTypeLabels: Record<RunType, string> = { road: "Road", trail: "Trail", track: "Track" };
 
+export const TRACK_WORKOUT = "Track workout";
+
 /** What an event is, for its tag, such as "Race", "Run · Trail" or "Run · Track workout". */
 export function kindLabel(type: EventType, runType: RunType | null, runWorkout: boolean) {
-  if (type !== "run" || (!runType && !runWorkout)) return eventTypeLabels[type];
-  const surface = runType && runTypeLabels[runType];
-  return `${eventTypeLabels.run} · ${runWorkout ? (surface ? `${surface} workout` : "Workout") : surface}`;
+  if (type !== "run" || !runType) return eventTypeLabels[type];
+  return `${eventTypeLabels.run} · ${runWorkout ? TRACK_WORKOUT : runTypeLabels[runType]}`;
 }
 
 /** Rides and runs, which have a vibe, distances, pace groups, and a lead and sweep. */
@@ -162,7 +163,7 @@ export type EventSummary = {
   subdiscipline: string | null;
   /** Runs: on roads, trails or a track, when it says. */
   runType: RunType | null;
-  /** Runs: a workout, such as intervals. */
+  /** Track runs: a workout, such as intervals. */
   runWorkout: boolean;
   wtfnbOnly: boolean;
   canceled: boolean;

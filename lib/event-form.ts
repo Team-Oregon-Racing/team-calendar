@@ -98,7 +98,7 @@ export type EventForm = {
   subdisciplineId: string;
   /** Runs: on roads, trails or a track. */
   runType: RunType | "";
-  /** Runs that aren't social: a workout, such as intervals. */
+  /** Track runs that aren't social: a workout, such as intervals. */
   runWorkout: boolean;
   /** Rides: what it's like, and whether nobody gets left behind. */
   vibe: Vibe | "";
@@ -173,6 +173,10 @@ export function settleDistances(f: EventForm): EventForm {
     links: f.links.map((l) => ({ ...l, optionKey: "" })),
   };
 }
+
+/** Only track runs can be workouts. Like rides, not social ones. */
+export const canBeRunWorkout = (f: Pick<EventForm, "type" | "runType" | "vibe">) =>
+  f.type === "run" && f.runType === "track" && f.vibe !== "social";
 
 /** Nothing was filled in, so it isn't saved. */
 export const isBlankGroup = (g: FormPaceGroup) =>

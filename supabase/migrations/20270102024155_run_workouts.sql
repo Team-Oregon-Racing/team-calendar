@@ -1,10 +1,10 @@
--- A run can be a workout, such as intervals on a track. Rides have a "Workout"
--- subtype for this. As there, a social one can't be.
+-- A track run can be a workout, such as intervals. Rides have a "Workout" subtype
+-- for this. As there, a social one can't be.
 alter table public.events
   add column run_workout boolean not null default false,
-  add constraint events_run_workout_only_on_runs check (not run_workout or (type = 'run' and vibe is distinct from 'social'));
+  add constraint events_run_workout_only_on_track check (not run_workout or (type = 'run' and run_type is not distinct from 'track' and vibe is distinct from 'social'));
 
--- As before, with whether a run is a workout.
+-- As before, with whether a track run is a workout.
 CREATE OR REPLACE FUNCTION public.admin_save_event(form jsonb)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -29,8 +29,9 @@ declare
   ride_vibe text := case when form->>'type' in ('ride', 'run') then nullif(form->>'vibe', '') end;
   is_no_drop boolean := form->>'type' in ('ride', 'run') and coalesce((form->>'no_drop')::boolean, false);
   cafe boolean := (form->>'cafe_stop')::boolean;
-  -- Only runs, and not social ones.
-  is_workout boolean := form->>'type' = 'run' and coalesce(form->>'vibe', '') <> 'social';
+  -- Only track runs, and not social ones.
+  is_workout boolean := form->>'type' = 'run' and coalesce(form->>'vibe', '') <> 'social'
+    and coalesce(form->>'run_type', 'track') = 'track';
 begin
   if not (public.is_admin() or public.is_event_manager()) then
     raise exception 'Only admins and event managers can add or change events.';

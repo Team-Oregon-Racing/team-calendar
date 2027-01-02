@@ -28,6 +28,7 @@ import {
   NEW_ORGANIZER,
   NO_SUBTYPE,
   WORKOUT,
+  canBeRunWorkout,
   isLoneGroup,
   takenSpots,
   wholeName,
@@ -583,7 +584,7 @@ function Fields({
             label="Subtype"
             optional
             value={form.runType}
-            onChange={(e) => set({ runType: e.target.value as RunType | "" })}
+            onChange={(e) => set({ runType: e.target.value as RunType | "", runWorkout: false })}
           >
             <option value="">None</option>
             {(Object.keys(runTypeLabels) as RunType[]).map((t) => (
@@ -593,8 +594,8 @@ function Fields({
             ))}
           </Select>
         )}
-        {/* Like a ride's "Workout" subtype, which social ones don't have either. */}
-        {isRun && form.vibe !== "social" && (
+        {/* On a track only. Like a ride's "Workout" subtype, social ones don't have it. */}
+        {isRun && canBeRunWorkout(form) && (
           <Checkbox
             label={WORKOUT}
             hint="Such as intervals. Put the plan in the description."
