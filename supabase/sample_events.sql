@@ -160,9 +160,9 @@ insert into public.pace_groups (id, event_id, option_id, name, speed_min_kph, sp
    'Explorers', 16.1, 20.9, 'Everyone together, regroups at every turn.', 'a0000000-0000-0000-0000-000000000006', null, 1);
 
 insert into public.event_links (event_id, option_id, kind, label, url, sort) values
-  ('e0000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000001', 'ridewithgps', '40 mi route', 'https://example.com/routes/rocket-40', 1),
-  ('e0000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000002', 'strava', '25 mi route', 'https://example.com/routes/coffee-25', 1),
-  ('e0000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000003', 'strava', '45 mi route', 'https://example.com/routes/coffee-45', 2),
+  ('e0000000-0000-0000-0000-000000000001', 'f0000000-0000-0000-0000-000000000001', 'ridewithgps', '40 mile route', 'https://example.com/routes/rocket-40', 1),
+  ('e0000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000002', 'strava', '25 mile route', 'https://example.com/routes/coffee-25', 1),
+  ('e0000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000003', 'strava', '45 mile route', 'https://example.com/routes/coffee-45', 2),
   ('e0000000-0000-0000-0000-000000000004', null, 'other', 'Race flyer', 'https://example.com/foxglove-omnium-flyer', 1);
 
 -- ---------------------------------------------------------------------------

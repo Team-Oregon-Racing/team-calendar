@@ -189,9 +189,11 @@ export function toKm(value: number, units: Units) {
   return units === "mph" ? value * KM_PER_MILE : value;
 }
 
-/** "40 mi" or "64 km" */
+/** "40 miles" or "64 km" */
 export function formatDistance(km: number, units: Units) {
-  return units === "mph" ? `${Math.round(km / KM_PER_MILE)} mi` : `${Math.round(km)} km`;
+  if (units !== "mph") return `${Math.round(km)} km`;
+  const miles = Math.round(km / KM_PER_MILE);
+  return miles === 1 ? "1 mile" : `${miles} miles`;
 }
 
 /**
@@ -200,6 +202,11 @@ export function formatDistance(km: number, units: Units) {
  */
 export function isDistanceName(name: string, km: number | null): km is number {
   return km != null && /^\s*[\d.]+\s*(mi|miles?|km)\s*$/i.test(name);
+}
+
+/** What to call a distance or category: a name that is only a length is shown in the member's own unit. */
+export function distanceName(name: string, km: number | null, units: Units) {
+  return isDistanceName(name, km) ? formatDistance(km, units) : name;
 }
 
 /** "18–20 mph" or "29–32 km/h"; either end may be missing. */

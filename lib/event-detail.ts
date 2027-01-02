@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { getCancellations } from "@/lib/cancellations";
 import { isLoneGroup } from "@/lib/event-form";
 import { dateChangedLately, importedFrom, type Audience, type Camp, type CanceledPart, type EventType, type GroupVibe, type Hidden, type ImportSource, type MyStatus, type Response, type RunType, type Vibe } from "@/lib/event-types";
-import { addDays, dayKey, eventEnd, eventLocked, formatResult, type Units } from "@/lib/format";
+import { addDays, dayKey, distanceName, eventEnd, eventLocked, formatResult, type Units } from "@/lib/format";
 import { getSeriesEnds } from "@/lib/events";
 import { describeRule, repeatsText, withEnd } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
@@ -400,6 +400,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
   const isGoing = (r: Row["rsvps"][number]) => r.response === "going" || r.response === "registered";
   const goingRiders = isRace ? [] : replies.filter(isGoing);
 
+  const myUnits = (byId.get(me ?? "")?.units as Units | undefined) ?? "mph";
   const wholeRide = row.pace_groups.find((g) => g.whole_ride);
   const groups = row.pace_groups.filter((g) => !g.whole_ride).sort((a, b) => a.sort - b.sort);
   const groupIds = new Set(groups.map((g) => g.id));
@@ -601,7 +602,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       : null,
     myWtfnb: wtfnb.has(me ?? ""),
     myRoles: [...groups, ...(wholeRide ? [wholeRide] : [])].flatMap((g) => {
-      const distance = (options.length > 1 && options.find((o) => o.id === g.option_id)?.name) || null;
+      const option = options.length > 1 && options.find((o) => o.id === g.option_id);
+      const distance = option ? distanceName(option.name, option.distanceKm, myUnits) : null;
       const group = g.whole_ride ? null : isLone(g) ? distance : g.name;
       return [
         ...(g.lead_id === me ? [{ role: "lead" as const, group }] : []),
@@ -617,6 +619,6 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       !["admin", "event_manager"].includes(byId.get(me ?? "")?.role ?? ""),
     myOffers: offers.data.map((o) => ({ id: o.id, groupId: o.pace_group_id, role: o.role, status: o.status, reply: o.reply })),
     praised: titles,
-    myUnits: (byId.get(me ?? "")?.units as Units | undefined) ?? "mph",
+    myUnits,
   };
 }

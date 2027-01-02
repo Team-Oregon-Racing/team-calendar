@@ -1,7 +1,9 @@
 import { io } from "next/cache";
+import { getMyBasics } from "@/lib/admin-events";
 import { isWholeName } from "@/lib/event-form";
 import type { EventType } from "@/lib/event-types";
 import { staffOf, type Staff } from "@/lib/staff";
+import { distanceName, type Units } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export type LeadRole = "lead" | "sweep";
@@ -41,21 +43,23 @@ type Row = {
     whole_ride: boolean;
     lead_id: string | null;
     sweep_id: string | null;
+    option: { distance_km: number | null } | null;
     event: { id: string; title: string; type: EventType; starts_at: string };
   };
 };
 
 const COLUMNS = `id, role, note, status, reply, member:members!lead_offers_member_id_fkey (full_name, role),
-  spot:pace_groups!inner (id, name, whole_ride, lead_id, sweep_id, event:events!inner (id, title, type, starts_at))`;
+  spot:pace_groups!inner (id, name, whole_ride, lead_id, sweep_id, option:event_options (distance_km), event:events!inner (id, title, type, starts_at))`;
 
-const toOffer = (r: Row): Offer => ({
+const toOffer = (r: Row, units: Units): Offer => ({
   id: r.id,
   role: r.role,
   note: r.note,
   status: r.status,
   reply: r.reply,
   groupId: r.spot.id,
-  group: isWholeName(r.spot.name) ? null : r.spot.name,
+  // A distance's only pace group goes by the distance.
+  group: isWholeName(r.spot.name) ? null : distanceName(r.spot.name, r.spot.option?.distance_km ?? null, units),
   who: r.member?.full_name || "A member",
   staff: staffOf(r.member?.role),
   eventId: r.spot.event.id,
@@ -63,6 +67,11 @@ const toOffer = (r: Row): Offer => ({
   type: r.spot.event.type,
   startsAt: new Date(r.spot.event.starts_at),
 });
+
+async function toOffers(rows: Row[]) {
+  const units = (await getMyBasics())?.units ?? "mph";
+  return rows.map((r) => toOffer(r, units));
+}
 
 const soonest = (a: Offer, b: Offer) => a.startsAt.getTime() - b.startsAt.getTime();
 
@@ -79,7 +88,7 @@ export async function getWaitingOffers(eventId?: string): Promise<Offer[]> {
   if (eventId) query = query.eq("spot.event.id", eventId);
   const { data, error } = await query.order("created_at").returns<Row[]>();
   if (error) throw new Error(`Could not load offers to lead: ${error.message}`);
-  return data.map(toOffer).sort(soonest);
+  return (await toOffers(data)).sort(soonest);
 }
 
 /**
@@ -97,7 +106,7 @@ export async function getDeclinedOffers(): Promise<Offer[]> {
     .is("spot.event.canceled_at", null)
     .returns<Row[]>();
   if (error) throw new Error(`Could not load declined offers to lead: ${error.message}`);
-  return data.filter((r) => (r.role === "lead" ? r.spot.lead_id : r.spot.sweep_id) === null).map(toOffer);
+  return toOffers(data.filter((r) => (r.role === "lead" ? r.spot.lead_id : r.spot.sweep_id) === null));
 }
 
 /** The signed-in member's own offers for events still to come. Accepted ones show as "You're leading" instead. */
@@ -116,5 +125,5 @@ export async function getMyOffers(): Promise<Offer[]> {
     .is("spot.event.canceled_at", null)
     .returns<Row[]>();
   if (error) throw new Error(`Could not load your offers to lead: ${error.message}`);
-  return data.map(toOffer).sort(soonest);
+  return (await toOffers(data)).sort(soonest);
 }

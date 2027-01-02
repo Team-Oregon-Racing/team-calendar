@@ -934,7 +934,7 @@ function Fields({
                 <Card key={o.key} size="sm" className="flex flex-col gap-5">
                   <div className="flex items-start justify-between gap-3">
                     <Heading level={3} size={4}>
-                      {o.name || (o.distance ? `${o.distance} ${units === "mph" ? "mi" : "km"}` : "New distance")}
+                      {o.name || (o.distance ? `${o.distance} ${units === "mph" ? "miles" : "km"}` : "New distance")}
                     </Heading>
                     <RemoveButton onClick={() => removeOption(o.key)}>Remove distance</RemoveButton>
                   </div>

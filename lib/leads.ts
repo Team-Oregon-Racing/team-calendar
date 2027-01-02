@@ -1,6 +1,8 @@
 import { io } from "next/cache";
+import { getMyBasics } from "@/lib/admin-events";
 import { isLoneGroup, wholeName } from "@/lib/event-form";
 import { isRideOrRun, type Audience, type EventType, type Response } from "@/lib/event-types";
+import { distanceName } from "@/lib/format";
 import type { Volunteer } from "@/lib/lead-needs";
 import { getWtfnbIds } from "@/lib/members";
 import { staffOf, type Staff } from "@/lib/staff";
@@ -73,7 +75,7 @@ export async function getLeadDates(id: string): Promise<{ title: string; dates: 
 
   const query = supabase
     .from("events")
-    .select("id, starts_at, event_options (id, name, sort), pace_groups (id, option_id, name, lead_id, sweep_id, sort)")
+    .select("id, starts_at, event_options (id, name, distance_km, sort), pace_groups (id, option_id, name, lead_id, sweep_id, sort)")
     .is("canceled_at", null)
     .gte("starts_at", new Date().toISOString())
     .order("starts_at");
@@ -81,11 +83,12 @@ export async function getLeadDates(id: string): Promise<{ title: string; dates: 
     {
       id: string;
       starts_at: string;
-      event_options: { id: string; name: string; sort: number }[];
+      event_options: { id: string; name: string; distance_km: number | null; sort: number }[];
       pace_groups: { id: string; option_id: string | null; name: string; lead_id: string | null; sweep_id: string | null; sort: number }[];
     }[]
   >();
   if (error) throw new Error(`Could not load the dates: ${error.message}`);
+  const units = (await getMyBasics())?.units ?? "mph";
   return {
     title: event.title,
     dates: (data ?? []).map((d) => ({
@@ -94,7 +97,8 @@ export async function getLeadDates(id: string): Promise<{ title: string; dates: 
       spots: [...d.pace_groups]
         .sort((a, b) => a.sort - b.sort)
         .flatMap((g) => {
-          const distance = d.event_options.length > 1 && d.event_options.find((o) => o.id === g.option_id)?.name;
+          const option = d.event_options.length > 1 && d.event_options.find((o) => o.id === g.option_id);
+          const distance = option && distanceName(option.name, option.distance_km, units);
           const lone = isLoneGroup(g.option_id, d.pace_groups.map((x) => x.option_id), d.event_options.length);
           const group = lone ? distance || wholeName(event.type) : distance ? `${distance} · ${g.name}` : g.name;
           return [

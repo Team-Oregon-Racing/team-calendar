@@ -33,6 +33,7 @@ import {
   dayKey,
   formatCampDays,
   formatMeeting,
+  distanceName,
   formatDistance,
   isDistanceName,
   formatFullDate,
@@ -444,7 +445,7 @@ function PaceGroupList({ groups, event, manage }: { groups: PaceGroup[]; event: 
 
 /** A name that is only a distance ("40 mi") is shown in the member's own unit. */
 function optionTitle(option: Option, units: Units) {
-  return isDistanceName(option.name, option.distanceKm) ? formatDistance(option.distanceKm!, units) : option.name;
+  return distanceName(option.name, option.distanceKm, units);
 }
 
 /** A place with its map: the admin's own link, or a map search, which phones open in their maps app. */

@@ -102,9 +102,9 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 ### Morgan Member (everyday member)
 
 - [ ] Saturday Coffee Ride: tap **Reply** (or **Edit reply**). Pick Going and
-      the 45 mi distance. The Café 45
+      the 45 miles distance. The Café 45
       pace group appears to choose. Save.
-- [ ] Switch to 25 mi. The pace group choice disappears. Save.
+- [ ] Switch to 25 miles. The pace group choice disappears. Save.
 - [ ] Winter Social: pick Not going and save. The counts change. Rides and races offer
       Not going too.
 - [ ] On an event, tap the three dots beside its title, then **Share event**. A phone offers messages, mail and

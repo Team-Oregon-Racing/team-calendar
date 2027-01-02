@@ -27,7 +27,7 @@ export function MyDetailsForm({ profile }: { profile: Pick<MyProfile, "name" | "
       />
       <SlackField saved={profile.slackUrl} error={errorOn("slack_url")} />
       <ChoiceGroup legend="Distances and speeds">
-        <Radio name="units" value="mph" label="Miles (mi, mph)" defaultChecked={profile.units === "mph"} />
+        <Radio name="units" value="mph" label="Miles (mph)" defaultChecked={profile.units === "mph"} />
         <Radio name="units" value="km" label="Kilometers (km, km/h)" defaultChecked={profile.units === "km"} />
       </ChoiceGroup>
       <ChoiceGroup legend="WTFNB+" optional>
