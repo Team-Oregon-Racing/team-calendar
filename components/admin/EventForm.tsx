@@ -64,15 +64,15 @@ function filledExtras(f: Form): Extra[] {
 
 /** What's still to come on a new event, so nobody misses the good parts. */
 function nextUp(step: number, type: EventType) {
-  if (step === 1) return "Next: details.";
-  if (step === 2) return "Next: where and when it is.";
+  if (step === 1) return "Next: details";
+  if (step === 2) return "Next: where and when it is";
   const rest = {
-    ride: "pace groups, a lead and sweep, and route links.",
-    run: "pace groups, a lead and sweep, and route links.",
-    race: "registration, categories and links.",
-    camp: "links for lodging and sign-up.",
-    community: "a description and links.",
-    off_bike: "a description and links.",
+    ride: "pace groups, a lead and sweep, and route links",
+    run: "pace groups, a lead and sweep, and route links",
+    race: "registration, categories and links",
+    camp: "links for lodging and sign-up",
+    community: "a description and links",
+    off_bike: "a description and links",
   };
   return `Next: extras such as ${rest[type]}`;
 }
