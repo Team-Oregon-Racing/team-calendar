@@ -317,7 +317,7 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [ ] 19. Overlapping photos for maybe and not going, opening a drawer of names (was 31)
 - [ ] 21. Suggest an event from a calendar day
 - [ ] 46. Reply to one, several or all dates of a series
-- [ ] 35. Share an event: copy link, text message, calendar
+- [ ] 35. Share an event: copy link, text message, calendar (done, waiting to be checked)
 - [ ] 61. Confirm, rate and add results from the card of a past event
 - [ ] 27. Add or change your race category afterwards (was 42)
 - [ ] 28, 29. Badges: GOAT for 10 wins, Next big thing for 5 (was 43, 44)

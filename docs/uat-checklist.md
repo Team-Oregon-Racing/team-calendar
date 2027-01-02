@@ -107,6 +107,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 - [ ] Switch to 25 mi. The pace group choice disappears. Save.
 - [ ] Winter Social: pick Not going and save. The counts change. Rides and races offer
       Not going too.
+- [ ] On an event, tap the three dots beside its title, then **Share event**. A phone offers messages, mail and
+      other apps. Where there is no such list, it copies the link and says so. Only members can open it.
 - [ ] Start adding an event, then **Discard event**. **Add event** again starts empty, and so does suggesting one.
       It also starts empty after you save. Leave by the menu instead, and what you typed is still there.
 - [ ] Adding a virtual event: **Platform** is a dropdown. **Something else…** asks for its name.

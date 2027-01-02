@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AfterEvent, type Rated } from "@/components/AfterEvent";
 import { CampEvents } from "@/components/CampSchedule";
+import { EventMenu } from "@/components/EventMenu";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
 import { HereLink, KeepFromLink } from "@/components/HereLink";
@@ -81,9 +82,12 @@ export function EventDetail({
           {when}
         </p>
         {/* A preview sits under its page's own title. */}
-        <Heading level={preview ? 2 : 1} size={preview ? 2 : 1}>
-          {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
-        </Heading>
+        <div className="flex items-start justify-between gap-2">
+          <Heading level={preview ? 2 : 1} size={preview ? 2 : 1}>
+            {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
+          </Heading>
+          {!preview && <EventMenu id={event.id} title={event.title} />}
+        </div>
         <EventTags
           event={event}
           discipline={event.discipline}

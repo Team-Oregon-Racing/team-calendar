@@ -301,6 +301,24 @@ export function DevicesIcon(props: IconProps) {
   );
 }
 
+/** More options, in a menu. */
+export function MoreIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 5.5h.01M12 12h.01M12 18.5h.01" strokeWidth={3} />
+    </Icon>
+  );
+}
+
+/** Sending something on: an arrow leaving a box. */
+export function ShareIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 15V3.5M8 7l4-3.5L16 7M7.5 11H6a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-6.5A1.5 1.5 0 0 0 18 11h-1.5" />
+    </Icon>
+  );
+}
+
 /** Leaving through a door. */
 export function SignOutIcon(props: IconProps) {
   return (
