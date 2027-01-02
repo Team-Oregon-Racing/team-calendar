@@ -6,6 +6,7 @@ part of it is built, and to Done when nothing is left. An asterisk (\*) means Ka
 ## Done
 
 - 2. Say whether one date or the whole series is canceled
+- 3. Calendars show what's yours and what you lead or sweep \*
 - 4. A less segmented event form \*
 - 6. No more empty section on a past OBRA event
 - 7. No more duplicates from OBRA
@@ -52,7 +53,6 @@ Started, with something left to do.
 
 ## Backlog
 
-- 3. Calendars show what's yours and what you lead or sweep
 - 5. Add attendees from a dropdown
 - 8. The calendar file asks for a Vercel login (test site only)
 - 10. Dark mode in a deep purple-blue

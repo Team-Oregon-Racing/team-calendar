@@ -257,6 +257,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       typed in are converted.
 - [ ] **Conflicting events:** as Morgan, open Zwift Team Ride and press **Edit reply**. With **Going** chosen, it says it may
       conflict with Rocket Ride. Choose Maybe or Not going, and the warning goes. You can still save either way.
+- [ ] **Your events on the calendar:** as Morgan, open the calendar. Events you're going to are filled in, a maybe is
+      outlined, and ones you lead or sweep have a diamond. The key under the calendar explains them.
 - [ ] **Suggesting from a day:** as Morgan, open the calendar and tap a day that's still to come. Press **Suggest an
       event**: the form starts on that date. Days that are over don't have the button.
 - [ ] **Replying to a series:** open a Tuesday No-Drop and press **Reply**. Choose Going, then **All upcoming dates**, and

@@ -85,7 +85,7 @@ export function Highlights() {
               points={[
                 ["Pick a pace group", "See each group’s speed, lead and sweep, in miles or kilometers."],
                 ["Reply in a few taps", "For one date, or every date of a weekly ride at once."],
-                ["See your own plans", "As a list or a calendar, with a warning if events conflict."],
+                ["See your own plans", "Your events stand out on the calendar, and you’re warned if two conflict."],
                 ["Step up to help", "Volunteer to lead or suggest an event, and see the answer in the app."],
               ]}
             />

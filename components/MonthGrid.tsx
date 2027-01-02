@@ -22,6 +22,42 @@ export function eventsByDay(month: string, events: EventSummary[]) {
   return byDay;
 }
 
+/** What an event is to the member, which is how the calendar draws it. */
+type Mine = "leading" | "going" | "maybe" | null;
+
+function mineOf({ my }: EventSummary): Mine {
+  if (!my) return null;
+  if (my.kind !== "rsvp") return "leading";
+  if (my.response === "not_going") return null;
+  return my.response === "maybe" || my.response === "considering" ? "maybe" : "going";
+}
+
+/** What the marks mean, for the key under the calendar. */
+const KEY: [Exclude<Mine, null>, string][] = [
+  ["leading", "Leading or sweeping"],
+  ["going", "Going"],
+  ["maybe", "Maybe"],
+];
+
+/** A diamond for what the member leads or sweeps, and a dot for everything else. */
+function Mark({ mine, canceled = false }: { mine: Mine; canceled?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "shrink-0",
+        mine === "leading" ? "size-2 rotate-45 rounded-[1px]" : "size-2 rounded-full",
+        canceled
+          ? "bg-fill-error"
+          : mine === "maybe"
+            ? "border-2 border-stroke-selected"
+            : mine
+              ? "bg-fill-brand"
+              : "bg-icon opacity-50",
+      )}
+    />
+  );
+}
+
 /**
  * A month of days. Each shows dots (phones) or short titles (wider screens);
  * tapping a day opens its events in a drawer.
@@ -55,6 +91,9 @@ export function MonthGrid({
   const leadingBlanks = (weekdayOf(first) + 6) % 7;
   const byDay = eventsByDay(month, events);
 
+  const marks = new Set([...byDay.values()].flat().filter((e) => !e.canceled).map(mineOf));
+  const key = KEY.filter(([mark]) => marks.has(mark));
+
   // The day whose events are open in the drawer.
   const [openDay, setOpenDay] = useState<string | null>(initialDay ?? null);
   const dayEvents = (openDay && byDay.get(openDay)) || [];
@@ -86,6 +125,16 @@ export function MonthGrid({
             </li>
           ))}
         </ol>
+        {key.length > 0 && (
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-4 text-tiny text-weak">
+            {key.map(([mark, label]) => (
+              <li key={mark} className="flex items-center gap-2">
+                <Mark mine={mark} />
+                {label}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <Drawer
@@ -110,6 +159,14 @@ export function MonthGrid({
   );
 }
 
+/** The member's own events are filled in, and a maybe is outlined. */
+const TITLE = {
+  leading: "border-transparent bg-fill-brand text-on-fill",
+  going: "border-transparent bg-fill-brand text-on-fill",
+  maybe: "border-stroke-selected bg-fill-brand-weak text-brand",
+  other: "border-transparent bg-fill-brand-weak text-brand",
+};
+
 /** Wider screens show this many titles in a day before "+2 more". */
 const TITLES_SHOWN = 2;
 
@@ -128,12 +185,17 @@ function DayCell({
 }) {
   const canceled = events.filter((e) => e.canceled).length;
   const fresh = events.filter((e) => e.isNew).length;
+  const on = events.filter((e) => !e.canceled).map(mineOf);
+  const yours = on.filter((m) => m === "going" || m === "maybe").length;
+  const leading = on.filter((m) => m === "leading").length;
   const label = `${formatShortDay(day)}${isToday ? ", today" : ""}: ${
     events.length === 0 ? "no events" : events.length === 1 ? "1 event" : `${events.length} events`
-  }${canceled > 0 ? `, ${canceled} canceled` : ""}${fresh > 0 ? `, ${fresh} new` : ""}`;
+  }${yours > 0 ? `, ${yours} you replied to` : ""}${leading > 0 ? `, ${leading} you lead or sweep` : ""}${canceled > 0 ? `, ${canceled} canceled` : ""}${fresh > 0 ? `, ${fresh} new` : ""}`;
   const extra = events.length - TITLES_SHOWN;
-  // Team Oregon's own get the room there is. The drawer lists everything by time.
-  const titles = [...events.filter((e) => e.ours), ...events.filter((e) => !e.ours)].slice(0, TITLES_SHOWN);
+  // The member's own events get the room there is, then Team Oregon's. The drawer lists everything by time.
+  const rank = (e: EventSummary) => (mineOf(e) ? 0 : e.ours ? 1 : 2);
+  const sorted = [...events].sort((a, b) => rank(a) - rank(b));
+  const titles = sorted.slice(0, TITLES_SHOWN);
 
   return (
     <button
@@ -164,9 +226,9 @@ function DayCell({
       </span>
 
       {/* Phones: a dot per event, up to three. */}
-      <span className="flex gap-1 sm:hidden">
-        {events.slice(0, 3).map((e) => (
-          <span key={e.id} className={cn("size-1.5 rounded-full", e.canceled ? "bg-fill-error" : "bg-fill-brand")} />
+      <span className="flex items-center gap-1 sm:hidden">
+        {sorted.slice(0, 3).map((e) => (
+          <Mark key={e.id} mine={mineOf(e)} canceled={e.canceled} />
         ))}
       </span>
       {fresh > 0 && <span className="text-tiny leading-none font-semibold text-brand sm:hidden">New</span>}
@@ -177,12 +239,15 @@ function DayCell({
           <span
             key={e.id}
             className={cn(
-              "rounded-[4px] px-1 text-left text-tiny",
+              "rounded-[4px] border px-1 text-left text-tiny",
               // One line each when there's more to come, so "+2 more" fits.
               extra > 0 ? "line-clamp-1 shrink-0 break-all" : "line-clamp-2 break-words",
-              e.canceled ? "bg-fill-error-weak text-error line-through" : "bg-fill-brand-weak text-brand",
+              e.canceled ? "border-transparent bg-fill-error-weak text-error line-through" : TITLE[mineOf(e) ?? "other"],
             )}
           >
+            {mineOf(e) === "leading" && (
+              <span className="mr-1 ml-0.5 inline-block size-2 rotate-45 rounded-[1px] bg-current align-[1px]" />
+            )}
             {e.cafeStop && <CoffeeIcon className="mr-1 inline size-3.5 align-[-2px]" />}
             {e.title}
           </span>
