@@ -64,7 +64,7 @@ function filledExtras(f: Form): Extra[] {
 
 /** What's still to come on a new event, so nobody misses the good parts. */
 function nextUp(step: number, type: EventType) {
-  if (step === 1) return "Next: details, then where and when it is.";
+  if (step === 1) return "Next: details.";
   if (step === 2) return "Next: where and when it is.";
   const rest = {
     ride: "pace groups, a lead and sweep, and route links.",
@@ -1140,7 +1140,7 @@ function Fields({
               {saving ? "Saving…" : (submitLabel ?? (form.id ? "Save changes" : "Add event"))}
             </Button>
           )}
-          <ButtonLink as={Link} href={cancelHref} onNavigate={() => (finishedRef.current = true)} variant="tertiary">
+          <ButtonLink as={Link} href={cancelHref} onNavigate={() => (finishedRef.current = true)} variant="tertiary" tone="destructive">
             {cancelLabel ?? (form.id ? "Discard changes" : "Discard event")}
           </ButtonLink>
         </div>
