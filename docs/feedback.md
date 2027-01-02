@@ -286,7 +286,7 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [ ] 18. Calendar and location icons on the event page and form (was 30; done, waiting to be checked)
 - [ ] 23. No more "Also there": whoever came without replying is in the normal list, and on races under "Came to the race" (was 37; done, waiting to be checked)
 - [ ] 31. Your race results in columns (was 45)
-- [ ] 40. The details on an event page look busy
+- [ ] 40. The details on an event page look busy: now a column of icons, with pace groups in a card of their own (done, waiting to be checked)
 - [ ] 41. "Add to calendar" becomes "Send to a different calendar" (done, waiting to be checked)
 - [ ] 45. "Only invited Team Oregon members…" directly under "Open to the community" (done, waiting to be checked)
 - [ ] 51. Half stars for ratings (done, waiting to be checked)
@@ -324,7 +324,7 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [ ] 28, 29. Badges: GOAT for 10 wins, Next big thing for 5 (was 43, 44)
 - [ ] 30. More badges for finishing many races
 - [ ] 68. The Dalles Omnium badge
-- [ ] 56. "Run" instead of "Group run", with road or trail
+- [ ] 56. "Run" instead of "Group run", with road, trail or track (done, waiting to be checked)
 - [ ] 62. Kinds of workout: tempo, recovery, endurance, sweet spot and so on
 - [ ] 1. Year wrapped (was 4; the admin reports are done)
 
