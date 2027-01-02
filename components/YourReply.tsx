@@ -20,7 +20,7 @@ import {
 import type { EventDetail, Option, PaceGroup } from "@/lib/event-detail";
 import { isRideOrRun } from "@/lib/event-types";
 import type { SeriesDate } from "@/lib/series-reply";
-import { formatCampDays, formatDistance, formatShortDay, formatGroupSpeed, isDistanceName, type Units } from "@/lib/format";
+import { dayKey, formatCampDays, formatDistance, formatShortDay, formatGroupSpeed, isDistanceName, type Units } from "@/lib/format";
 
 /** What the reply needs from the event page's data. */
 export type ReplyEvent = Pick<
@@ -28,6 +28,7 @@ export type ReplyEvent = Pick<
   | "id"
   | "type"
   | "title"
+  | "startsAt"
   | "canceled"
   | "wtfnbOnly"
   | "options"
@@ -340,7 +341,7 @@ function Fields({
           />
         </ChoiceGroup>
       )}
-      {answer && scope === "some" && <OtherDates dates={event.seriesDates} chosen={chosen} setChosen={setChosen} />}
+      {answer && scope === "some" && <SeriesDates event={event} chosen={chosen} setChosen={setChosen} />}
       {answer && different.length > 0 && (
         <p className="text-small text-weak">
           This also changes {different.length === 1 ? "1 date" : `${different.length} dates`} you replied to differently:{" "}
@@ -383,26 +384,41 @@ const ANSWER_LABELS: Record<Answer, string> = { yes: "Going", maybe: "Maybe", no
 /** A weekly ride can go on all year. The first few are enough for most. */
 const FIRST_DATES = 8;
 
-/** The other coming dates of a series, each with what the member said before. */
-function OtherDates({ dates, chosen, setChosen }: { dates: SeriesDate[]; chosen: string[]; setChosen: (ids: string[]) => void }) {
+/** The coming dates of a series, each with what the member said before. The one that's open is always included. */
+function SeriesDates({ event, chosen, setChosen }: { event: ReplyEvent; chosen: string[]; setChosen: (ids: string[]) => void }) {
   const [showAll, setShowAll] = useState(false);
+  const dates = event.seriesDates;
+  const shown = dates.filter((d, i) => showAll || i < FIRST_DATES || chosen.includes(d.id));
+  const thisDate = (
+    <Checkbox
+      key={event.id}
+      checked
+      disabled
+      label={formatShortDay(dayKey(event.startsAt))}
+      hint="This event"
+    />
+  );
+  const before = shown.filter((d) => d.startsAt < event.startsAt);
+  const option = (d: SeriesDate) => (
+    <Checkbox
+      key={d.id}
+      checked={chosen.includes(d.id)}
+      onChange={(e) => setChosen(e.target.checked ? [...chosen, d.id] : chosen.filter((id) => id !== d.id))}
+      label={d.day}
+      hint={[d.answer && `You said ${ANSWER_LABELS[d.answer]}`, d.roles.length > 0 && `You're the ${d.roles.join(" and ")}`]
+        .filter(Boolean)
+        .join(" · ") || undefined}
+    />
+  );
   return (
-    <ChoiceGroup legend="Which other dates?" marker={false} needsOne="Please pick at least one date, or choose Just this date">
-      {dates.filter((d, i) => showAll || i < FIRST_DATES || chosen.includes(d.id)).map((d) => (
-        <Checkbox
-          key={d.id}
-          checked={chosen.includes(d.id)}
-          onChange={(e) => setChosen(e.target.checked ? [...chosen, d.id] : chosen.filter((id) => id !== d.id))}
-          label={d.day}
-          hint={[d.answer && `You said ${ANSWER_LABELS[d.answer]}`, d.roles.length > 0 && `You're the ${d.roles.join(" and ")}`]
-            .filter(Boolean)
-            .join(" · ") || undefined}
-        />
-      ))}
+    <ChoiceGroup legend="Choose the dates" marker={false} needsOne="Please pick at least one more date, or choose Just this date">
+      {before.map(option)}
+      {thisDate}
+      {shown.slice(before.length).map(option)}
       {dates.length > FIRST_DATES && (
         <div>
           <Button variant="tertiary" size="sm" onClick={() => setShowAll(!showAll)}>
-            {showAll ? "Show fewer" : `Show all ${dates.length}`}
+            {showAll ? "Show fewer" : `Show all ${dates.length + 1}`}
           </Button>
         </div>
       )}

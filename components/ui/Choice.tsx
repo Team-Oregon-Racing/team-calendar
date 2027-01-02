@@ -25,13 +25,14 @@ function Choice({ type, label, hint, className, ...props }: ChoiceProps & { type
       <span className="relative grid shrink-0 place-items-center">
         <input type={type} className={cn(box, type === "checkbox" ? "rounded-[4px]" : "rounded-full")} {...props} />
         {type === "checkbox" ? (
-          <CheckIcon className="pointer-events-none absolute size-6 text-on-fill opacity-0 peer-checked:opacity-100" />
+          <CheckIcon className="pointer-events-none absolute size-6 text-on-fill opacity-0 peer-checked:opacity-100 peer-disabled:text-weak" />
         ) : (
           <span className="pointer-events-none absolute size-3 rounded-full bg-on-fill opacity-0 peer-checked:opacity-100" />
         )}
       </span>
       <span className="flex flex-col pt-1">
-        <span className="text-small text-strong group-has-disabled/choice:text-disabled">{label}</span>
+        {/* One that's ticked for good still has something to say, so it stays readable. */}
+        <span className="text-small text-strong group-has-[:disabled:not(:checked)]/choice:text-disabled">{label}</span>
         {hint && <span className="text-tiny text-weak">{hint}</span>}
       </span>
     </label>
@@ -97,7 +98,8 @@ export function Switch({ label, hint, className, ...props }: ChoiceProps) {
 
 /**
  * Groups checkboxes or radios under one question, as in the kit. For
- * checkboxes, `needsOne` says what's wrong when none is ticked.
+ * checkboxes, `needsOne` says what's wrong when none is ticked, other than
+ * ones that can't be changed.
  */
 export function ChoiceGroup({
   legend,
@@ -132,7 +134,7 @@ export function ChoiceGroup({
   // One of the boxes carries the problem for the whole group, so the form can't be sent.
   const check = (group: HTMLFieldSetElement | null) => {
     if (!group || !needsOne) return;
-    const boxes = [...group.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+    const boxes = [...group.querySelectorAll<HTMLInputElement>("input[type=checkbox]:enabled")];
     boxes[0]?.setCustomValidity(boxes.some((b) => b.checked) ? "" : needsOne);
   };
   return (

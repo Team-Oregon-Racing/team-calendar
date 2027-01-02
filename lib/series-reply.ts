@@ -13,6 +13,7 @@ export type Answer = "yes" | "maybe" | "no";
 /** Another coming date of the series, with what the member said about it. */
 export type SeriesDate = {
   id: string;
+  startsAt: Date;
   /** "Tue, Jan 12" */
   day: string;
   answer: Answer | null;
@@ -59,6 +60,7 @@ export async function getComingDates(supabase: Client, me: string, seriesId: str
 export function toSeriesDate(e: DateRow, me: string, overlaps: Overlap[]): SeriesDate {
   return {
     id: e.id,
+    startsAt: new Date(e.starts_at),
     day: formatShortDay(dayKey(new Date(e.starts_at))),
     answer: e.rsvps[0] ? ANSWERS[e.rsvps[0].response] : null,
     roles: [

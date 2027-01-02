@@ -178,7 +178,7 @@ function ledBy(event: Detail): Rated[] {
 
 /** Only what the reply needs, so the browser isn't sent every roster twice. */
 function rsvpPart(e: Detail) {
-  const { id, type, title, canceled, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits, campDays, overlaps, seriesDates } = e;
+  const { id, type, title, canceled, wtfnbOnly, options, paceGroups, myRsvp, myWtfnb, myRoles, myUnits, campDays, overlaps, seriesDates, startsAt } = e;
   // OBRA often gives only a website, and that's where people sign up.
   const raceUrl = e.registrationUrl ?? e.websiteUrl;
   return {
@@ -197,6 +197,7 @@ function rsvpPart(e: Detail) {
     campDays,
     overlaps,
     seriesDates,
+    startsAt,
   };
 }
 
