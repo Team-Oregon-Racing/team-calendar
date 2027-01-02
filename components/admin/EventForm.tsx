@@ -857,7 +857,42 @@ function Fields({
               )}
             </div>
             {!isCamp && addButtons({ endDate: "Add an end date" })}
-            {!recurring && sameDay}
+            {canRepeat && !series && !isCamp && !inCamp && (
+              <>
+                <Switch
+                  label="Recurring?"
+                  checked={recurring}
+                  onChange={(e) => set({ repeat: { ...noRepeat, pattern: e.target.checked ? "weekly" : "none" } })}
+                />
+                {recurring && (
+                  <>
+                    <p className="text-small text-weak">Each date becomes its own event, with its own replies.</p>
+                    <RepeatFields repeat={repeat} startDate={form.startDate} onChange={(next) => set({ repeat: next })} />
+                    {isRide && ledByTeam && !form.noLeads && (
+                      <ChoiceGroup legend="Leads and sweeps">
+                        <Radio
+                          name="leadsVary"
+                          value="same"
+                          label="The same every time"
+                          hint="Whoever you choose below is signed up for every date."
+                          checked={!form.leadsVary}
+                          onChange={() => set({ leadsVary: false })}
+                        />
+                        <Radio
+                          name="leadsVary"
+                          value="vary"
+                          label="Different for each date"
+                          hint={suggesting ? "An admin chooses them for each date." : "Choose them for each date right after saving."}
+                          checked={form.leadsVary === true}
+                          onChange={() => set({ leadsVary: true })}
+                        />
+                      </ChoiceGroup>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+            {sameDay}
             <ChoiceGroup legend="Time">
               <Radio name="timing" value="set" label="Set times" checked={form.timing === "set"} onChange={() => set({ timing: "set" })} />
               <Radio name="timing" value="all_day" label="All day" checked={form.timing === "all_day"} onChange={() => set({ timing: "all_day" })} />
@@ -900,42 +935,6 @@ function Fields({
                 />
               </div>
             )}
-            {canRepeat && !series && !isCamp && !inCamp && (
-              <>
-                <Switch
-                  label="Recurring?"
-                  checked={recurring}
-                  onChange={(e) => set({ repeat: { ...noRepeat, pattern: e.target.checked ? "weekly" : "none" } })}
-                />
-                {recurring && (
-                  <>
-                    <p className="text-small text-weak">Each date becomes its own event, with its own replies.</p>
-                    <RepeatFields repeat={repeat} startDate={form.startDate} onChange={(next) => set({ repeat: next })} />
-                    {isRide && ledByTeam && !form.noLeads && (
-                      <ChoiceGroup legend="Leads and sweeps">
-                        <Radio
-                          name="leadsVary"
-                          value="same"
-                          label="The same every time"
-                          hint="Whoever you choose below is signed up for every date."
-                          checked={!form.leadsVary}
-                          onChange={() => set({ leadsVary: false })}
-                        />
-                        <Radio
-                          name="leadsVary"
-                          value="vary"
-                          label="Different for each date"
-                          hint={suggesting ? "An admin chooses them for each date." : "Choose them for each date right after saving."}
-                          checked={form.leadsVary === true}
-                          onChange={() => set({ leadsVary: true })}
-                        />
-                      </ChoiceGroup>
-                    )}
-                  </>
-                )}
-              </>
-            )}
-            {recurring && sameDay}
           </Section>
         </>
       )}
