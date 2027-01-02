@@ -450,12 +450,16 @@ export function ExternalIcon(props: IconProps) {
   );
 }
 
-/** Used for errors: an exclamation point in a circle. */
+/** Used for errors: a filled circle with an exclamation point cut out of it. */
 export function ErrorIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="M12 7.5v5.5M12 16v.25" />
+      <path
+        fill="currentColor"
+        stroke="none"
+        fillRule="evenodd"
+        d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21zM10.75 7.5a1.25 1.25 0 0 1 2.5 0v5a1.25 1.25 0 0 1-2.5 0zM12 15a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z"
+      />
     </Icon>
   );
 }
