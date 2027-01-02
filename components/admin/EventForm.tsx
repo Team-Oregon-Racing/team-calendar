@@ -972,7 +972,7 @@ function Fields({
                 {canBeSeries && !form.endDate && (!recurring || moreDates.length > 0) && (
                   <div>
                     <AddButton onClick={addDate}>Add another date</AddButton>
-                    {moreDates.length === 0 && <Hint>Separate days, each its own event.</Hint>}
+                    {moreDates.length === 0 && <Hint>Separate dates, linked as a series.</Hint>}
                   </div>
                 )}
                 {moreDates.length === 0 && !has("endDate") && (
