@@ -70,7 +70,7 @@ Event managers look after Team Oregon's own events, without the rest of Admin.
       **My events** > **Suggestions** > **Suggest an event**. Any organizer can be chosen. An admin answers it.
 - [ ] On a Team Oregon event, such as 🚀 Rocket Ride, the closed list at the top says
       **Event manager**. Open it for **Leads and sweeps**, **Duplicate** and **Edit event**.
-      There's no **Feature** button: featuring stays with admins.
+      There's no **Feature this event**: featuring stays with admins.
 - [ ] On another club's event, such as Saturday Coffee Ride or Mossy Log XC, there's
       no bar at all. Board Meeting (admin only) isn't on the calendar.
 - [ ] Approve a volunteer under **Manage**. On a past Team Oregon event, **Add people**
@@ -250,8 +250,8 @@ Event managers look after Team Oregon's own events, without the rest of Admin.
       "Featured", "Needs a lead" or "Popular". All three are under **Filter**, in "More". "Popular" is the three events with
       the most people going, if at least four are. "Needs a lead" is Team Oregon rides and runs in
       the next 7 days; when another pace group has a lead, it says which one needs one, such as
-      "Needs a lead · B group" on Rocket Ride, or "2 or more pace groups". As Alex, **Feature** on an event's page adds the strip, and **Stop
-      featuring** removes it. A canceled or rescheduled event says that instead.
+      "Needs a lead · B group" on Rocket Ride, or "2 or more pace groups". As Alex, **Feature this event** on an event's page adds the strip, and **Stop
+      featuring this event** removes it. A canceled or rescheduled event says that instead.
 - [ ] **Achievements:** **Profile** > **Achievements** shows every badge in one grid:
       the ones you've earned first, in color, then the rest in gray. An event counts only once you open
       it afterwards and tap **Yes, I was there** (or rate it), within 14 days. Saying you'd go, leading

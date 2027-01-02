@@ -11,7 +11,7 @@ export function FeatureButton({ id, featured }: { id: string; featured: boolean 
   return (
     <>
       <ActionRow icon={StarIcon} disabled={busy} onClick={() => start(async () => setState(await featureEvent(id, !featured)))}>
-        {featured ? "Stop featuring" : "Feature"}
+        {featured ? "Stop featuring this event" : "Feature this event"}
       </ActionRow>
       {state.status === "error" && (
         <div className="px-4 pb-4">
