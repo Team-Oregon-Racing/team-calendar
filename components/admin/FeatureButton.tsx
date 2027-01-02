@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { featureEvent, type FeatureState } from "@/app/(members)/events/[id]/feature-actions";
-import { Alert, Button, StarIcon } from "@/components/ui";
+import { ActionRow, Alert, StarIcon } from "@/components/ui";
 
 /** Makes an event's card stand out as "Featured", or stops it. */
 export function FeatureButton({ id, featured }: { id: string; featured: boolean }) {
@@ -10,12 +10,11 @@ export function FeatureButton({ id, featured }: { id: string; featured: boolean 
   const [busy, start] = useTransition();
   return (
     <>
-      <Button variant="secondary" size="sm" disabled={busy} onClick={() => start(async () => setState(await featureEvent(id, !featured)))}>
-        <StarIcon className="size-4" />
+      <ActionRow icon={StarIcon} disabled={busy} onClick={() => start(async () => setState(await featureEvent(id, !featured)))}>
         {featured ? "Stop featuring" : "Feature"}
-      </Button>
+      </ActionRow>
       {state.status === "error" && (
-        <div className="w-full">
+        <div className="px-4 pb-4">
           <Alert tone="error" title={state.message} />
         </div>
       )}

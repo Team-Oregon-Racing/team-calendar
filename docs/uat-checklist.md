@@ -50,7 +50,7 @@ to refresh them (see `docs/staging.md`).
       lead or sweep, and Alex sees no **Leads and sweeps** button there. In **Edit
       event**, the lead and sweep menus appear only when the organizer is Team Oregon.
 - [ ] As Alex on 🚀 Rocket Ride, **Leads and sweeps** changes any group's lead or
-      sweep. **Edit event** beside it is for everything else.
+      sweep. **Edit event** below it is for everything else.
 - [ ] **Photo:** on Profile, tap **Add a photo** and pick any picture that isn't of
       a real person. It shows on Profile and beside Lee's name under "Who's going"
       on 🚀 Rocket Ride. **Change photo** swaps it, and **Remove photo**

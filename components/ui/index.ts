@@ -1,6 +1,7 @@
 // The app's component library, rebuilt from the Practical UI kit.
 // Pages import from "@/components/ui" and never restyle these locally.
 export { Accordion } from "./Accordion";
+export { ActionList, ActionRow } from "./ActionList";
 export { Alert } from "./Alert";
 export { Avatar } from "./Avatar";
 export { Tooltip } from "./Tooltip";
@@ -21,6 +22,7 @@ export {
   CalendarIcon,
   CheckIcon,
   ChevronDownIcon,
+  CopyIcon,
   DownloadIcon,
   ErrorIcon,
   ExternalIcon,
@@ -31,6 +33,7 @@ export {
   ListIcon,
   MountainIcon,
   NoteLockIcon,
+  PencilIcon,
   PersonAddIcon,
   PersonIcon,
   PrintIcon,

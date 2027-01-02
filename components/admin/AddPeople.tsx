@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { addPeople } from "@/app/(members)/events/[id]/after-actions";
-import { Alert, Button, Checkbox, ChoiceGroup, Drawer, StaffName, TextInput } from "@/components/ui";
+import { ActionRow, Alert, Button, Checkbox, ChoiceGroup, Drawer, PersonAddIcon, StaffName, TextInput } from "@/components/ui";
 import type { PersonToAdd } from "@/lib/people-to-add";
 
 /** The "Add attendees" button on a past event's page, for those who came but aren't listed. */
@@ -10,9 +10,9 @@ export function AddPeople({ eventId, event, people }: { eventId: string; event: 
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+      <ActionRow icon={PersonAddIcon} onClick={() => setOpen(true)}>
         Add attendees
-      </Button>
+      </ActionRow>
       <Drawer open={open} onClose={() => setOpen(false)} title="Add attendees">
         {open && <PeopleForm eventId={eventId} event={event} people={people} onClose={() => setOpen(false)} />}
       </Drawer>

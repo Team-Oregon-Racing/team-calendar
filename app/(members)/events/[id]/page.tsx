@@ -11,7 +11,7 @@ import { AdminBar } from "@/components/admin/AdminBar";
 import { EditPastEvent } from "@/components/admin/EditPastEvent";
 import { FeatureButton } from "@/components/admin/FeatureButton";
 import { LeadsButton, type ManageLeads } from "@/components/admin/LeadsDrawer";
-import { Alert, ButtonLink, StaffName } from "@/components/ui";
+import { ActionRow, Alert, CalendarIcon, CopyIcon, PencilIcon, StaffName } from "@/components/ui";
 import { eventIn, readFrom } from "@/lib/back";
 import { getAfterEvent } from "@/lib/after-event";
 import { canManage, getMyRole } from "@/lib/admin-events";
@@ -116,9 +116,9 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
       {manager && (
         <AdminBar label={role === "admin" ? "Admin" : "Event manager"}>
           {event.type === "camp" && !event.canceled && !event.ended && (
-            <ButtonLink as={HereLink} href={`/admin/events/new?camp=${id}`} size="sm">
+            <ActionRow as={HereLink} icon={CalendarIcon} href={`/admin/events/new?camp=${id}`}>
               Add to the schedule
-            </ButtonLink>
+            </ActionRow>
           )}
           {manage && manage.spots.length > 0 && (
             <LeadsButton
@@ -131,15 +131,15 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
             <AddPeople eventId={id} event={`${event.title} · ${formatShortDate(event.startsAt)}`} people={peopleToAdd} />
           )}
           {role === "admin" && !event.canceled && !event.ended && <FeatureButton id={id} featured={event.featured} />}
-          <ButtonLink as={HereLink} href={`/admin/events/new?copy=${id}`} variant="secondary" size="sm">
+          <ActionRow as={HereLink} icon={CopyIcon} href={`/admin/events/new?copy=${id}`}>
             Duplicate
-          </ButtonLink>
+          </ActionRow>
           {event.locked ? (
             <EditPastEvent editor={editor} event={{ id, updatedAt: event.updatedAt, title: event.title, description: event.description, links: event.links }} />
           ) : (
-            <ButtonLink as={KeepFromLink} href={`/admin/events/${id}/edit`} size="sm">
+            <ActionRow as={KeepFromLink} icon={PencilIcon} href={`/admin/events/${id}/edit`}>
               Edit event
-            </ButtonLink>
+            </ActionRow>
           )}
         </AdminBar>
       )}

@@ -7,6 +7,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Accordion,
+  ActionList,
+  ActionRow,
+  CopyIcon,
+  GroupIcon,
+  PencilIcon,
   Alert,
   Avatar,
   Badge,
@@ -330,6 +335,16 @@ export default function DesignPage() {
             <p className="text-small">For an event that should stand out. Each reason has its own color and icon.</p>
           </Card>
         ))}
+      </Section>
+
+      <Section title="Action list">
+        <ActionList title="Admin" label="Example actions">
+          <ActionRow icon={GroupIcon} count={1} countLabel="1 waiting">
+            Leads and sweeps
+          </ActionRow>
+          <ActionRow icon={CopyIcon}>Duplicate</ActionRow>
+          <ActionRow icon={PencilIcon}>Edit event</ActionRow>
+        </ActionList>
       </Section>
 
       <Section title="Accordion">

@@ -3,7 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { savePastEvent, type PastLink } from "@/app/(members)/events/[id]/past-actions";
 import { EditGate } from "@/components/admin/EditGate";
-import { Alert, Button, Drawer, Heading, TextArea, TextInput } from "@/components/ui";
+import { ActionRow, Alert, Button, Drawer, Heading, PencilIcon, TextArea, TextInput } from "@/components/ui";
 
 type Past = { id: string; updatedAt: string; title: string; description: string; links: PastLink[] };
 
@@ -12,9 +12,9 @@ export function EditPastEvent({ event, editor }: { event: Past; editor: string |
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+      <ActionRow icon={PencilIcon} onClick={() => setOpen(true)}>
         Edit event
-      </Button>
+      </ActionRow>
       <Drawer open={open} onClose={() => setOpen(false)} title="Edit past event">
         <EditGate eventId={event.id} editor={editor}>
           <PastForm key={event.updatedAt} event={event} onClose={() => setOpen(false)} />
