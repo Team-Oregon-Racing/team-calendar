@@ -1059,9 +1059,7 @@ function Fields({
             <Section
               title="Distances and pace groups"
               note={
-                mixed
-                  ? `A mixed ${noun} needs at least two pace groups, each with its own vibe.`
-                  : "More than one route? Add a distance for each."
+                mixed ? `A mixed ${noun} needs at least two pace groups, each with its own vibe.` : undefined
               }
             >
               {form.options.length > 1 ? (
@@ -1139,6 +1137,7 @@ function Fields({
                   )}
                   <div>
                     <AddButton onClick={addDistance}>Add distance</AddButton>
+                    <Hint>More than one route? Add a distance for each.</Hint>
                   </div>
                   {(firstDistance || realGroups.length > 0) && unitChoice}
                   <SubList title="Pace groups" addLabel="Add pace group" onAdd={() => addGroup(firstDistance?.key ?? "")}>
