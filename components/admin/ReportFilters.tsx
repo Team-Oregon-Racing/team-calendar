@@ -12,7 +12,7 @@ const DEFAULTS = { range: "year", scope: "all", kind: "", discipline: "" };
 
 /**
  * What a report covers, behind a button as on the calendar. `beside` goes at the
- * other end of its row, or above it on a narrow screen. Each choice goes in the address straight away, and the page comes back with the new numbers.
+ * other end of its row, or above it when they don't both fit. Each choice goes in the address straight away, and the page comes back with the new numbers.
  */
 export function ReportFilters({
   values,
@@ -62,17 +62,20 @@ export function ReportFilters({
 
   return (
     <div aria-busy={pending} className="flex flex-col gap-4 print:hidden">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-4">
-        <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={fieldsId} onClick={() => setOpen(!open)}>
-          Filter
-          <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
-        </Button>
-        {filtered && (
-          <Button variant="tertiary" size="sm" className="px-2" onClick={() => choose(DEFAULTS)}>
-            Clear filters
+      {/* Wrapping in reverse puts `beside` above when there's no room for both. */}
+      <div className="flex flex-wrap-reverse items-center justify-between gap-x-2 gap-y-4">
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={fieldsId} onClick={() => setOpen(!open)}>
+            Filter
+            <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
           </Button>
-        )}
-        {beside && <div className="flex flex-wrap gap-2 max-sm:order-first max-sm:w-full sm:ml-auto">{beside}</div>}
+          {filtered && (
+            <Button variant="tertiary" size="sm" className="px-2" onClick={() => choose(DEFAULTS)}>
+              Clear filters
+            </Button>
+          )}
+        </div>
+        {beside && <div className="flex flex-wrap gap-2">{beside}</div>}
       </div>
       <div id={fieldsId} hidden={!open} className={cn("gap-4 sm:grid-cols-2", open && "grid", pending && "opacity-60")}>
       {select("range", "Dates", ranges)}
