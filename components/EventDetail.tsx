@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { AfterEvent, type Rated } from "@/components/AfterEvent";
 import { CampEvents } from "@/components/CampSchedule";
-import { EventMenu } from "@/components/EventMenu";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
 import { HereLink, KeepFromLink } from "@/components/HereLink";
 import { HiddenNotice, HideEvent } from "@/components/HideEvent";
 import { LeadSweepPlate, MemberLink } from "@/components/MemberLink";
+import { ShareEvent } from "@/components/ShareEvent";
 import { TeamOnly } from "@/components/TeamOnly";
 import { Volunteer } from "@/components/Volunteer";
 import { FillSpot, type ManageLeads } from "@/components/admin/LeadsDrawer";
@@ -87,7 +87,7 @@ export function EventDetail({
           <Heading level={preview ? 2 : 1} size={preview ? 2 : 1}>
             {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
           </Heading>
-          {!preview && <EventMenu id={event.id} title={event.title} />}
+          {!preview && <ShareEvent id={event.id} title={event.title} />}
         </div>
         <EventTags
           event={event}

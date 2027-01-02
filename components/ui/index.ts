@@ -13,7 +13,6 @@ export { Checkbox, ChoiceGroup, Radio, RadioSegment, Switch } from "./Choice";
 export { cn } from "./cn";
 export { ErrorMessage, Field, Hint, LabelText, Select, TextArea, TextInput } from "./Field";
 export { Drawer } from "./Drawer";
-export { Menu, type MenuItem } from "./Menu";
 export { EmptyState } from "./EmptyState";
 export {
   BikepackingIcon,

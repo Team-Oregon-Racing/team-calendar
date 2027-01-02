@@ -301,15 +301,6 @@ export function DevicesIcon(props: IconProps) {
   );
 }
 
-/** More options, in a menu. */
-export function MoreIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M12 5.5h.01M12 12h.01M12 18.5h.01" strokeWidth={3} />
-    </Icon>
-  );
-}
-
 /** Sending something on: an arrow leaving a box. */
 export function ShareIcon(props: IconProps) {
   return (

@@ -212,7 +212,7 @@ export function Highlights() {
           <Heading>Where it stands</Heading>
           <Columns>
             <Column title="Ready to try now">
-              <List items={["Everything above, on a phone or computer", "Adding an event to your Google, Apple or Outlook calendar", "Sharing an event from the menu beside its title", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
+              <List items={["Everything above, on a phone or computer", "Adding an event to your Google, Apple or Outlook calendar", "Sharing an event with teammates", "Light and dark mode", "Links to Strava and Ride with GPS", "Zwift, Rouvy and other online events"]} />
             </Column>
             <Column title="Being tested">
               <List items={["Slack posts when events are added, changed or canceled", "A weekly Slack roundup, including rides that need a lead or sweep"]} />
