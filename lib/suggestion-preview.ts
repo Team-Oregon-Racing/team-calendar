@@ -152,6 +152,7 @@ export async function previewSuggestion(id: string, form: EventForm, choices: Fo
     discipline: noDiscipline ? null : discipline(f.disciplineId),
     subdiscipline: noDiscipline ? null : discipline(f.subdisciplineId),
     runType: (f.type === "run" && f.runType) || null,
+    runWorkout: f.type === "run" && f.vibe !== "social" && f.runWorkout,
     vibe: (isRide && f.vibe) || null,
     noDrop: isRide && f.noDrop,
     cafeStop: outside && f.cafeStop,

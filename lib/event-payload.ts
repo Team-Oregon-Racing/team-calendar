@@ -188,6 +188,7 @@ export function toPayload(form: EventForm, units: Units): { payload: Record<stri
       discipline_id: noDiscipline ? "" : f.disciplineId,
       subdiscipline_id: subtype,
       run_type: isRun ? f.runType : "",
+      run_workout: isRun && f.vibe !== "social" && f.runWorkout,
       vibe: isRide ? f.vibe : "",
       no_drop: isRide && f.noDrop,
       no_leads: isRide && f.noLeads,

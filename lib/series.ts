@@ -58,6 +58,7 @@ const FIELDS = [
   "disciplineId",
   "subdisciplineId",
   "runType",
+  "runWorkout",
   "vibe",
   "noDrop",
   "noLeads",

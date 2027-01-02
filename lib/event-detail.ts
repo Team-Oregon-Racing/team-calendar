@@ -85,6 +85,7 @@ export type EventDetail = {
   discipline: string | null;
   subdiscipline: string | null;
   runType: RunType | null;
+  runWorkout: boolean;
   vibe: Vibe | null;
   noDrop: boolean;
   cafeStop: boolean;
@@ -198,6 +199,7 @@ type Row = {
   virtual_platform: string | null;
   join_url: string | null;
   run_type: RunType | null;
+  run_workout: boolean;
   vibe: Vibe | null;
   no_drop: boolean;
   no_leads: boolean;
@@ -294,7 +296,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .from("events")
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, run_type, vibe, no_drop, no_leads, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
+       virtual_platform, join_url, run_type, run_workout, vibe, no_drop, no_leads, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        created_at, created_by, updated_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at, featured,
        website_url, date_changed_at, moved_from, was_tbd, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team, ridewithgps_url, logo_path, logo_dark_path),
@@ -530,6 +532,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     discipline: row.discipline?.name ?? null,
     subdiscipline: row.subdiscipline?.name ?? null,
     runType: row.run_type,
+    runWorkout: row.run_workout,
     vibe: row.vibe,
     noDrop: row.no_drop,
     cafeStop: row.cafe_stop,

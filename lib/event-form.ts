@@ -98,6 +98,8 @@ export type EventForm = {
   subdisciplineId: string;
   /** Runs: on roads, trails or a track. */
   runType: RunType | "";
+  /** Runs that aren't social: a workout, such as intervals. */
+  runWorkout: boolean;
   /** Rides: what it's like, and whether nobody gets left behind. */
   vibe: Vibe | "";
   noDrop: boolean;
@@ -220,6 +222,7 @@ export function emptyEventForm(): EventForm {
     disciplineId: "",
     subdisciplineId: "",
     runType: "",
+    runWorkout: false,
     vibe: "",
     noDrop: false,
     noLeads: false,

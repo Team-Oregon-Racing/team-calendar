@@ -61,7 +61,7 @@ function CardFace({
       <div className="flex flex-wrap items-center gap-2">
         <Tag size="sm">
           <EventTypeIcon type={form.type} />
-          {kindLabel(form.type, form.runType || null)}
+          {kindLabel(form.type, form.runType || null, form.runWorkout && form.vibe !== "social")}
         </Tag>
         {form.repeat && <Tag size="sm">Recurring</Tag>}
       </div>

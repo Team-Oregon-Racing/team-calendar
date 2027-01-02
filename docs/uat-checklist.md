@@ -253,6 +253,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       replies to it, **Different races** keeps both.
 - [ ] **Kinds of run:** as an admin, add or edit a run and choose Road, Trail or Track under "Subtype". Its tag
       says so, such as "Run · Trail", and **Filter** finds it under "Runs". The form for suggesting an event has it too.
+- [ ] **Run workouts:** add a run, choose a vibe other than Social, then **Track** and **Workout**. Its tag says
+      "Run · Track workout", and **Filter** finds it under "Run workout". Choose Social, and the choice goes.
 - [ ] **WSBA filter:** with **Show WSBA races** on, **Filter** has a "WSBA" tag beside "OBRA", under "More". Choose
       both: races from either show. Add a discipline: only theirs. Turn the switch off: the tag goes.
 - [ ] **No standings from OBRA (staging only):** after a sync, entries such as "Twilight Cyclocross

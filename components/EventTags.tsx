@@ -19,6 +19,7 @@ type Tagged = Pick<
   EventSummary,
   | "type"
   | "runType"
+  | "runWorkout"
   | "wtfnbOnly"
   | "audience"
   | "vibe"
@@ -55,7 +56,7 @@ export function EventTags({
 
       <Tag size={size}>
         <EventTypeIcon type={event.type} />
-        {kindLabel(event.type, event.runType)}
+        {kindLabel(event.type, event.runType, event.runWorkout)}
       </Tag>
       {inCamp && (
         <Tag size={size}>

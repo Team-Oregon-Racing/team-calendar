@@ -530,7 +530,7 @@ function Fields({
                   checked={form.vibe === v}
                   onChange={() => {
                     const workout = subtypes.some((d) => d.id === form.subdisciplineId && d.name === WORKOUT);
-                    set({ vibe: v, subdisciplineId: v === "social" && workout ? "" : form.subdisciplineId });
+                    set({ vibe: v, subdisciplineId: v === "social" && workout ? "" : form.subdisciplineId, ...(v === "social" ? { runWorkout: false } : {}) });
                   }}
                 />
               ))}
@@ -592,6 +592,15 @@ function Fields({
               </option>
             ))}
           </Select>
+        )}
+        {/* Like a ride's "Workout" subtype, which social ones don't have either. */}
+        {isRun && form.vibe !== "social" && (
+          <Checkbox
+            label={WORKOUT}
+            hint="Such as intervals. Put the plan in the description."
+            checked={form.runWorkout}
+            onChange={(e) => set({ runWorkout: e.target.checked })}
+          />
         )}
         <Select
           label="Organizer"
@@ -695,6 +704,7 @@ function Fields({
                   disciplineId: "",
                   subdisciplineId: "",
                   runType: "",
+                  runWorkout: false,
                   // Speeds for rides and paces for runs don't mean the same.
                   ...((type === "run") !== isRun
                     ? { paceGroups: form.paceGroups.map((g) => ({ ...g, speedMin: "", speedMax: "" })) }

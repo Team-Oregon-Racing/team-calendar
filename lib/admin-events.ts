@@ -216,6 +216,7 @@ type EventRow = {
   discipline_id: string | null;
   subdiscipline_id: string | null;
   run_type: RunType | null;
+  run_workout: boolean;
   vibe: Vibe | null;
   no_drop: boolean;
   no_leads: boolean;
@@ -259,7 +260,7 @@ type EventRow = {
 };
 
 const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, run_type, vibe, no_drop, no_leads, cafe_stop, cafe_name, cafe_address,
+  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, run_type, run_workout, vibe, no_drop, no_leads, cafe_stop, cafe_name, cafe_address,
   audience, ride_area, rollout_time, times_tbd, end_name, end_address, series_id, series:event_series (rrule),
   registration_url, website_url, wtfnb_only, camp_id, canceled_at, created_at, updated_at,
   source, pinned_fields, sync_flag, obra_values, created_by,
@@ -391,6 +392,7 @@ function toForm(data: EventRow, units: Units): EventForm {
     disciplineId: data.discipline_id ?? "",
     subdisciplineId: data.subdiscipline_id ?? (data.discipline_id ? NO_SUBTYPE : ""),
     runType: data.run_type ?? "",
+    runWorkout: data.run_workout,
     vibe: data.vibe ?? "",
     noDrop: data.no_drop,
     noLeads: data.no_leads,

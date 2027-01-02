@@ -34,6 +34,7 @@ const HIDDEN = "Hidden by you";
 const hiddenByThem = (e: EventSummary) => e.hidden !== null && e.hidden !== "wsba";
 
 const RUNS: Record<RunType, string> = { road: "Road run", trail: "Trail run", track: "Track run" };
+const RUN_WORKOUT = "Run workout";
 
 const NEW = "New";
 const CANCELED = "Canceled";
@@ -52,7 +53,7 @@ const filterGroups = ({ disciplines, admin, showsWsba }: FilterChoices): Group[]
     options: [audienceLabels.team, COMMUNITY, WTFNB, ...(admin ? [audienceLabels.admins] : [])],
   },
   { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines, icon: (o) => <DisciplineIcon name={o} /> },
-  { label: "Runs", of: (e) => [e.runType && RUNS[e.runType]], options: Object.values(RUNS) },
+  { label: "Runs", of: (e) => [e.runType && RUNS[e.runType], e.runWorkout && RUN_WORKOUT], options: [...Object.values(RUNS), RUN_WORKOUT] },
   { label: "Changes", of: (e) => [e.isNew && NEW, e.canceled ? CANCELED : e.dateChanged && RESCHEDULED], options: [NEW, CANCELED, RESCHEDULED] },
   {
     label: "More",
