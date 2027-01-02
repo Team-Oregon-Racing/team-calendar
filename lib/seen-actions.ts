@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function markEventOpened(id: string) {
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return;
   const supabase = await createClient();
-  const wasNew = (await getNewEventIds(supabase)).has(id);
+  const wasNew = (await getNewEventIds()).has(id);
   const { error } = await supabase.rpc("mark_event_opened", { event: id });
   if (error) console.error("Could not note an opened event", error.code, error.message);
   // The browser keeps pages for going back to; without this they'd still say "New".

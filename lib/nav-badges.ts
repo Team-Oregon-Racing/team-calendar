@@ -25,11 +25,10 @@ export type NavBadges = {
 export async function getNavBadges(): Promise<NavBadges> {
   await io();
   const asOf = Date.now();
-  await noteActivity();
-  const role = await getMyRole();
-  const [admin, news, me] = await Promise.all([
-    role === "admin" ? countForAdmin() : role === "event_manager" ? countForManager() : null,
-    getNews(),
+  // What's new depends on the visit being noted first. The rest doesn't wait for it.
+  const [[role, admin], news, me] = await Promise.all([
+    getMyRole().then(async (role) => [role, role === "admin" ? await countForAdmin() : role === "event_manager" ? await countForManager() : null] as const),
+    noteActivity().then(getNews),
     hasNewAnswer(),
   ]);
   return { admin, manager: role === "event_manager", ...news, me, asOf };

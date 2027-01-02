@@ -1,5 +1,6 @@
 import { io } from "next/cache";
-import { getMyRole } from "@/lib/admin-events";
+import { cache } from "react";
+import { getMyBasics, getMyRole } from "@/lib/admin-events";
 import { addDays, addMonths, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
 import { CAFE_STOP, NO_DROP, dateChangedLately, eventTypeLabels, importedFrom, runTypeLabels, type RunType, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Hidden, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getCancellations, type Cancellation } from "@/lib/cancellations";
@@ -127,8 +128,8 @@ export async function getNewMonths(): Promise<string[]> {
   await io();
   const supabase = await createClient();
   const [fresh, hidden, { data, error }] = await Promise.all([
-    getNewEventIds(supabase),
-    getHiddenIds(supabase),
+    getNewEventIds(),
+    getHiddenIds(),
     supabase.from("events").select("id, starts_at").gte("starts_at", new Date().toISOString())
       // A little over the 14 days new events are looked for.
       .gte("created_at", new Date(Date.now() - 15 * 86_400_000).toISOString())
@@ -336,18 +337,20 @@ async function loadEvents(from: Date, until: Date, ongoingAt: Date, earliestDay:
 }
 
 /** Events added since the member's last session that they haven't opened. If it can't tell, nothing is marked. */
-export async function getNewEventIds(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Set<string>> {
+export const getNewEventIds = cache(async (): Promise<Set<string>> => {
+  const supabase = await createClient();
   const { data, error } = await supabase.rpc("new_events").returns<string[]>();
   if (error) console.error("Could not look for new events", error.code, error.message);
   return new Set((data as string[] | null) ?? []);
-}
+});
 
 /** Events the member chose to hide. If it can't tell, everything shows. */
-async function getHiddenIds(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Map<string, Hidden>> {
+const getHiddenIds = cache(async (): Promise<Map<string, Hidden>> => {
+  const supabase = await createClient();
   const { data, error } = await supabase.rpc("my_hidden_events").returns<{ event_id: string; how: Hidden }[]>();
   if (error) console.error("Could not look for hidden events", error.code, error.message);
   return new Map(((data as { event_id: string; how: Hidden }[] | null) ?? []).map((h) => [h.event_id, h.how]));
-}
+});
 
 /** The events most people are going to. If it can't tell, nothing is marked. */
 async function getPopularIds(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Set<string>> {
@@ -357,10 +360,8 @@ async function getPopularIds(supabase: Awaited<ReturnType<typeof createClient>>)
 }
 
 /** The member's own units, for distances in lists. */
-async function getUnits(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Units> {
-  const { data: auth } = await supabase.auth.getClaims();
-  const { data } = await supabase.from("members").select("units").eq("id", auth?.claims?.sub ?? "").maybeSingle<{ units: Units }>();
-  return data?.units ?? "mph";
+async function getUnits(): Promise<Units> {
+  return (await getMyBasics())?.units ?? "mph";
 }
 
 /**
@@ -416,10 +417,10 @@ type Marks = {
 /** What lists mark on events, looked up once for all of them. */
 async function getMarks(supabase: Awaited<ReturnType<typeof createClient>>): Promise<Marks> {
   const [fresh, hidden, popular, units, seriesEnds] = await Promise.all([
-    getNewEventIds(supabase),
-    getHiddenIds(supabase),
+    getNewEventIds(),
+    getHiddenIds(),
     getPopularIds(supabase),
-    getUnits(supabase),
+    getUnits(),
     getSeriesEnds(supabase),
   ]);
   return { fresh, hidden, popular, units, seriesEnds };

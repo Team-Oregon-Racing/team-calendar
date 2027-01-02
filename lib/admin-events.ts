@@ -17,14 +17,19 @@ import { createClient } from "@/lib/supabase/server";
 export type Role = "admin" | "event_manager" | "member";
 
 /** The signed-in member's role, or null when signed out. Asked once per page load. */
-export const getMyRole = cache(async (): Promise<Role | null> => {
+export async function getMyRole(): Promise<Role | null> {
+  return (await getMyBasics())?.role ?? null;
+}
+
+/** What nearly every page needs to know about the signed-in member, looked up once per visit. */
+export const getMyBasics = cache(async (): Promise<{ role: Role; units: Units } | null> => {
   await io();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;
   if (!me) return null;
-  const { data } = await supabase.from("members").select("role").eq("id", me).single<{ role: Role }>();
-  return data?.role ?? null;
+  const { data } = await supabase.from("members").select("role, units").eq("id", me).single<{ role: Role; units: Units }>();
+  return data;
 });
 
 /** Whether the signed-in member is an admin. */

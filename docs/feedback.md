@@ -262,7 +262,7 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [x] ~~60. An event you confirm afterwards says so in Upcoming, the calendar and search too~~
 - [x] ~~43. The report says how many of its events were attended, such as "10 of 204 events", so the total and the list agree~~
 - [x] ~~44. The way back leads to where you came from, also through camps, edits, messages and members~~
-- [ ] 66. The app loads slowly (measured December 31: the first visit after a quiet spell takes about 3 seconds while the host wakes up, later pages under 2)
+- [ ] 66. The app loads slowly (measured January 1: the first visit after a quiet spell takes 3 seconds or more, later pages 0.4 to 1.7. The app itself is quick; the wait is the host waking up and trips to the database. Pages now make fewer trips, side by side. Measure again on staging)
 - [x] ~~50. Nobody leads and sweeps the same ride, or leads two pace groups at once~~
 - [x] ~~59. Past suggestions say which admin answered and wrote the message~~
 - [x] ~~6. Empty section on a past OBRA event~~ (was 14)
