@@ -9,7 +9,7 @@ import { formatShortDate } from "@/lib/format";
 /**
  * On a past event's card: whether the member was there, answered right from the list.
  * Yes is saved straight away, then leads to the form about how it went, as on the
- * event's own page. The buttons sit above the link that covers the card.
+ * event's own page.
  */
 export function DidYouMakeIt({ eventId, title, reportHref, added, closesAt }: { eventId: string; title: string; reportHref: string; /** By an admin. */ added: boolean; closesAt: Date }) {
   const router = useRouter();
@@ -28,7 +28,7 @@ export function DidYouMakeIt({ eventId, title, reportHref, added, closesAt }: { 
   return (
     <div role="group" aria-label={title} className="flex flex-col gap-3 border-t border-stroke-weak pt-4">
       <p className="font-semibold text-strong">{added ? "An admin added you. Were you there?" : "Did you make it?"}</p>
-      <div className="relative z-10 flex flex-wrap items-center gap-4 self-start">
+      <div className="flex flex-wrap items-center gap-4">
         <Button size="sm" disabled={busy} onClick={() => answer(true)}>
           Yes, I was there
         </Button>

@@ -255,7 +255,7 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 - [ ] **Add your report:** as Morgan, **My events** > **Past**: events from the last 14 days ask "Did you make it?" on their card.
       **Yes, I was there** opens "How did it go?" right away. Close it, and the card has **Add your report** for later.
       **I couldn't make it** says so on the card.
-      Tapping the rest of the card opens the event as before.
+      While a card has buttons, only its title opens the event. Without them, the whole card does.
 - [ ] **Achievements:** **Profile** > **Achievements** shows every badge in one grid:
       the ones you've earned first, in color, then the rest in gray. An event counts only once you open
       it afterwards and tap **Yes, I was there** (or rate it), within 14 days. Saying you'd go, leading

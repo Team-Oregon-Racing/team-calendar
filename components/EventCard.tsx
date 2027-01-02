@@ -5,13 +5,13 @@ import { EventTags } from "@/components/EventTags";
 import { HighlightIcon } from "@/components/HighlightIcon";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { TeamOnly } from "@/components/TeamOnly";
-import { Badge, ButtonLink, CalendarIcon, Card, ErrorIcon, Heading, NoteLockIcon, RatingMarks } from "@/components/ui";
+import { Badge, ButtonLink, CalendarIcon, Card, ErrorIcon, Heading, NoteLockIcon, RatingMarks, TextLink } from "@/components/ui";
 import { canceledLabels, highlightLabels, rescheduledText, type EventSummary, type PastInfo } from "@/lib/event-types";
 import { eventIn, withFrom } from "@/lib/back";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 
 /**
- * One event in a list. The whole card links to the event page. `from` says
+ * One event in a list. The whole card links to the event page, unless it has buttons. `from` says
  * where the member is, so the event page can offer the way back: "me", or a
  * calendar day such as "2027-03-13" ("me-2027-03-13" on My events), or a
  * search such as "search:coffee" ("calendar-search:coffee" on the calendar),
@@ -22,15 +22,8 @@ import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
 export function EventCard(props: CardProps) {
   const { event, from } = props;
   const href = withFrom(`/events/${event.id}`, from);
-  if (wantsReport(event.past)) {
-    // A link can't hold another, so the title's link covers the card and the buttons sit on top.
-    // isolate: on top of that link only, not of the navigation.
-    return (
-      <div className="relative isolate">
-        <EventCardFace {...props} interactive href={href} />
-      </div>
-    );
-  }
+  // With buttons on it, the card itself isn't a link: only its title is.
+  if (wantsReport(event.past)) return <EventCardFace {...props} href={href} />;
   return (
     <Link href={href} className="block rounded-lg">
       <EventCardFace {...props} interactive />
@@ -41,7 +34,7 @@ export function EventCard(props: CardProps) {
 type CardProps = { event: EventSummary; from?: string };
 
 /** What an event's card looks like, without the link. The highlights page shows sample ones. */
-export function EventCardFace({ event, from, interactive, href }: CardProps & { interactive?: boolean; /** Makes the title a link that covers the card. */ href?: string }) {
+export function EventCardFace({ event, from, interactive, href }: CardProps & { interactive?: boolean; /** Makes the title a link. */ href?: string }) {
   const { past } = event;
   const title = event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title;
   const report = wantsReport(past);
@@ -75,9 +68,9 @@ export function EventCardFace({ event, from, interactive, href }: CardProps & { 
         </div>
         <Heading level={3} size={4}>
           {href ? (
-            <Link href={href} className="after:absolute after:inset-0">
+            <TextLink as={Link} href={href}>
               {title}
-            </Link>
+            </TextLink>
           ) : (
             title
           )}
@@ -123,7 +116,6 @@ export function EventCardFace({ event, from, interactive, href }: CardProps & { 
             as={Link}
             href={reportHref}
             size="sm"
-            className="relative z-10"
             aria-label={`Add your report for ${event.title}`}
           >
             Add your report
