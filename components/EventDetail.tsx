@@ -230,7 +230,10 @@ function Details({ event }: { event: Detail }) {
   const whereLabel = event.locationType === "virtual" ? "Where (virtual)" : meets ? "Meet and roll out" : "Where";
 
   return (
-    <Card size="sm">
+    <Card size="sm" className="flex flex-col gap-4">
+      <Heading level={2} size={4}>
+        Details
+      </Heading>
       <dl className="flex flex-col gap-5">
         {event.camp && (
           <DetailRow label="Part of" icon={CalendarIcon}>
