@@ -252,8 +252,9 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       the next 7 days; when another pace group has a lead, it says which one needs one, such as
       "Needs a lead · B group" on Rocket Ride, or "2 or more pace groups". As Alex, **Feature this event** on an event's page adds the strip, and **Stop
       featuring this event** removes it. A canceled or rescheduled event says that instead.
-- [ ] **Add your report:** as Morgan, **My events** > **Past**: events from the last 14 days that you haven't reported on have
-      an **Add your report** button, which opens "How did it go?" right away. Saving it also says you were there.
+- [ ] **Add your report:** as Morgan, **My events** > **Past**: events from the last 14 days ask "Did you make it?" on their card.
+      **Yes, I was there** opens "How did it go?" right away. Close it, and the card has **Add your report** for later.
+      **I couldn't make it** says so on the card.
       Tapping the rest of the card opens the event as before.
 - [ ] **Achievements:** **Profile** > **Achievements** shows every badge in one grid:
       the ones you've earned first, in color, then the rest in gray. An event counts only once you open

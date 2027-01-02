@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DidYouMakeIt } from "@/components/DidYouMakeIt";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
 import { HighlightIcon } from "@/components/HighlightIcon";
@@ -15,16 +16,17 @@ import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
  * calendar day such as "2027-03-13" ("me-2027-03-13" on My events), or a
  * search such as "search:coffee" ("calendar-search:coffee" on the calendar),
  * or the address of the page, such as the team camp whose schedule this is
- * in (see readFrom in lib/back). One that waits for the member's report also
- * has a button that opens it.
+ * in (see readFrom in lib/back). One that's over asks whether the member was
+ * there, then has a button for their report.
  */
 export function EventCard(props: CardProps) {
   const { event, from } = props;
   const href = withFrom(`/events/${event.id}`, from);
   if (wantsReport(event.past)) {
-    // A link can't hold another, so the title's link covers the card and the button sits on top.
+    // A link can't hold another, so the title's link covers the card and the buttons sit on top.
+    // isolate: on top of that link only, not of the navigation.
     return (
-      <div className="relative">
+      <div className="relative isolate">
         <EventCardFace {...props} interactive href={href} />
       </div>
     );
@@ -43,6 +45,7 @@ export function EventCardFace({ event, from, interactive, href }: CardProps & { 
   const { past } = event;
   const title = event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title;
   const report = wantsReport(past);
+  const reportHref = withFrom(`/events/${event.id}?report=1`, from);
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
@@ -105,11 +108,20 @@ export function EventCardFace({ event, from, interactive, href }: CardProps & { 
           )}
         </p>
       )}
-      {report && (
+      {report && !past!.confirmed && (
+        <DidYouMakeIt
+          eventId={event.id}
+          title={event.title}
+          reportHref={reportHref}
+          added={past!.attended === true}
+          closesAt={past!.closesAt}
+        />
+      )}
+      {report && past!.confirmed && (
         <div>
           <ButtonLink
             as={Link}
-            href={withFrom(`/events/${event.id}?report=1`, from)}
+            href={reportHref}
             size="sm"
             className="relative z-10"
             aria-label={`Add your report for ${event.title}`}
@@ -122,7 +134,7 @@ export function EventCardFace({ event, from, interactive, href }: CardProps & { 
   );
 }
 
-/** Whether they can still say how it went, and haven't. Saving it also says they were there. */
+/** Whether they can still say how it went, and haven't. */
 function wantsReport(past: PastInfo | null) {
   return !!past && past.canRate && past.attended !== false && !past.stars && !past.result;
 }

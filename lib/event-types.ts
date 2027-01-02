@@ -126,11 +126,15 @@ export const importedFrom = (source: "manual" | "obra" | "wsba"): ImportSource |
 /** What the member said about a past event, for its card. */
 export type PastInfo = {
   attended: boolean | null;
+  /** They said so themselves, rather than an admin adding them. */
+  confirmed: boolean;
   /** How their race went, such as "2nd place in 42:05", with one for each category. */
   result: string | null;
   stars: number | null;
   hasNote: boolean;
+  /** Whether they can still confirm and report, and until when. */
   canRate: boolean;
+  closesAt: Date;
 };
 
 export type EventSummary = {
