@@ -224,7 +224,7 @@ function Details({ event }: { event: Detail }) {
         <p>{event.virtualPlatform ?? "Virtual"}</p>
         {event.joinUrl && <ExternalLink url={event.joinUrl}>{event.virtualPlatform ? `Join on ${event.virtualPlatform}` : "Join link"}</ExternalLink>}
       </>
-    ) : event.locationName || event.address ? (
+    ) : event.locationName || event.address || event.mapUrl ? (
       <>
         <Place name={event.locationName} address={event.address} url={event.mapUrl} />
       </>
@@ -454,7 +454,7 @@ function Place({ name, address, url }: { name: string | null; address: string | 
   return (
     <>
       {name && address && <p>{name}</p>}
-      <ExternalLink url={url ?? `https://www.google.com/maps/search/?api=1&query=${search}`}>{address || name}</ExternalLink>
+      <ExternalLink url={url ?? `https://www.google.com/maps/search/?api=1&query=${search}`}>{address || name || "See the map"}</ExternalLink>
     </>
   );
 }

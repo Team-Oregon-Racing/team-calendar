@@ -52,11 +52,12 @@ const idle: SaveState = { status: "idle" };
 const END_HINT = "If different than where you started.";
 
 /** Fields few events need, each behind an "Add" button until it's wanted. */
-type Extra = "endDate" | "end" | "strava" | "ridewithgps" | "website";
+type Extra = "map" | "endDate" | "end" | "strava" | "ridewithgps" | "website";
 
 function filledExtras(f: Form): Extra[] {
   const page = (kind: string) => f.links.some((l) => l.optionKey === "" && l.kind === kind);
   const filled: Record<Extra, unknown> = {
+    map: f.mapUrl,
     endDate: f.endDate,
     end: f.endName || f.endAddress,
     strava: page("strava"),
@@ -784,7 +785,24 @@ function Fields({
                   value={form.locationName}
                   onChange={(e) => set({ locationName: e.target.value })}
                 />
-                <TextInput label="Address" optional value={form.address} onChange={(e) => set({ address: e.target.value })} />
+                {/* Close together: the link is only for when the address isn't enough. */}
+                <div className="flex flex-col gap-2">
+                  <TextInput label="Address" optional value={form.address} onChange={(e) => set({ address: e.target.value })} />
+                  {addButtons({ map: "Add a map link" })}
+                </div>
+                {has("map") && (
+                  <TextInput
+                    label="Map link"
+                    optional
+                    autoFocus={focus("map")}
+                    hint="Leave empty to use the address."
+                    type="url"
+                    inputMode="url"
+                    placeholder="https://…"
+                    value={form.mapUrl}
+                    onChange={(e) => set({ mapUrl: e.target.value })}
+                  />
+                )}
                 {outside && (
                   // Its own box, so it isn't lost among the other places.
                   <section aria-label="Café stop" className="flex flex-col gap-4 rounded-md border border-stroke-weak bg-sunken p-4">
@@ -860,16 +878,6 @@ function Fields({
                     <Hint>{END_HINT}</Hint>
                   </div>
                 )}
-                <TextInput
-                  label="Map link"
-                  optional
-                  hint={outside ? "For where you meet. Leave empty to use the address." : "Leave empty to use the address."}
-                  type="url"
-                  inputMode="url"
-                  placeholder="https://…"
-                  value={form.mapUrl}
-                  onChange={(e) => set({ mapUrl: e.target.value })}
-                />
               </>
             ) : (
               <>
