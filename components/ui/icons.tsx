@@ -272,6 +272,35 @@ export function ScreenIcon(props: IconProps) {
   );
 }
 
+/** A sun, for light mode. */
+export function SunIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+    </Icon>
+  );
+}
+
+/** A crescent moon, for dark mode. */
+export function MoonIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M20 14.2A8.5 8.5 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2Z" />
+    </Icon>
+  );
+}
+
+/** A screen and a phone, for matching the device. */
+export function DevicesIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5h14a1.5 1.5 0 0 1 1.5 1.5V8M8 20.5h4" />
+      <rect x="15" y="11" width="6.5" height="10" rx="1.5" />
+    </Icon>
+  );
+}
+
 /** Leaving through a door. */
 export function SignOutIcon(props: IconProps) {
   return (

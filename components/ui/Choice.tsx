@@ -46,6 +46,29 @@ export function Radio(props: ChoiceProps) {
   return <Choice type="radio" {...props} />;
 }
 
+/**
+ * One of a few short choices joined in a row, each with an icon. Use them in a
+ * ChoiceGroup with `joined`. The chosen one is filled and bolder.
+ */
+export function RadioSegment({ label, icon, className, ...props }: Omit<ChoiceProps, "hint"> & { icon: ReactNode }) {
+  return (
+    <label
+      className={cn(
+        "state-layer group/choice relative flex h-10 cursor-pointer items-center gap-1 border border-stroke-strong bg-raised px-2 sm:gap-2 sm:px-3 text-tiny whitespace-nowrap text-strong " +
+          "not-first:-ml-px first:rounded-l-sm last:rounded-r-sm " +
+          "has-checked:z-10 has-checked:border-transparent has-checked:bg-fill-selected has-checked:font-semibold has-checked:text-on-fill " +
+          "has-focus-visible:z-20 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-fill-selected " +
+          "has-disabled:cursor-not-allowed has-disabled:border-stroke-disabled has-disabled:text-disabled",
+        className,
+      )}
+    >
+      <input type="radio" className="sr-only" {...props} />
+      <span className="shrink-0 *:size-4">{icon}</span>
+      {label}
+    </label>
+  );
+}
+
 /** On/off switch, for a setting that opens or closes part of a form. */
 export function Switch({ label, hint, className, ...props }: ChoiceProps) {
   return (
@@ -83,6 +106,7 @@ export function ChoiceGroup({
   needsOne,
   optional,
   marker,
+  joined,
   children,
 }: {
   legend: string;
@@ -94,6 +118,8 @@ export function ChoiceGroup({
   optional?: boolean;
   /** false: no star or "(optional)", for settings that apply straight away. */
   marker?: boolean;
+  /** The choices are RadioSegments, joined in a row. */
+  joined?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
@@ -120,7 +146,12 @@ export function ChoiceGroup({
       <legend className="contents">
         <LabelText label={legend} optional={optional} marker={marker} />
       </legend>
-      <div className="flex flex-col gap-4 pt-2">{children}</div>
+      {joined ? (
+        // isolate: the chosen one sits over its neighbours' borders, not over the navigation.
+        <div className="isolate flex pt-2">{children}</div>
+      ) : (
+        <div className="flex flex-col gap-4 pt-2">{children}</div>
+      )}
       {/* An error takes the hint's place until it's fixed, as on other fields. */}
       {(shown || hint) && (
         <div className="pt-2">

@@ -1,7 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { ChoiceGroup, Radio } from "@/components/ui";
+import { useSyncExternalStore, type ReactNode } from "react";
+import { ChoiceGroup, DevicesIcon, MoonIcon, RadioSegment, SunIcon } from "@/components/ui";
 import { APPEARANCE_KEY as KEY, type Appearance } from "@/lib/appearance";
 
 function read(): Appearance {
@@ -34,22 +34,22 @@ function choose(value: Appearance) {
 /** System, light or dark, applied straight away. */
 export function AppearanceChoice() {
   const current = useSyncExternalStore(subscribe, read, () => "system" as const);
-  const option = (value: Appearance, label: string, hint?: string) => (
-    <Radio
+  const option = (value: Appearance, label: string, icon: ReactNode) => (
+    <RadioSegment
       name="appearance"
       value={value}
       label={label}
-      hint={hint}
+      icon={icon}
       checked={current === value}
       onChange={() => choose(value)}
     />
   );
 
   return (
-    <ChoiceGroup legend="Appearance" hint="Saved on this device only." marker={false}>
-      {option("system", "Match this device", "Light or dark, following your phone or computer setting.")}
-      {option("light", "Light")}
-      {option("dark", "Dark")}
+    <ChoiceGroup legend="Appearance" hint="Saved on this device only." marker={false} joined>
+      {option("system", "Match device", <DevicesIcon />)}
+      {option("light", "Light", <SunIcon />)}
+      {option("dark", "Dark", <MoonIcon />)}
     </ChoiceGroup>
   );
 }

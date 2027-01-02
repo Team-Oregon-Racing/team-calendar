@@ -9,7 +9,7 @@ export { BarList } from "./BarList";
 export { Badge, NavBadge, type Tone } from "./Badge";
 export { Button, ButtonLink, type ButtonProps } from "./Button";
 export { Card } from "./Card";
-export { Checkbox, ChoiceGroup, Radio, Switch } from "./Choice";
+export { Checkbox, ChoiceGroup, Radio, RadioSegment, Switch } from "./Choice";
 export { cn } from "./cn";
 export { ErrorMessage, Field, Hint, LabelText, Select, TextArea, TextInput } from "./Field";
 export { Drawer } from "./Drawer";
@@ -43,6 +43,9 @@ export {
   RepeatIcon,
   RoadIcon,
   ScreenIcon,
+  SunIcon,
+  MoonIcon,
+  DevicesIcon,
   SearchIcon,
   ShieldIcon,
   ShieldLockIcon,

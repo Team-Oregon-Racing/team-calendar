@@ -34,6 +34,10 @@ import {
   LabeledMedal,
   ListIcon,
   Radio,
+  RadioSegment,
+  DevicesIcon,
+  MoonIcon,
+  SunIcon,
   RatingInput,
   RatingMarks,
   RolePlate,
@@ -438,6 +442,11 @@ export default function DesignPage() {
           <ChoiceGroup legend="Distance units" hint="Used for distances and speeds across the app.">
             <Radio label="Miles" name="units" defaultChecked />
             <Radio label="Kilometres" name="units" />
+          </ChoiceGroup>
+          <ChoiceGroup legend="Appearance" hint="A few short choices, joined." marker={false} joined>
+            <RadioSegment label="Match device" icon={<DevicesIcon />} name="appearance-joined" defaultChecked />
+            <RadioSegment label="Light" icon={<SunIcon />} name="appearance-joined" />
+            <RadioSegment label="Dark" icon={<MoonIcon />} name="appearance-joined" />
           </ChoiceGroup>
           <ChoiceGroup legend="Ride type" error="Please choose a ride type">
             <Radio label="No-drop" name="ride-type" />
