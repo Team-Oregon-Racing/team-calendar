@@ -114,7 +114,10 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   return (
     <>
       {manager && (
-        <AdminBar label={role === "admin" ? "Admin" : "Event manager"}>
+        <AdminBar
+          label={role === "admin" ? "Admin" : "Event manager"}
+          waiting={manage?.spots.filter((s) => s.volunteers?.length).length}
+        >
           {event.type === "camp" && !event.canceled && !event.ended && (
             <ActionRow as={HereLink} icon={CalendarIcon} href={`/admin/events/new?camp=${id}`}>
               Add to the schedule

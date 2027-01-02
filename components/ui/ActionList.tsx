@@ -2,16 +2,41 @@ import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 import { NavBadge } from "./Badge";
 import { cn } from "./cn";
 import { Eyebrow } from "./Text";
-import type { IconProps } from "./icons";
+import { ChevronDownIcon, type IconProps } from "./icons";
 
-/** A titled group of actions, one under the other. Fill it with ActionRows. */
-export function ActionList({ title, label, children }: { title: string; label: string; children: ReactNode }) {
+/**
+ * A titled group of actions, one under the other. Fill it with ActionRows.
+ * It opens and closes under its title, and starts closed. While it's closed,
+ * `count` beside the title says how many things wait inside.
+ */
+export function ActionList({
+  title,
+  label,
+  count = 0,
+  countLabel,
+  children,
+}: {
+  title: string;
+  label: string;
+  count?: number;
+  countLabel?: string;
+  children: ReactNode;
+}) {
   return (
-    <section aria-label={label} className="overflow-hidden rounded-lg border border-stroke-brand bg-raised shadow-raised">
-      <div className="bg-fill-brand-weak px-4 py-2">
-        <Eyebrow>{title}</Eyebrow>
-      </div>
-      {children}
+    <section aria-label={label}>
+      <details className="group/actions overflow-hidden rounded-lg border border-stroke-brand bg-raised shadow-raised">
+        <summary className="state-layer flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-lg group-open/actions:rounded-b-none bg-fill-brand-weak px-4 py-2 focus-visible:-outline-offset-2! [&::-webkit-details-marker]:hidden">
+          <Eyebrow>{title}</Eyebrow>
+          {count > 0 && (
+            <span className="group-open/actions:hidden">
+              <NavBadge tone="neutral">{count}</NavBadge>
+              {countLabel && <span className="sr-only">, {countLabel}</span>}
+            </span>
+          )}
+          <ChevronDownIcon className="ml-auto size-5 shrink-0 text-weak group-open/actions:rotate-180" />
+        </summary>
+        {children}
+      </details>
     </section>
   );
 }
@@ -44,14 +69,14 @@ export function ActionRow<T extends ElementType = "button">({
       )}
       {...props}
     >
-      <span className="min-w-0 flex-1">{children}</span>
+      <span className="min-w-0">{children}</span>
       {count > 0 && (
         <>
           <NavBadge tone="neutral">{count}</NavBadge>
           {countLabel && <span className="sr-only">, {countLabel}</span>}
         </>
       )}
-      <Icon className="size-5 shrink-0 text-weak" />
+      <Icon className="ml-auto size-5 shrink-0 text-weak" />
     </Component>
   );
 }

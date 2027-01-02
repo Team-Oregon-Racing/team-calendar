@@ -5,7 +5,7 @@ import { saveLeads, type LeadChange } from "@/app/(members)/admin/leads/actions"
 import { answerOffer } from "@/app/(members)/events/[id]/offer-actions";
 import { KeepFromLink } from "@/components/HereLink";
 import { Volunteers } from "@/components/admin/Volunteers";
-import { ActionRow, Alert, Button, Drawer, GroupIcon, RolePlate, Select, StaffName, TextArea, TextLink } from "@/components/ui";
+import { ActionRow, Alert, Button, Drawer, PersonAddIcon, RolePlate, Select, StaffName, TextArea, TextLink } from "@/components/ui";
 import { takenSpots } from "@/lib/event-form";
 import type { Volunteer } from "@/lib/lead-needs";
 import type { LeadPerson, LeadSpot } from "@/lib/leads";
@@ -230,7 +230,7 @@ export function LeadsButton({
   const waiting = spots.filter((s) => s.volunteers?.length).length;
   return (
     <>
-      <ActionRow icon={GroupIcon} count={waiting} countLabel={`${waiting} with volunteers waiting`} onClick={() => setOpen(true)}>
+      <ActionRow icon={PersonAddIcon} count={waiting} countLabel={`${waiting} with volunteers waiting`} onClick={() => setOpen(true)}>
         Leads and sweeps
       </ActionRow>
       <LeadsDrawer

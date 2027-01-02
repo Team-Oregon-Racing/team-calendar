@@ -68,8 +68,8 @@ Event managers look after Team Oregon's own events, without the rest of Admin.
       time, then cancel it.
 - [ ] **Suggest another org's event:** under the title of **New event**, tap **Suggest it instead**. Or use
       **My events** > **Suggestions** > **Suggest an event**. Any organizer can be chosen. An admin answers it.
-- [ ] On a Team Oregon event, such as 🚀 Rocket Ride, the bar at the top says
-      **Event manager** with **Leads and sweeps**, **Duplicate** and **Edit event**.
+- [ ] On a Team Oregon event, such as 🚀 Rocket Ride, the closed list at the top says
+      **Event manager**. Open it for **Leads and sweeps**, **Duplicate** and **Edit event**.
       There's no **Feature** button: featuring stays with admins.
 - [ ] On another club's event, such as Saturday Coffee Ride or Mossy Log XC, there's
       no bar at all. Board Meeting (admin only) isn't on the calendar.

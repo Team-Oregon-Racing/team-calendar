@@ -10,8 +10,8 @@ import {
   ActionList,
   ActionRow,
   CopyIcon,
-  GroupIcon,
   PencilIcon,
+  PersonAddIcon,
   Alert,
   Avatar,
   Badge,
@@ -338,8 +338,8 @@ export default function DesignPage() {
       </Section>
 
       <Section title="Action list">
-        <ActionList title="Admin" label="Example actions">
-          <ActionRow icon={GroupIcon} count={1} countLabel="1 waiting">
+        <ActionList title="Admin" label="Example actions" count={1} countLabel="1 waiting">
+          <ActionRow icon={PersonAddIcon} count={1} countLabel="1 waiting">
             Leads and sweeps
           </ActionRow>
           <ActionRow icon={CopyIcon}>Duplicate</ActionRow>
