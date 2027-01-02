@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { RepeatFields } from "./RepeatFields";
 import { SameDay } from "./SameDay";
 import { saveEvent, type SaveState } from "@/app/(members)/admin/events/actions";
@@ -96,26 +96,7 @@ const blankGroup = (optionKey: string): FormPaceGroup => ({
 });
 const blankLink = (optionKey: string): FormLink => ({ key: newKey(), optionKey, kind: "other", label: "", url: "" });
 
-/**
- * The form for a new event or an existing one, or for a member's suggestion.
- * Shows only the fields for the chosen type. A new event starts with one
- * question, and each part opens once the one before has what it needs. Fields
- * that few events use wait behind an "Add" button.
- */
-export function EventForm({
-  updatedAt,
-  initial,
-  choices,
-  cancelHref,
-  series,
-  canRepeat = true,
-  action = saveEvent,
-  suggesting = false,
-  teamOnly = false,
-  submitLabel,
-  cancelLabel,
-  children,
-}: {
+type Props = {
   /** When the event was last saved, as this form shows it. */
   updatedAt?: string;
   initial: Form;
@@ -135,6 +116,47 @@ export function EventForm({
   cancelLabel?: string;
   /** Extra fields before the save button. */
   children?: ReactNode;
+};
+
+/**
+ * The form for a new event or an existing one, or for a member's suggestion.
+ * Shows only the fields for the chosen type. A new event starts with one
+ * question, and each part opens once the one before has what it needs. Fields
+ * that few events use wait behind an "Add" button.
+ */
+export function EventForm(props: Props) {
+  // Next.js keeps a page as it was when you leave it. That saves a half-written
+  // event from a wrong tap, but a discarded or sent one mustn't come back.
+  const [round, setRound] = useState(0);
+  const finishedRef = useRef(false);
+  useLayoutEffect(
+    () => () => {
+      if (!finishedRef.current) return;
+      finishedRef.current = false;
+      setRound((n) => n + 1);
+    },
+    [],
+  );
+  return <Fields key={round} {...props} finishedRef={finishedRef} />;
+}
+
+function Fields({
+  updatedAt,
+  initial,
+  choices,
+  cancelHref,
+  series,
+  canRepeat = true,
+  action = saveEvent,
+  suggesting = false,
+  teamOnly = false,
+  submitLabel,
+  cancelLabel,
+  children,
+  finishedRef,
+}: Props & {
+  /** Set once it was discarded or sent, so it starts afresh next time. */
+  finishedRef: RefObject<boolean>;
 }) {
   /** Where they came from, for the event's way back once it's saved. */
   const from = useSearchParams().get("from");
@@ -145,6 +167,10 @@ export function EventForm({
   /** On when it came from a camp's "Add to the schedule", or is on one already. */
   const [inCamp, setInCamp] = useState(Boolean(initial.campId));
   const [state, save, saving] = useActionState(action, idle);
+  // It wasn't saved after all, so what's filled in still matters.
+  useEffect(() => {
+    if (state.status === "error") finishedRef.current = false;
+  }, [state, finishedRef]);
   /** Something already filled in, so there's nothing to open up step by step. */
   const started = Boolean(initial.id || initial.title);
   const [kindChosen, setKindChosen] = useState(started);
@@ -607,7 +633,7 @@ export function EventForm({
   );
 
   return (
-    <form action={save} className="flex flex-col gap-8">
+    <form action={save} onSubmit={() => (finishedRef.current = true)} className="flex flex-col gap-8">
       {/* Without leads for another club's ride. The choices stay on screen in case the organizer is switched back. */}
       {updatedAt && <input type="hidden" name="updatedAt" value={updatedAt} />}
       {from && <input type="hidden" name="from" value={from} />}
@@ -1095,7 +1121,7 @@ export function EventForm({
               {saving ? "Saving…" : (submitLabel ?? (form.id ? "Save changes" : "Add event"))}
             </Button>
           )}
-          <ButtonLink as={Link} href={cancelHref} variant="tertiary">
+          <ButtonLink as={Link} href={cancelHref} onNavigate={() => (finishedRef.current = true)} variant="tertiary">
             {cancelLabel ?? (form.id ? "Discard changes" : "Discard event")}
           </ButtonLink>
         </div>

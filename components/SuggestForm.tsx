@@ -20,7 +20,6 @@ export function SuggestForm({
   /** Where discarding it goes. */
   cancelHref?: string;
 }) {
-  const [note, setNote] = useState(suggestion?.note ?? "");
   return (
     <EventForm
       initial={initial}
@@ -33,17 +32,25 @@ export function SuggestForm({
     >
       <Card>
         {suggestion && <input type="hidden" name="suggestion" value={suggestion.id} />}
-        <TextArea
-          label="Note for the admins"
-          optional
-          hint="Only admins see this. It isn't part of the event."
-          name="note"
-          rows={3}
-          maxLength={2000}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
+        <NoteField initial={suggestion?.note ?? ""} />
       </Card>
     </EventForm>
+  );
+}
+
+/** Keeps its own text, so that it's cleared along with the rest of the form. */
+function NoteField({ initial }: { initial: string }) {
+  const [note, setNote] = useState(initial);
+  return (
+    <TextArea
+      label="Note for the admins"
+      optional
+      hint="Only admins see this. It isn't part of the event."
+      name="note"
+      rows={3}
+      maxLength={2000}
+      value={note}
+      onChange={(e) => setNote(e.target.value)}
+    />
   );
 }

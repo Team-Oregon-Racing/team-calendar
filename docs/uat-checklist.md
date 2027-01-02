@@ -107,6 +107,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 - [ ] Switch to 25 mi. The pace group choice disappears. Save.
 - [ ] Winter Social: pick Not going and save. The counts change. Rides and races offer
       Not going too.
+- [ ] Start adding an event, then **Discard event**. **Add event** again starts empty, and so does suggesting one.
+      It also starts empty after you save. Leave by the menu instead, and what you typed is still there.
 - [ ] Adding a virtual event: **Platform** is a dropdown. **Something else…** asks for its name.
 - [ ] Zwift Team Ride shows a "Zwift" label with a screen icon, and a "Join on Zwift" link.
 - [ ] Tuesday No-Drop says "Repeats: Every Tuesday" with links to the next dates.
