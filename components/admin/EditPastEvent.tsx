@@ -68,8 +68,8 @@ function PastForm({ event, onClose }: { event: Past; onClose: () => void }) {
         {links.map((l) => (
           <div key={l.key} className="flex flex-col gap-4 rounded-md border border-stroke-weak bg-sunken p-4">
             <TextInput
-              label="Label"
-              missing="Please enter a label for the link"
+              label="Description"
+              missing="Please enter a description for the link"
               placeholder="Photos"
               value={l.label}
               onChange={(e) => change(l.key, { label: e.target.value })}

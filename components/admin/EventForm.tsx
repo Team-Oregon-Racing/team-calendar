@@ -410,8 +410,8 @@ export function EventForm({
     <Row key={l.key} title={l.label || "New link"} onRemove={() => set({ links: form.links.filter((x) => x.key !== l.key) })}>
       <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
         <TextInput
-          label="Label"
-          missing="Please enter a label for the link"
+          label="Description"
+          missing="Please enter a description for the link"
           placeholder={labelHint}
           value={l.label}
           onChange={(e) => updateLink(l.key, { label: e.target.value })}
