@@ -350,26 +350,33 @@ function Plan({ event, manage }: { event: Detail; manage?: ManageLeads }) {
   const distances = many ? "Distances" : "Distance";
   const withGroups = event.options.some((o) => o.paceGroups.some((g) => g.name || g.speedMinKph || g.speedMaxKph));
   const label = event.type === "race" ? (many ? "Categories" : "Category") : withGroups ? `${distances} / Pace` : distances;
-  const wholeRide = event.hasLeads ? event.wholeRide : null;
-  if (event.options.length === 0 && event.paceGroups.length === 0 && !wholeRide) return null;
+  // A canceled event leaves out spots no one had, and groups with nothing else to say.
+  const filled = (g: { lead: Person | null; sweep: Person | null } | null) => !event.canceled || Boolean(g?.lead || g?.sweep);
+  const worthShowing = (g: PaceGroup) => filled(g) || Boolean(g.name || g.description || g.speedMinKph || g.speedMaxKph);
+  const wholeRide = event.hasLeads && filled(event.wholeRide) ? event.wholeRide : null;
+  const paceGroups = event.paceGroups.filter(worthShowing);
+  if (event.options.length === 0 && paceGroups.length === 0 && !wholeRide) return null;
   return (
     <Card size="sm" className="flex flex-col gap-6">
       {event.options.length > 0 && (
         <PlanSection label={label}>
           {/* Their names are nearly as big as the card's title, so they need room of their own. */}
           <ul className="flex flex-col gap-6 pt-2">
-            {event.options.map((o) => (
-              <li key={o.id} className="flex flex-col gap-3">
-                <OptionInfo option={o} units={units} />
-                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} event={event} manage={manage} />}
-              </li>
-            ))}
+            {event.options.map((o) => {
+              const groups = o.paceGroups.filter(worthShowing);
+              return (
+                <li key={o.id} className="flex flex-col gap-3">
+                  <OptionInfo option={o} units={units} />
+                  {groups.length > 0 && <PaceGroupList groups={groups} event={event} manage={manage} />}
+                </li>
+              );
+            })}
           </ul>
         </PlanSection>
       )}
-      {event.paceGroups.length > 0 && (
-        <PlanSection label={event.paceGroups.some((g) => g.name) ? "Pace groups" : event.paceGroups.some((g) => g.speedMinKph || g.speedMaxKph) ? "Pace" : "Lead and sweep"}>
-          <PaceGroupList groups={event.paceGroups} event={event} manage={manage} />
+      {paceGroups.length > 0 && (
+        <PlanSection label={paceGroups.some((g) => g.name) ? "Pace groups" : paceGroups.some((g) => g.speedMinKph || g.speedMaxKph) ? "Pace" : "Lead and sweep"}>
+          <PaceGroupList groups={paceGroups} event={event} manage={manage} />
         </PlanSection>
       )}
       {wholeRide && (
@@ -598,10 +605,12 @@ function LeadAndSweep({
   const ride = { vibe: of.vibe ?? event.vibe, noDrop: event.noDrop, cafeStop: event.cafeStop };
   const open = (["lead", "sweep"] as const).filter((role) => !of[role]);
   const taking = event.canVolunteer && open.length > 0 && event.my?.kind !== "lead" && event.my?.kind !== "sweep";
+  const roles = (["lead", "sweep"] as const).filter((role) => of[role] || !event.canceled);
+  if (roles.length === 0) return null;
   return (
     <>
       <ul className="flex flex-wrap gap-2 pt-1">
-        {(["lead", "sweep"] as const).map((role) => {
+        {roles.map((role) => {
           const person = of[role];
           const plate = person ? (
             <LeadSweepPlate role={role} person={person} title={titleFor(event.praised[person.id], ride)} />
