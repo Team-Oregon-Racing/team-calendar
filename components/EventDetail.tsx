@@ -212,8 +212,6 @@ function countText({ type, counts, ended, cameToo }: Detail) {
   return parts.join(" · ");
 }
 
-const detailRows = "flex flex-col gap-5";
-
 function Details({ event }: { event: Detail }) {
   const where =
     event.locationType === "virtual" ? (
@@ -233,7 +231,7 @@ function Details({ event }: { event: Detail }) {
 
   return (
     <Card size="sm">
-      <dl className={detailRows}>
+      <dl className="flex flex-col gap-5">
         {event.camp && (
           <DetailRow label="Part of" icon={CalendarIcon}>
             <p>
@@ -342,32 +340,42 @@ function Plan({ event, manage }: { event: Detail; manage?: ManageLeads }) {
   const wholeRide = event.ledByTeam ? event.wholeRide : null;
   if (event.options.length === 0 && event.paceGroups.length === 0 && !wholeRide) return null;
   return (
-    <Card size="sm">
-      <dl className={detailRows}>
-        {event.options.length > 0 && (
-          <DetailRow label={label}>
-            <ul className="flex flex-col gap-4">
-              {event.options.map((o) => (
-                <li key={o.id} className="flex flex-col gap-3">
-                  <OptionInfo option={o} units={units} />
-                  {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} event={event} manage={manage} />}
-                </li>
-              ))}
-            </ul>
-          </DetailRow>
-        )}
-        {event.paceGroups.length > 0 && (
-          <DetailRow label={event.paceGroups.some((g) => g.name) ? "Pace groups" : event.paceGroups.some((g) => g.speedMinKph || g.speedMaxKph) ? "Pace" : "Lead and sweep"}>
-            <PaceGroupList groups={event.paceGroups} event={event} manage={manage} />
-          </DetailRow>
-        )}
-        {wholeRide && (
-          <DetailRow label="Lead and sweep">
-            <LeadAndSweep of={{ ...wholeRide, name: null }} event={event} manage={manage} />
-          </DetailRow>
-        )}
-      </dl>
+    <Card size="sm" className="flex flex-col gap-6">
+      {event.options.length > 0 && (
+        <PlanSection label={label}>
+          <ul className="flex flex-col gap-4">
+            {event.options.map((o) => (
+              <li key={o.id} className="flex flex-col gap-3">
+                <OptionInfo option={o} units={units} />
+                {o.paceGroups.length > 0 && <PaceGroupList groups={o.paceGroups} event={event} manage={manage} />}
+              </li>
+            ))}
+          </ul>
+        </PlanSection>
+      )}
+      {event.paceGroups.length > 0 && (
+        <PlanSection label={event.paceGroups.some((g) => g.name) ? "Pace groups" : event.paceGroups.some((g) => g.speedMinKph || g.speedMaxKph) ? "Pace" : "Lead and sweep"}>
+          <PaceGroupList groups={event.paceGroups} event={event} manage={manage} />
+        </PlanSection>
+      )}
+      {wholeRide && (
+        <PlanSection label="Lead and sweep">
+          <LeadAndSweep of={{ ...wholeRide, name: null }} event={event} manage={manage} />
+        </PlanSection>
+      )}
     </Card>
+  );
+}
+
+/** One part of the plan, under a card heading like "Your reply". */
+function PlanSection({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <Heading level={2} size={4}>
+        {label}
+      </Heading>
+      {children}
+    </section>
   );
 }
 
@@ -440,16 +448,14 @@ function Place({ name, address, url }: { name: string | null; address: string | 
   );
 }
 
-/** One section of a card. With an `icon`, it sits in a soft circle on the left, which sets the sections apart. */
-function DetailRow({ label, icon: Icon, children }: { label: string; icon?: (props: IconProps) => ReactNode; children: ReactNode }) {
+/** One of the event's details. Its icon sits in a soft circle on the left, which sets the details apart. */
+function DetailRow({ label, icon: Icon, children }: { label: string; icon: (props: IconProps) => ReactNode; children: ReactNode }) {
   return (
-    <div className={Icon ? "grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-1" : "flex flex-col gap-1"}>
-      <dt className={Icon ? "contents" : undefined}>
-        {Icon && (
-          <span className="row-span-2 grid size-10 place-items-center rounded-full bg-fill-brand-weak text-brand">
-            <Icon className="size-5" />
-          </span>
-        )}
+    <div className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-1">
+      <dt className="contents">
+        <span className="row-span-2 grid size-10 place-items-center rounded-full bg-fill-brand-weak text-brand">
+          <Icon className="size-5" />
+        </span>
         <span className="text-tiny font-semibold text-weak">{label}</span>
       </dt>
       <dd className="flex flex-col gap-1 text-strong">{children}</dd>
