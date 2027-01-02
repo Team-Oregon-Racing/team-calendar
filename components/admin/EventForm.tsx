@@ -916,7 +916,6 @@ function Fields({
                 <TextInput
                   label="Join link"
                   optional
-                  hint="Only signed-in members see it."
                   type="url"
                   inputMode="url"
                   placeholder="https://…"
