@@ -294,7 +294,7 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [ ] 53. Achievements: both cards have a title, "Leading and sweeping" and "Badges" (done, waiting to be checked)
 - [ ] 57. "Said not going" becomes "Can't make it" (done, waiting to be checked)
 - [ ] 58. "Added" and "Not added" stand out more in Past suggestions (done, waiting to be checked)
-- [ ] 63. "Distance" becomes "Distance / Pace groups" on events that have both (done, waiting to be checked)
+- [ ] 63. "Distance" becomes "Distance / Pace" on events that have both (done, waiting to be checked)
 - [x] ~~24. Your suggestions and You volunteered are easier to scan~~ (was 38)
 - [x] ~~32. "Your race results"~~ (was 46)
 - [x] ~~33. Admins have a Suggestions tab only if they suggested something~~ (was 50)

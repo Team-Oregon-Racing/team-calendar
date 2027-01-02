@@ -326,7 +326,7 @@ function Plan({ event, manage }: { event: Detail; manage?: ManageLeads }) {
   const many = event.options.length > 1;
   const distances = many ? "Distances" : "Distance";
   const withGroups = event.options.some((o) => o.paceGroups.length > 0);
-  const label = event.type === "race" ? (many ? "Categories" : "Category") : withGroups ? `${distances} / Pace groups` : distances;
+  const label = event.type === "race" ? (many ? "Categories" : "Category") : withGroups ? `${distances} / Pace` : distances;
   const wholeRide = event.ledByTeam ? event.wholeRide : null;
   if (event.options.length === 0 && event.paceGroups.length === 0 && !wholeRide) return null;
   return (
