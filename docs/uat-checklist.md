@@ -280,6 +280,7 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       there. Press **Discard event** and confirm, then add an event again: it starts empty.
 - [ ] **Track workouts:** add a run, choose a vibe other than Social, then **Track**, and **Workout** appears. Tick it. Its tag says
       "Run · Track workout", and **Filter** finds it under "Track workout". Choose Social, Road or Trail, and the choice goes.
+- [ ] **Recurring filter:** **Filter** > "Recurring", under "More", shows only events that repeat, such as Tuesday No-Drop.
 - [ ] **WSBA filter:** with **Show WSBA races** on, **Filter** has a "WSBA" tag beside "OBRA", under "More". Choose
       both: races from either show. Add a discipline: only theirs. Turn the switch off: the tag goes.
 - [ ] **No standings from OBRA (staging only):** after a sync, entries such as "Twilight Cyclocross

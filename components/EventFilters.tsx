@@ -5,7 +5,7 @@ import { HighlightIcon } from "@/components/HighlightIcon";
 import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { EventTypeIcon } from "@/components/EventTypeIcon";
 import { WsbaSwitch } from "@/components/WsbaSwitch";
-import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, LogoMark, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
+import { Button, ChevronDownIcon, EmptyState, FilterIcon, FilterTag, LogoMark, RepeatIcon, ScreenIcon, ShieldLockIcon, cn } from "@/components/ui";
 import { CoffeeIcon } from "@/components/ui/icons";
 import { CAFE_STOP, NO_DROP, TRACK_WORKOUT, audienceLabel, audienceLabels, eventTypeLabels, highlightLabels, vibeLabels, type EventSummary, type EventType, type Highlight, type RunType } from "@/lib/event-types";
 import type { FilterChoices } from "@/lib/events";
@@ -24,7 +24,7 @@ type Group = {
   either?: string[];
 };
 
-const EXTRAS = { noDrop: NO_DROP, cafe: CAFE_STOP, virtual: "Virtual", obra: "OBRA", wsba: "WSBA" };
+const EXTRAS = { recurring: "Recurring", noDrop: NO_DROP, cafe: CAFE_STOP, virtual: "Virtual", obra: "OBRA", wsba: "WSBA" };
 
 // Shorter than elsewhere: the row already says "Open to".
 const COMMUNITY = "Community";
@@ -59,6 +59,7 @@ const filterGroups = ({ disciplines, admin, showsWsba }: FilterChoices): Group[]
   {
     label: "More",
     of: (e) => [
+      e.repeats && EXTRAS.recurring,
       e.noDrop && EXTRAS.noDrop,
       e.cafeStop && EXTRAS.cafe,
       e.locationType === "virtual" && EXTRAS.virtual,
@@ -72,6 +73,7 @@ const filterGroups = ({ disciplines, admin, showsWsba }: FilterChoices): Group[]
     every: true,
     either: [EXTRAS.obra, EXTRAS.wsba],
     icon: (o) => {
+      if (o === EXTRAS.recurring) return <RepeatIcon className="size-4 shrink-0" />;
       if (o === EXTRAS.cafe) return <CoffeeIcon className="size-4 shrink-0" />;
       if (o === EXTRAS.virtual) return <ScreenIcon className="size-4 shrink-0" />;
       const highlight = (Object.keys(highlightLabels) as Highlight[]).find((h) => highlightLabels[h] === o);
