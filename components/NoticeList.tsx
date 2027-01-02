@@ -111,7 +111,7 @@ function Canceled({ canceled, onDismiss }: { canceled: CanceledNotice; onDismiss
 function Leading({ lead, onDismiss }: { lead: LeadNotice; onDismiss: () => void }) {
   return (
     <Alert tone="brand" title={`You're ${lead.role === "lead" ? "leading" : "sweeping"} ${lead.title}`} onDismiss={onDismiss}>
-      {datesOf(lead.ids.length, lead.startsAt)}. We&apos;ve marked you as going. Can&apos;t make it? Change your reply on {eventLink(lead.eventId, "the event's page")}.
+      {datesOf(lead.ids.length, lead.startsAt)}. You&apos;ve been marked as going. Can&apos;t make it? Change your reply on {eventLink(lead.eventId, "the event's page")}.
     </Alert>
   );
 }
