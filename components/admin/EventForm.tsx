@@ -14,6 +14,7 @@ import {
   Checkbox,
   ChoiceGroup,
   Heading,
+  Hint,
   Radio,
   Select,
   Switch,
@@ -44,6 +45,8 @@ import { daysOf, noRepeat } from "@/lib/recurrence";
 import { withoutLeads } from "@/lib/series";
 
 const idle: SaveState = { status: "idle" };
+
+const END_HINT = "If different than where you started.";
 
 /** Fields few events need, each behind an "Add" button until it's wanted. */
 type Extra = "endDate" | "end" | "strava" | "ridewithgps" | "website";
@@ -765,7 +768,7 @@ function Fields({
                       label="Where it ends"
                       optional
                       autoFocus={focus("end")}
-                      hint="If it's somewhere else, such as a restaurant."
+                      hint={END_HINT}
                       value={form.endName}
                       onChange={(e) => set({ endName: e.target.value })}
                     />
@@ -777,7 +780,12 @@ function Fields({
                     />
                   </div>
                 )}
-                {outside && addButtons({ end: "Add where it ends" })}
+                {outside && !has("end") && (
+                  <div>
+                    {addButtons({ end: "Add where it ends" })}
+                    <Hint>{END_HINT}</Hint>
+                  </div>
+                )}
                 <TextInput
                   label="Map link"
                   optional
