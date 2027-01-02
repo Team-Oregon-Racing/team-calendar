@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { EventCard } from "@/components/EventCard";
 import { Drawer, NavBadge, cn } from "@/components/ui";
-import { CoffeeIcon } from "@/components/ui/icons";
+import { CoffeeIcon, XIcon } from "@/components/ui/icons";
 import type { EventSummary } from "@/lib/event-types";
 import { addDays, dayKey, formatDayHeading, formatShortDay } from "@/lib/format";
 import { weekdayOf } from "@/lib/recurrence";
@@ -23,24 +23,27 @@ export function eventsByDay(month: string, events: EventSummary[]) {
 }
 
 /** What an event is to the member, which is how the calendar draws it. */
-type Mine = "leading" | "going" | "maybe" | null;
+type Mine = "leading" | "going" | "maybe" | "not_going" | "none";
 
 function mineOf({ my }: EventSummary): Mine {
-  if (!my) return null;
+  if (!my) return "none";
   if (my.kind !== "rsvp") return "leading";
-  if (my.response === "not_going") return null;
+  if (my.response === "not_going") return "not_going";
   return my.response === "maybe" || my.response === "considering" ? "maybe" : "going";
 }
 
-/** What the marks mean, for the key under the calendar. */
-const KEY: [Exclude<Mine, null>, string][] = [
+/** What the marks mean, for the key under the calendar. My events only has the first three. */
+const KEY: [Mine, string][] = [
   ["leading", "Leading or sweeping"],
   ["going", "Going"],
   ["maybe", "Maybe"],
+  ["not_going", "Not going"],
+  ["none", "Haven't replied"],
 ];
 
-/** A diamond for what the member leads or sweeps, and a dot for everything else. */
+/** Phones: a diamond for what the member leads or sweeps, a cross for what they're not going to, and dots for the rest. */
 function Mark({ mine, canceled = false }: { mine: Mine; canceled?: boolean }) {
+  if (mine === "not_going" && !canceled) return <XIcon strokeWidth={4} className="-m-0.5 size-3 shrink-0 text-icon" />;
   return (
     <span
       className={cn(
@@ -49,11 +52,11 @@ function Mark({ mine, canceled = false }: { mine: Mine; canceled?: boolean }) {
         canceled
           ? "bg-fill-error"
           : mine === "maybe"
-            ? // Its line sits on the edge, half outside, or the ring looks smaller than a dot.
-              "outline-2 -outline-offset-1 outline-stroke-selected"
-            : mine
-              ? "bg-fill-brand"
-              : "bg-icon opacity-50",
+            ? // Its line sits a little over the edge, so the ring looks as big as a dot.
+              "outline-[1.5px] -outline-offset-1 outline-stroke-selected"
+            : mine === "none"
+              ? "bg-icon opacity-50"
+              : "bg-fill-brand",
       )}
     />
   );
@@ -124,9 +127,16 @@ export function MonthGrid({
           ))}
         </ol>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-4 text-tiny text-weak">
-          {KEY.map(([mark, label]) => (
+          {(mine ? KEY.slice(0, 3) : KEY).map(([mark, label]) => (
             <li key={mark} className="flex items-center gap-2">
-              <Mark mine={mark} />
+              <span className="flex sm:hidden">
+                <Mark mine={mark} />
+              </span>
+              {/* Wider screens: a small box that looks like the titles do. */}
+              <span className={cn("hidden size-4 place-items-center rounded-[4px] border sm:grid", BOX[mark] ?? TITLE[mark])}>
+                {mark === "leading" && <Diamond />}
+                {mark === "not_going" && <XIcon strokeWidth={3} className="size-3" />}
+              </span>
               {label}
             </li>
           ))}
@@ -155,12 +165,23 @@ export function MonthGrid({
   );
 }
 
-/** The member's own events are filled in, and a maybe is outlined. */
+function Diamond({ className }: { className?: string }) {
+  return <span className={cn("inline-block size-2 rotate-45 rounded-[1px] bg-current", className)} />;
+}
+
+/** The member's own events are filled in, a maybe is outlined, and what they're not going to is gray. */
 const TITLE = {
   leading: "border-transparent bg-fill-brand text-on-fill",
   going: "border-transparent bg-fill-brand text-on-fill",
   maybe: "border-stroke-selected bg-fill-brand-weak text-brand",
-  other: "border-transparent bg-fill-brand-weak text-brand",
+  not_going: "border-transparent bg-fill-weak text-weak",
+  none: "border-transparent bg-fill-brand-weak text-brand",
+};
+
+/** In the key, the palest ones need an edge to be seen at all. */
+const BOX: Partial<Record<Mine, string>> = {
+  not_going: "border-stroke-weak bg-fill-weak text-weak",
+  none: "border-stroke-brand bg-fill-brand-weak",
 };
 
 /** Wider screens show this many titles in a day before "+2 more". */
@@ -184,12 +205,16 @@ function DayCell({
   const on = events.filter((e) => !e.canceled).map(mineOf);
   const yours = on.filter((m) => m === "going" || m === "maybe").length;
   const leading = on.filter((m) => m === "leading").length;
+  const notGoing = on.filter((m) => m === "not_going").length;
   const label = `${formatShortDay(day)}${isToday ? ", today" : ""}: ${
     events.length === 0 ? "no events" : events.length === 1 ? "1 event" : `${events.length} events`
-  }${yours > 0 ? `, ${yours} you replied to` : ""}${leading > 0 ? `, ${leading} you lead or sweep` : ""}${canceled > 0 ? `, ${canceled} canceled` : ""}${fresh > 0 ? `, ${fresh} new` : ""}`;
+  }${yours > 0 ? `, ${yours} you're going to or might` : ""}${leading > 0 ? `, ${leading} you lead or sweep` : ""}${notGoing > 0 ? `, ${notGoing} you're not going to` : ""}${canceled > 0 ? `, ${canceled} canceled` : ""}${fresh > 0 ? `, ${fresh} new` : ""}`;
   const extra = events.length - TITLES_SHOWN;
-  // The member's own events get the room there is, then Team Oregon's. The drawer lists everything by time.
-  const rank = (e: EventSummary) => (mineOf(e) ? 0 : e.ours ? 1 : 2);
+  // The member's own events get the room there is, then Team Oregon's. What they're not going to comes last. The drawer lists everything by time.
+  const rank = (e: EventSummary) => {
+    const mine = mineOf(e);
+    return mine === "not_going" ? 3 : mine !== "none" ? 0 : e.ours ? 1 : 2;
+  };
   const sorted = [...events].sort((a, b) => rank(a) - rank(b));
   const titles = sorted.slice(0, TITLES_SHOWN);
 
@@ -238,12 +263,13 @@ function DayCell({
               "rounded-[4px] border px-1 text-left text-tiny",
               // One line each when there's more to come, so "+2 more" fits.
               extra > 0 ? "line-clamp-1 shrink-0 break-all" : "line-clamp-2 break-words",
-              e.canceled ? "border-transparent bg-fill-error-weak text-error line-through" : TITLE[mineOf(e) ?? "other"],
+              e.canceled ? "border-transparent bg-fill-error-weak text-error line-through" : TITLE[mineOf(e)],
             )}
           >
             {mineOf(e) === "leading" && (
-              <span className="mr-1 ml-0.5 inline-block size-2 rotate-45 rounded-[1px] bg-current align-[1px]" />
+              <Diamond className="mr-1 ml-0.5 align-[1px]" />
             )}
+            {mineOf(e) === "not_going" && !e.canceled && <XIcon strokeWidth={3} className="mr-0.5 inline size-3.5 align-[-2px]" />}
             {e.cafeStop && <CoffeeIcon className="mr-1 inline size-3.5 align-[-2px]" />}
             {e.title}
           </span>
