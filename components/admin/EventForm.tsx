@@ -64,17 +64,17 @@ function filledExtras(f: Form): Extra[] {
 
 /** What's still to come on a new event, so nobody misses the good parts. */
 function nextUp(step: number, type: EventType) {
-  if (step === 1) return "Choose a kind of event, and the rest opens up as you go.";
-  if (step === 2) return "Next: when it is.";
+  if (step === 1) return "Next: its title and organizer, then where and when it is.";
+  if (step === 2) return "Next: where and when it is.";
   const rest = {
-    ride: "where it is, and extras such as a café stop, pace groups, a lead and sweep, and route links.",
-    run: "where it is, and extras such as a café stop, pace groups, a lead and sweep, and route links.",
-    race: "where it is, and extras such as registration, categories and links.",
-    camp: "where it is, and extras such as links for lodging and sign-up.",
-    community: "where it is, and extras such as a description and links.",
-    off_bike: "where it is, and extras such as a description and links.",
+    ride: "pace groups, a lead and sweep, and route links.",
+    run: "pace groups, a lead and sweep, and route links.",
+    race: "registration, categories and links.",
+    camp: "links for lodging and sign-up.",
+    community: "a description and links.",
+    off_bike: "a description and links.",
   };
-  return `Next: ${rest[type]}`;
+  return `Next: extras such as ${rest[type]}`;
 }
 
 /** Made-up keys for rows that aren't saved yet. */
@@ -679,114 +679,8 @@ function Fields({
         {step >= 2 && whatFields}
       </Section>
 
+      {/* Where comes first: times are different for a virtual event, as nobody meets and rolls out. */}
       {step >= 3 && (
-        <Section title="When" icon={CalendarIcon} note="Oregon time.">
-          <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-            <TextInput
-              label="Date"
-              type="date"
-              missing="Please choose a date"
-              value={form.startDate}
-              onChange={(e) => set({ startDate: e.target.value })}
-            />
-            {(isCamp || has("endDate")) && (
-            <TextInput
-              label="End date"
-              type="date"
-              optional
-              autoFocus={focus("endDate")}
-              hint={isCamp ? "The last day of camp." : "Only for events over several days."}
-              min={form.startDate || undefined}
-              value={form.endDate}
-              onChange={(e) => set({ endDate: e.target.value })}
-              onClear={() => set({ endDate: "" })}
-            />
-            )}
-          </div>
-          {!isCamp && addButtons({ endDate: "Add an end date" })}
-          {!recurring && sameDay}
-          <ChoiceGroup legend="Time">
-            <Radio name="timing" value="set" label="Set times" checked={form.timing === "set"} onChange={() => set({ timing: "set" })} />
-            <Radio name="timing" value="all_day" label="All day" checked={form.timing === "all_day"} onChange={() => set({ timing: "all_day" })} />
-            <Radio
-              name="timing"
-              value="tbd"
-              label="Time TBD"
-              hint={suggesting ? "Not decided yet." : "Not decided yet. Come back and set it later."}
-              checked={form.timing === "tbd"}
-              onChange={() => set({ timing: "tbd" })}
-            />
-          </ChoiceGroup>
-          {form.timing === "set" && (
-            <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
-              <TextInput
-                label={outside ? "Meeting time" : "Start time"}
-                type="time"
-                optional
-                value={form.startTime}
-                onChange={(e) => set({ startTime: e.target.value })}
-                onClear={() => set({ startTime: "" })}
-              />
-              {outside && (
-                <TextInput
-                  label="Roll-out time"
-                  type="time"
-                  optional
-                  value={form.rolloutTime}
-                  onChange={(e) => set({ rolloutTime: e.target.value })}
-                  onClear={() => set({ rolloutTime: "" })}
-                />
-              )}
-              <TextInput
-                label="End time"
-                type="time"
-                optional
-                value={form.endTime}
-                onChange={(e) => set({ endTime: e.target.value })}
-                onClear={() => set({ endTime: "" })}
-              />
-            </div>
-          )}
-          {canRepeat && !series && !isCamp && !inCamp && (
-            <>
-              <Switch
-                label="Recurring?"
-                checked={recurring}
-                onChange={(e) => set({ repeat: { ...noRepeat, pattern: e.target.checked ? "weekly" : "none" } })}
-              />
-              {recurring && (
-                <>
-                  <p className="text-small text-weak">Each date becomes its own event, with its own replies.</p>
-                  <RepeatFields repeat={repeat} startDate={form.startDate} onChange={(next) => set({ repeat: next })} />
-                  {isRide && ledByTeam && (
-                    <ChoiceGroup legend="Leads and sweeps">
-                      <Radio
-                        name="leadsVary"
-                        value="same"
-                        label="The same every time"
-                        hint="Whoever you choose below is signed up for every date."
-                        checked={!form.leadsVary}
-                        onChange={() => set({ leadsVary: false })}
-                      />
-                      <Radio
-                        name="leadsVary"
-                        value="vary"
-                        label="Different for each date"
-                        hint={suggesting ? "An admin chooses them for each date." : "Choose them for each date right after saving."}
-                        checked={form.leadsVary === true}
-                        onChange={() => set({ leadsVary: true })}
-                      />
-                    </ChoiceGroup>
-                  )}
-                </>
-              )}
-            </>
-          )}
-          {recurring && sameDay}
-        </Section>
-      )}
-
-      {step >= 4 && (
         <>
           <Section title="Where" icon={PinIcon}>
             <ChoiceGroup legend="Location">
@@ -920,6 +814,115 @@ function Fields({
             )}
           </Section>
 
+          <Section title="When" icon={CalendarIcon} note="Oregon time.">
+            <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+              <TextInput
+                label="Date"
+                type="date"
+                missing="Please choose a date"
+                value={form.startDate}
+                onChange={(e) => set({ startDate: e.target.value })}
+              />
+              {(isCamp || has("endDate")) && (
+              <TextInput
+                label="End date"
+                type="date"
+                optional
+                autoFocus={focus("endDate")}
+                hint={isCamp ? "The last day of camp." : "Only for events over several days."}
+                min={form.startDate || undefined}
+                value={form.endDate}
+                onChange={(e) => set({ endDate: e.target.value })}
+                onClear={() => set({ endDate: "" })}
+              />
+              )}
+            </div>
+            {!isCamp && addButtons({ endDate: "Add an end date" })}
+            {!recurring && sameDay}
+            <ChoiceGroup legend="Time">
+              <Radio name="timing" value="set" label="Set times" checked={form.timing === "set"} onChange={() => set({ timing: "set" })} />
+              <Radio name="timing" value="all_day" label="All day" checked={form.timing === "all_day"} onChange={() => set({ timing: "all_day" })} />
+              <Radio
+                name="timing"
+                value="tbd"
+                label="Time TBD"
+                hint={suggesting ? "Not decided yet." : "Not decided yet. Come back and set it later."}
+                checked={form.timing === "tbd"}
+                onChange={() => set({ timing: "tbd" })}
+              />
+            </ChoiceGroup>
+            {form.timing === "set" && (
+              <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+                <TextInput
+                  label={outside ? "Meeting time" : "Start time"}
+                  type="time"
+                  optional
+                  value={form.startTime}
+                  onChange={(e) => set({ startTime: e.target.value })}
+                  onClear={() => set({ startTime: "" })}
+                />
+                {outside && (
+                  <TextInput
+                    label="Roll-out time"
+                    type="time"
+                    optional
+                    value={form.rolloutTime}
+                    onChange={(e) => set({ rolloutTime: e.target.value })}
+                    onClear={() => set({ rolloutTime: "" })}
+                  />
+                )}
+                <TextInput
+                  label="End time"
+                  type="time"
+                  optional
+                  value={form.endTime}
+                  onChange={(e) => set({ endTime: e.target.value })}
+                  onClear={() => set({ endTime: "" })}
+                />
+              </div>
+            )}
+            {canRepeat && !series && !isCamp && !inCamp && (
+              <>
+                <Switch
+                  label="Recurring?"
+                  checked={recurring}
+                  onChange={(e) => set({ repeat: { ...noRepeat, pattern: e.target.checked ? "weekly" : "none" } })}
+                />
+                {recurring && (
+                  <>
+                    <p className="text-small text-weak">Each date becomes its own event, with its own replies.</p>
+                    <RepeatFields repeat={repeat} startDate={form.startDate} onChange={(next) => set({ repeat: next })} />
+                    {isRide && ledByTeam && (
+                      <ChoiceGroup legend="Leads and sweeps">
+                        <Radio
+                          name="leadsVary"
+                          value="same"
+                          label="The same every time"
+                          hint="Whoever you choose below is signed up for every date."
+                          checked={!form.leadsVary}
+                          onChange={() => set({ leadsVary: false })}
+                        />
+                        <Radio
+                          name="leadsVary"
+                          value="vary"
+                          label="Different for each date"
+                          hint={suggesting ? "An admin chooses them for each date." : "Choose them for each date right after saving."}
+                          checked={form.leadsVary === true}
+                          onChange={() => set({ leadsVary: true })}
+                        />
+                      </ChoiceGroup>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+            {recurring && sameDay}
+          </Section>
+        </>
+      )}
+
+      {step >= 4 && (
+        <>
           {isRide && (
             <Section
               title="Distances and pace groups"

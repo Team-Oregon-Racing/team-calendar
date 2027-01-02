@@ -109,6 +109,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       Not going too.
 - [ ] On an event, tap the share icon beside its title. A phone offers messages, mail and
       other apps. Where there is no such list, it copies the link and says so. Only members can open it.
+- [ ] Add an event. **Where** comes before **When**. Choose **Virtual**, and the times no longer ask about rolling out.
+      Under each part, a line says what comes next.
 - [ ] Start adding an event, then **Discard event**. **Add event** again starts empty, and so does suggesting one.
       It also starts empty after you save. Leave by the menu instead, and what you typed is still there.
 - [ ] Adding a virtual event: **Platform** is a dropdown. **Something else…** asks for its name.
