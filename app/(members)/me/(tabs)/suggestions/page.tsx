@@ -24,9 +24,9 @@ export default function SuggestionsPage() {
 
 async function Suggestions() {
   const [suggestions, role] = await Promise.all([getMySuggestions(), getMyRole()]);
-  // Admins add events themselves. Event managers add only Team Oregon's.
-  const admin = role === "admin";
-  const suggest = !admin && (
+  // Admins and event managers add events themselves.
+  const adds = role === "admin" || role === "event_manager";
+  const suggest = !adds && (
     <div>
       <ButtonLink as={HereLink} href="/suggestions/new" size="sm">
         Suggest an event
@@ -38,7 +38,7 @@ async function Suggestions() {
       <>
         {suggest}
         <EmptyState icon={CalendarIcon} title="You haven't suggested any events yet">
-          {admin
+          {adds
             ? "You can add events to the calendar yourself."
             : "Know a good ride, race or get-together? Suggest it, and an admin can add it to the calendar."}
         </EmptyState>

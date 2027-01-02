@@ -1,8 +1,8 @@
--- Event managers look after Team Oregon events, and nothing else
+-- Event managers add any event, and look after Team Oregon's and the ones they added
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(21);
+select plan(28);
 
 -- Made-up people (never real members). Person 1 is an admin, 2 an event manager, 3 a member, 4 a WTFNB+ member.
 insert into public.invites (email, full_name, role)
@@ -37,21 +37,37 @@ select lives_ok(
   format($f$ select admin_save_event(%L) $f$, jsonb_build_object(
     'type', 'off_bike', 'title', 'New social', 'start_date', '2027-03-02', 'organizer_id', pg_temp.team())),
   'An event manager can add a Team Oregon event');
-select throws_ok(
+select lives_ok(
   format($f$ select admin_save_event(%L) $f$, jsonb_build_object(
-    'type', 'off_bike', 'title', 'Not ours', 'start_date', '2027-03-02', 'organizer_id', pg_temp.other())),
-  'P0001', 'Event managers can add Team Oregon events only, for the team or the community.',
-  'But not another organizer''s event');
+    'type', 'off_bike', 'title', 'Not ours', 'start_date', '2027-03-02', 'organizer_id', pg_temp.other(),
+    'options', jsonb_build_array(jsonb_build_object('key', 'a', 'name', 'Short')))),
+  'And another organizer''s event, with its details');
+select lives_ok(
+  format($f$ select admin_save_event(%L) $f$, jsonb_build_object(
+    'id', (select id from public.events where title = 'Not ours'),
+    'type', 'off_bike', 'title', 'Still not ours', 'start_date', '2027-03-03', 'organizer_id', pg_temp.other())),
+  'And change it afterwards');
+select isnt_empty($$ select 1 from public.events where title = 'Still not ours' $$, 'The change is saved');
 select throws_ok(
   format($f$ select admin_save_event(%L) $f$, jsonb_build_object(
     'type', 'off_bike', 'title', 'Secret', 'start_date', '2027-03-02', 'organizer_id', pg_temp.team(), 'audience', 'admins')),
-  'P0001', 'Event managers can add Team Oregon events only, for the team or the community.',
-  'Or an admins only event');
+  'P0001', 'Only admins can add admin only events.',
+  'But not an admins only event');
 select throws_ok(
+  $$ insert into public.events (type, title, starts_at, organizer_id, created_by, audience)
+     values ('off_bike', 'Secret', now(), pg_temp.other(), pg_temp.who(2), 'admins') $$, '42501', null, 'Not directly, either');
+select throws_ok(
+  $$ insert into public.events (type, title, starts_at, organizer_id, created_by)
+     values ('off_bike', 'In another name', now(), pg_temp.other(), pg_temp.who(1)) $$, '42501', null,
+  'Or another organizer''s event in someone else''s name');
+select lives_ok(
   format($f$ select admin_save_event(%L) $f$, jsonb_build_object(
     'type', 'off_bike', 'title', 'New club', 'start_date', '2027-03-02', 'new_organizer', 'Brand New Club')),
-  'P0001', 'Only admins can add organizers. Choose Team Oregon.',
-  'Or add an organizer');
+  'They can add an organizer with an event');
+select throws_ok($$ insert into public.organizers (name, is_team) values ('Fake team', true) $$, '42501', null,
+  'But not one that counts as the team');
+update public.organizers set name = 'Renamed' where id = pg_temp.other();
+select is((select name from public.organizers where id = pg_temp.other()), 'Some Other Club', 'Or rename one');
 select lives_ok(
   format($f$ select admin_save_events(%L, %L) $f$,
     jsonb_build_array(
@@ -69,6 +85,10 @@ set local role authenticated;
 select pg_temp.become(2);
 select throws_ok('update public.events set organizer_id = pg_temp.other() where id = pg_temp.ev(4)', '42501', null,
   'Or hand a Team Oregon event to another organizer');
+select throws_ok(
+  format($f$ select admin_save_event(%L) $f$, jsonb_build_object(
+    'id', pg_temp.ev(1), 'type', 'off_bike', 'title', 'Given away', 'start_date', '2027-03-02', 'organizer_id', pg_temp.other())),
+  'P0001', 'Only admins can give a Team Oregon event to another organizer.', 'The form says so');
 select is_empty('select 1 from public.events where id = pg_temp.ev(3)', 'They don''t see admins only events');
 
 reset role;
@@ -79,12 +99,12 @@ update public.pace_groups set lead_id = pg_temp.who(3) where id = pg_temp.ev(9);
 select is((select lead_id from public.pace_groups where id = pg_temp.ev(9)), pg_temp.who(3), 'They can choose a lead');
 select is(start_editing(pg_temp.ev(1)), null, 'And take a turn editing');
 select throws_ok('select start_editing(pg_temp.ev(2))', '42501', 'Only admins and event managers can change events.',
-  'But not on another club''s event');
+  'But not on another club''s event they didn''t add');
 
 select lives_ok('select admin_update_attendance(pg_temp.ev(4), array[pg_temp.who(3)], ''{}'')', 'They can fix who was there');
 select isnt_empty('select 1 from public.attendance where event_id = pg_temp.ev(4) and member_id = pg_temp.who(3)', 'And see it');
 select throws_ok('select admin_update_attendance(pg_temp.ev(5), array[pg_temp.who(3)], ''{}'')', '42501',
-  'Only admins and event managers can do this.', 'But not for another club''s event');
+  'Only admins and event managers can do this.', 'But not for another club''s event they didn''t add');
 
 select ok(pg_temp.who(4) in (select * from wtfnb_members()), 'They know who can lead a WTFNB+ only ride');
 select throws_ok('update public.members set role = ''admin'' where id = auth.uid()', 'P0001',

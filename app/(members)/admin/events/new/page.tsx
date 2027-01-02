@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventForm } from "@/components/admin/EventForm";
-import { ArrowLink, ButtonLink, Heading } from "@/components/ui";
+import { ArrowLink, Heading } from "@/components/ui";
 import { formAllowed, getEventForm, getFormChoices } from "@/lib/admin-events";
 import { eventIn, readFrom, withFrom } from "@/lib/back";
 import { emptyEventForm } from "@/lib/event-form";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "New event · Team Oregon Calendar",
 };
 
-/** Admins only: add an event. */
+/** Admins and event managers: add an event. */
 export default function NewEventPage({ searchParams }: PageProps<"/admin/events/new">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
@@ -26,7 +26,7 @@ export default function NewEventPage({ searchParams }: PageProps<"/admin/events/
 
 async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "searchParams">) {
   const [choices, { from, camp: campId, copy }] = await Promise.all([getFormChoices(), searchParams]);
-  // Members who aren't admins get the same "not found" as a missing page.
+  // Other members get the same "not found" as a missing page.
   if (!choices) notFound();
 
   // From an event's own page, which keeps where the admin came from before it.
@@ -34,7 +34,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
 
   // Starting from an event that's already there.
   const original = typeof copy === "string" ? await getEventForm(copy, choices.units) : null;
-  if (original && !formAllowed(choices, original.form)) notFound();
+  if (original && !formAllowed(choices, original)) notFound();
   if (original) {
     const isCamp = original.form.type === "camp";
     return (
@@ -56,7 +56,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
 
   // Adding to a team camp's schedule: starts with the camp's first day and place.
   const camp = typeof campId === "string" ? await getEventForm(campId, choices.units) : null;
-  if (camp && !formAllowed(choices, camp.form)) notFound();
+  if (camp && !formAllowed(choices, camp)) notFound();
   if (camp?.form.type === "camp") {
     const { id = "", startDate, locationName, address, mapUrl, organizerId } = camp.form;
     return (
@@ -92,22 +92,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
       <ArrowLink as={Link} href={back.href}>
         {back.label}
       </ArrowLink>
-      <div className="flex flex-col gap-4">
-        <Heading level={1}>New event</Heading>
-        {!choices.admin && (
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-md bg-fill-brand-weak p-4">
-            <p className="text-strong">This is for Team Oregon&apos;s events. Is it another org&apos;s?</p>
-            <ButtonLink
-              as={Link}
-              href={withFrom("/suggestions/new", typeof from === "string" ? from : null)}
-              variant="secondary"
-              size="sm"
-            >
-              Suggest it instead
-            </ButtonLink>
-          </div>
-        )}
-      </div>
+      <Heading level={1}>New event</Heading>
       <EventForm
         initial={day ? { ...emptyEventForm(), startDate: day } : emptyEventForm()}
         choices={choices}

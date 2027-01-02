@@ -142,6 +142,7 @@ export async function previewSuggestion(id: string, f: EventForm, choices: FormC
     organizerLogo: organizerLogo(org),
     clubUrl: org?.ridewithgps_url ?? null,
     ledByTeam: org?.is_team ?? false,
+    addedByMe: false,
     wholeRide:
       isRide && !hasGroups
         ? { id: whole?.key ?? wholeName(f.type), lead: person(whole?.leadId ?? ""), sweep: person(whole?.sweepId ?? "") }

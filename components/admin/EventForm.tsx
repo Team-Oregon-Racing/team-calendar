@@ -111,6 +111,7 @@ export function EventForm({
   canRepeat = true,
   action = saveEvent,
   suggesting = false,
+  teamOnly = false,
   submitLabel,
   cancelLabel,
   children,
@@ -128,6 +129,8 @@ export function EventForm({
   action?: (prev: SaveState, data: FormData) => Promise<SaveState>;
   /** For members suggesting an event: leaves out what only admins can choose. */
   suggesting?: boolean;
+  /** Keeps the organizer as Team Oregon. */
+  teamOnly?: boolean;
   submitLabel?: string;
   cancelLabel?: string;
   /** Extra fields before the save button. */
@@ -135,12 +138,9 @@ export function EventForm({
 }) {
   /** Where they came from, for the event's way back once it's saved. */
   const from = useSearchParams().get("from");
-  /** Event managers add Team Oregon's own events only, so the organizer is set for them. */
-  const managerOnly = !suggesting && !choices.admin;
   const [form, setForm] = useState<Form>({
     ...initial,
     units: initial.units ?? choices.units,
-    organizerId: managerOnly && !initial.organizerId ? (choices.organizers.find((o) => o.isTeam)?.id ?? "") : initial.organizerId,
   });
   /** On when it came from a camp's "Add to the schedule", or is on one already. */
   const [inCamp, setInCamp] = useState(Boolean(initial.campId));
@@ -550,12 +550,12 @@ export function EventForm({
           onChange={(e) => set({ organizerId: e.target.value })}
         >
           <option value="">{form.fromObra ? "Not set" : "Choose an organizer"}</option>
-          {choices.organizers.map((o) => (
+          {choices.organizers.filter((o) => !teamOnly || o.isTeam).map((o) => (
             <option key={o.id} value={o.id}>
               {o.name}
             </option>
           ))}
-          {!managerOnly && <option value={NEW_ORGANIZER}>Add new…</option>}
+          {!teamOnly && <option value={NEW_ORGANIZER}>Add new…</option>}
         </Select>
         {form.organizerId === NEW_ORGANIZER && (
           <TextInput
@@ -583,7 +583,7 @@ export function EventForm({
               checked={form.audience === "team"}
               onChange={() => set({ audience: "team" })}
             />
-            {!suggesting && !managerOnly && (
+            {!suggesting && choices.admin && (
               <Radio
                 name="audience"
                 value="admins"

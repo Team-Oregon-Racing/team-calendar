@@ -98,7 +98,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
     getMyRole(),
   ]);
   if (!event) notFound();
-  // Admins look after every event; event managers Team Oregon's own.
+  // Admins look after every event; event managers Team Oregon's own and others they added.
   const manager = canManage(role, event);
   const schedule = event.type === "camp" ? await getCampSchedule(id) : undefined;
   const after = event.ended && !event.canceled ? await getAfterEvent(event) : undefined;

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: "Edit event · Team Oregon Calendar",
 };
 
-/** Admins only: change, cancel or delete an event. */
+/** Admins and event managers: change, cancel or delete an event. */
 export default function EditEventPage({ params, searchParams }: PageProps<"/admin/events/[id]/edit">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-8">
@@ -34,8 +34,8 @@ async function EditEvent({ params, searchParams }: Pick<PageProps<"/admin/events
   const choices = await getFormChoices();
   if (!choices) notFound();
   const event = await getEventForm(id, choices.units);
-  // Event managers only reach Team Oregon's own events.
-  if (!event || !formAllowed(choices, event.form)) notFound();
+  // Event managers only reach Team Oregon's own events, and others they added.
+  if (!event || !formAllowed(choices, event)) notFound();
   // Once it's over, the few things that can still change are on its own page.
   if (event.locked) redirect(back);
   const editor = await getEditor(id);
@@ -56,6 +56,8 @@ async function EditEvent({ params, searchParams }: Pick<PageProps<"/admin/events
           initial={event.form}
           updatedAt={event.updatedAt}
           choices={choices}
+          // Only admins can give a Team Oregon event someone else added to another organizer.
+          teamOnly={!choices.admin && !event.addedByMe}
           cancelHref={back}
           series={event.series}
           canRepeat={event.obra === null}

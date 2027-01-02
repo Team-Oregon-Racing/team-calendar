@@ -23,11 +23,10 @@ export default function MyEventsLayout({ children }: LayoutProps<"/me">) {
 }
 
 /**
- * The tabs, with "New" on Suggestions when an admin has answered one. Admins add
- * events themselves, so they only get Suggestions if they have some. Event managers can
- * add only Team Oregon's, so they suggest the rest.
+ * The tabs, with "New" on Suggestions when an admin has answered one. Admins and
+ * event managers add events themselves, so they only get Suggestions if they have some.
  */
 async function MyTabs() {
   const [role, mine, newAnswer] = await Promise.all([getMyRole(), getMySuggestions(), hasNewAnswer()]);
-  return <TabLinks label="My events" tabs={tabs(role !== "admin" || mine.length > 0, newAnswer)} />;
+  return <TabLinks label="My events" tabs={tabs(role === "member" || mine.length > 0, newAnswer)} />;
 }

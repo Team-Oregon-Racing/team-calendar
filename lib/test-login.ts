@@ -48,7 +48,7 @@ export const PERSONAS: Persona[] = [
     email: "eve.events@example.com",
     name: "Eve Events",
     role: "Event manager",
-    checks: "Adding and changing Team Oregon events, leads and sweeps, but not other clubs' events",
+    checks: "Adding events, and leads and sweeps, without the rest of Admin",
   },
   { email: "sam.sweep@example.com", name: "Sam Sweep", role: "Member", checks: "Seeing “You're sweeping”" },
   {

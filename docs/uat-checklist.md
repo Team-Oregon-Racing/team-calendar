@@ -58,21 +58,20 @@ to refresh them (see `docs/staging.md`).
 
 ### Eve Events (event manager)
 
-Event managers look after Team Oregon's own events, without the rest of Admin.
+Event managers add any event, and look after Team Oregon's own, without the rest of Admin.
 
 - [ ] The navigation says **Manage** instead of Admin. It lists volunteers and spots
       that need a lead or sweep, and has **Add event**, but no Integrations, Reports or
       Organizers tabs. Opening `/admin/reports` says the page can't be found.
-- [ ] **Add event:** the organizer is already Team Oregon, with no other clubs and no
-      **Add new…**. "Who it's open to" has no **Admin only**. Add a ride, change its
-      time, then cancel it.
-- [ ] **Suggest another org's event:** under the title of **New event**, tap **Suggest it instead**. Or use
-      **My events** > **Suggestions** > **Suggest an event**. Any organizer can be chosen. An admin answers it.
+- [ ] **Add event:** any organizer can be chosen, and **Add new…** works, as for admins. "Who it's
+      open to" has no **Admin only**. Add another club's ride, change its time, then cancel it.
+      There's no **Suggest an event** in My events.
+- [ ] Edit 🚀 Rocket Ride: its organizer can't be changed to another club.
 - [ ] On a Team Oregon event, such as 🚀 Rocket Ride, the closed list at the top says
       **Event manager**. Open it for **Leads and sweeps**, **Duplicate** and **Edit event**.
       There's no **Feature this event**: featuring stays with admins.
-- [ ] On another club's event, such as Saturday Coffee Ride or Mossy Log XC, there's
-      no bar at all. Board Meeting (admin only) isn't on the calendar.
+- [ ] On another club's event that Eve didn't add, such as Saturday Coffee Ride or Mossy Log XC, there's
+      no list at all. Board Meeting (admin only) isn't on the calendar.
 - [ ] Approve a volunteer under **Manage**. On a past Team Oregon event, **Add people**
       works too.
 - [ ] Eve's member page shows an **Event manager** tag.

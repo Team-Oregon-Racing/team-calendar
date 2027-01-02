@@ -32,9 +32,10 @@ export async function isAdmin() {
   return (await getMyRole()) === "admin";
 }
 
-/** Whether these form choices let them change an event with this form: event managers only Team Oregon's own. */
-export function formAllowed(choices: FormChoices, form: Pick<EventForm, "organizerId" | "audience">) {
-  return choices.admin || (choices.organizers.some((o) => o.id === form.organizerId) && form.audience !== "admins");
+/** Whether these form choices let them change this event: the same rule as `canManage`, for the form pages. */
+export function formAllowed(choices: FormChoices, event: { form: Pick<EventForm, "organizerId" | "audience">; addedByMe: boolean }) {
+  const ledByTeam = choices.organizers.some((o) => o.isTeam && o.id === event.form.organizerId);
+  return choices.admin || ((ledByTeam || event.addedByMe) && event.form.audience !== "admins");
 }
 
 /** Whether they can add events: admins and event managers. */
@@ -44,11 +45,11 @@ export async function canAddEvents() {
 }
 
 /**
- * Whether they can change this event: admins any, event managers only
- * Team Oregon's own events that aren't admins only. The database checks the same.
+ * Whether they can change this event: admins any, event managers Team Oregon's
+ * own and any other they added, unless it's admins only. The database checks the same.
  */
-export function canManage(role: Role | null, event: { ledByTeam: boolean; audience: Audience | null }) {
-  return role === "admin" || (role === "event_manager" && event.ledByTeam && event.audience !== "admins");
+export function canManage(role: Role | null, event: { ledByTeam: boolean; addedByMe: boolean; audience: Audience | null }) {
+  return role === "admin" || (role === "event_manager" && (event.ledByTeam || event.addedByMe) && event.audience !== "admins");
 }
 
 /** A lead or sweep spot that needs someone, on an event that's still to come. */
@@ -152,8 +153,6 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
   ]);
   const admin = member.data?.role === "admin";
   if (!member.data || (!admin && member.data.role !== "event_manager" && !forSuggesting)) return null;
-  // Event managers add Team Oregon's own events only.
-  const managerOnly = !admin && !forSuggesting;
   for (const r of [organizers, disciplines, members, camps]) {
     if (r.error) throw new Error(`Could not load the form: ${r.error.message}`);
   }
@@ -161,9 +160,7 @@ export async function getFormChoices(forSuggesting = false): Promise<FormChoices
   return {
     units: member.data.units,
     admin,
-    organizers: (organizers.data ?? [])
-      .filter((o) => !managerOnly || o.is_team)
-      .map((o) => ({ id: o.id, name: o.name, isTeam: o.is_team })),
+    organizers: (organizers.data ?? []).map((o) => ({ id: o.id, name: o.name, isTeam: o.is_team })),
     disciplines: (disciplines.data ?? []).map((d) => ({
       id: d.id,
       name: d.name,
@@ -233,6 +230,7 @@ type EventRow = {
   canceled_at: string | null;
   updated_at: string;
   source: "manual" | "obra" | "wsba";
+  created_by: string | null;
   pinned_fields: string[];
   sync_flag: string | null;
   obra_values: ObraInfo["values"] | null;
@@ -257,7 +255,7 @@ const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, locatio
   virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, run_type, vibe, no_drop, cafe_stop, cafe_name, cafe_address,
   audience, ride_area, rollout_time, times_tbd, end_name, end_address, series_id, series:event_series (rrule),
   registration_url, website_url, wtfnb_only, camp_id, canceled_at, created_at, updated_at,
-  source, pinned_fields, sync_flag, obra_values,
+  source, pinned_fields, sync_flag, obra_values, created_by,
   options:event_options (id, name, distance_km, womens_specific, event_day, sort),
   pace_groups (id, option_id, name, speed_min_kph, speed_max_kph, description, lead_id, sweep_id, whole_ride, vibe, sort),
   links:event_links (id, option_id, kind, label, url, sort)`;
@@ -266,7 +264,7 @@ const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, locatio
 export async function getEventForm(
   id: string,
   units: Units,
-): Promise<{ form: EventForm; canceled: boolean; locked: boolean; title: string; version: string; updatedAt: string; obra: ObraInfo | null; series: SeriesInfo | null } | null> {
+): Promise<{ form: EventForm; canceled: boolean; locked: boolean; title: string; version: string; updatedAt: string; obra: ObraInfo | null; series: SeriesInfo | null; /** The signed-in member put it on the calendar. */ addedByMe: boolean } | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   await io();
   const supabase = await createClient();
@@ -277,6 +275,7 @@ export async function getEventForm(
     .maybeSingle<EventRow>();
   if (error) throw new Error(`Could not load the event: ${error.message}`);
   if (!data) return null;
+  const { data: auth } = await supabase.auth.getClaims();
 
   let obra: ObraInfo | null = null;
   if (data.source !== "manual" && data.obra_values) {
@@ -309,6 +308,7 @@ export async function getEventForm(
 
   return {
     title: data.title,
+    addedByMe: data.created_by !== null && data.created_by === auth?.claims?.sub,
     canceled: data.canceled_at !== null,
     locked: eventLocked(new Date(data.starts_at), data.ends_at ? new Date(data.ends_at) : null, new Date(data.created_at)),
     // Leads can change without the event form (on the Admin page, or by stepping

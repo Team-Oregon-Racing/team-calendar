@@ -124,7 +124,7 @@ export type SeriesInfo = { summary: string; laterDates: number };
 /** Lists the form's menus are built from. */
 export type FormChoices = {
   units: Units;
-  /** False for event managers, who add Team Oregon events only and can't make admins only ones. */
+  /** False for event managers, who can't make admins only events. */
   admin: boolean;
   /** `isTeam` marks Team Oregon, whose rides have leads and sweeps. */
   organizers: { id: string; name: string; isTeam: boolean }[];
