@@ -259,20 +259,20 @@ The list to work from now. These numbers belong to this list only. Items that ar
 
 ## Bugs and things that don't add up
 
-- [ ] 60. An event you confirm afterwards says so in Upcoming, the calendar and search too (done, waiting to be checked)
-- [ ] 43. The report says how many of its events were attended, such as "10 of 204 events", so the total and the list agree (done, waiting to be checked)
-- [ ] 44. The way back leads to where you came from, also through camps, edits, messages and members (done, waiting to be checked)
-- [ ] 16. In personal calendars, a race weekend covers its days instead of one block through the night, and says which day each category is on (was 26; done, waiting to be checked)
+- [x] ~~60. An event you confirm afterwards says so in Upcoming, the calendar and search too~~
+- [x] ~~43. The report says how many of its events were attended, such as "10 of 204 events", so the total and the list agree~~
+- [x] ~~44. The way back leads to where you came from, also through camps, edits, messages and members~~
+- [ ] 16. Multi-day and multi-category events in personal calendars (was 26; first fix made December 31, Katie isn't sure it's solved)
 - [ ] 66. The app loads slowly (measured December 31: the first visit after a quiet spell takes about 3 seconds while the host wakes up, later pages under 2)
-- [ ] 50. Nobody leads and sweeps the same ride, or leads two pace groups at once (done, waiting to be checked)
-- [ ] 59. Past suggestions say which admin answered and wrote the message (done, waiting to be checked)
+- [x] ~~50. Nobody leads and sweeps the same ride, or leads two pace groups at once~~
+- [x] ~~59. Past suggestions say which admin answered and wrote the message~~
 - [x] ~~6. Empty section on a past OBRA event~~ (was 14)
 - [x] ~~7. Duplicates from OBRA~~ (was 15)
 
 ## Telling people things
 
-- [ ] 22. A dismissable message on every page when an admin makes you lead or sweep (was 36; done, waiting to be checked)
-- [ ] 12. The same when your suggestion is approved or declined (was 22; done, waiting to be checked). Still to come: an email when it's declined, once email is set up
+- [x] ~~22. A dismissable message on every page when an admin makes you lead or sweep (was 36)~~
+- [ ] 12. An email when your suggestion is declined, once email is set up (was 22; the message in the app is done)
 - [ ] 26. A dismissable message on every page when an event you're part of is canceled, instead of a section in My events (was 41; done, waiting to be checked)
 - [ ] 34. Warn when you say you're going to events that overlap
 - [ ] 25. Leads post an announcement, also to Slack (was 39)
@@ -281,20 +281,20 @@ The list to work from now. These numbers belong to this list only. Items that ar
 
 ## Wording, icons and layout
 
-- [ ] 9. Download icon on the calendar file (was 18; done, waiting to be checked)
+- [x] ~~9. Download icon on the calendar file (was 18)~~
 - [ ] 10. Dark mode in a deep purple-blue (was 20)
-- [ ] 18. Calendar and location icons on the event page and form (was 30; done, waiting to be checked)
-- [ ] 23. No more "Also there": whoever came without replying is in the normal list, and on races under "Came to the race" (was 37; done, waiting to be checked)
+- [x] ~~18. Calendar and location icons on the event page and form (was 30)~~
+- [x] ~~23. No more "Also there": whoever came without replying is in the normal list, and on races under "Came to the race" (was 37)~~
 - [ ] 31. Your race results in columns (was 45)
-- [ ] 40. The details on an event page look busy: now a column of icons, with pace groups in a card of their own (done, waiting to be checked)
-- [ ] 41. "Add to calendar" becomes "Send to a different calendar" (done, waiting to be checked)
-- [ ] 45. "Only invited Team Oregon members…" directly under "Open to the community" (done, waiting to be checked)
-- [ ] 51. Half stars for ratings (done, waiting to be checked)
+- [x] ~~40. The details on an event page look busy: now a column of icons, with pace groups in a card of their own~~
+- [x] ~~41. "Add to calendar" becomes "Send to a different calendar"~~
+- [x] ~~45. "Only invited Team Oregon members…" directly under "Open to the community"~~
+- [x] ~~51. Half stars for ratings~~
 - [ ] 52. Flip through the feedback for leads and sweeps
-- [ ] 53. Achievements: both cards have a title, "Leading and sweeping" and "Badges" (done, waiting to be checked)
-- [ ] 57. "Said not going" becomes "Can't make it" (done, waiting to be checked)
-- [ ] 58. "Added" and "Not added" stand out more in Past suggestions (done, waiting to be checked)
-- [ ] 63. "Distance" becomes "Distance / Pace" on events that have both (done, waiting to be checked)
+- [x] ~~53. Achievements: both cards have a title, "Leading and sweeping" and "Badges"~~
+- [x] ~~57. "Said not going" becomes "Can't make it"~~
+- [x] ~~58. "Added" and "Not added" stand out more in Past suggestions~~
+- [x] ~~63. "Distance" becomes "Distance / Pace" on events that have both~~
 - [x] ~~24. Your suggestions and You volunteered are easier to scan~~ (was 38)
 - [x] ~~32. "Your race results"~~ (was 46)
 - [x] ~~33. Admins have a Suggestions tab only if they suggested something~~ (was 50)
@@ -324,7 +324,7 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [ ] 28, 29. Badges: GOAT for 10 wins, Next big thing for 5 (was 43, 44)
 - [ ] 30. More badges for finishing many races
 - [ ] 68. The Dalles Omnium badge
-- [ ] 56. "Run" instead of "Group run", with road, trail or track (done, waiting to be checked)
+- [x] ~~56. "Run" instead of "Group run", with road, trail or track~~
 - [ ] 62. Kinds of workout: tempo, recovery, endurance, sweet spot and so on
 - [ ] 1. Year wrapped (was 4; the admin reports are done)
 
@@ -333,7 +333,6 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [ ] 17. Feedback and bug reports in the app (was 27)
 - [ ] 20. Filter by organizer, without too many tags (was 34)
 - [ ] 48. Show a WSBA race to everyone when a teammate is going
-- [ ] 54. Racing for another club: who's there, without counting it for Team Oregon
 - [ ] 55. Fair weather rides
 - [ ] 67. How long replies, results and ratings stay open
 
@@ -355,3 +354,4 @@ Dropped on December 31, either for good or for now:
 - Filter by your own events (second list, part of 10)
 - Keep past years in a small file and clear them from the database (second list, 28)
 - Comments on events (first list, 13)
+- Racing for another club (54, dropped January 1)
