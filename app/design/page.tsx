@@ -332,10 +332,10 @@ export default function DesignPage() {
             </div>
           </div>
         </Card>
-        <Card size="sm" strip={{ tone: "error", content: "Canceled" }}>
+        <Card size="sm" strip={{ tone: "error", content: <><CanceledIcon className="size-4 shrink-0" /> Canceled</> }}>
           <p className="text-small">A red strip, when a card is about something canceled.</p>
         </Card>
-        <Card size="sm" strip={{ tone: "warning", content: "Rescheduled · was Sat, Jan 9" }}>
+        <Card size="sm" strip={{ tone: "warning", content: <><CalendarIcon className="size-4 shrink-0" /> Rescheduled · was Sat, Jan 9</> }}>
           <p className="text-small">A yellow strip, when something changed.</p>
         </Card>
         {(
