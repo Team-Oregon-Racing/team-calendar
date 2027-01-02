@@ -49,7 +49,8 @@ function Mark({ mine, canceled = false }: { mine: Mine; canceled?: boolean }) {
         canceled
           ? "bg-fill-error"
           : mine === "maybe"
-            ? "border-2 border-stroke-selected"
+            ? // Its line sits on the edge, half outside, or the ring looks smaller than a dot.
+              "outline-2 -outline-offset-1 outline-stroke-selected"
             : mine
               ? "bg-fill-brand"
               : "bg-icon opacity-50",
