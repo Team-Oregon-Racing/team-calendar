@@ -940,7 +940,7 @@ function Fields({
                 type="date"
                 optional
                 autoFocus={focus("endDate")}
-                hint={isCamp ? "The last day of camp." : "Only for events over several days."}
+                hint={isCamp ? "The last day of camp." : "For events over several days."}
                 min={form.startDate || undefined}
                 value={form.endDate}
                 onChange={(e) => set({ endDate: e.target.value })}
