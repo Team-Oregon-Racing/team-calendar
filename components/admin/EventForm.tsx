@@ -46,15 +46,13 @@ import { withoutLeads } from "@/lib/series";
 const idle: SaveState = { status: "idle" };
 
 /** Fields few events need, each behind an "Add" button until it's wanted. */
-type Extra = "endDate" | "rideArea" | "end" | "map" | "strava" | "ridewithgps" | "website";
+type Extra = "endDate" | "end" | "strava" | "ridewithgps" | "website";
 
 function filledExtras(f: Form): Extra[] {
   const page = (kind: string) => f.links.some((l) => l.optionKey === "" && l.kind === kind);
   const filled: Record<Extra, unknown> = {
     endDate: f.endDate,
-    rideArea: f.rideArea,
     end: f.endName || f.endAddress,
-    map: f.mapUrl,
     strava: page("strava"),
     ridewithgps: page("ridewithgps"),
     website: f.websiteUrl,
@@ -751,11 +749,10 @@ function Fields({
                     )}
                   </section>
                 )}
-                {outside && has("rideArea") && (
+                {outside && (
                   <TextInput
                     label={`Where the ${noun} goes`}
                     optional
-                    autoFocus={focus("rideArea")}
                     hint="If that's different from where you meet."
                     placeholder="Leif Erikson Drive, Forest Park"
                     value={form.rideArea}
@@ -780,11 +777,10 @@ function Fields({
                     />
                   </div>
                 )}
-                {has("map") && (
+                {outside && addButtons({ end: "Add where it ends" })}
                 <TextInput
                   label="Map link"
                   optional
-                  autoFocus={focus("map")}
                   hint={outside ? "For where you meet. Leave empty to use the address." : "Leave empty to use the address."}
                   type="url"
                   inputMode="url"
@@ -792,11 +788,6 @@ function Fields({
                   value={form.mapUrl}
                   onChange={(e) => set({ mapUrl: e.target.value })}
                 />
-                )}
-                {addButtons({
-                  ...(outside ? { rideArea: `Add where the ${noun} goes`, end: "Add where it ends" } : {}),
-                  map: "Add a map link",
-                })}
               </>
             ) : (
               <>

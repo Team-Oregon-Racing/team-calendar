@@ -189,7 +189,7 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       **To do** says so, and the list is still open.
 - [ ] **The form opens as you go:** a new event first asks only for its kind. The rest opens
       as you answer, and **Add event** appears once everything is open. Less common
-      fields, such as an end date or a map link, are behind "Add …" buttons.
+      fields, such as an end date or where a ride ends, are behind "Add …" buttons.
 - [ ] **Our events first:** on Calendar, on a screen wide enough for titles, a busy day's box shows
       Team Oregon's events before anyone else's. The day's drawer lists them all by time.
 - [ ] **Add to a day:** on Calendar, tap a day, then **Add event**. The form has that date filled in, and
