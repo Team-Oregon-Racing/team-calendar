@@ -199,8 +199,7 @@ function countText({ type, counts, ended, cameToo }: Detail) {
   return parts.join(" · ");
 }
 
-/** Labels on the left of what they name, or above it on phones. */
-const detailRows = "grid gap-4 sm:grid-cols-[8rem_1fr] sm:gap-x-6";
+const detailRows = "flex flex-col gap-4";
 
 function Details({ event }: { event: Detail }) {
   const where =
@@ -428,9 +427,10 @@ function Place({ name, address, url }: { name: string | null; address: string | 
   );
 }
 
+/** One section of a card, with a line above all but the first. Its label is on the left, or on top on phones. */
 function DetailRow({ label, icon, children }: { label: string; icon?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 sm:contents">
+    <div className="flex flex-col gap-1 border-stroke-weak not-first:border-t not-first:pt-4 sm:grid sm:grid-cols-[8rem_1fr] sm:gap-x-6">
       <dt className="flex items-start gap-1 text-tiny font-semibold text-weak sm:pt-0.5">
         {icon}
         {label}
