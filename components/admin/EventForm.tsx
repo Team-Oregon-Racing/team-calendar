@@ -879,19 +879,7 @@ export function EventForm({
               </>
             ) : (
               <>
-                <TextInput
-                  label="Platform"
-                  optional
-                  list="virtual-platforms"
-                  placeholder="Zwift"
-                  value={form.virtualPlatform}
-                  onChange={(e) => set({ virtualPlatform: e.target.value })}
-                />
-                <datalist id="virtual-platforms">
-                  {VIRTUAL_PLATFORMS.map((p) => (
-                    <option key={p} value={p} />
-                  ))}
-                </datalist>
+                <PlatformFields value={form.virtualPlatform} onChange={(virtualPlatform) => set({ virtualPlatform })} />
                 <TextInput
                   label="Join link"
                   optional
@@ -1233,4 +1221,32 @@ function daysBetween(from: string, to: string) {
   const days = [];
   for (let d = from; d <= to && days.length < 31; d = addDays(d, 1)) days.push(d);
   return days;
+}
+
+const OTHER_PLATFORM = "other";
+
+/** Where a virtual event happens: one of the usual platforms, or any other by name. */
+function PlatformFields({ value, onChange }: { value: string; onChange: (platform: string) => void }) {
+  const [other, setOther] = useState(value !== "" && !VIRTUAL_PLATFORMS.includes(value));
+  return (
+    <>
+      <Select
+        label="Platform"
+        optional
+        value={other ? OTHER_PLATFORM : value}
+        onChange={(e) => {
+          const picked = e.target.value;
+          setOther(picked === OTHER_PLATFORM);
+          onChange(picked === OTHER_PLATFORM ? "" : picked);
+        }}
+      >
+        <option value="">Not decided yet</option>
+        {VIRTUAL_PLATFORMS.map((p) => (
+          <option key={p}>{p}</option>
+        ))}
+        <option value={OTHER_PLATFORM}>Something else…</option>
+      </Select>
+      {other && <TextInput label="Platform name" value={value} onChange={(e) => onChange(e.target.value)} />}
+    </>
+  );
 }
