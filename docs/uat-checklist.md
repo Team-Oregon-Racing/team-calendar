@@ -253,6 +253,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       replies to it, **Different races** keeps both.
 - [ ] **Kinds of run:** as an admin, add or edit a run and choose Road, Trail or Track under "Subtype". Its tag
       says so, such as "Run · Trail", and **Filter** finds it under "Runs". The form for suggesting an event has it too.
+- [ ] **Event form keeps a draft:** fill in part of a new event, then reload the page. Everything you chose is still
+      there. Press **Discard event** and confirm, then add an event again: it starts empty.
 - [ ] **Track workouts:** add a run, choose a vibe other than Social, then **Track**, and **Workout** appears. Tick it. Its tag says
       "Run · Track workout", and **Filter** finds it under "Track workout". Choose Social, Road or Trail, and the choice goes.
 - [ ] **WSBA filter:** with **Show WSBA races** on, **Filter** has a "WSBA" tag beside "OBRA", under "More". Choose

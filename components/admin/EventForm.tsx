@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { RepeatFields } from "./RepeatFields";
 import { SameDay } from "./SameDay";
@@ -23,6 +23,7 @@ import {
   TextInput,
 } from "@/components/ui";
 import { CalendarIcon, CoffeeIcon, PinIcon, PlusIcon } from "@/components/ui/icons";
+import { clearDraft, readDraft, saveDraft } from "@/lib/event-draft";
 import {
   EVENT_PAGES,
   NEW_ORGANIZER,
@@ -162,7 +163,9 @@ function Fields({
   finishedRef: RefObject<boolean>;
 }) {
   /** Where they came from, for the event's way back once it's saved. */
-  const from = useSearchParams().get("from");
+  const search = useSearchParams();
+  const from = search.get("from");
+  const page = `${usePathname()}?${search}`;
   const [form, setForm] = useState<Form>({
     ...initial,
     units: initial.units ?? choices.units,
@@ -189,6 +192,35 @@ function Fields({
   // With only one distance there's nothing to tell apart, so a name is asked for once there are more.
   const [nameDistance, setNameDistance] = useState(() => initial.options.some((o) => o.name.trim() || o.womensSpecific));
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
+
+  // A new event is kept as a draft while it's filled in, so a reload or anything
+  // else that starts the form over doesn't lose it. Discarding or saving clears it.
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (started || restoredRef.current) return;
+    restoredRef.current = true;
+    const draft = readDraft(page);
+    if (!draft) return;
+    // Only the browser has it, so the page appears as the server sent it first.
+    queueMicrotask(() => {
+      setForm((f) => ({ ...f, ...draft.form }));
+      setKindChosen(draft.kindChosen);
+      setStep(draft.step);
+      setExtras(draft.extras as Extra[]);
+      setInCamp(draft.inCamp);
+      setNameDistance(draft.nameDistance);
+      setTyped(true);
+    });
+  }, [started, page]);
+  useEffect(() => {
+    if (started || finishedRef.current || (form === untouched && !kindChosen)) return;
+    saveDraft(page, { form, kindChosen, step, extras, inCamp, nameDistance });
+    // `state` too: a save that failed puts back the draft it cleared.
+  }, [started, page, form, untouched, kindChosen, step, extras, inCamp, nameDistance, state, finishedRef]);
+  const finish = () => {
+    finishedRef.current = true;
+    clearDraft(page);
+  };
 
   /** Until a kind is chosen, only what every event has is asked, as for an off-bike one. */
   const kind: EventType = kindChosen ? form.type : "off_bike";
@@ -669,13 +701,13 @@ function Fields({
 
   const discardLabel = cancelLabel ?? (form.id ? "Discard changes" : "Discard event");
   const discardLink = (variant: "primary" | "tertiary") => (
-    <ButtonLink as={Link} href={cancelHref} onNavigate={() => (finishedRef.current = true)} variant={variant} tone="destructive">
+    <ButtonLink as={Link} href={cancelHref} onNavigate={finish} variant={variant} tone="destructive">
       {discardLabel}
     </ButtonLink>
   );
 
   return (
-    <form action={save} onSubmit={() => (finishedRef.current = true)} onChange={() => setTyped(true)} className="flex flex-col gap-8">
+    <form action={save} onSubmit={finish} onChange={() => setTyped(true)} className="flex flex-col gap-8">
       {/* Without leads for another club's ride. The choices stay on screen in case the organizer is switched back. */}
       {updatedAt && <input type="hidden" name="updatedAt" value={updatedAt} />}
       {from && <input type="hidden" name="from" value={from} />}
