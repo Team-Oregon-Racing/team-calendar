@@ -64,8 +64,8 @@ function filledExtras(f: Form): Extra[] {
 
 /** What's still to come on a new event, so nobody misses the good parts. */
 function nextUp(step: number, type: EventType) {
-  if (step === 1) return "Next: details";
-  if (step === 2) return "Next: where and when it is";
+  if (step === 1) return "Next: Event details";
+  if (step === 2) return "Next: Where and when it is";
   const rest = {
     ride: "pace groups, a lead and sweep, and route links",
     run: "pace groups, a lead and sweep, and route links",
@@ -74,7 +74,7 @@ function nextUp(step: number, type: EventType) {
     community: "a description and links",
     off_bike: "a description and links",
   };
-  return `Next: extras such as ${rest[type]}`;
+  return `Next: Extras such as ${rest[type]}`;
 }
 
 /** Made-up keys for rows that aren't saved yet. */
@@ -181,7 +181,9 @@ function Fields({
   const [added, setAdded] = useState<Extra | null>(null);
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
 
-  const isRun = form.type === "run";
+  /** Until a kind is chosen, only what every event has is asked, as for an off-bike one. */
+  const kind: EventType = kindChosen ? form.type : "off_bike";
+  const isRun = kind === "run";
   const units = form.units ?? choices.units;
   const speedUnit = units === "mph" ? "mph" : "km/h";
   const paceUnit = units === "mph" ? "min per mile" : "min per km";
@@ -216,10 +218,10 @@ function Fields({
   const repeat = form.repeat ?? noRepeat;
   const recurring = repeat.pattern !== "none";
   /** Runs have all that rides do, except a discipline. */
-  const isRide = isRideOrRun(form.type);
+  const isRide = isRideOrRun(kind);
   const noun = isRun ? "run" : "ride";
-  const isRace = form.type === "race";
-  const isCamp = form.type === "camp";
+  const isRace = kind === "race";
+  const isCamp = kind === "camp";
   const team = choices.organizers.find((o) => o.isTeam);
   /** Other clubs pick their own leads, so only Team Oregon's rides have them here. */
   const ledByTeam = team !== undefined && form.organizerId === team.id;
@@ -254,7 +256,7 @@ function Fields({
   const updateWholeRide = (patch: Partial<FormPaceGroup>) =>
     wholeRide
       ? updateGroup(wholeRide.key, patch)
-      : set({ paceGroups: [...form.paceGroups, { ...blankGroup(""), name: wholeName(form.type), wholeRide: true, ...patch }] });
+      : set({ paceGroups: [...form.paceGroups, { ...blankGroup(""), name: wholeName(kind), wholeRide: true, ...patch }] });
   const mixed = isRide && form.vibe === "mixed";
   /** Each date gets its own later. An event that's already saved keeps the ones it has. */
   const leadsLater = recurring && form.leadsVary === true;
@@ -268,14 +270,14 @@ function Fields({
   const linksFor = (optionKey: string) => form.links.filter((l) => l.optionKey === optionKey);
 
   // Menus
-  const flag = isRide ? "forRides" : form.type === "race" ? "forRaces" : "forCommunity";
+  const flag = isRide ? "forRides" : kind === "race" ? "forRaces" : "forCommunity";
   const disciplines = choices.disciplines.filter((d) => !d.parentId && d[flag]);
   const subtypes = choices.disciplines.filter(
     (d) => d.parentId === form.disciplineId && d[flag] && !(isRide && form.vibe === "social" && d.name === WORKOUT),
   );
   // Rides and races say what they are. OBRA's own races may not, and a clinic can be about anything.
-  const needsDiscipline = (form.type === "ride" || form.type === "race") && !form.fromObra;
-  const adminsOnly = hasAudience(form.type) && form.audience === "admins";
+  const needsDiscipline = (kind === "ride" || kind === "race") && !form.fromObra;
+  const adminsOnly = hasAudience(kind) && form.audience === "admins";
   const people = choices.members.filter((m) => (!form.wtfnbOnly || m.wtfnb) && (!adminsOnly || m.admin));
   /** Only admins can lead or sweep, so anyone else is taken off. */
   const makeAdminsOnly = () => {
@@ -303,7 +305,7 @@ function Fields({
     (form.organizerId !== "" || form.fromObra) &&
     (!isRide || form.vibe !== "") &&
     (!needsDiscipline || (form.disciplineId !== "" && (subtypes.length === 0 || form.subdisciplineId !== "")));
-  const reached = !kindChosen ? 1 : !whatDone ? 2 : !form.startDate ? 3 : 4;
+  const reached = step === 1 && !kindChosen ? 1 : !whatDone ? 2 : !form.startDate ? 3 : 4;
   if (reached > step) setStep(reached);
 
   // Optional fields
@@ -518,7 +520,7 @@ function Fields({
             />
           </>
         )}
-        {form.type !== "off_bike" && !isCamp && !isRun && (
+        {kind !== "off_bike" && !isCamp && !isRun && (
           <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
             <Select
               label="Discipline"
@@ -592,7 +594,7 @@ function Fields({
             onChange={(e) => set({ newOrganizer: e.target.value })}
           />
         )}
-        {hasAudience(form.type) && !isCamp && (
+        {hasAudience(kind) && !isCamp && (
           <ChoiceGroup legend="Who it's open to">
             <Radio
               name="audience"
@@ -653,7 +655,7 @@ function Fields({
                 </span>
               }
               required
-              checked={kindChosen && form.type === type}
+              checked={kindChosen && kind === type}
               hint={type === "camp" ? "Several days away, with its own schedule. Add its rides and meals after saving." : undefined}
               onChange={() => {
                 setKindChosen(true);
@@ -1092,7 +1094,7 @@ function Fields({
       </>
       )}
 
-      {step < 4 && <p className="text-small text-weak">{nextUp(step, form.type)}</p>}
+      {step < 4 && <p className="text-small text-weak">{nextUp(step, kind)}</p>}
 
       <div className="flex flex-col gap-4">
         {series && series.laterDates > 0 && (
@@ -1124,13 +1126,7 @@ function Fields({
             // Parts open by themselves once filled in. This opens the next one early; saving still asks for what's missing.
             <Button
               key="next"
-              onClick={(e) => {
-                if (kindChosen) return setStep(step + 1);
-                const form = e.currentTarget.form;
-                form?.reportValidity();
-                // The message is under the last kind, so bring that into view.
-                [...(form?.querySelectorAll("input[name=kind]") ?? [])].at(-1)?.scrollIntoView({ block: "center" });
-              }}
+              onClick={() => setStep(step + 1)}
             >
               Next
             </Button>

@@ -111,8 +111,9 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       other apps. Where there is no such list, it copies the link and says so. Only members can open it.
 - [ ] Add an event. **Where** comes before **When**. Choose **Virtual**, and the times no longer ask about rolling out.
       Under each part, a line says what comes next.
-- [ ] Add an event and choose **Next** without filling everything in. The next part opens anyway, and
-      **Add event** points out what's missing.
+- [ ] Add an event and choose **Next** without filling anything in, not even the kind of event. The next
+      part opens anyway, and **Add event** points out what's missing. Choose **Group ride** then, and the
+      questions for a ride appear.
 - [ ] Start adding an event, then **Discard event**. **Add event** again starts empty, and so does suggesting one.
       It also starts empty after you save. Leave by the menu instead, and what you typed is still there.
 - [ ] Adding a virtual event: **Platform** is a dropdown. **Something else…** asks for its name.

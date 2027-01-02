@@ -20,7 +20,9 @@ export function useFieldError(given: string | undefined, missing: string | undef
     const first = [...(control.form?.elements ?? [])].find((c) => (c as Control).willValidate && !(c as Control).validity.valid);
     if (first === control) {
       control.focus({ preventScroll: true });
-      control.scrollIntoView({ block: "center" });
+      // A question's message is under its last choice, so bring all of it into view.
+      const isChoice = control.type === "radio" || control.type === "checkbox";
+      ((isChoice && control.closest("fieldset")) || control).scrollIntoView({ block: "center" });
     }
   };
 
