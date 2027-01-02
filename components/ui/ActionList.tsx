@@ -29,8 +29,9 @@ export function ActionList({
     <section aria-label={label}>
       <details className="group/actions overflow-hidden rounded-lg border border-stroke-brand bg-raised shadow-raised">
         <summary className="state-layer flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-lg group-open/actions:rounded-b-none bg-fill-brand-weak px-4 py-2 focus-visible:-outline-offset-2! [&::-webkit-details-marker]:hidden">
-          <span className="flex items-center gap-1">
-            {Icon && <Icon className="size-4 shrink-0 text-icon" />}
+          <span className="flex items-center gap-2">
+            {/* Icons have a little empty room at their sides, so this moves over to line up with the actions' text. */}
+            {Icon && <Icon className="-ml-0.5 size-4 shrink-0 text-weak" />}
             <Eyebrow>{title}</Eyebrow>
           </span>
           {count > 0 && (
