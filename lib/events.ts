@@ -238,7 +238,7 @@ async function withPast(supabase: Awaited<ReturnType<typeof createClient>>, me: 
   if (!events.some(over)) return events;
   const [attendance, ratings, notes, results, wtfnb] = await Promise.all([
     // Admins can read everyone's attendance, and everyone can read results, so ask for the member's own.
-    supabase.from("attendance").select("event_id, attended, added_by").eq("member_id", me).returns<{ event_id: string; attended: boolean; added_by: string | null }[]>(),
+    supabase.from("attendance").select("event_id, attended").eq("member_id", me).returns<{ event_id: string; attended: boolean }[]>(),
     supabase.from("event_ratings").select("event_id, stars").returns<{ event_id: string; stars: number | null }[]>(),
     supabase.from("event_notes").select("event_id").returns<{ event_id: string }[]>(),
     supabase
@@ -253,8 +253,6 @@ async function withPast(supabase: Awaited<ReturnType<typeof createClient>>, me: 
     if (r.error) throw new Error(`Could not load your past events: ${r.error.message}`);
   }
   const attended = new Map((attendance.data ?? []).map((a) => [a.event_id, a.attended]));
-  // Said so themselves, rather than an admin adding them.
-  const confirmed = new Set((attendance.data ?? []).filter((a) => a.added_by === null).map((a) => a.event_id));
   const stars = new Map((ratings.data ?? []).map((r) => [r.event_id, r.stars]));
   const noted = new Set((notes.data ?? []).map((n) => n.event_id));
   return events.map((e) => {
@@ -263,7 +261,6 @@ async function withPast(supabase: Awaited<ReturnType<typeof createClient>>, me: 
       ...e,
       past: {
         attended: attended.get(e.id) ?? null,
-        confirmed: confirmed.has(e.id),
         result: (results.data ?? []).filter((r) => r.event_id === e.id).map(formatResult).join(", ") || null,
         stars: stars.get(e.id) ?? null,
         hasNote: noted.has(e.id),

@@ -126,7 +126,6 @@ export const importedFrom = (source: "manual" | "obra" | "wsba"): ImportSource |
 /** What the member said about a past event, for its card. */
 export type PastInfo = {
   attended: boolean | null;
-  confirmed: boolean;
   /** How their race went, such as "2nd place in 42:05", with one for each category. */
   result: string | null;
   stars: number | null;

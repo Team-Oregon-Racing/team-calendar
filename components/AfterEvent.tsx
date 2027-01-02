@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { saveFeedback, saveNote, setAttendance, type AfterState, type Feedback } from "@/app/(members)/events/[id]/after-actions";
 import { Alert, Button, Card, Checkbox, ChoiceGroup, Drawer, ExternalLink, Heading, Radio, RatingInput, RatingMarks, Select, StaffName, TextArea, TextInput } from "@/components/ui";
@@ -23,6 +24,24 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
   const { mine } = after;
+
+  // "Add your report" on a card leads straight to the form.
+  const path = usePathname();
+  const params = useSearchParams();
+  const asked = params.has("report") && after.canRate;
+  const [wasAsked, setWasAsked] = useState(false);
+  if (asked !== wasAsked) {
+    setWasAsked(asked);
+    if (asked) setOpen(true);
+  }
+  function close() {
+    setOpen(false);
+    if (!params.has("report")) return;
+    // So it doesn't open again on the way back here.
+    const rest = new URLSearchParams(params);
+    rest.delete("report");
+    window.history.replaceState(null, "", rest.size > 0 ? `${path}?${rest}` : path);
+  }
   const hasRated = !!mine && (!!mine.stars || !!mine.spice || !!mine.comment || Object.keys(mine.leads).length > 0 || Object.keys(mine.results).length > 0 || !!after.strava);
 
   function send(action: () => Promise<AfterState>) {
@@ -30,7 +49,7 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
     start(async () => {
       const result = await action();
       if (result.status === "error") return setError(result.message);
-      setOpen(false);
+      close();
     });
   }
 
@@ -148,8 +167,8 @@ export function AfterEvent({ event, after, leads, categories }: Props) {
 
       <PrivateNote eventId={event.id} title={event.title} note={after.note} />
 
-      <Drawer open={open} onClose={() => setOpen(false)} title={race ? "How did it go?" : "How was it?"}>
-        <RatingForm event={event} after={after} leads={leads} categories={categories} busy={busy} error={error} onSend={(f) => send(() => saveFeedback(event.id, f))} onClose={() => setOpen(false)} />
+      <Drawer open={open} onClose={close} title="How did it go?">
+        <RatingForm event={event} after={after} leads={leads} categories={categories} busy={busy} error={error} onSend={(f) => send(() => saveFeedback(event.id, f))} onClose={close} />
       </Drawer>
     </>
   );

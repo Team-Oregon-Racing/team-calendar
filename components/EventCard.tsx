@@ -4,7 +4,7 @@ import { EventTags } from "@/components/EventTags";
 import { HighlightIcon } from "@/components/HighlightIcon";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { TeamOnly } from "@/components/TeamOnly";
-import { Badge, CalendarIcon, Card, ErrorIcon, Heading, NoteLockIcon, RatingMarks } from "@/components/ui";
+import { Badge, ButtonLink, CalendarIcon, Card, ErrorIcon, Heading, NoteLockIcon, RatingMarks } from "@/components/ui";
 import { canceledLabels, highlightLabels, rescheduledText, type EventSummary, type PastInfo } from "@/lib/event-types";
 import { eventIn, withFrom } from "@/lib/back";
 import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
@@ -15,12 +15,22 @@ import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
  * calendar day such as "2027-03-13" ("me-2027-03-13" on My events), or a
  * search such as "search:coffee" ("calendar-search:coffee" on the calendar),
  * or the address of the page, such as the team camp whose schedule this is
- * in (see readFrom in lib/back).
+ * in (see readFrom in lib/back). One that waits for the member's report also
+ * has a button that opens it.
  */
 export function EventCard(props: CardProps) {
   const { event, from } = props;
+  const href = withFrom(`/events/${event.id}`, from);
+  if (wantsReport(event.past)) {
+    // A link can't hold another, so the title's link covers the card and the button sits on top.
+    return (
+      <div className="relative">
+        <EventCardFace {...props} interactive href={href} />
+      </div>
+    );
+  }
   return (
-    <Link href={withFrom(`/events/${event.id}`, from)} className="block rounded-lg">
+    <Link href={href} className="block rounded-lg">
       <EventCardFace {...props} interactive />
     </Link>
   );
@@ -29,8 +39,10 @@ export function EventCard(props: CardProps) {
 type CardProps = { event: EventSummary; from?: string };
 
 /** What an event's card looks like, without the link. The highlights page shows sample ones. */
-export function EventCardFace({ event, from, interactive }: CardProps & { interactive?: boolean }) {
+export function EventCardFace({ event, from, interactive, href }: CardProps & { interactive?: boolean; /** Makes the title a link that covers the card. */ href?: string }) {
   const { past } = event;
+  const title = event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title;
+  const report = wantsReport(past);
   const multiDay = event.endsAt && dayKey(event.endsAt) !== dayKey(event.startsAt);
   const when = multiDay
     ? `${formatShortDate(event.startsAt)} – ${formatShortDate(event.endsAt!)}`
@@ -59,7 +71,13 @@ export function EventCardFace({ event, from, interactive }: CardProps & { intera
           </div>
         </div>
         <Heading level={3} size={4}>
-          {event.canceled ? <span className="text-weak line-through">{event.title}</span> : event.title}
+          {href ? (
+            <Link href={href} className="after:absolute after:inset-0">
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </Heading>
         {where && <p className="text-tiny text-weak">{where}</p>}
         <EventMeta event={event} />
@@ -75,10 +93,10 @@ export function EventCardFace({ event, from, interactive }: CardProps & { intera
       />
 
       {/* The badge already says they couldn't make it. */}
-      {(past?.attended !== false || past.hasNote) && (
+      {(report ? past?.hasNote : past?.attended !== false || past.hasNote) && (
         <p className="text-tiny text-weak">
           {past ? (
-            <PastText past={past} race={event.type === "race"} />
+            <PastText past={past} />
           ) : (
             <>
               {countText(event)}
@@ -87,8 +105,26 @@ export function EventCardFace({ event, from, interactive }: CardProps & { intera
           )}
         </p>
       )}
+      {report && (
+        <div>
+          <ButtonLink
+            as={Link}
+            href={withFrom(`/events/${event.id}?report=1`, from)}
+            size="sm"
+            className="relative z-10"
+            aria-label={`Add your report for ${event.title}`}
+          >
+            Add your report
+          </ButtonLink>
+        </div>
+      )}
     </Card>
   );
+}
+
+/** Whether they can still say how it went, and haven't. Saving it also says they were there. */
+function wantsReport(past: PastInfo | null) {
+  return !!past && past.canRate && past.attended !== false && !past.stars && !past.result;
 }
 
 /** "Needs a lead", or "Needs a lead · Steady" when another group has one. Several aren't named. */
@@ -134,15 +170,15 @@ function PastBadge({ event, past }: { event: EventSummary; past: PastInfo }) {
   return past.attended ? <Badge size="sm" tone="success">You were there</Badge> : null;
 }
 
-function PastText({ past, race }: { past: PastInfo; race: boolean }) {
-  if (!past.hasNote) return <HowItWas past={past} race={race} />;
+function PastText({ past }: { past: PastInfo }) {
+  if (!past.hasNote) return <HowItWas past={past} />;
   // The dot sits in the space before the note. When the note wraps to its own line,
   // that space falls outside the box and is cut off, so no dot is left hanging.
   return (
     <span className="block overflow-x-clip">
       <span className="-ml-4 flex flex-wrap items-baseline gap-y-1">
         <span className="pl-4 empty:hidden">
-          <HowItWas past={past} race={race} />
+          <HowItWas past={past} />
         </span>
         <span className="relative pl-4 whitespace-nowrap">
           <span className="absolute left-0 w-4 text-center">·</span>
@@ -153,7 +189,7 @@ function PastText({ past, race }: { past: PastInfo; race: boolean }) {
   );
 }
 
-function HowItWas({ past, race }: { past: PastInfo; race: boolean }) {
+function HowItWas({ past }: { past: PastInfo }) {
   if (past.stars || past.result) {
     return (
       <>
@@ -170,9 +206,6 @@ function HowItWas({ past, race }: { past: PastInfo; race: boolean }) {
         )}
       </>
     );
-  }
-  if (past.canRate && past.attended !== false) {
-    return past.confirmed ? (race ? "Add your result" : "Not rated yet") : "Did you make it? Open it to confirm";
   }
   return past.hasNote ? null : "Not rated";
 }
