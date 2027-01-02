@@ -807,7 +807,7 @@ function Fields({
                   // Its own box, so it isn't lost among the other places.
                   <section aria-label="Café stop" className="flex flex-col gap-4 rounded-md border border-stroke-weak bg-sunken p-4">
                     <Heading level={3} size={4} className="flex items-center gap-2">
-                      <CoffeeIcon className="size-5 shrink-0 text-icon" />
+                      <CoffeeIcon className="size-6 shrink-0 text-weak" />
                       Café stop
                     </Heading>
                     <Switch
