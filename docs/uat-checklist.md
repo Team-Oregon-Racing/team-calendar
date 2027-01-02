@@ -114,7 +114,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 - [ ] Add an event and choose **Next** without filling anything in, not even the kind of event. The next
       part opens anyway, and **Add event** points out what's missing. Choose **Group ride** then, and the
       questions for a ride appear.
-- [ ] Start adding an event, then **Discard event**. **Add event** again starts empty, and so does suggesting one.
+- [ ] Start adding an event, then **Discard event**. It asks first: **Keep editing** goes back with everything
+      still there. Discard it, and **Add event** again starts empty, and so does suggesting one.
       It also starts empty after you save. Leave by the menu instead, and what you typed is still there.
 - [ ] Adding a virtual event: **Platform** is a dropdown. **Something else…** asks for its name.
 - [ ] Zwift Team Ride shows a "Zwift" label with a screen icon, and a "Join on Zwift" link.

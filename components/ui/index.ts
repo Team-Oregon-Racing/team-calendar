@@ -12,6 +12,7 @@ export { Card } from "./Card";
 export { Checkbox, ChoiceGroup, Radio, RadioSegment, Switch } from "./Choice";
 export { cn } from "./cn";
 export { ErrorMessage, Field, Hint, LabelText, Select, TextArea, TextInput } from "./Field";
+export { ConfirmDialog } from "./ConfirmDialog";
 export { Drawer } from "./Drawer";
 export { EmptyState } from "./EmptyState";
 export {

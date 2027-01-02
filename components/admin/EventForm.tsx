@@ -13,6 +13,7 @@ import {
   Card,
   Checkbox,
   ChoiceGroup,
+  ConfirmDialog,
   Heading,
   Hint,
   Radio,
@@ -165,6 +166,10 @@ function Fields({
     ...initial,
     units: initial.units ?? choices.units,
   });
+  /** Anything filled in since it opened, which discarding would lose. */
+  const [untouched] = useState(form);
+  const [typed, setTyped] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
   /** On when it came from a camp's "Add to the schedule", or is on one already. */
   const [inCamp, setInCamp] = useState(Boolean(initial.campId));
   const [state, save, saving] = useActionState(action, idle);
@@ -652,8 +657,15 @@ function Fields({
     </>
   );
 
+  const discardLabel = cancelLabel ?? (form.id ? "Discard changes" : "Discard event");
+  const discardLink = (variant: "primary" | "tertiary") => (
+    <ButtonLink as={Link} href={cancelHref} onNavigate={() => (finishedRef.current = true)} variant={variant} tone="destructive">
+      {discardLabel}
+    </ButtonLink>
+  );
+
   return (
-    <form action={save} onSubmit={() => (finishedRef.current = true)} className="flex flex-col gap-8">
+    <form action={save} onSubmit={() => (finishedRef.current = true)} onChange={() => setTyped(true)} className="flex flex-col gap-8">
       {/* Without leads for another club's ride. The choices stay on screen in case the organizer is switched back. */}
       {updatedAt && <input type="hidden" name="updatedAt" value={updatedAt} />}
       {from && <input type="hidden" name="from" value={from} />}
@@ -1197,10 +1209,24 @@ function Fields({
               {saving ? "Saving…" : (submitLabel ?? (form.id ? "Save changes" : "Add event"))}
             </Button>
           )}
-          <ButtonLink as={Link} href={cancelHref} onNavigate={() => (finishedRef.current = true)} variant="tertiary" tone="destructive">
-            {cancelLabel ?? (form.id ? "Discard changes" : "Discard event")}
-          </ButtonLink>
+          {typed || form !== untouched ? (
+            <Button variant="tertiary" tone="destructive" onClick={() => setDiscarding(true)}>
+              {discardLabel}
+            </Button>
+          ) : (
+            // Nothing to lose, so nothing to ask.
+            discardLink("tertiary")
+          )}
         </div>
+        <ConfirmDialog
+          open={discarding}
+          onClose={() => setDiscarding(false)}
+          title={`${discardLabel}?`}
+          text={form.id || discardLabel === "Discard changes" ? "What you changed won't be saved." : "Everything you filled in will be lost."}
+          keepLabel="Keep editing"
+        >
+          {discardLink("primary")}
+        </ConfirmDialog>
       </div>
     </form>
   );

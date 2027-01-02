@@ -1,6 +1,7 @@
 import { HighlightIcon } from "@/components/HighlightIcon";
 import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { EventTypeIcon } from "@/components/EventTypeIcon";
+import { ConfirmDialogExample } from "./ConfirmDialogExample";
 import { DrawerExample } from "./DrawerExample";
 import { EmptyStateExample } from "./EmptyStateExample";
 import type { Metadata } from "next";
@@ -395,6 +396,10 @@ export default function DesignPage() {
 
       <Section title="Drawer">
         <DrawerExample />
+      </Section>
+
+      <Section title="Confirm pop-up">
+        <ConfirmDialogExample />
       </Section>
 
       <Section title="Empty states">
