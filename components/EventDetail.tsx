@@ -531,9 +531,7 @@ function RideRosters({ event }: { event: Detail }) {
             <PaceGroupRoster key={g.id} group={g} riders={riders} />
           ))}
           {(o.noPaceGroup.length > 0 || o.paceGroups.length === 0) && (
-            <Card size="sm">
-              <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : riders} people={withRoles(o.noPaceGroup, event.wholeRide)} notes />
-            </Card>
+            <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : riders} people={withRoles(o.noPaceGroup, event.wholeRide)} notes />
           )}
         </RosterSection>
       ))}
@@ -565,11 +563,7 @@ function RideRosters({ event }: { event: Detail }) {
 }
 
 function PaceGroupRoster({ group, riders }: { group: PaceGroup; riders: string }) {
-  return (
-    <Card size="sm">
-      <Roster title={group.name ? `${group.name}: ${riders.toLowerCase()}` : riders} people={withRoles(group.riders, group)} notes />
-    </Card>
-  );
+  return <Roster title={group.name ? `${group.name}: ${riders.toLowerCase()}` : riders} people={withRoles(group.riders, group)} notes />;
 }
 
 /** The lead and sweep of a pace group (or the entire ride), and the way to volunteer for an open spot. */
@@ -732,14 +726,9 @@ function RaceRosters({ event }: { event: Detail }) {
           </RosterSection>
         ))}
         {(anyWithout || (event.options.length === 0 && !event.ended)) && (
-          <div className="flex flex-col gap-3">
-            {event.options.length > 0 && (
-              <Heading level={3} size={4}>
-                Category not chosen
-              </Heading>
-            )}
+          <RosterSection title={event.options.length > 0 ? "Category not chosen" : null}>
             <RacerRosters racers={noCategory} />
-          </div>
+          </RosterSection>
         )}
       </section>}
 
@@ -761,11 +750,11 @@ function RaceRosters({ event }: { event: Detail }) {
 
 function RacerRosters({ racers }: { racers: Detail["racingNoCategory"] }) {
   return (
-    <Card size="sm" className="grid gap-6 sm:grid-cols-2">
+    <div className="grid gap-6 sm:grid-cols-2">
       <Roster title="Registered" people={racers.registered} />
       {racers.racersGoing.length > 0 && <Roster title="Going, not registered yet" people={racers.racersGoing} />}
       <Roster title="Considering" people={racers.considering} />
-    </Card>
+    </div>
   );
 }
 
@@ -773,17 +762,17 @@ function RacerRosters({ racers }: { racers: Detail["racingNoCategory"] }) {
 // Shared pieces
 // ---------------------------------------------------------------------------
 
-/** The lists of people for one distance or category, under its name. */
+/** A card with the lists of people for one distance or category, titled with its name. */
 function RosterSection({ title, children }: { title: string | null; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3">
+    <Card size="sm" className="flex flex-col gap-4">
       {title && (
-        <Heading level={3} size={4}>
+        <Heading level={3} size={5}>
           {title}
         </Heading>
       )}
-      {children}
-    </div>
+      <div className="flex flex-col gap-6">{children}</div>
+    </Card>
   );
 }
 
