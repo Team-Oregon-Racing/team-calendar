@@ -8,13 +8,14 @@ import { HereLink, KeepFromLink } from "@/components/HereLink";
 import { MarkSeen } from "@/components/MarkSeen";
 import { AddPeople } from "@/components/admin/AddPeople";
 import { AdminBar } from "@/components/admin/AdminBar";
+import { CancelButton } from "@/components/admin/CancelEvent";
 import { EditPastEvent } from "@/components/admin/EditPastEvent";
 import { FeatureButton } from "@/components/admin/FeatureButton";
 import { LeadsButton, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { ActionRow, Alert, CalendarIcon, CopyIcon, PencilIcon, StaffName } from "@/components/ui";
 import { eventIn, readFrom } from "@/lib/back";
 import { getAfterEvent } from "@/lib/after-event";
-import { canManage, getMyRole } from "@/lib/admin-events";
+import { canManage, countLaterDates, getMyRole } from "@/lib/admin-events";
 import { getCalendarEvent } from "@/lib/event-calendar";
 import { getEditor } from "@/lib/editing";
 import { getEventDetail, type EventDetail as Detail } from "@/lib/event-detail";
@@ -107,6 +108,9 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   const leadsOpen = manager && event.hasLeads && !event.canceled && !editor;
   const manage = leadsOpen ? await manageLeads(event) : undefined;
   const peopleToAdd = manager && after ? await getPeopleToAdd(id) : null;
+  // Not while someone has the form open, and there's nothing to call off once it's over.
+  const canCancel = manager && !editor && !event.ended;
+  const laterDates = canCancel && event.series?.id ? await countLaterDates(event.series.id, event.startsAt) : 0;
   const calendar = calendarEvent && {
     google: googleEventUrl(calendarEvent.event, calendarEvent.units, origin),
     download: `/events/${id}/event.ics`,
@@ -143,6 +147,17 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
             <ActionRow as={KeepFromLink} icon={PencilIcon} href={`/admin/events/${id}/edit`}>
               Edit event
             </ActionRow>
+          )}
+          {canCancel && (
+            <CancelButton
+              // Starts over, closed, once the event is canceled or restored.
+              key={String(event.canceled)}
+              id={id}
+              event={`${event.title} · ${formatShortDate(event.startsAt)}`}
+              canceled={event.canceled}
+              isCamp={event.type === "camp"}
+              laterDates={laterDates}
+            />
           )}
         </AdminBar>
       )}

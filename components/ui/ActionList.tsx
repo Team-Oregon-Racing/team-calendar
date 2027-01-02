@@ -11,12 +11,15 @@ import { ChevronDownIcon, type IconProps } from "./icons";
  */
 export function ActionList({
   title,
+  icon: Icon,
   label,
   count = 0,
   countLabel,
   children,
 }: {
   title: string;
+  /** Shown right before the title. */
+  icon?: (props: IconProps) => ReactNode;
   label: string;
   count?: number;
   countLabel?: string;
@@ -26,7 +29,10 @@ export function ActionList({
     <section aria-label={label}>
       <details className="group/actions overflow-hidden rounded-lg border border-stroke-brand bg-raised shadow-raised">
         <summary className="state-layer flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-lg group-open/actions:rounded-b-none bg-fill-brand-weak px-4 py-2 focus-visible:-outline-offset-2! [&::-webkit-details-marker]:hidden">
-          <Eyebrow>{title}</Eyebrow>
+          <span className="flex items-center gap-1">
+            {Icon && <Icon className="size-4 shrink-0 text-icon" />}
+            <Eyebrow>{title}</Eyebrow>
+          </span>
           {count > 0 && (
             <span className="group-open/actions:hidden">
               <NavBadge tone="neutral">{count}</NavBadge>
@@ -48,6 +54,7 @@ export function ActionList({
 export function ActionRow<T extends ElementType = "button">({
   as,
   icon: Icon,
+  tone = "neutral",
   count = 0,
   countLabel,
   children,
@@ -55,16 +62,19 @@ export function ActionRow<T extends ElementType = "button">({
 }: {
   as?: T;
   icon: (props: IconProps) => ReactNode;
+  /** destructive = cancels something. */
+  tone?: "neutral" | "destructive";
   count?: number;
   countLabel?: string;
   children: ReactNode;
-} & Omit<ComponentPropsWithoutRef<T>, "as" | "icon" | "count" | "className" | "children">) {
+} & Omit<ComponentPropsWithoutRef<T>, "as" | "icon" | "tone" | "count" | "className" | "children">) {
   const Component: ElementType = as ?? "button";
   return (
     <Component
       {...(as ? {} : { type: "button" })}
       className={cn(
-        "state-layer flex min-h-12 w-full cursor-pointer items-center gap-2 border-t border-stroke-weak px-4 py-2 text-left text-small text-strong",
+        "state-layer flex min-h-12 w-full cursor-pointer items-center gap-2 border-t border-stroke-weak px-4 py-2 text-left text-small",
+        tone === "destructive" ? "text-error" : "text-strong",
         "focus-visible:-outline-offset-2! disabled:cursor-not-allowed disabled:text-disabled",
       )}
       {...props}
@@ -76,7 +86,7 @@ export function ActionRow<T extends ElementType = "button">({
           {countLabel && <span className="sr-only">, {countLabel}</span>}
         </>
       )}
-      <Icon className="ml-auto size-5 shrink-0 text-weak" />
+      <Icon className={cn("ml-auto size-5 shrink-0", tone === "destructive" ? "text-icon-error" : "text-weak")} />
     </Component>
   );
 }

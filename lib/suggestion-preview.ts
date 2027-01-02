@@ -122,7 +122,7 @@ export async function previewSuggestion(id: string, form: EventForm, choices: Fo
     const all = datesOf(f);
     const dates = "dates" in all ? all.dates : [];
     const last = endWorthSaying(f.startDate, dates.at(-1));
-    series = { summary: `${withEnd(describeRule(rule), last)}${dates.length > 0 ? ` · ${dates.length} dates` : ""}`, next: [] };
+    series = { id: null, summary: `${withEnd(describeRule(rule), last)}${dates.length > 0 ? ` · ${dates.length} dates` : ""}`, next: [] };
     repeats = withEnd(repeatsText(rule), last);
   }
 

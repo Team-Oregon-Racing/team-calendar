@@ -103,7 +103,7 @@ export type EventDetail = {
   endName: string | null;
   endAddress: string | null;
   /** For a recurring event: the pattern in words, and its next other dates. */
-  series: { summary: string; next: { id: string; startsAt: Date }[] } | null;
+  series: { id: string | null; summary: string; next: { id: string; startsAt: Date }[] } | null;
   /** The team camp it's part of. */
   camp: Camp | null;
   /** For a team camp: every day of it, and who is there for only some. */
@@ -556,7 +556,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     timesTbd: row.times_tbd,
     endName: row.end_name,
     endAddress: row.end_address,
-    series: row.series_id ? { summary: withEnd(describeRule(row.series?.rrule ?? null), seriesEnd), next: nextDates } : null,
+    series: row.series_id ? { id: row.series_id, summary: withEnd(describeRule(row.series?.rrule ?? null), seriesEnd), next: nextDates } : null,
     camp: row.camp,
     campDays,
     overlaps: overlapsWith?.({ ...row, camp_id: row.camp?.id ?? null }) ?? [],

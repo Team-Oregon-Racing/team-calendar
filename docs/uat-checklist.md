@@ -68,7 +68,7 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       There's no **Suggest an event** in My events.
 - [ ] Edit 🚀 Rocket Ride: its organizer can't be changed to another club.
 - [ ] On a Team Oregon event, such as 🚀 Rocket Ride, the closed list at the top says
-      **Event manager**. Open it for **Leads and sweeps**, **Duplicate** and **Edit event**.
+      **Event manager**. Open it for **Leads and sweeps**, **Duplicate**, **Edit event** and **Cancel event**.
       There's no **Feature this event**: featuring stays with admins.
 - [ ] On another club's event that Eve didn't add, such as Saturday Coffee Ride or Mossy Log XC, there's
       no list at all. Board Meeting (admin only) isn't on the calendar.
@@ -140,6 +140,9 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 - [ ] **One date or the whole series:** the canceled Tuesday No-Drop says "This date is canceled" on its card.
       Its page says "This date in the series is canceled" and links to the next one. As Alex, cancel a recurring event's date and all later ones: they say
       "Rest of the series canceled". Cancel every date: "Whole series canceled". Restore them after.
+- [ ] **Cancel from the event's page:** as Alex, open an event, then **Admin** > **Cancel event**. It asks the same as
+      the end of the edit form, with a choice of dates for a recurring event. **Keep it** changes nothing. Once it's
+      canceled, the list has **Restore event** instead. An event that's over has neither.
 - [ ] Trail Work Day says "All day". Track Intro Night says "Time TBD".
       Bikepacking Overnighter shows both of its days.
 - [ ] Team Camp lists its rides, meals and clinic by day. Tap **Reply**, pick Going and

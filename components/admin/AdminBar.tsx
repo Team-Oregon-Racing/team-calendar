@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ActionList } from "@/components/ui";
+import { ActionList, ShieldIcon } from "@/components/ui";
 
 /** Sets what admins and event managers can do apart from what every member sees. Fill it with ActionRows. */
 export function AdminBar({
@@ -13,7 +13,7 @@ export function AdminBar({
   children: ReactNode;
 }) {
   return (
-    <ActionList title={label} label={`${label} tools`} count={waiting} countLabel={`${waiting} with volunteers waiting`}>
+    <ActionList title={label} icon={ShieldIcon} label={`${label} tools`} count={waiting} countLabel={`${waiting} with volunteers waiting`}>
       {children}
     </ActionList>
   );

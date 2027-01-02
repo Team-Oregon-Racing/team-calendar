@@ -13,6 +13,7 @@ import {
   CopyIcon,
   PencilIcon,
   PersonAddIcon,
+  ShieldIcon,
   Alert,
   Avatar,
   Badge,
@@ -351,12 +352,13 @@ export default function DesignPage() {
       </Section>
 
       <Section title="Action list">
-        <ActionList title="Admin" label="Example actions" count={1} countLabel="1 waiting">
+        <ActionList title="Admin" icon={ShieldIcon} label="Example actions" count={1} countLabel="1 waiting">
           <ActionRow icon={PersonAddIcon} count={1} countLabel="1 waiting">
             Leads and sweeps
           </ActionRow>
           <ActionRow icon={CopyIcon}>Duplicate</ActionRow>
           <ActionRow icon={PencilIcon}>Edit event</ActionRow>
+          <ActionRow icon={CanceledIcon} tone="destructive">Cancel event</ActionRow>
         </ActionList>
       </Section>
 

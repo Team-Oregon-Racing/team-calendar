@@ -306,12 +306,10 @@ export async function getEventForm(
 
   let series: SeriesInfo | null = null;
   if (data.series_id) {
-    const { count } = await supabase
-      .from("events")
-      .select("id", { count: "exact", head: true })
-      .eq("series_id", data.series_id)
-      .gt("starts_at", data.starts_at);
-    series = { summary: describeRule(data.series?.rrule ?? null), laterDates: count ?? 0 };
+    series = {
+      summary: describeRule(data.series?.rrule ?? null),
+      laterDates: await countLaterDates(data.series_id, new Date(data.starts_at)),
+    };
   }
 
   return {
@@ -434,4 +432,15 @@ function toForm(data: EventRow, units: Units): EventForm {
       url: l.url,
     })),
   };
+}
+
+/** How many dates a series has after this one, which canceling "this and later" also covers. */
+export async function countLaterDates(seriesId: string, startsAt: Date): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("events")
+    .select("id", { count: "exact", head: true })
+    .eq("series_id", seriesId)
+    .gt("starts_at", startsAt.toISOString());
+  return count ?? 0;
 }
