@@ -42,6 +42,7 @@ import {
   formatGroupSpeed,
   formatTimeRange,
   type Units,
+  wereGoing,
 } from "@/lib/format";
 import { titleFor } from "@/lib/ratings";
 
@@ -98,10 +99,10 @@ export function EventDetail({
           size="md"
         />
         <EventMeta event={event} size="md" />
-        {(!preview || event.audience === "team") && (
+        {(event.audience === "team" || (!preview && countText(event))) && (
           <p className="text-small text-weak">
             {!preview && countText(event)}
-            <TeamOnly audience={event.audience} alone={preview} />
+            <TeamOnly audience={event.audience} alone={preview || !countText(event)} />
           </p>
         )}
       </header>
@@ -201,7 +202,8 @@ function rsvpPart(e: Detail) {
   };
 }
 
-function countText({ type, counts, ended, cameToo }: Detail) {
+function countText({ type, counts, ended, canceled, cameToo }: Detail) {
+  if (canceled) return wereGoing(counts);
   if (ended) {
     const said = `${counts.going} said they were ${type === "race" ? "registered or " : ""}going`;
     return [
@@ -510,8 +512,11 @@ function CanceledNotice({ event }: { event: Detail }) {
 /** Whether an event took place, so its lists say who was there. */
 const tookPlace = (event: Detail) => event.ended && !event.canceled;
 
+/** Over or canceled, so nobody is about to join an empty list. */
+const isOff = (event: Detail) => event.ended || event.canceled;
+
 function whoTitle(event: Detail) {
-  return tookPlace(event) ? "Who was there" : event.ended ? "Who was going" : "Who's going";
+  return tookPlace(event) ? "Who was there" : isOff(event) ? "Who was going" : "Who's going";
 }
 
 const maybeTitle = (event: Detail) => (event.ended ? "Said maybe" : "Maybe");
@@ -521,21 +526,27 @@ const cameToo = (event: Detail) => (tookPlace(event) ? event.cameToo : []);
 
 function RideRosters({ event }: { event: Detail }) {
   const was = tookPlace(event);
-  const riders = `${event.type === "run" ? "Runners" : "Riders"}${was ? "" : " going"}`;
+  const riders = `${event.type === "run" ? "Runners" : "Riders"}${was || event.canceled ? "" : " going"}`;
   const units = event.myUnits;
   const hasPlan = event.options.length > 0 || event.paceGroups.length > 0;
   const others = [...event.goingOther, ...cameToo(event)];
+  // A canceled event only lists who had replied.
+  const { canceled } = event;
+  const anyIn = (groups: PaceGroup[]) => groups.some((g) => g.riders.length > 0);
+  const options = canceled ? event.options.filter((o) => o.noPaceGroup.length > 0 || anyIn(o.paceGroups)) : event.options;
+  const groupsShow = canceled ? anyIn(event.paceGroups) : event.paceGroups.length > 0;
+  if (canceled && options.length === 0 && !groupsShow && others.length === 0 && event.maybe.length === 0) return null;
   return (
     <section className="flex flex-col gap-6" aria-labelledby="whos-going">
       <Heading level={2} size={3}>
         <span id="whos-going">{whoTitle(event)}</span>
       </Heading>
 
-      {event.options.map((o) => (
+      {options.map((o) => (
         // With only one distance, its name is already in the details above.
         <RosterSection key={o.id} title={event.options.length > 1 ? optionTitle(o, units) : null}>
           {o.paceGroups.map((g) => (
-            <PaceGroupRoster key={g.id} group={g} riders={riders} />
+            <PaceGroupRoster key={g.id} group={g} riders={riders} hideEmpty={canceled} />
           ))}
           {(o.noPaceGroup.length > 0 || o.paceGroups.length === 0) && (
             <Roster title={o.paceGroups.length > 0 ? "Pace group not chosen" : riders} people={withRoles(o.noPaceGroup, event.wholeRide)} notes />
@@ -543,15 +554,15 @@ function RideRosters({ event }: { event: Detail }) {
         </RosterSection>
       ))}
 
-      {event.paceGroups.length > 0 && (
+      {groupsShow && (
         <RosterSection title={event.options.length > 0 ? "Pace groups" : null}>
           {event.paceGroups.map((g) => (
-            <PaceGroupRoster key={g.id} group={g} riders={riders} />
+            <PaceGroupRoster key={g.id} group={g} riders={riders} hideEmpty={canceled} />
           ))}
         </RosterSection>
       )}
 
-      {(others.length > 0 || !hasPlan) && (
+      {(others.length > 0 || (!hasPlan && !canceled)) && (
         <Card size="sm">
           <Roster
             title={!hasPlan ? (was ? "There" : "Going") : event.options.length > 0 ? "Distance not chosen" : "Pace group not chosen"}
@@ -560,7 +571,7 @@ function RideRosters({ event }: { event: Detail }) {
           />
         </Card>
       )}
-      {(!was || event.maybe.length > 0) && (
+      {((!was && !canceled) || event.maybe.length > 0) && (
         <Card size="sm">
           <Roster title={maybeTitle(event)} people={event.maybe} />
         </Card>
@@ -569,8 +580,8 @@ function RideRosters({ event }: { event: Detail }) {
   );
 }
 
-function PaceGroupRoster({ group, riders }: { group: PaceGroup; riders: string }) {
-  return <Roster title={group.name ? `${group.name}: ${riders.toLowerCase()}` : riders} people={withRoles(group.riders, group)} notes />;
+function PaceGroupRoster({ group, riders, hideEmpty }: { group: PaceGroup; riders: string; hideEmpty?: boolean }) {
+  return <Roster hideEmpty={hideEmpty} title={group.name ? `${group.name}: ${riders.toLowerCase()}` : riders} people={withRoles(group.riders, group)} notes />;
 }
 
 /** The lead and sweep of a pace group (or the entire ride), and the way to volunteer for an open spot. */
@@ -667,12 +678,14 @@ function CampRosters({ event }: { event: Detail }) {
     day: d,
     going: goingOther.filter((p) => !daysOf[p.id] || daysOf[p.id].includes(d)).length,
   }));
+  const { canceled, maybe } = event;
+  if (canceled && goingOther.length === 0 && maybe.length === 0) return null;
   return (
     <section className="flex flex-col gap-6" aria-labelledby="whos-going">
       <Heading level={2} size={3}>
         <span id="whos-going">{whoTitle(event)}</span>
       </Heading>
-      <Card size="sm" className="flex flex-col gap-4">
+      {(!canceled || goingOther.length > 0) && <Card size="sm" className="flex flex-col gap-4">
         <Roster title={there} people={[...withDays(goingOther), ...cameToo(event)]} notes />
         {campDays.length > 1 && goingOther.length > 0 && (
           <div className="flex flex-col gap-2 border-t border-stroke-weak pt-4">
@@ -687,10 +700,10 @@ function CampRosters({ event }: { event: Detail }) {
             </dl>
           </div>
         )}
-      </Card>
-      <Card size="sm">
-        <Roster title={maybeTitle(event)} people={withDays(event.maybe)} notes />
-      </Card>
+      </Card>}
+      {(!canceled || maybe.length > 0) && <Card size="sm">
+        <Roster title={maybeTitle(event)} people={withDays(maybe)} notes />
+      </Card>}
     </section>
   );
 }
@@ -704,10 +717,11 @@ function RaceRosters({ event }: { event: Detail }) {
   const noCategory = event.racingNoCategory;
   const some = (racers: Detail["racingNoCategory"]) => [racers.registered, racers.racersGoing, racers.considering].some((people) => people.length > 0);
   const anyWithout = some(noCategory);
-  // Once it's over, nobody is about to join an empty list.
-  const options = event.ended ? event.options.filter(some) : event.options;
-  const showRacing = !event.ended || anyWithout || options.length > 0;
-  const showHelping = !event.ended || [event.volunteers, event.spectators, event.maybe, event.cameToo].some((people) => people.length > 0);
+  const off = isOff(event);
+  const { canceled } = event;
+  const options = off ? event.options.filter(some) : event.options;
+  const showRacing = !off || anyWithout || options.length > 0;
+  const showHelping = !off || [event.volunteers, event.spectators, event.maybe, event.cameToo].some((people) => people.length > 0);
   return (
     <>
       {event.results.length > 0 && (
@@ -725,16 +739,16 @@ function RaceRosters({ event }: { event: Detail }) {
 
       {showRacing && <section className="flex flex-col gap-6" aria-labelledby="racing">
         <Heading level={2} size={3}>
-          <span id="racing">{event.ended ? "Who was racing" : "Who's racing"}</span>
+          <span id="racing">{off ? "Who was racing" : "Who's racing"}</span>
         </Heading>
         {options.map((o) => (
           <RosterSection key={o.id} title={optionTitle(o, units)}>
-            <RacerRosters racers={o} />
+            <RacerRosters racers={o} hideEmpty={canceled} />
           </RosterSection>
         ))}
-        {(anyWithout || (event.options.length === 0 && !event.ended)) && (
+        {(anyWithout || (event.options.length === 0 && !off)) && (
           <RosterSection title={event.options.length > 0 ? "Category not chosen" : null}>
-            <RacerRosters racers={noCategory} />
+            <RacerRosters racers={noCategory} hideEmpty={canceled} />
           </RosterSection>
         )}
       </section>}
@@ -744,8 +758,8 @@ function RaceRosters({ event }: { event: Detail }) {
           <span id="helping">Volunteers and spectators</span>
         </Heading>
         <Card size="sm" className="grid gap-6 sm:grid-cols-2">
-          <Roster title="Volunteering" people={event.volunteers} notes />
-          <Roster title="Spectating" people={event.spectators} />
+          <Roster hideEmpty={canceled} title="Volunteering" people={event.volunteers} notes />
+          <Roster hideEmpty={canceled} title="Spectating" people={event.spectators} />
           {event.maybe.length > 0 && <Roster title={maybeTitle(event)} people={event.maybe} />}
           {/* Nobody knows yet whether they raced, helped or watched. */}
           {cameToo(event).length > 0 && <Roster title="Came to the race" people={cameToo(event)} />}
@@ -755,12 +769,12 @@ function RaceRosters({ event }: { event: Detail }) {
   );
 }
 
-function RacerRosters({ racers }: { racers: Detail["racingNoCategory"] }) {
+function RacerRosters({ racers, hideEmpty }: { racers: Detail["racingNoCategory"]; hideEmpty?: boolean }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2">
-      <Roster title="Registered" people={racers.registered} />
+      <Roster hideEmpty={hideEmpty} title="Registered" people={racers.registered} />
       {racers.racersGoing.length > 0 && <Roster title="Going, not registered yet" people={racers.racersGoing} />}
-      <Roster title="Considering" people={racers.considering} />
+      <Roster hideEmpty={hideEmpty} title="Considering" people={racers.considering} />
     </div>
   );
 }
@@ -784,7 +798,19 @@ function RosterSection({ title, children }: { title: string | null; children: Re
 }
 
 /** A titled list of names, with a count. A note can say more, such as a volunteer's job. */
-function Roster({ title, people, notes }: { title: string; people: (Person & { note?: string | null })[]; notes?: boolean }) {
+function Roster({
+  title,
+  people,
+  notes,
+  hideEmpty,
+}: {
+  title: string;
+  people: (Person & { note?: string | null })[];
+  notes?: boolean;
+  /** Leaves the list out when no one is on it, instead of "No one yet". */
+  hideEmpty?: boolean;
+}) {
+  if (hideEmpty && people.length === 0) return null;
   return (
     <div className="flex flex-col gap-2">
       <h4 className="text-tiny font-semibold text-weak">

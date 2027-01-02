@@ -278,3 +278,9 @@ export function percent(part: number, whole: number) {
   const share = Math.round((part / whole) * 100);
   return share === 0 ? "<1%" : `${share}%`;
 }
+
+/** For a canceled event: who had replied before it was, such as "2 were going · 1 maybe". Null when no one had. */
+export function wereGoing({ going, maybe }: { going: number; maybe: number }): string | null {
+  const parts = [going > 0 && `${going} ${going === 1 ? "was" : "were"} going`, maybe > 0 && `${maybe} maybe`].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}

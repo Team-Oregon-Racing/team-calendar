@@ -8,7 +8,7 @@ import { TeamOnly } from "@/components/TeamOnly";
 import { Badge, ButtonLink, CalendarIcon, CanceledIcon, Card, Heading, NoteLockIcon, RatingMarks, TextLink } from "@/components/ui";
 import { canceledLabels, highlightLabels, rescheduledText, type EventSummary, type PastInfo } from "@/lib/event-types";
 import { eventIn, withFrom } from "@/lib/back";
-import { dayKey, formatShortDate, formatTimeRange } from "@/lib/format";
+import { dayKey, formatShortDate, formatTimeRange, wereGoing } from "@/lib/format";
 
 /**
  * One event in a list. The whole card links to the event page, unless it has buttons. `from` says
@@ -90,13 +90,13 @@ export function EventCardFace({ event, from, interactive, href }: CardProps & { 
 
       {/* The badge already says they couldn't make it. */}
       {(report ? past?.hasNote : past?.attended !== false || past.hasNote) && (
-        <p className="text-tiny text-weak">
+        <p className="text-tiny text-weak empty:hidden">
           {past ? (
             <PastText past={past} />
           ) : (
             <>
               {countText(event)}
-              <TeamOnly audience={event.audience} />
+              <TeamOnly audience={event.audience} alone={!countText(event)} />
             </>
           )}
         </p>
@@ -214,7 +214,8 @@ function HowItWas({ past }: { past: PastInfo }) {
   return past.hasNote ? null : "Not rated";
 }
 
-function countText({ counts, ended }: EventSummary) {
+function countText({ counts, ended, canceled }: EventSummary) {
+  if (canceled) return wereGoing(counts);
   if (ended) return `${counts.going} said they were going`;
   if (counts.going === 0 && counts.maybe === 0) return "No one has replied yet";
   const going = `${counts.going} going`;
