@@ -814,7 +814,7 @@ function Fields({
             )}
           </Section>
 
-          <Section title="When" icon={CalendarIcon} note="Oregon time.">
+          <Section title="When" icon={CalendarIcon} aside="(Oregon time)">
             <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
               <TextInput
                 label="Date"
@@ -1154,11 +1154,14 @@ function Fields({
 function Section({
   title,
   icon: Icon,
+  aside,
   note,
   children,
 }: {
   title: string;
   icon?: typeof CalendarIcon;
+  /** A few small words beside the title. */
+  aside?: string;
   note?: string;
   children: ReactNode;
 }) {
@@ -1166,14 +1169,13 @@ function Section({
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <Heading level={2} size={3}>
-          {Icon ? (
-            <span className="inline-flex items-center gap-2">
-              <Icon className="size-6 text-icon" />
+          <span className="flex items-center gap-2">
+            {Icon && <Icon className="size-6 shrink-0 text-icon" />}
+            <span>
               {title}
+              {aside && <span className="text-small font-normal text-weak"> {aside}</span>}
             </span>
-          ) : (
-            title
-          )}
+          </span>
         </Heading>
         {note && <p className="text-small text-weak">{note}</p>}
       </div>
