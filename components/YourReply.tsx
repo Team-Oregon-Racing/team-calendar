@@ -272,7 +272,7 @@ function Fields({ event }: { event: ReplyEvent }) {
         {option("no", "Not going")}
       </ChoiceGroup>
       {answer === "yes" && event.overlaps.length > 0 && (
-        <Alert tone="warning" title={`This may overlap with ${event.overlaps.length === 1 ? "another event" : "other events"} you're going to`}>
+        <Alert tone="warning" title={`This event may conflict with ${event.overlaps.length === 1 ? "another event" : "other events"} you're going to`}>
           <ul className="flex flex-col gap-1">
             {event.overlaps.map((o) => (
               <li key={o.id}>

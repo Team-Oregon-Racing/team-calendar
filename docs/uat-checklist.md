@@ -255,8 +255,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       says so, such as "Run · Trail", and **Filter** finds it under "Runs". The form for suggesting an event has it too.
 - [ ] **Miles or kilometers:** in the event form, switch between **Miles** and **Kilometers** above the distances. Distances and speeds already
       typed in are converted.
-- [ ] **Overlapping events:** as Morgan, open Zwift Team Ride and press **Edit reply**. With **Going** chosen, it says it may
-      overlap with Rocket Ride. Choose Maybe or Not going, and the warning goes. You can still save either way.
+- [ ] **Conflicting events:** as Morgan, open Zwift Team Ride and press **Edit reply**. With **Going** chosen, it says it may
+      conflict with Rocket Ride. Choose Maybe or Not going, and the warning goes. You can still save either way.
 - [ ] **Several dates:** add an event and press **Add another date** twice. Choose dates in any order, and save. Each
       date is its own event, and its page links to the others. With more than one date, **Add an end date** and
       **Recurring?** go away. Remove the extra dates with the ×, and they come back.
