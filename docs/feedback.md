@@ -1,3 +1,92 @@
+# The list
+
+The list to work from, in two parts. The numbers never change. When an item is finished, move it from
+Backlog to Done. An asterisk (\*) means Katie hasn't checked it yet.
+
+## Done
+
+- 2. Say whether one date or the whole series is canceled
+- 4. A less segmented event form \*
+- 6. No more empty section on a past OBRA event
+- 7. No more duplicates from OBRA
+- 9. Download icon on the calendar file
+- 13. Choose the virtual platform from a dropdown \*
+- 18. Calendar and location icons on the event page and form
+- 22. A message when an admin makes you lead or sweep
+- 23. No more "Also there"
+- 24. Your suggestions and You volunteered are easier to scan
+- 26. Canceled events: a message at the top, and a section in My events \*
+- 32. "Your race results"
+- 33. Admins have a Suggestions tab only if they suggested something
+- 34. A warning when an event may conflict with another one you're going to \*
+- 35. Share an event \*
+- 36. Clear the filters on reports \*
+- 37. Export buttons are turned off when there's nothing to export \*
+- 40. A calmer event page, with a column of icons
+- 41. "Send to a different calendar"
+- 43. The attendance total and the list agree on reports
+- 44. The way back leads to where you came from
+- 45. "Only invited Team Oregon members…" directly under "Open to the community"
+- 46. Reply to one, several or all dates of a series \*
+- 49. Choose whether a ride needs a lead or sweep
+- 50. Nobody leads and sweeps the same ride
+- 51. Half stars for ratings
+- 53. Titles on both achievement cards
+- 56. "Run", with road, trail or track
+- 57. "Can't make it" instead of "Said not going"
+- 58. "Added" and "Not added" stand out more in Past suggestions
+- 59. Past suggestions say which admin answered
+- 60. An event you confirm afterwards says so everywhere
+- 61. Confirm, rate and add results from a past event's card \*
+- 63. "Distance / Pace"
+- 64. No secret keys in the code, its history or the browser
+
+## Backlog
+
+- 1. Year wrapped
+- 3. Calendars show what's yours and what you lead or sweep
+- 5. Add attendees from a dropdown
+- 8. The calendar file asks for a Vercel login (test site only)
+- 10. Dark mode in a deep purple-blue
+- 11. Simpler leads and sweeps for a long series
+- 12. An email when your suggestion is declined (needs email set up first; the message in the app is done)
+- 14. The same way of choosing leads and sweeps everywhere
+- 15. Subscribe to a filtered calendar
+- 16. Your own calendar fills only the days you're going, such as the day your category races or the camp days you picked
+- 17. Feedback and bug reports in the app
+- 19. Overlapping photos for maybe and not going, opening a list of names
+- 20. Filter by organizer
+- 21. Suggest an event from a calendar day
+- 25. Leads post an announcement, also to Slack
+- 27. Add or change your race category afterwards
+- 28. Badge: GOAT for 10 wins
+- 29. Badge: Next big thing for 5 wins
+- 30. More badges for finishing many races
+- 31. Your race results in columns
+- 38. A second organizer
+- 39. First visit: name, profile and WTFNB+
+- 42. Add and remove members
+- 47. Turn on alerts for an event
+- 48. Show a WSBA race to everyone when a teammate is going
+- 52. Flip through the feedback for leads and sweeps
+- 55. Fair weather rides
+- 62. Kinds of workout: tempo, recovery, endurance, sweet spot and so on
+- 65. A full security review
+- 66. The first visit after a quiet spell is slow, about 3 seconds (other pages are faster now)
+- 67. How long replies, results and ratings stay open
+- 68. The Dalles Omnium badge
+
+## Dropped
+
+- Filter by your own events
+- Keep past years in a small file and clear them from the database
+- Comments on events
+- Racing for another club (54)
+
+---
+
+Older lists, kept for the record.
+
 # Feedback list, December 2026
 
 Numbers match the original list. Tick an item when it is on staging and checked.
@@ -251,111 +340,3 @@ These numbers belong to this list only. Tick an item when it is on staging and c
 - 28. Keep past years in a small file and clear them from the database (dropped December 31)
 - [ ] 39. Leads post an announcement, also to Slack
 - [ ] 49. Races from the WSBA calendar: cyclocross, road, XC and gravel only, with a switch to show or hide them (done, waiting to be checked)
-
-# Third list, December 31, 2026
-
-The list to work from now. These numbers belong to this list only. Items that are crossed out are done.
-"Was" is the number on the second list.
-
-## Bugs and things that don't add up
-
-- [x] ~~60. An event you confirm afterwards says so in Upcoming, the calendar and search too~~
-- [x] ~~43. The report says how many of its events were attended, such as "10 of 204 events", so the total and the list agree~~
-- [x] ~~44. The way back leads to where you came from, also through camps, edits, messages and members~~
-- [ ] 66. The app loads slowly (measured January 1: the first visit after a quiet spell takes 3 seconds or more, later pages 0.4 to 1.7. The app itself is quick; the wait is the host waking up and trips to the database. Pages now make fewer trips, side by side: most take 0.3 to 0.5 on staging. The first visit after a quiet spell is still slow, about 2.7)
-- [x] ~~50. Nobody leads and sweeps the same ride, or leads two pace groups at once~~
-- [x] ~~59. Past suggestions say which admin answered and wrote the message~~
-- [x] ~~6. Empty section on a past OBRA event~~ (was 14)
-- [x] ~~7. Duplicates from OBRA~~ (was 15)
-
-## Telling people things
-
-- [x] ~~22. A dismissable message on every page when an admin makes you lead or sweep (was 36)~~
-- [ ] 12. An email when your suggestion is declined, once email is set up (was 22; the message in the app is done)
-- [ ] 26. Canceled events: they stay in your list, a message at the top tells you, and My events has a Canceled section when there are any. Messages at the top show one at a time (was 41; done, waiting to be checked)
-- [ ] 34. Warn when you say you're going to events that overlap (done, waiting to be checked)
-- [ ] 25. Leads post an announcement, also to Slack (was 39)
-- [ ] 47. Turn on alerts for an event
-- [x] ~~2. Say whether one date or the whole series is canceled~~ (was 6)
-
-## Wording, icons and layout
-
-- [x] ~~9. Download icon on the calendar file (was 18)~~
-- [ ] 10. Dark mode in a deep purple-blue (was 20)
-- [x] ~~18. Calendar and location icons on the event page and form (was 30)~~
-- [x] ~~23. No more "Also there": whoever came without replying is in the normal list, and on races under "Came to the race" (was 37)~~
-- [ ] 31. Your race results in columns (was 45)
-- [x] ~~40. The details on an event page look busy: now a column of icons, with pace groups in a card of their own~~
-- [x] ~~41. "Add to calendar" becomes "Send to a different calendar"~~
-- [x] ~~45. "Only invited Team Oregon members…" directly under "Open to the community"~~
-- [x] ~~51. Half stars for ratings~~
-- [ ] 52. Flip through the feedback for leads and sweeps
-- [x] ~~53. Achievements: both cards have a title, "Leading and sweeping" and "Badges"~~
-- [x] ~~57. "Said not going" becomes "Can't make it"~~
-- [x] ~~58. "Added" and "Not added" stand out more in Past suggestions~~
-- [x] ~~63. "Distance" becomes "Distance / Pace" on events that have both~~
-- [x] ~~24. Your suggestions and You volunteered are easier to scan~~ (was 38)
-- [x] ~~32. "Your race results"~~ (was 46)
-- [x] ~~33. Admins have a Suggestions tab only if they suggested something~~ (was 50)
-
-## Event form, admin and reports
-
-- [ ] 4. A less segmented event form (was 12). **Next** now opens each part early, and Where and When open together; open until Katie has tried it
-- [ ] 11. Simpler leads and sweeps for a long series (was 21)
-- [ ] 14. The same way of choosing leads and sweeps everywhere (was 24)
-- [x] ~~49. Choose whether a ride needs a lead or sweep at all~~ ("No lead or sweep needed" in the event form)
-- [ ] 5. Add attendees from a dropdown (was 13)
-- [ ] 13. Choose the virtual platform from a dropdown (was 23; done, waiting to be checked)
-- [ ] 38. A second organizer
-- [ ] 42. Add and remove members
-- [ ] 36. Clear the filters on reports (done, waiting to be checked)
-- [ ] 37. Turn off the export buttons instead of hiding them when there's nothing to export (done, waiting to be checked)
-
-## New for members
-
-- [ ] 3. Calendars show what's yours and what you lead or sweep (was 10)
-- [ ] 19. Overlapping photos for maybe and not going, opening a drawer of names (was 31)
-- [ ] 21. Suggest an event from a calendar day
-- [ ] 46. Reply to one, several or all dates of a series (done, waiting to be checked)
-- [ ] 35. Share an event: copy link, text message, calendar (done, waiting to be checked)
-- [ ] 61. Confirm, rate and add results from the card of a past event
-- [ ] 27. Add or change your race category afterwards (was 42)
-- [ ] 28, 29. Badges: GOAT for 10 wins, Next big thing for 5 (was 43, 44)
-- [ ] 30. More badges for finishing many races
-- [ ] 68. The Dalles Omnium badge
-- [x] ~~56. "Run" instead of "Group run", with road, trail or track~~
-- [ ] 62. Kinds of workout: tempo, recovery, endurance, sweet spot and so on
-- [ ] 1. Year wrapped (was 4; the admin reports are done)
-
-## Needs a decision first
-
-- [ ] 17. Feedback and bug reports in the app (was 27)
-- [ ] 20. Filter by organizer, without too many tags (was 34)
-- [ ] 48. Show a WSBA race to everyone when a teammate is going
-- [ ] 55. Fair weather rides
-- [ ] 67. How long replies, results and ratings stay open
-
-## For launch
-
-- [ ] 8. The calendar file asks for a Vercel login, on the test site only (was 17)
-- [ ] 15. Subscribe to a filtered calendar (was 25)
-- [ ] 39. First visit: name, profile and WTFNB+
-- [ ] 65. A full security review
-- [x] ~~64. No secret keys in the code, its history or the browser~~ (checked December 31)
-
-## Backlog, not now
-
-- [ ] 16. Your own calendar fills only the days you're going: the day your category races, or the camp days you
-      picked. Today a two-day race fills both days, whatever you replied (was 26; January 1: later)
-
-## Left from earlier lists
-
-- [x] ~~The fun title on a lead or sweep plate says lead or sweep~~ (second list, 9)
-- [x] ~~Lead and sweep plates are the same size~~ (second list, 19)
-
-Dropped on December 31, either for good or for now:
-
-- Filter by your own events (second list, part of 10)
-- Keep past years in a small file and clear them from the database (second list, 28)
-- Comments on events (first list, 13)
-- Racing for another club (54, dropped January 1)
