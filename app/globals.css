@@ -23,7 +23,7 @@
   /* Text */
   --text-strong: #000626e5;
   --text-weak: #000933a6;
-  --text-disabled: #0011661a;
+  --text-disabled: #00116661; /* darker than the kit, so it can be read */
   --text-placeholder: #00093359; /* example text in empty fields: faint on purpose */
   --text-brand: #4c64d9;
   --text-error: #c73a3a;
@@ -85,7 +85,7 @@
   --stroke-success-strong: #067a57cc;
   --stroke-info-strong: #1a74a8cc;
   --stroke-selected: #4c64d9;
-  --stroke-disabled: #0011661a;
+  --stroke-disabled: #00116633;
   --fill-strong: #000626e5;
   --fill-selected: #4c64d9;
 
@@ -121,7 +121,7 @@
     --light-only: none;
     --dark-only: inline-block;
     --text-weak: #ffffffc7;
-    --text-disabled: #ffffff1f;
+    --text-disabled: #ffffff61;
     --text-placeholder: #ffffff59;
     --text-brand: #a3b2ff;
     --text-error: #ff9c9c;
@@ -159,7 +159,7 @@
     --stroke-success-strong: #77c7afcc;
     --stroke-info-strong: #7ec0e5cc;
     --stroke-selected: #a3b2ff;
-    --stroke-disabled: #ffffff1f;
+    --stroke-disabled: #ffffff38;
     --fill-strong: #ffffff;
     --fill-selected: #a3b2ff;
     --icon-neutral: #ffffff99;
@@ -189,7 +189,7 @@
     --light-only: none;
     --dark-only: inline-block;
     --text-weak: #ffffffc7;
-    --text-disabled: #ffffff1f;
+    --text-disabled: #ffffff61;
     --text-placeholder: #ffffff59;
     --text-brand: #a3b2ff;
     --text-error: #ff9c9c;
@@ -227,7 +227,7 @@
     --stroke-success-strong: #77c7afcc;
     --stroke-info-strong: #7ec0e5cc;
     --stroke-selected: #a3b2ff;
-    --stroke-disabled: #ffffff1f;
+    --stroke-disabled: #ffffff38;
     --fill-strong: #ffffff;
     --fill-selected: #a3b2ff;
     --icon-neutral: #ffffff99;
