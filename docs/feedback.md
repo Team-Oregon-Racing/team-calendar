@@ -303,7 +303,7 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [ ] 4. A less segmented event form (was 12). **Next** now opens each part early, and Where and When open together; open until Katie has tried it
 - [ ] 11. Simpler leads and sweeps for a long series (was 21)
 - [ ] 14. The same way of choosing leads and sweeps everywhere (was 24)
-- [ ] 49. Choose whether a ride needs a lead or sweep at all
+- [x] ~~49. Choose whether a ride needs a lead or sweep at all~~ ("No lead or sweep needed" in the event form)
 - [ ] 5. Add attendees from a dropdown (was 13)
 - [ ] 13. Choose the virtual platform from a dropdown (was 23; done, waiting to be checked)
 - [ ] 38. A second organizer
