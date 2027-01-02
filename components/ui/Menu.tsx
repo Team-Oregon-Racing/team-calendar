@@ -68,7 +68,7 @@ export function Menu({ label, items, onClose }: { label: string; items: MenuItem
         aria-controls={open ? id : undefined}
         onClick={() => (open ? close() : setOpen(true))}
         // The dots and the open list both line up with the right edge of what's around them.
-        className="state-layer -mr-2 grid size-10 cursor-pointer place-items-center rounded-sm text-icon"
+        className="state-layer -mr-2 grid size-10 cursor-pointer place-items-center rounded-sm text-strong"
       >
         <MoreIcon className="size-6" />
       </button>
