@@ -296,7 +296,10 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       the most people going, if at least four are. "Needs a lead" is Team Oregon rides and runs in
       the next 7 days; when another pace group has a lead, it says which one needs one, such as
       "Needs a lead · B group" on Rocket Ride, or "2 or more pace groups". As Alex, **Feature this event** on an event's page adds the strip, and **Stop
-      featuring this event** removes it. A canceled or rescheduled event says that instead.
+      featuring this event** removes it. A canceled or changed event says that instead.
+- [ ] **New location, new route:** as Alex, change where a coming ride meets. Its card has a yellow strip, "New location · was"
+      and the old place, for two weeks, and its page says where it is now. Swap its route link for another one: "New route".
+      Changed back, the strip goes. An event added in the last hour doesn't say so. Both are under **Filter**, in "Changes".
 - [ ] **Add your report:** as Morgan, **My events** > **Past**: events from the last 14 days ask "Did you make it?" on their card.
       **Yes, I was there** opens "How did it go?" right away. Close it, and the card has **Add your report** for later.
       **I couldn't make it** says so on the card.

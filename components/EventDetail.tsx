@@ -28,7 +28,7 @@ import {
 import { Alert, Avatar, Badge, Card, DownloadLink, ExternalLink, Heading, PartnerLogo, RolePlate, Tag, TextLink } from "@/components/ui";
 import type { AfterEvent as After } from "@/lib/after-event";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
-import { rescheduledText, vibeLabels, type EventSummary } from "@/lib/event-types";
+import { changesOf, vibeLabels, type EventSummary } from "@/lib/event-types";
 import {
   dayKey,
   formatCampDays,
@@ -113,11 +113,7 @@ export function EventDetail({
         <CanceledNotice event={event} />
       )}
 
-      {event.dateChanged && !event.canceled && !event.ended && (
-        <Alert tone="warning" title={rescheduledText(event)}>
-          It&apos;s now {when}.
-        </Alert>
-      )}
+      {!event.canceled && !event.ended && <ChangedNotice event={event} when={when} />}
 
       {preview ? null : event.ended ? (
         after ? (
@@ -397,6 +393,35 @@ function PlanSection({ label, children }: { label: string; children: ReactNode }
       </Heading>
       {children}
     </section>
+  );
+}
+
+/** What's different about an event that changed lately: one message, however many things changed. */
+function ChangedNotice({ event, when }: { event: Detail; when: string }) {
+  const changes = changesOf(event);
+  if (changes.length === 0) return null;
+  const place =
+    event.locationType === "virtual"
+      ? event.virtualPlatform ? `virtual, on ${event.virtualPlatform}` : "virtual"
+      : `at ${[event.locationName, event.address].filter(Boolean).join(", ")}`;
+  const now = {
+    date: `It's now ${when}.`,
+    place: `It's now ${place}.`,
+    route: "Check the new route before you go.",
+  };
+  if (changes.length === 1) {
+    return <Alert tone="warning" title={changes[0].text}>{now[changes[0].kind]}</Alert>;
+  }
+  return (
+    <Alert tone="warning" title="This event has changed">
+      <ul className="flex flex-col gap-2 pt-1">
+        {changes.map(({ kind, text }) => (
+          <li key={kind}>
+            <span className="font-semibold">{text}.</span> {now[kind]}
+          </li>
+        ))}
+      </ul>
+    </Alert>
   );
 }
 

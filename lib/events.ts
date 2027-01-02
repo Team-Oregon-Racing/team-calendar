@@ -2,7 +2,7 @@ import { io } from "next/cache";
 import { cache } from "react";
 import { getMyBasics, getMyRole } from "@/lib/admin-events";
 import { addDays, addMonths, dayKey, eventEnd, formatDistance, formatResult, isDistanceName, startOfDay, type Units } from "@/lib/format";
-import { CAFE_STOP, NO_DROP, TRACK_WORKOUT, dateChangedLately, eventTypeLabels, importedFrom, runTypeLabels, type RunType, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Hidden, type Highlight, type Response, type Vibe } from "@/lib/event-types";
+import { CAFE_STOP, NO_DROP, TRACK_WORKOUT, dateChangedLately, newPlaceOf, eventTypeLabels, importedFrom, runTypeLabels, type RunType, vibeLabels, type Audience, type Camp, isRideOrRun, type EventSummary, type EventType, type Hidden, type Highlight, type Response, type Vibe } from "@/lib/event-types";
 import { getCancellations, type Cancellation } from "@/lib/cancellations";
 import { getWtfnbIds } from "@/lib/members";
 import { RATING_DAYS } from "@/lib/ratings";
@@ -35,6 +35,10 @@ type Row = {
   date_changed_at: string | null;
   moved_from: string | null;
   was_tbd: boolean;
+  place_changed_at: string | null;
+  old_place: string | null;
+  old_address: string | null;
+  route_changed_at: string | null;
   series_id: string | null;
   series: { rrule: string | null } | null;
   source: "manual" | "obra" | "wsba";
@@ -279,7 +283,7 @@ async function withPast(supabase: Awaited<ReturnType<typeof createClient>>, me: 
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-  run_type, run_workout, vibe, no_drop, no_leads, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, was_tbd, source, featured,
+  run_type, run_workout, vibe, no_drop, no_leads, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, was_tbd, place_changed_at, old_place, old_address, route_changed_at, source, featured,
   organizer:organizers (is_team, name),
   series_id, series:event_series (rrule),
   discipline:disciplines!events_discipline_id_fkey (id, name),
@@ -477,6 +481,8 @@ function toSummary(row: Row, me: string | undefined, { fresh, hidden, popular, u
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
     wasTbd: row.was_tbd,
+    newPlace: ended ? null : newPlaceOf(row),
+    newRoute: !ended && dateChangedLately(row.route_changed_at),
     repeats: row.series_id ? withEnd(repeatsText(row.series?.rrule ?? null), seriesEnds.get(row.series_id)) : null,
     // Nobody needs pointing to an event that's over.
     isNew: fresh.has(row.id) && !ended,

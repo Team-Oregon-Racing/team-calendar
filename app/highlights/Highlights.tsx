@@ -164,7 +164,7 @@ export function Highlights() {
               <Points
                 points={[
                   ["One to-do list", "Rides that still need a lead, volunteers and suggestions, all together."],
-                  ["Changes are clear", "Canceled and rescheduled events are marked for everyone."],
+                  ["Changes are clear", "Cancellations and new dates, locations or routes are marked for everyone."],
                   ["Reports for sponsors", "How many came to what, as a PDF or spreadsheet, without names."],
                 ]}
               />
@@ -386,6 +386,8 @@ const ride: EventSummary = {
   dateChanged: false,
   movedFrom: null,
   wasTbd: false,
+  newPlace: null,
+  newRoute: false,
   repeats: null,
   isNew: false,
   hidden: null,

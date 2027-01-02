@@ -97,7 +97,7 @@ export type MyStatus =
   | { kind: "rsvp"; response: Response; racing: boolean; volunteering: boolean; spectating: boolean }
   | null;
 
-/** How long an event says it was rescheduled. */
+/** How long an event says it was rescheduled, or has a new location or route. */
 const DATE_CHANGED_MS = 14 * 24 * 60 * 60 * 1000;
 export function dateChangedLately(changedAt: string | null) {
   return changedAt !== null && Date.now() - Date.parse(changedAt) < DATE_CHANGED_MS;
@@ -110,6 +110,37 @@ export function rescheduledText({ movedFrom, startsAt, wasTbd }: { movedFrom: Da
   if (!movedFrom) return "Rescheduled";
   if (dayKey(movedFrom) === dayKey(startsAt)) return `New time · was ${formatTime(movedFrom)}`;
   return `Rescheduled · was ${formatShortDate(movedFrom)}`;
+}
+
+/** What `newPlaceOf` needs from the database. */
+export type PlaceRow = {
+  location_type: string;
+  location_name: string | null;
+  virtual_platform: string | null;
+  place_changed_at: string | null;
+  old_place: string | null;
+  old_address: string | null;
+};
+
+/** Where an event was before its location changed in the last 14 days (`was` is null for TBD), or null when it didn't. */
+export function newPlaceOf(row: PlaceRow): { was: string | null } | null {
+  if (!dateChangedLately(row.place_changed_at)) return null;
+  const now = row.location_type === "virtual" ? row.virtual_platform : row.location_name;
+  // The same name at another address: the address says what changed.
+  return { was: row.old_place === now ? (row.old_address ?? row.old_place) : row.old_place };
+}
+
+export type Change = { kind: "date" | "place" | "route"; text: string };
+
+/** What changed lately about an event, the date first. */
+export function changesOf(
+  event: Parameters<typeof rescheduledText>[0] & { dateChanged: boolean; newPlace: { was: string | null } | null; newRoute: boolean },
+): Change[] {
+  const changes: Change[] = [];
+  if (event.dateChanged) changes.push({ kind: "date", text: rescheduledText(event) });
+  if (event.newPlace) changes.push({ kind: "place", text: `New location · was ${event.newPlace.was ?? "TBD"}` });
+  if (event.newRoute) changes.push({ kind: "route", text: "New route" });
+  return changes;
 }
 
 /** A team camp, as named on the events in its schedule. */
@@ -178,6 +209,10 @@ export type EventSummary = {
   movedFrom: Date | null;
   /** Whether its time was still to be decided before that. */
   wasTbd: boolean;
+  /** Its location changed in the last 14 days, and where it was before. */
+  newPlace: { was: string | null } | null;
+  /** So did its route. */
+  newRoute: boolean;
   /** How it repeats, such as "Every Tuesday", or null when it doesn't. */
   repeats: string | null;
   /** Added since the member's last session, and they haven't opened it yet. */

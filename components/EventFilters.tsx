@@ -38,6 +38,8 @@ const RUNS: Record<RunType, string> = { road: "Road run", trail: "Trail run", tr
 const NEW = "New";
 const CANCELED = "Canceled";
 const RESCHEDULED = "Rescheduled";
+const NEW_PLACE = "New location";
+const NEW_ROUTE = "New route";
 
 export type { FilterChoices };
 
@@ -53,7 +55,7 @@ const filterGroups = ({ disciplines, admin, showsWsba }: FilterChoices): Group[]
   },
   { label: "Discipline", of: (e) => [e.discipline?.name], options: disciplines, icon: (o) => <DisciplineIcon name={o} /> },
   { label: "Runs", of: (e) => [e.runType && RUNS[e.runType], e.runWorkout && TRACK_WORKOUT], options: [...Object.values(RUNS), TRACK_WORKOUT] },
-  { label: "Changes", of: (e) => [e.isNew && NEW, e.canceled ? CANCELED : e.dateChanged && RESCHEDULED], options: [NEW, CANCELED, RESCHEDULED] },
+  { label: "Changes", of: (e) => [e.isNew && NEW, ...(e.canceled ? [CANCELED] : [e.dateChanged && RESCHEDULED, e.newPlace && NEW_PLACE, e.newRoute && NEW_ROUTE])], options: [NEW, CANCELED, RESCHEDULED, NEW_PLACE, NEW_ROUTE] },
   {
     label: "More",
     of: (e) => [

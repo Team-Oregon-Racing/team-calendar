@@ -2,7 +2,7 @@ import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
 import { getCancellations } from "@/lib/cancellations";
 import { isLoneGroup } from "@/lib/event-form";
-import { dateChangedLately, importedFrom, type Audience, type Camp, type CanceledPart, type EventType, type GroupVibe, type Hidden, type ImportSource, type MyStatus, type Response, type RunType, type Vibe } from "@/lib/event-types";
+import { dateChangedLately, newPlaceOf, importedFrom, type Audience, type Camp, type CanceledPart, type EventType, type GroupVibe, type Hidden, type ImportSource, type MyStatus, type Response, type RunType, type Vibe } from "@/lib/event-types";
 import { addDays, dayKey, distanceName, eventEnd, eventLocked, formatResult, type Units } from "@/lib/format";
 import { getSeriesEnds } from "@/lib/events";
 import { describeRule, repeatsText, withEnd } from "@/lib/recurrence";
@@ -129,6 +129,9 @@ export type EventDetail = {
   movedFrom: Date | null;
   /** Whether its time was still to be decided before that. */
   wasTbd: boolean;
+  /** Where it was before its location changed, and whether its route did, both lately. */
+  newPlace: { was: string | null } | null;
+  newRoute: boolean;
   /** How it repeats, such as "Every Tuesday". */
   repeats: string | null;
   /** Over: replies close, and ratings open (see lib/after-event.ts). */
@@ -230,6 +233,10 @@ type Row = {
   date_changed_at: string | null;
   moved_from: string | null;
   was_tbd: boolean;
+  place_changed_at: string | null;
+  old_place: string | null;
+  old_address: string | null;
+  route_changed_at: string | null;
   source: "manual" | "obra" | "wsba";
   organizer: { name: string; is_team: boolean; ridewithgps_url: string | null; logo_path: string | null; logo_dark_path: string | null } | null;
   discipline: { name: string } | null;
@@ -304,7 +311,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
        virtual_platform, join_url, run_type, run_workout, vibe, no_drop, no_leads, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        created_at, created_by, updated_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at, featured,
-       website_url, date_changed_at, moved_from, was_tbd, source, camp:camp_id (id, title),
+       website_url, date_changed_at, moved_from, was_tbd, place_changed_at, old_place, old_address, route_changed_at, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team, ridewithgps_url, logo_path, logo_dark_path),
        discipline:disciplines!events_discipline_id_fkey (name),
        subdiscipline:disciplines!events_subdiscipline_id_fkey (name),
@@ -575,6 +582,8 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     dateChanged: dateChangedLately(row.date_changed_at),
     movedFrom: row.moved_from ? new Date(row.moved_from) : null,
     wasTbd: row.was_tbd,
+    newPlace: ended ? null : newPlaceOf(row),
+    newRoute: !ended && dateChangedLately(row.route_changed_at),
     repeats: row.series_id ? withEnd(repeatsText(row.series?.rrule ?? null), seriesEnd) : null,
     ended,
     updatedAt: row.updated_at,

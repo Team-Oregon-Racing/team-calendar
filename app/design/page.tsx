@@ -1,3 +1,4 @@
+import { ChangeIcon } from "@/components/ChangeIcon";
 import { HighlightIcon } from "@/components/HighlightIcon";
 import { DisciplineIcon } from "@/components/DisciplineIcon";
 import { EventTypeIcon } from "@/components/EventTypeIcon";
@@ -337,6 +338,12 @@ export default function DesignPage() {
         </Card>
         <Card size="sm" strip={{ tone: "warning", content: <><CalendarIcon className="size-4 shrink-0" /> Rescheduled · was Sat, Jan 9</> }}>
           <p className="text-small">A yellow strip, when something changed.</p>
+        </Card>
+        <Card size="sm" strip={{ tone: "warning", content: <><ChangeIcon kind="place" /> New location · was The fountain</> }}>
+          <p className="text-small">The same for a new location.</p>
+        </Card>
+        <Card size="sm" strip={{ tone: "warning", content: <><ChangeIcon kind="route" /> New route</> }}>
+          <p className="text-small">And for a new route.</p>
         </Card>
         {(
           [

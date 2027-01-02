@@ -1,12 +1,13 @@
 import Link from "next/link";
+import { ChangeIcon } from "@/components/ChangeIcon";
 import { DidYouMakeIt } from "@/components/DidYouMakeIt";
 import { EventMeta } from "@/components/EventMeta";
 import { EventTags } from "@/components/EventTags";
 import { HighlightIcon } from "@/components/HighlightIcon";
 import { MyStatusBadge } from "@/components/MyStatusBadge";
 import { TeamOnly } from "@/components/TeamOnly";
-import { Badge, ButtonLink, CalendarIcon, CanceledIcon, Card, Heading, NoteLockIcon, RatingMarks, TextLink } from "@/components/ui";
-import { canceledLabels, highlightLabels, rescheduledText, type EventSummary, type PastInfo } from "@/lib/event-types";
+import { Badge, ButtonLink, CanceledIcon, Card, Heading, NoteLockIcon, RatingMarks, TextLink } from "@/components/ui";
+import { canceledLabels, changesOf, highlightLabels, type EventSummary, type PastInfo } from "@/lib/event-types";
 import { eventIn, withFrom } from "@/lib/back";
 import { dayKey, formatShortDate, formatTimeRange, wereGoing } from "@/lib/format";
 
@@ -145,10 +146,19 @@ function stripFor(event: EventSummary) {
   if (event.canceled) {
     return { tone: "error" as const, content: <><CanceledIcon className="size-4 shrink-0" /> {event.canceledPart ? canceledLabels[event.canceledPart] : "Canceled"}</> };
   }
-  if (event.dateChanged) {
+  const changes = changesOf(event);
+  if (changes.length > 0) {
     return {
       tone: "warning" as const,
-      content: <><CalendarIcon className="size-4 shrink-0" /> {rescheduledText(event)}</>,
+      content: (
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {changes.map(({ kind, text }) => (
+            <span key={kind} className="flex items-center gap-2">
+              <ChangeIcon kind={kind} /> {text}
+            </span>
+          ))}
+        </span>
+      ),
     };
   }
   if (event.highlights.length === 0) return undefined;
