@@ -6,7 +6,7 @@ import { fromReport } from "@/components/BackLink";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { ReportFilters } from "@/components/admin/ReportFilters";
 import { ReportTotals } from "@/components/admin/ReportTotals";
-import { Accordion, BarList, ButtonLink, Card, DownloadIcon, EmptyState, Heading, Logo, SearchIcon, StaffName, TextLink } from "@/components/ui";
+import { Accordion, BarList, Button, ButtonLink, Card, DownloadIcon, EmptyState, Heading, Logo, SearchIcon, StaffName, TextLink } from "@/components/ui";
 import type { Staff } from "@/lib/staff";
 import { eventTypeLabels } from "@/lib/event-types";
 import { formatMonthDay, percent } from "@/lib/format";
@@ -33,6 +33,7 @@ async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }
   // Members who aren't admins get the same "not found" as a missing page.
   if (!report) notFound();
   const { range, from, to, scope, kind, discipline } = report.choices;
+  const empty = report.events.length === 0;
   return (
     <>
       <ReportFilters
@@ -42,15 +43,21 @@ async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }
         kinds={options(eventTypeLabels)}
         disciplines={report.disciplines.map((d) => ({ value: d, label: d }))}
         beside={
-          report.events.length > 0 && (
-            <>
-              <PrintButton />
+          <>
+            <PrintButton disabled={empty} />
+            {/* A link can't be turned off, so it's a button while there's nothing to export. */}
+            {empty ? (
+              <Button variant="secondary" size="sm" disabled>
+                <DownloadIcon className="size-4" />
+                Export .csv
+              </Button>
+            ) : (
               <ButtonLink href={`/admin/reports/export?${reportQuery(report.choices)}`} size="sm">
                 <DownloadIcon className="size-4" />
                 Export .csv
               </ButtonLink>
-            </>
-          )
+            )}
+          </>
         }
       />
       <div className="hidden flex-col gap-4 print:flex">
@@ -61,7 +68,7 @@ async function Reports({ searchParams }: { searchParams: Promise<SearchParams> }
         {report.dates}
         <span className="block text-small font-normal text-weak">{report.covers}</span>
       </Heading>
-      {report.events.length === 0 ? (
+      {empty ? (
         <EmptyState icon={SearchIcon} title="No events to count">
           Try other dates, or fewer filters. Events count once they&apos;re over.
         </EmptyState>

@@ -7,6 +7,9 @@ import { Button, ChevronDownIcon, Select, TextInput, cn } from "@/components/ui"
 type Values = { range: string; from: string; to: string; scope: string; kind: string; discipline: string };
 type Options = { value: string; label: string }[];
 
+/** What a report covers until something is chosen: the same as readChoices in lib/reports. */
+const DEFAULTS = { range: "year", scope: "all", kind: "", discipline: "" };
+
 /**
  * What a report covers, behind a button as on the calendar. `beside` goes at the
  * other end of its row. Each choice goes in the address straight away, and the page comes back with the new numbers.
@@ -45,6 +48,8 @@ export function ReportFilters({
     start(() => router.replace(`${path}?${params}`, { scroll: false }));
   }
 
+  const filtered = now.range !== DEFAULTS.range || now.scope !== DEFAULTS.scope || now.kind !== "" || now.discipline !== "";
+
   const select = (key: keyof Values, label: string, options: Options) => (
     <Select label={label} marker={false} value={now[key]} onChange={(e) => choose({ [key]: e.target.value })}>
       {options.map((o) => (
@@ -62,6 +67,11 @@ export function ReportFilters({
           Filter
           <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
         </Button>
+        {filtered && (
+          <Button variant="tertiary" size="sm" className="px-2" onClick={() => choose(DEFAULTS)}>
+            Clear filters
+          </Button>
+        )}
         {beside && <div className="flex flex-wrap gap-2 sm:ml-auto">{beside}</div>}
       </div>
       <div id={fieldsId} hidden={!open} className={cn("gap-4 sm:grid-cols-2", open && "grid", pending && "opacity-60")}>

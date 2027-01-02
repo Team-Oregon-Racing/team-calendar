@@ -107,6 +107,7 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 - [ ] Switch to 25 mi. The pace group choice disappears. Save.
 - [ ] Winter Social: pick Not going and save. The counts change. Rides and races offer
       Not going too.
+- [ ] Adding a virtual event: **Platform** is a dropdown. **Something else…** asks for its name.
 - [ ] Zwift Team Ride shows a "Zwift" label with a screen icon, and a "Join on Zwift" link.
 - [ ] Tuesday No-Drop says "Repeats: Every Tuesday" with links to the next dates.
       Reply to one date: the other dates stay unanswered.
@@ -208,7 +209,8 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 - [ ] **Past suggestions** in **Admin** > **To do** say which admin answered, and who wrote the message.
 - [ ] **Reports:** **Admin** > **Reports** shows how many events there were and who came, this
       year to start with, with percentages. Tap **Filter** to change the dates or which events,
-      and the numbers follow. What's counted always shows under the dates. **Print PDF** leaves out the menus and has nobody's name. **Export .csv**
+      and the numbers follow. **Clear filters** beside it goes back to this year and all events. With nothing to
+      count, **Print PDF** and **Export .csv** are grayed out. What's counted always shows under the dates. **Print PDF** leaves out the menus and has nobody's name. **Export .csv**
       has no names either. **Events** lists every one, even at 0:
       ours first, then everyone else's. Open an event or a member from the lists: **Reports** at the top takes you
       back, with the same filters and the list still open. Under **Members**, **Export .csv with names** is for the club only.

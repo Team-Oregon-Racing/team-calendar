@@ -305,11 +305,11 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [ ] 14. The same way of choosing leads and sweeps everywhere (was 24)
 - [ ] 49. Choose whether a ride needs a lead or sweep at all
 - [ ] 5. Add attendees from a dropdown (was 13)
-- [ ] 13. Choose the virtual platform from a dropdown (was 23; it suggests names as you type)
+- [ ] 13. Choose the virtual platform from a dropdown (was 23; done, waiting to be checked)
 - [ ] 38. A second organizer
 - [ ] 42. Add and remove members
-- [ ] 36. Clear the filters on reports
-- [ ] 37. Turn off the export buttons instead of hiding them when there's nothing to export
+- [ ] 36. Clear the filters on reports (done, waiting to be checked)
+- [ ] 37. Turn off the export buttons instead of hiding them when there's nothing to export (done, waiting to be checked)
 
 ## New for members
 
