@@ -325,7 +325,7 @@ function Plan({ event, manage }: { event: Detail; manage?: ManageLeads }) {
   const units = event.myUnits;
   const many = event.options.length > 1;
   const distances = many ? "Distances" : "Distance";
-  const withGroups = event.options.some((o) => o.paceGroups.length > 0);
+  const withGroups = event.options.some((o) => o.paceGroups.some((g) => g.name || g.speedMinKph || g.speedMaxKph));
   const label = event.type === "race" ? (many ? "Categories" : "Category") : withGroups ? `${distances} / Pace` : distances;
   const wholeRide = event.ledByTeam ? event.wholeRide : null;
   if (event.options.length === 0 && event.paceGroups.length === 0 && !wholeRide) return null;
@@ -345,7 +345,7 @@ function Plan({ event, manage }: { event: Detail; manage?: ManageLeads }) {
           </DetailRow>
         )}
         {event.paceGroups.length > 0 && (
-          <DetailRow label="Pace groups">
+          <DetailRow label={event.paceGroups.some((g) => g.name) ? "Pace groups" : event.paceGroups.some((g) => g.speedMinKph || g.speedMaxKph) ? "Pace" : "Lead and sweep"}>
             <PaceGroupList groups={event.paceGroups} event={event} manage={manage} />
           </DetailRow>
         )}
@@ -391,14 +391,17 @@ function PaceGroupList({ groups, event, manage }: { groups: PaceGroup[]; event: 
       {groups.map((g) => {
         const speed = formatGroupSpeed(g, event.myUnits, event.type === "run");
         return (
-          <li key={g.id} className="flex flex-col gap-1 rounded-md bg-fill-weak p-3">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p>
-                <span className="font-semibold">{g.name}</span>
-                {speed && <span className="text-small text-weak"> · {speed}</span>}
-              </p>
-              {g.vibe && <Tag size="sm">{vibeLabels[g.vibe]}</Tag>}
-            </div>
+          <li key={g.id} className="flex flex-col gap-1 rounded-md bg-fill-weaker p-3">
+            {/* The only pace group under a distance has no name. */}
+            {(g.name || speed) && (
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p>
+                  <span className="font-semibold">{g.name ?? speed}</span>
+                  {g.name && speed && <span className="text-small text-weak"> · {speed}</span>}
+                </p>
+                {g.vibe && <Tag size="sm">{vibeLabels[g.vibe]}</Tag>}
+              </div>
+            )}
             {g.description && <p className="text-small text-weak">{g.description}</p>}
             {/* Other clubs pick their own. */}
             {event.ledByTeam && <LeadAndSweep of={g} event={event} manage={manage} />}
@@ -534,7 +537,7 @@ function RideRosters({ event }: { event: Detail }) {
 function PaceGroupRoster({ group, riders }: { group: PaceGroup; riders: string }) {
   return (
     <Card size="sm">
-      <Roster title={`${group.name}: ${riders.toLowerCase()}`} people={withRoles(group.riders, group)} notes />
+      <Roster title={group.name ? `${group.name}: ${riders.toLowerCase()}` : riders} people={withRoles(group.riders, group)} notes />
     </Card>
   );
 }

@@ -1,4 +1,5 @@
 import { io } from "next/cache";
+import { isLoneGroup, wholeName } from "@/lib/event-form";
 import { isRideOrRun, type Audience, type EventType, type Response } from "@/lib/event-types";
 import type { Volunteer } from "@/lib/lead-needs";
 import { getWtfnbIds } from "@/lib/members";
@@ -94,7 +95,8 @@ export async function getLeadDates(id: string): Promise<{ title: string; dates: 
         .sort((a, b) => a.sort - b.sort)
         .flatMap((g) => {
           const distance = d.event_options.length > 1 && d.event_options.find((o) => o.id === g.option_id)?.name;
-          const group = distance ? `${distance} · ${g.name}` : g.name;
+          const lone = isLoneGroup(g.option_id, d.pace_groups.map((x) => x.option_id), d.event_options.length);
+          const group = lone ? distance || wholeName(event.type) : distance ? `${distance} · ${g.name}` : g.name;
           return [
             { groupId: g.id, group, role: "lead" as const, current: g.lead_id ?? "" },
             { groupId: g.id, group, role: "sweep" as const, current: g.sweep_id ?? "" },

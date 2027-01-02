@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { NO_SUBTYPE, type EventForm, type FormChoices, type LinkKind, type SeriesInfo } from "@/lib/event-form";
+import { NO_SUBTYPE, isWholeName, type EventForm, type FormChoices, type LinkKind, type SeriesInfo } from "@/lib/event-form";
 import { isRideOrRun, type Audience, type EventType, type GroupVibe, type RunType, type Vibe } from "@/lib/event-types";
 import { importedFrom, type ImportSource } from "@/lib/event-types";
 import { clockTime, dayKey, eventLocked, fromKm, isDistanceName, paceFromKph, type Units } from "@/lib/format";
@@ -117,7 +117,7 @@ export async function getOpenSpots(client?: SupabaseClient): Promise<OpenSpot[]>
           key: `${g.id}-${role}`,
           role,
           groupId: g.id,
-          group: g.whole_ride ? null : g.name,
+          group: isWholeName(g.name) ? null : g.name,
           was: out && { name: out.full_name || "A member", staff: staffOf(out.role) },
           eventId: g.event.id,
           title: g.event.title,
@@ -405,7 +405,8 @@ function toForm(data: EventRow, units: Units): EventForm {
       key: g.id,
       id: g.id,
       optionKey: g.option_id ?? "",
-      name: g.name,
+      // A lone pace group without a name was filled in on save, too.
+      name: !g.whole_ride && (isWholeName(g.name) || data.options.some((o) => o.id === g.option_id && o.name === g.name)) ? "" : g.name,
       speedMin: speed(g.speed_min_kph),
       speedMax: speed(g.speed_max_kph),
       description: g.description,

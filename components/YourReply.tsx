@@ -319,7 +319,9 @@ function RideFields({ event }: { event: ReplyEvent }) {
   // Pace groups under the chosen distance, plus any that belong to the whole ride.
   const option = event.options.find((o) => o.id === optionId);
   const groups = [...(option?.paceGroups ?? []), ...event.paceGroups];
-  const showGroups = event.options.length === 0 ? event.paceGroups.length > 0 : optionId !== "" && groups.length > 0;
+  // The only pace group under a distance has no name, and everyone on it is in it.
+  const onlyGroup = groups.find((g) => g.name === null)?.id ?? null;
+  const showGroups = !onlyGroup && (event.options.length === 0 ? event.paceGroups.length > 0 : optionId !== "" && groups.length > 0);
 
   return (
     <>
@@ -352,6 +354,7 @@ function RideFields({ event }: { event: ReplyEvent }) {
         </ChoiceGroup>
       )}
 
+      {onlyGroup && <input type="hidden" name="paceGroupId" value={onlyGroup} />}
       {showGroups && (
         <ChoiceGroup legend="Pace group" optional>
           {groups.map((g) => (

@@ -1,6 +1,7 @@
 import { avatarUrl } from "@/lib/avatar";
 import { io } from "next/cache";
 import { getCancellations } from "@/lib/cancellations";
+import { isLoneGroup } from "@/lib/event-form";
 import { dateChangedLately, importedFrom, type Audience, type Camp, type CanceledPart, type EventType, type GroupVibe, type Hidden, type ImportSource, type MyStatus, type Response, type RunType, type Vibe } from "@/lib/event-types";
 import { addDays, dayKey, eventEnd, eventLocked, formatResult, type Units } from "@/lib/format";
 import { getSeriesEnds } from "@/lib/events";
@@ -20,7 +21,8 @@ export type Link = { id: string; label: string; url: string; site: string | null
 
 export type PaceGroup = {
   id: string;
-  name: string;
+  /** Null for the only pace group under its distance, as there's no other to tell it from. */
+  name: string | null;
   speedMinKph: number | null;
   speedMaxKph: number | null;
   description: string;
@@ -151,7 +153,7 @@ export type EventDetail = {
   /** Whether I have said I identify as WTFNB+ (needed for WTFNB+ only events). */
   myWtfnb: boolean;
   /** The pace groups I lead or sweep, by name. */
-  /** `group` is null for the whole ride. */
+  /** `group` is the distance for the only pace group under it, and null for the whole ride. */
   myRoles: { role: "lead" | "sweep"; group: string | null }[];
   myUnits: Units;
   /** Whether I can offer to take an open lead or sweep spot. Admins choose people instead. */
@@ -395,25 +397,32 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
   const isGoing = (r: Row["rsvps"][number]) => r.response === "going" || r.response === "registered";
   const goingRiders = isRace ? [] : replies.filter(isGoing);
 
+  const wholeRide = row.pace_groups.find((g) => g.whole_ride);
+  const groups = row.pace_groups.filter((g) => !g.whole_ride).sort((a, b) => a.sort - b.sort);
+  const groupIds = new Set(groups.map((g) => g.id));
+  const groupOption = new Map(groups.map((g) => [g.id, g.option_id]));
+  const groupDistances = groups.map((g) => g.option_id);
+  const isLone = (g: Row["pace_groups"][number]) => isLoneGroup(g.option_id, groupDistances, row.event_options.length);
+  // With only one distance, everyone is on it, and the same goes for its pace groups.
+  const onlyOption = !isRace && row.event_options.length === 1 ? row.event_options[0].id : null;
+  const groupOf = (r: Row["rsvps"][number]) =>
+    r.pace_group_id && groupIds.has(r.pace_group_id)
+      ? r.pace_group_id
+      : (groups.find((g) => isLone(g) && g.option_id === (r.option_id ?? onlyOption))?.id ?? null);
+
   const paceGroup = (g: Row["pace_groups"][number]): PaceGroup => ({
     id: g.id,
-    name: g.name,
+    name: isLone(g) ? null : g.name,
     speedMinKph: g.speed_min_kph,
     speedMaxKph: g.speed_max_kph,
     description: g.description,
     vibe: row.vibe === "mixed" ? g.vibe : null,
     lead: g.lead_id ? person(g.lead_id) : null,
     sweep: g.sweep_id ? person(g.sweep_id) : null,
-    riders: people(goingRiders.filter((r) => r.pace_group_id === g.id)),
+    riders: people(goingRiders.filter((r) => groupOf(r) === g.id)),
   });
-  const wholeRide = row.pace_groups.find((g) => g.whole_ride);
-  const groups = row.pace_groups.filter((g) => !g.whole_ride).sort((a, b) => a.sort - b.sort);
-  const groupIds = new Set(groups.map((g) => g.id));
-  const groupOption = new Map(groups.map((g) => [g.id, g.option_id]));
 
   // A rider's distance comes from their pace group when they picked one.
-  // With only one distance, everyone is on it.
-  const onlyOption = !isRace && row.event_options.length === 1 ? row.event_options[0].id : null;
   const optionOf = (r: Row["rsvps"][number]) =>
     (r.pace_group_id && groupIds.has(r.pace_group_id) ? groupOption.get(r.pace_group_id) : null) ??
     r.option_id ??
@@ -434,7 +443,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
         links: links(o.id),
         paceGroups: groups.filter((g) => g.option_id === o.id).map(paceGroup),
         noPaceGroup: people(
-          goingRiders.filter((r) => optionOf(r) === o.id && !(r.pace_group_id && groupIds.has(r.pace_group_id))),
+          goingRiders.filter((r) => optionOf(r) === o.id && !groupOf(r)),
         ),
         registered: people(
           racers.filter((r) => r.response === "registered" && r.rsvp_categories.some((c) => c.option_id === o.id)),
@@ -550,8 +559,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     goingOther: people(
       goingRiders.filter((r) => {
         const option = optionOf(r);
-        const inGroup = r.pace_group_id && groupIds.has(r.pace_group_id);
-        return !inGroup && !(option && optionIds.has(option));
+        return !groupOf(r) && !(option && optionIds.has(option));
       }),
     ),
     maybe: people(replies.filter((r) => r.response === "maybe" || (!isRace && r.response === "considering"))),
@@ -588,10 +596,14 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
         }
       : null,
     myWtfnb: wtfnb.has(me ?? ""),
-    myRoles: [...groups, ...(wholeRide ? [wholeRide] : [])].flatMap((g) => [
-      ...(g.lead_id === me ? [{ role: "lead" as const, group: g.whole_ride ? null : g.name }] : []),
-      ...(g.sweep_id === me ? [{ role: "sweep" as const, group: g.whole_ride ? null : g.name }] : []),
-    ]),
+    myRoles: [...groups, ...(wholeRide ? [wholeRide] : [])].flatMap((g) => {
+      const distance = (options.length > 1 && options.find((o) => o.id === g.option_id)?.name) || null;
+      const group = g.whole_ride ? null : isLone(g) ? distance : g.name;
+      return [
+        ...(g.lead_id === me ? [{ role: "lead" as const, group }] : []),
+        ...(g.sweep_id === me ? [{ role: "sweep" as const, group }] : []),
+      ];
+    }),
     canVolunteer:
       (row.organizer?.is_team ?? false) &&
       row.canceled_at === null &&

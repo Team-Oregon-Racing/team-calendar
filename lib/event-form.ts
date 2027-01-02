@@ -143,6 +143,21 @@ export type FormChoices = {
 
 /** What the lead and sweep of a ride or run without pace groups are saved under. */
 export const wholeName = (type: EventType) => (type === "run" ? "Entire run" : "Entire ride");
+/** Also what a lone pace group is saved under, unless its distance can name it. */
+export const isWholeName = (name: string) => name === "Entire ride" || name === "Entire run";
+
+/**
+ * Whether a pace group is the only one under its distance (or of an event
+ * without distances). It needs no name, as there's no other to tell it from.
+ * `all` has the distance of every pace group, lone or not.
+ */
+export const isLoneGroup = (distance: string | null, all: (string | null)[], distances: number) =>
+  all.filter((d) => (d || null) === (distance || null)).length === 1 &&
+  (distance ? all.every(Boolean) : distances === 0);
+
+/** Nothing was filled in, so it isn't saved. */
+export const isBlankGroup = (g: FormPaceGroup) =>
+  ![g.name, g.speedMin, g.speedMax, g.description].some((v) => v.trim()) && !g.leadId && !g.sweepId;
 
 /**
  * Who already has a spot, and which, such as "leading A group". Each person can
@@ -153,7 +168,7 @@ export function takenSpots(spots: { groupId: string; group: string; role: "lead"
   return new Map(
     spots
       .filter((s) => s.who && !(s.groupId === except.groupId && s.role === except.role))
-      .map((s) => [s.who, `${s.role === "lead" ? "leading" : "sweeping"}${s.group && !s.group.startsWith("Entire ") ? ` ${s.group}` : ""}`]),
+      .map((s) => [s.who, `${s.role === "lead" ? "leading" : "sweeping"}${s.group && !isWholeName(s.group) ? ` ${s.group}` : ""}`]),
   );
 }
 

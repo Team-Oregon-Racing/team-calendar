@@ -1,7 +1,7 @@
 // Checks the event form and turns it into what the database saves. Used when
 // an admin saves an event and when a member suggests one. Server only.
 
-import { EVENT_PAGES, NEW_ORGANIZER, NO_SUBTYPE, wholeName, type EventForm } from "@/lib/event-form";
+import { EVENT_PAGES, NEW_ORGANIZER, NO_SUBTYPE, isBlankGroup, isLoneGroup, wholeName, type EventForm } from "@/lib/event-form";
 import { hasAudience, isRideOrRun } from "@/lib/event-types";
 import { kphFromPace, toKm, type Units } from "@/lib/format";
 import { repeatDates } from "@/lib/recurrence";
@@ -103,24 +103,28 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
   const optionKeys = new Set(options.map((o) => o.key));
 
   const paceGroups = [];
-  for (const g of isRide ? f.paceGroups : []) {
-    if (g.wholeRide) continue;
-    const empty = !g.name.trim() && !g.speedMin.trim() && !g.speedMax.trim() && !g.leadId && !g.sweepId;
-    if (empty) continue;
-    // A pace group under a distance that was removed goes with it.
-    if (g.optionKey && !optionKeys.has(g.optionKey)) continue;
-    if (!g.name.trim()) return { error: "Give every pace group a name, such as A group." };
+  // A pace group under a distance that was removed goes with it.
+  const filledGroups = (isRide ? f.paceGroups : []).filter(
+    (g) => !g.wholeRide && !isBlankGroup(g) && (!g.optionKey || optionKeys.has(g.optionKey)),
+  );
+  const groupDistances = filledGroups.map((g) => g.optionKey);
+  for (const g of filledGroups) {
+    const lone = isLoneGroup(g.optionKey, groupDistances, options.length);
+    const distance = options.length > 1 && options.find((o) => o.key === g.optionKey)?.name;
+    const name = g.name.trim() || (lone ? distance || wholeName(f.type) : "");
+    const where = lone ? distance || "Pace group" : name;
+    if (!name) return { error: "Give every pace group a name, such as A group." };
     const min = speed(g.speedMin, "slowest");
     const max = speed(g.speedMax, "fastest");
-    if ("error" in min) return { error: `${g.name.trim()}: ${min.error}` };
-    if ("error" in max) return { error: `${g.name.trim()}: ${max.error}` };
+    if ("error" in min) return { error: `${where}: ${min.error}` };
+    if ("error" in max) return { error: `${where}: ${max.error}` };
     if (min.ok && max.ok && Number(min.ok) > Number(max.ok)) {
-      return { error: `For ${g.name}, the slowest ${isRun ? "pace" : "speed"} is faster than the fastest.` };
+      return { error: `${where}: the slowest ${isRun ? "pace" : "speed"} is faster than the fastest.` };
     }
     paceGroups.push({
       id: g.id ?? "",
       option_key: g.optionKey,
-      name: g.name.trim(),
+      name,
       speed_min_kph: min.ok,
       speed_max_kph: max.ok,
       description: g.description.trim(),

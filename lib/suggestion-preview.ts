@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { avatarUrl } from "@/lib/avatar";
 import { linkSite, type EventDetail, type Person } from "@/lib/event-detail";
-import { wholeName, type EventForm, type FormChoices } from "@/lib/event-form";
+import { isBlankGroup, isLoneGroup, wholeName, type EventForm, type FormChoices } from "@/lib/event-form";
 import { datesOf, webAddress } from "@/lib/event-payload";
 import { hasAudience, isRideOrRun } from "@/lib/event-types";
 import { atTime, dayKey, kphFromPace, startOfDay, toKm } from "@/lib/format";
@@ -76,12 +76,15 @@ export async function previewSuggestion(id: string, f: EventForm, choices: FormC
       const site = linkSite(url, l.kind);
       return [{ id: l.key, url, label: l.label.trim() || (site ? "Route" : "Link"), site }];
     });
+  const filledOptions = (isRide || f.type === "race" ? f.options : []).filter((o) => o.name.trim() || o.distance.trim());
+  const filledGroups = spots.filter((g) => !g.wholeRide && !isBlankGroup(g));
+  const groupDistances = filledGroups.map((g) => g.optionKey);
   const groups = (optionKey: string) =>
-    spots
-      .filter((g) => !g.wholeRide && g.optionKey === optionKey && g.name.trim())
+    filledGroups
+      .filter((g) => g.optionKey === optionKey)
       .map((g) => ({
         id: g.key,
-        name: g.name.trim(),
+        name: isLoneGroup(g.optionKey, groupDistances, filledOptions.length) ? null : g.name.trim() || "New pace group",
         speedMinKph: speed(g.speedMin),
         speedMaxKph: speed(g.speedMax),
         description: g.description.trim(),
@@ -90,9 +93,7 @@ export async function previewSuggestion(id: string, f: EventForm, choices: FormC
         sweep: person(g.sweepId),
         riders: [],
       }));
-  const options = (isRide || f.type === "race" ? f.options : [])
-    .filter((o) => o.name.trim() || o.distance.trim())
-    .map((o) => ({
+  const options = filledOptions.map((o) => ({
       id: o.key,
       name: o.name.trim() || `${o.distance.trim()} ${units === "mph" ? "mi" : "km"}`,
       distanceKm: km(o.distance),
@@ -107,7 +108,7 @@ export async function previewSuggestion(id: string, f: EventForm, choices: FormC
       considering: [],
     }));
   const whole = spots.find((g) => g.wholeRide);
-  const hasGroups = spots.some((g) => !g.wholeRide && g.name.trim());
+  const hasGroups = filledGroups.length > 0;
 
   const discipline = (disciplineId: string) => choices.disciplines.find((d) => d.id === disciplineId)?.name ?? null;
   const noDiscipline = f.type === "run" || f.type === "off_bike";

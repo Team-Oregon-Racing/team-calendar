@@ -1,4 +1,5 @@
 import { io } from "next/cache";
+import { isWholeName } from "@/lib/event-form";
 import type { EventType } from "@/lib/event-types";
 import { staffOf, type Staff } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
@@ -54,7 +55,7 @@ const toOffer = (r: Row): Offer => ({
   status: r.status,
   reply: r.reply,
   groupId: r.spot.id,
-  group: r.spot.whole_ride ? null : r.spot.name,
+  group: isWholeName(r.spot.name) ? null : r.spot.name,
   who: r.member?.full_name || "A member",
   staff: staffOf(r.member?.role),
   eventId: r.spot.event.id,

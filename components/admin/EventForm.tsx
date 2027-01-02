@@ -26,6 +26,7 @@ import {
   NEW_ORGANIZER,
   NO_SUBTYPE,
   WORKOUT,
+  isLoneGroup,
   takenSpots,
   wholeName,
   VIRTUAL_PLATFORMS,
@@ -219,6 +220,8 @@ export function EventForm({
     set({ links: form.links.map((l) => (l.key === key ? { ...l, ...patch } : l)) });
 
   const realGroups = form.paceGroups.filter((g) => !g.wholeRide);
+  /** It needs no name until there's another to tell it from. */
+  const isLone = (g: FormPaceGroup) => isLoneGroup(g.optionKey, realGroups.map((x) => x.optionKey), form.options.length);
   const groupsFor = (optionKey: string) => realGroups.filter((g) => g.optionKey === optionKey);
   /** The lead and sweep of a ride without pace groups. */
   const wholeRide = form.paceGroups.find((g) => g.wholeRide);
@@ -327,8 +330,9 @@ export function EventForm({
   const spotGroups = realGroups.length > 0 ? realGroups : form.paceGroups;
   const taken = (g: FormPaceGroup | undefined, role: "lead" | "sweep") =>
     takenSpots(
-      spotGroups.flatMap(({ key, name, wholeRide: whole, leadId, sweepId }) => {
-        const group = whole ? "" : name || "another group";
+      spotGroups.flatMap((spot) => {
+        const { key, name, wholeRide: whole, leadId, sweepId } = spot;
+        const group = whole || (isLone(spot) && realGroups.length === 1) ? "" : name || "another group";
         return [
           { groupId: key, group, role: "lead" as const, who: leadId },
           { groupId: key, group, role: "sweep" as const, who: sweepId },
@@ -350,14 +354,16 @@ export function EventForm({
     );
 
   const paceGroupFields = (g: FormPaceGroup) => (
-    <Row key={g.key} title={g.name || "New pace group"} onRemove={() => set({ paceGroups: form.paceGroups.filter((x) => x.key !== g.key) })}>
-      <TextInput
-        label="Name"
-        missing="Please name this pace group, such as A group"
-        placeholder="A group"
-        value={g.name}
-        onChange={(e) => updateGroup(g.key, { name: e.target.value })}
-      />
+    <Row key={g.key} title={isLone(g) ? "Pace group" : g.name || "New pace group"} onRemove={() => set({ paceGroups: form.paceGroups.filter((x) => x.key !== g.key) })}>
+      {!isLone(g) && (
+        <TextInput
+          label="Name"
+          missing="Please name this pace group, such as A group"
+          placeholder="A group"
+          value={g.name}
+          onChange={(e) => updateGroup(g.key, { name: e.target.value })}
+        />
+      )}
       <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
         <TextInput
           label={isRun ? `Slowest pace (${paceUnit})` : `Slowest speed (${speedUnit})`}

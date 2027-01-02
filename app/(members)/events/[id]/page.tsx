@@ -61,13 +61,13 @@ function leadSpots(event: Detail): LeadSpot[] {
   const groups = [
     ...event.options.flatMap((o) => {
       const distance = isDistanceName(o.name, o.distanceKm) ? formatDistance(o.distanceKm!, event.myUnits) : o.name;
-      return o.paceGroups.map((g) => ({ ...g, name: many ? `${distance} · ${g.name}` : g.name }));
+      return o.paceGroups.map((g) => ({ ...g, name: many ? [distance, g.name].filter(Boolean).join(" · ") : g.name }));
     }),
     ...event.paceGroups,
     ...(event.wholeRide ? [{ ...event.wholeRide, name: wholeName(event.type) }] : []),
   ];
   return groups.flatMap((g) =>
-    (["lead", "sweep"] as const).map((role) => ({ groupId: g.id, group: g.name, role, current: g[role]?.id ?? "" })),
+    (["lead", "sweep"] as const).map((role) => ({ groupId: g.id, group: g.name ?? wholeName(event.type), role, current: g[role]?.id ?? "" })),
   );
 }
 

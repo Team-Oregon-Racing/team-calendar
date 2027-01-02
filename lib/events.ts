@@ -376,7 +376,9 @@ function leadlessGroups(row: Row, units: Units): string[] {
     .sort((a, b) => (a.option?.sort ?? 0) - (b.option?.sort ?? 0) || a.sort - b.sort)
     .map(({ name, option }) => {
       if (!many || !option) return name;
-      return `${name} (${isDistanceName(option.name, option.distance_km) ? formatDistance(option.distance_km!, units) : option.name})`;
+      const distance = isDistanceName(option.name, option.distance_km) ? formatDistance(option.distance_km!, units) : option.name;
+      const lone = row.pace_groups.filter((g) => g.option?.id === option.id).length === 1;
+      return lone ? distance : `${name} (${distance})`;
     });
 }
 
