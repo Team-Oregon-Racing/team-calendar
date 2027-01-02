@@ -91,9 +91,6 @@ export function MonthGrid({
   const leadingBlanks = (weekdayOf(first) + 6) % 7;
   const byDay = eventsByDay(month, events);
 
-  const marks = new Set([...byDay.values()].flat().filter((e) => !e.canceled).map(mineOf));
-  const key = KEY.filter(([mark]) => marks.has(mark));
-
   // The day whose events are open in the drawer.
   const [openDay, setOpenDay] = useState<string | null>(initialDay ?? null);
   const dayEvents = (openDay && byDay.get(openDay)) || [];
@@ -125,16 +122,14 @@ export function MonthGrid({
             </li>
           ))}
         </ol>
-        {key.length > 0 && (
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-4 text-tiny text-weak">
-            {key.map(([mark, label]) => (
-              <li key={mark} className="flex items-center gap-2">
-                <Mark mine={mark} />
-                {label}
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-4 text-tiny text-weak">
+          {KEY.map(([mark, label]) => (
+            <li key={mark} className="flex items-center gap-2">
+              <Mark mine={mark} />
+              {label}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <Drawer
