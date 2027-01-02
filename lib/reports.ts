@@ -103,8 +103,8 @@ export type Report = {
   members: { id: string; name: string; staff: Staff | null; events: number; confirmed: number; races: number; volunteered: number; led: number; swept: number }[];
 };
 
-/** The words for a kind of event, without the emoji. */
-const kindName = (type: EventType) => eventTypeLabels[type].replace(/^[^A-Za-z]+/, "");
+/** The words for a kind of event. */
+const kindName = (type: EventType) => eventTypeLabels[type];
 
 /** Null for anyone who isn't an admin. */
 export async function getReport(params: SearchParams): Promise<Report | null> {

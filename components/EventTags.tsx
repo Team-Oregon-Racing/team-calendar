@@ -57,7 +57,12 @@ export function EventTags({
         <EventTypeIcon type={event.type} />
         {kindLabel(event.type, event.runType)}
       </Tag>
-      {inCamp && <Tag size={size}>{eventTypeLabels.camp}</Tag>}
+      {inCamp && (
+        <Tag size={size}>
+          <EventTypeIcon type="camp" />
+          {eventTypeLabels.camp}
+        </Tag>
+      )}
       {discipline && (
         <Tag size={size}>
           <DisciplineIcon name={discipline} />
