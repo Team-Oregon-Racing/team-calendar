@@ -64,7 +64,7 @@ function filledExtras(f: Form): Extra[] {
 
 /** What's still to come on a new event, so nobody misses the good parts. */
 function nextUp(step: number, type: EventType) {
-  if (step === 1) return "Next: its title and organizer, then where and when it is.";
+  if (step === 1) return "Next: details, then where and when it is.";
   if (step === 2) return "Next: where and when it is.";
   const rest = {
     ride: "pace groups, a lead and sweep, and route links.",
