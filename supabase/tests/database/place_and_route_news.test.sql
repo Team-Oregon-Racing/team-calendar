@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(25);
 
 -- Made-up people (never real members)
 insert into public.invites (email, full_name, role) values ('amy@example.com', 'Amy Admin', 'admin');
@@ -26,8 +26,13 @@ $$ update public.events set location_name = place, address = addr where id = ('0
 select pg_temp.move(1, 'the shop ', '1 Main St');
 select is(pg_temp.place(1), 'none', 'Tidying the name is not a move');
 select pg_temp.move(1, 'The shop, back door', '1 Main St');
-select is(pg_temp.place(1), 'none', 'Nor is another name for the same address');
+select is(pg_temp.place(1), 'was the shop ', 'Another name at the same address is');
 select pg_temp.move(1, 'The shop', '1 Main St');
+select is(pg_temp.place(1), 'none', 'and changing it back clears the note');
+select pg_temp.move(1, null, '1 Main St');
+select is(pg_temp.place(1), 'none', 'Leaving just the address is not a move');
+select pg_temp.move(1, 'The shop', '1 Main St');
+select is(pg_temp.place(1), 'none', 'Nor is naming it again');
 select pg_temp.move(1, 'The park', '2 Oak St');
 select is(pg_temp.place(1), 'was The shop', 'A new place says where it was');
 select pg_temp.move(1, 'The cafe', '3 Elm St');
