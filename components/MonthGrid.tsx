@@ -32,7 +32,7 @@ function mineOf({ my }: EventSummary): Mine {
   return my.response === "maybe" || my.response === "considering" ? "maybe" : "going";
 }
 
-/** What the marks mean, for the key under the calendar. My events only has the first three. */
+/** What the marks mean, for the key under the calendar. */
 const KEY: [Mine, string][] = [
   ["leading", "Leading or sweeping"],
   ["going", "Going"],
@@ -127,7 +127,7 @@ export function MonthGrid({
           ))}
         </ol>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-4 text-tiny text-weak">
-          {(mine ? KEY.slice(0, 3) : KEY).map(([mark, label]) => (
+          {KEY.map(([mark, label]) => (
             <li key={mark} className="flex items-center gap-2">
               <span className="flex sm:hidden">
                 <Mark mine={mark} />
