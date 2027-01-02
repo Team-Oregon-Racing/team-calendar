@@ -10,7 +10,20 @@ import { TeamOnly } from "@/components/TeamOnly";
 import { Volunteer } from "@/components/Volunteer";
 import { FillSpot, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { YourReply } from "@/components/YourReply";
-import { CalendarIcon, CoffeeIcon, PinIcon, RepeatIcon, RouteIcon } from "@/components/ui/icons";
+import {
+  CalendarIcon,
+  CoffeeIcon,
+  GlobeIcon,
+  GroupIcon,
+  InfoIcon,
+  LinkIcon,
+  PencilIcon,
+  PinIcon,
+  RepeatIcon,
+  RouteIcon,
+  ScreenIcon,
+  type IconProps,
+} from "@/components/ui/icons";
 import { Alert, Avatar, Badge, Card, DownloadLink, ExternalLink, Heading, PartnerLogo, RolePlate, Tag, TextLink } from "@/components/ui";
 import type { AfterEvent as After } from "@/lib/after-event";
 import type { EventDetail as Detail, Link, Option, PaceGroup, Person } from "@/lib/event-detail";
@@ -199,7 +212,7 @@ function countText({ type, counts, ended, cameToo }: Detail) {
   return parts.join(" · ");
 }
 
-const detailRows = "flex flex-col gap-4";
+const detailRows = "flex flex-col gap-5";
 
 function Details({ event }: { event: Detail }) {
   const where =
@@ -222,7 +235,7 @@ function Details({ event }: { event: Detail }) {
     <Card size="sm">
       <dl className={detailRows}>
         {event.camp && (
-          <DetailRow label="Part of">
+          <DetailRow label="Part of" icon={CalendarIcon}>
             <p>
               <TextLink as={HereLink} href={`/events/${event.camp.id}`}>
                 {event.camp.title}
@@ -230,9 +243,9 @@ function Details({ event }: { event: Detail }) {
             </p>
           </DetailRow>
         )}
-        {event.rideArea && <DetailRow label="Route" icon={<RouteIcon className="mt-0.5 size-4 shrink-0" />}>{event.rideArea}</DetailRow>}
+        {event.rideArea && <DetailRow label="Route" icon={RouteIcon}>{event.rideArea}</DetailRow>}
         {(where || event.rolloutTime) && (
-          <DetailRow label={whereLabel} icon={<PinIcon className="mt-0.5 size-4 shrink-0" />}>
+          <DetailRow label={whereLabel} icon={event.locationType === "virtual" ? ScreenIcon : PinIcon}>
             {event.rolloutTime && (
               <p className="font-semibold">
                 {formatMeeting(event.startsAt, event.rolloutTime)}
@@ -242,17 +255,17 @@ function Details({ event }: { event: Detail }) {
           </DetailRow>
         )}
         {event.cafeStop && (
-          <DetailRow label="Café stop" icon={<CoffeeIcon className="mt-0.5 size-4 shrink-0" />}>
+          <DetailRow label="Café stop" icon={CoffeeIcon}>
             {event.cafeName ? <Place name={event.cafeName} address={event.cafeAddress} url={null} /> : <p>TBD</p>}
           </DetailRow>
         )}
         {(event.endName || event.endAddress) && (
-          <DetailRow label="Ends at">
+          <DetailRow label="Ends at" icon={PinIcon}>
             <Place name={event.endName} address={event.endAddress} url={null} />
           </DetailRow>
         )}
         {event.series && (
-          <DetailRow label="Repeats" icon={<RepeatIcon className="mt-0.5 size-4 shrink-0" />}>
+          <DetailRow label="Repeats" icon={RepeatIcon}>
             <p>{event.series.summary}</p>
             {event.series.next.length > 0 && (
               <ul className="flex flex-wrap gap-x-4 gap-y-1">
@@ -268,7 +281,7 @@ function Details({ event }: { event: Detail }) {
           </DetailRow>
         )}
         {event.organizer && (
-          <DetailRow label="Organizer">
+          <DetailRow label="Organizer" icon={GroupIcon}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               {event.organizerLogo && <PartnerLogo {...event.organizerLogo} />}
               <p>{event.organizer}</p>
@@ -277,22 +290,22 @@ function Details({ event }: { event: Detail }) {
           </DetailRow>
         )}
         {event.websiteUrl && (
-          <DetailRow label="Website">
+          <DetailRow label="Website" icon={GlobeIcon}>
             <ExternalLink url={event.websiteUrl}>Event website</ExternalLink>
           </DetailRow>
         )}
         {event.registrationUrl && (
-          <DetailRow label="Registration">
+          <DetailRow label="Registration" icon={PencilIcon}>
             <ExternalLink url={event.registrationUrl}>Register on the race website</ExternalLink>
           </DetailRow>
         )}
         {event.links.length > 0 && (
-          <DetailRow label="Links">
+          <DetailRow label="Links" icon={LinkIcon}>
             <LinkList links={event.links} />
           </DetailRow>
         )}
         {event.description && (
-          <DetailRow label="About">
+          <DetailRow label="About" icon={InfoIcon}>
             <p className="whitespace-pre-line">{event.description}</p>
           </DetailRow>
         )}
@@ -427,13 +440,17 @@ function Place({ name, address, url }: { name: string | null; address: string | 
   );
 }
 
-/** One section of a card, with a line above all but the first. Its label is on the left, or on top on phones. */
-function DetailRow({ label, icon, children }: { label: string; icon?: ReactNode; children: ReactNode }) {
+/** One section of a card. With an `icon`, it sits in a soft circle on the left, which sets the sections apart. */
+function DetailRow({ label, icon: Icon, children }: { label: string; icon?: (props: IconProps) => ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 border-stroke-weak not-first:border-t not-first:pt-4 sm:grid sm:grid-cols-[8rem_1fr] sm:gap-x-6">
-      <dt className="flex items-start gap-1 text-tiny font-semibold text-weak sm:pt-0.5">
-        {icon}
-        {label}
+    <div className={Icon ? "grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-1" : "flex flex-col gap-1"}>
+      <dt className={Icon ? "contents" : undefined}>
+        {Icon && (
+          <span className="row-span-2 grid size-10 place-items-center rounded-full bg-fill-brand-weak text-brand">
+            <Icon className="size-5" />
+          </span>
+        )}
+        <span className="text-tiny font-semibold text-weak">{label}</span>
       </dt>
       <dd className="flex flex-col gap-1 text-strong">{children}</dd>
     </div>
