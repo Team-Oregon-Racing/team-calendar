@@ -1,7 +1,7 @@
 # The list
 
-The list to work from, in two parts. The numbers never change. When an item is finished, move it from
-Backlog to Done. An asterisk (\*) means Katie hasn't checked it yet.
+The list to work from, in three parts. The numbers never change. Move an item to In progress when only
+part of it is built, and to Done when nothing is left. An asterisk (\*) means Katie hasn't checked it yet.
 
 ## Done
 
@@ -41,15 +41,21 @@ Backlog to Done. An asterisk (\*) means Katie hasn't checked it yet.
 - 63. "Distance / Pace"
 - 64. No secret keys in the code, its history or the browser
 
+## In progress
+
+Started, with something left to do.
+
+- 1. Stats and year wrapped. Done: the admin reports. Left: the year wrapped
+- 12. Tell people their suggestion was declined. Done: the message in the app. Left: the email, once email is set up
+- 66. The app loads slowly. Done: most pages are faster. Left: the first visit after a quiet spell, about 3 seconds
+
 ## Backlog
 
-- 1. Year wrapped
 - 3. Calendars show what's yours and what you lead or sweep
 - 5. Add attendees from a dropdown
 - 8. The calendar file asks for a Vercel login (test site only)
 - 10. Dark mode in a deep purple-blue
 - 11. Simpler leads and sweeps for a long series
-- 12. An email when your suggestion is declined (needs email set up first; the message in the app is done)
 - 14. The same way of choosing leads and sweeps everywhere
 - 15. Subscribe to a filtered calendar
 - 16. Your own calendar fills only the days you're going, such as the day your category races or the camp days you picked
@@ -72,7 +78,6 @@ Backlog to Done. An asterisk (\*) means Katie hasn't checked it yet.
 - 55. Fair weather rides
 - 62. Kinds of workout: tempo, recovery, endurance, sweet spot and so on
 - 65. A full security review
-- 66. The first visit after a quiet spell is slow, about 3 seconds (other pages are faster now)
 - 67. How long replies, results and ratings stay open
 - 68. The Dalles Omnium badge
 
