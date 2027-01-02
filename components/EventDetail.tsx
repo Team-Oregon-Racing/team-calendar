@@ -345,7 +345,7 @@ function Plan({ event, manage }: { event: Detail; manage?: ManageLeads }) {
   const distances = many ? "Distances" : "Distance";
   const withGroups = event.options.some((o) => o.paceGroups.some((g) => g.name || g.speedMinKph || g.speedMaxKph));
   const label = event.type === "race" ? (many ? "Categories" : "Category") : withGroups ? `${distances} / Pace` : distances;
-  const wholeRide = event.ledByTeam ? event.wholeRide : null;
+  const wholeRide = event.hasLeads ? event.wholeRide : null;
   if (event.options.length === 0 && event.paceGroups.length === 0 && !wholeRide) return null;
   return (
     <Card size="sm" className="flex flex-col gap-6">
@@ -435,7 +435,7 @@ function PaceGroupList({ groups, event, manage }: { groups: PaceGroup[]; event: 
             )}
             {g.description && <p className="text-small text-weak">{g.description}</p>}
             {/* Other clubs pick their own. */}
-            {event.ledByTeam && <LeadAndSweep of={g} event={event} manage={manage} />}
+            {event.hasLeads && <LeadAndSweep of={g} event={event} manage={manage} />}
           </li>
         );
       })}

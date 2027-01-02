@@ -77,6 +77,7 @@ export async function getLeadDates(id: string): Promise<{ title: string; dates: 
     .from("events")
     .select("id, starts_at, event_options (id, name, distance_km, sort), pace_groups (id, option_id, name, lead_id, sweep_id, sort)")
     .is("canceled_at", null)
+    .eq("no_leads", false)
     .gte("starts_at", new Date().toISOString())
     .order("starts_at");
   const { data, error } = await (event.series_id ? query.eq("series_id", event.series_id) : query.eq("id", id)).returns<

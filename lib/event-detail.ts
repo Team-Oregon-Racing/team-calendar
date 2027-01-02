@@ -76,6 +76,8 @@ export type EventDetail = {
   clubUrl: string | null;
   /** Team Oregon organizes it, so its pace groups have a lead and sweep. */
   ledByTeam: boolean;
+  /** Whether it has leads and sweeps: Team Oregon's own, unless it needs none. */
+  hasLeads: boolean;
   /** The signed-in member put it on the calendar. */
   addedByMe: boolean;
   /** Who leads and sweeps a ride without pace groups. */
@@ -198,6 +200,7 @@ type Row = {
   run_type: RunType | null;
   vibe: Vibe | null;
   no_drop: boolean;
+  no_leads: boolean;
   cafe_stop: boolean;
   cafe_name: string | null;
   cafe_address: string | null;
@@ -291,7 +294,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     .from("events")
     .select(
       `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-       virtual_platform, join_url, run_type, vibe, no_drop, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
+       virtual_platform, join_url, run_type, vibe, no_drop, no_leads, cafe_stop, cafe_name, cafe_address, audience, ride_area, rollout_time, times_tbd, end_name, end_address,
        created_at, created_by, updated_at, series_id, series:event_series (rrule), registration_url, wtfnb_only, canceled_at, featured,
        website_url, date_changed_at, moved_from, was_tbd, source, camp:camp_id (id, title),
        organizer:organizers (name, is_team, ridewithgps_url, logo_path, logo_dark_path),
@@ -515,6 +518,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     organizerLogo: organizerLogo(row.organizer),
     clubUrl: row.organizer?.ridewithgps_url ?? null,
     ledByTeam: row.organizer?.is_team ?? false,
+    hasLeads: (row.organizer?.is_team ?? false) && !row.no_leads,
     addedByMe: row.created_by !== null && row.created_by === me,
     wholeRide: wholeRide
       ? {
@@ -612,6 +616,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     }),
     canVolunteer:
       (row.organizer?.is_team ?? false) &&
+      !row.no_leads &&
       row.canceled_at === null &&
       new Date(row.starts_at) > new Date() &&
       (!row.wtfnb_only || wtfnb.has(me ?? "")) &&

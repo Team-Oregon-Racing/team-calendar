@@ -259,8 +259,8 @@ function Fields({
       : set({ paceGroups: [...form.paceGroups, { ...blankGroup(""), name: wholeName(kind), wholeRide: true, ...patch }] });
   const mixed = isRide && form.vibe === "mixed";
   /** Each date gets its own later. An event that's already saved keeps the ones it has. */
-  const leadsLater = recurring && form.leadsVary === true;
-  const hideLeads = leadsLater && !form.id;
+  const leadsLater = recurring && form.leadsVary === true && !form.noLeads;
+  const hideLeads = (leadsLater && !form.id) || (isRide && form.noLeads);
   /** The first pace group takes over the lead and sweep already chosen for the ride. */
   const addGroup = (optionKey: string) => {
     const from = realGroups.length === 0 ? wholeRide : undefined;
@@ -895,7 +895,7 @@ function Fields({
                   <>
                     <p className="text-small text-weak">Each date becomes its own event, with its own replies.</p>
                     <RepeatFields repeat={repeat} startDate={form.startDate} onChange={(next) => set({ repeat: next })} />
-                    {isRide && ledByTeam && (
+                    {isRide && ledByTeam && !form.noLeads && (
                       <ChoiceGroup legend="Leads and sweeps">
                         <Radio
                           name="leadsVary"
@@ -992,9 +992,19 @@ function Fields({
             </Section>
       )}
 
-      {isRide && realGroups.length === 0 && !hideLeads && (
+      {isRide && (ledByTeam || realGroups.length === 0) && (
         <Section title="Lead and sweep">
-          {leadFields(wholeRide, updateWholeRide)}
+          {ledByTeam && (
+            <Checkbox
+              label="No lead or sweep needed"
+              hint="Nobody is asked to fill the spots."
+              checked={form.noLeads}
+              onChange={(e) => set({ noLeads: e.target.checked })}
+            />
+          )}
+          {realGroups.length === 0
+            ? leadFields(wholeRide, updateWholeRide)
+            : !hideLeads && <p className="text-small text-weak">Choose them in each pace group above.</p>}
         </Section>
       )}
 

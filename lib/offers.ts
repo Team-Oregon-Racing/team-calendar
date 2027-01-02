@@ -104,6 +104,7 @@ export async function getDeclinedOffers(): Promise<Offer[]> {
     .eq("status", "declined")
     .gte("spot.event.starts_at", new Date().toISOString())
     .is("spot.event.canceled_at", null)
+    .eq("spot.event.no_leads", false)
     .returns<Row[]>();
   if (error) throw new Error(`Could not load declined offers to lead: ${error.message}`);
   return toOffers(data.filter((r) => (r.role === "lead" ? r.spot.lead_id : r.spot.sweep_id) === null));

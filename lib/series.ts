@@ -60,6 +60,7 @@ const FIELDS = [
   "runType",
   "vibe",
   "noDrop",
+  "noLeads",
   "registrationUrl",
   "websiteUrl",
   "wtfnbOnly",

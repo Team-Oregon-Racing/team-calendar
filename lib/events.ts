@@ -24,6 +24,7 @@ type Row = {
   run_type: RunType | null;
   vibe: Vibe | null;
   no_drop: boolean;
+  no_leads: boolean;
   cafe_stop: boolean;
   audience: Audience | null;
   ride_area: string | null;
@@ -276,7 +277,7 @@ async function withPast(supabase: Awaited<ReturnType<typeof createClient>>, me: 
 }
 
 const COLUMNS = `id, type, title, starts_at, ends_at, location_type, location_name, virtual_platform,
-  run_type, vibe, no_drop, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, was_tbd, source, featured,
+  run_type, vibe, no_drop, no_leads, cafe_stop, audience, ride_area, times_tbd, wtfnb_only, canceled_at, date_changed_at, moved_from, was_tbd, source, featured,
   organizer:organizers (is_team, name),
   series_id, series:event_series (rrule),
   discipline:disciplines!events_discipline_id_fkey (id, name),
@@ -434,7 +435,7 @@ function highlightsOf(row: Row, popular: Set<string>): Highlight[] {
   const until = new Date(row.starts_at).getTime() - Date.now();
   if (row.canceled_at || until < 0) return [];
   const needsLead =
-    isRideOrRun(row.type) && Boolean(row.organizer?.is_team) && until < NEEDS_LEAD_SOON && row.pace_groups.some((g) => g.lead_id === null);
+    isRideOrRun(row.type) && Boolean(row.organizer?.is_team) && until < NEEDS_LEAD_SOON && !row.no_leads && row.pace_groups.some((g) => g.lead_id === null);
   return [row.featured && "featured", needsLead && "needs_lead", popular.has(row.id) && "popular"].filter((h) => h !== false) as Highlight[];
 }
 

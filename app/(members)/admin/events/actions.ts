@@ -107,7 +107,7 @@ export async function saveEvent(_prev: SaveState, data: FormData): Promise<SaveS
   if (form.id) await announceChange(before, saved, form.scope === "future" ? others.length : 0);
   else await announceNew(saved, payloads.length);
   // Different leads for each date: that's the next thing to fill in.
-  if (form.leadsVary && isRideOrRun(form.type) && others.length > 0) redirect(withFrom(`/admin/events/${id}/leads`, from));
+  if (form.leadsVary && !form.noLeads && isRideOrRun(form.type) && others.length > 0) redirect(withFrom(`/admin/events/${id}/leads`, from));
   redirect(suggestion ? `/admin?suggestion=${suggestion}` : withFrom(`/events/${id}`, from));
 }
 

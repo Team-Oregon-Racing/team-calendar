@@ -79,7 +79,7 @@ const NEEDS_LEAD_DAYS = 14;
 /**
  * For the Admin page, soonest first: spots someone stepped down from, and
  * Team Oregon's rides and runs coming up soon that have no lead. Not every ride
- * needs a sweep, so one that never had one isn't listed. The daily job, which
+ * needs a sweep, so one that never had one isn't listed, and some need neither. The daily job, which
  * has nobody signed in, passes its own `client`.
  */
 export async function getOpenSpots(client?: SupabaseClient): Promise<OpenSpot[]> {
@@ -95,6 +95,7 @@ export async function getOpenSpots(client?: SupabaseClient): Promise<OpenSpot[]>
     .or("lead_id.is.null,lead_out_id.not.is.null,sweep_out_id.not.is.null")
     .gte("event.starts_at", new Date().toISOString())
     .is("event.canceled_at", null)
+    .eq("event.no_leads", false)
     .returns<
       {
         id: string;
@@ -217,6 +218,7 @@ type EventRow = {
   run_type: RunType | null;
   vibe: Vibe | null;
   no_drop: boolean;
+  no_leads: boolean;
   cafe_stop: boolean;
   cafe_name: string | null;
   cafe_address: string | null;
@@ -257,7 +259,7 @@ type EventRow = {
 };
 
 const EVENT_COLUMNS = `id, type, title, description, starts_at, ends_at, location_type, location_name, address, map_url,
-  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, run_type, vibe, no_drop, cafe_stop, cafe_name, cafe_address,
+  virtual_platform, join_url, organizer_id, discipline_id, subdiscipline_id, run_type, vibe, no_drop, no_leads, cafe_stop, cafe_name, cafe_address,
   audience, ride_area, rollout_time, times_tbd, end_name, end_address, series_id, series:event_series (rrule),
   registration_url, website_url, wtfnb_only, camp_id, canceled_at, created_at, updated_at,
   source, pinned_fields, sync_flag, obra_values, created_by,
@@ -391,6 +393,7 @@ function toForm(data: EventRow, units: Units): EventForm {
     runType: data.run_type ?? "",
     vibe: data.vibe ?? "",
     noDrop: data.no_drop,
+    noLeads: data.no_leads,
     audience: data.audience ?? "",
     registrationUrl: data.registration_url ?? "",
     websiteUrl: data.website_url ?? "",

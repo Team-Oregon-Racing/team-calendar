@@ -104,7 +104,7 @@ async function Event({ params }: { params: PageProps<"/events/[id]">["params"] }
   const after = event.ended && !event.canceled ? await getAfterEvent(event) : undefined;
   const editor = manager ? await getEditor(id) : null;
   // Changing leads while someone has the form open would clash with it.
-  const leadsOpen = manager && event.ledByTeam && !event.canceled && !editor;
+  const leadsOpen = manager && event.hasLeads && !event.canceled && !editor;
   const manage = leadsOpen ? await manageLeads(event) : undefined;
   const peopleToAdd = manager && after ? await getPeopleToAdd(id) : null;
   const calendar = calendarEvent && {

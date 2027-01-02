@@ -189,6 +189,7 @@ export function toPayload(f: EventForm, units: Units): { payload: Record<string,
       run_type: isRun ? f.runType : "",
       vibe: isRide ? f.vibe : "",
       no_drop: isRide && f.noDrop,
+      no_leads: isRide && f.noLeads,
       community_type: f.type === "community" ? "skills_clinic" : "",
       // Camps are always for the team.
       audience: isCamp ? "team" : hasAudience(f.type) ? f.audience : "",

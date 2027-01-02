@@ -209,6 +209,9 @@ Event managers add any event, and look after Team Oregon's own, without the rest
 - [ ] **Organizers:** **Admin** > **Organizers** lists them with how many events each has.
       Rename one, and its events show the new name. Add one, then delete it. One with
       events can't be deleted, and neither can Team Oregon.
+- [ ] **No lead or sweep needed:** tick it under "Lead and sweep" in the event form. The spots go from the
+      event's page, nobody can volunteer, and it's never listed as needing a lead. Anyone who was leading
+      stays signed up as going, and anyone who had offered sees why it's no longer needed.
 - [ ] **One spot each:** in **Leads and sweeps** or **Edit event**, someone who already leads or sweeps
       a group is grayed out for the other spots, with the spot they have. Two leads can still swap groups.
 - [ ] **Shield:** admins' and event managers' names have a small shield after them, such as Lee Lead on

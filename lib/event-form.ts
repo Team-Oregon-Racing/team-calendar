@@ -101,6 +101,8 @@ export type EventForm = {
   /** Rides: what it's like, and whether nobody gets left behind. */
   vibe: Vibe | "";
   noDrop: boolean;
+  /** Rides and runs: nobody has to lead or sweep it. */
+  noLeads: boolean;
   audience: Audience | "";
   registrationUrl: string;
   websiteUrl: string;
@@ -205,6 +207,7 @@ export function emptyEventForm(): EventForm {
     runType: "",
     vibe: "",
     noDrop: false,
+    noLeads: false,
     audience: "community",
     registrationUrl: "",
     websiteUrl: "",
