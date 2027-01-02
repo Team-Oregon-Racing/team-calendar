@@ -313,7 +313,7 @@ function OtherCalendars({ google, download }: CalendarLinks) {
           <ExternalLink url={google}>Google Calendar</ExternalLink>
         </li>
         <li>
-          <DownloadLink url={download}>Apple Calendar, Outlook or other (.ics file)</DownloadLink>
+          <DownloadLink url={download}>iCal, Outlook/other (.ics file)</DownloadLink>
         </li>
       </ul>
     </Card>
