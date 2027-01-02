@@ -22,6 +22,7 @@ export {
   CalendarIcon,
   CheckIcon,
   ChevronDownIcon,
+  ClipboardIcon,
   CopyIcon,
   DownloadIcon,
   ErrorIcon,

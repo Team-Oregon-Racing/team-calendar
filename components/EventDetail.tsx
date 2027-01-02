@@ -12,9 +12,9 @@ import { FillSpot, type ManageLeads } from "@/components/admin/LeadsDrawer";
 import { YourReply } from "@/components/YourReply";
 import {
   CalendarIcon,
+  ClipboardIcon,
   CoffeeIcon,
   GlobeIcon,
-  GroupIcon,
   InfoIcon,
   LinkIcon,
   PencilIcon,
@@ -281,7 +281,7 @@ function Details({ event }: { event: Detail }) {
           </DetailRow>
         )}
         {event.organizer && (
-          <DetailRow label="Organizer" icon={GroupIcon}>
+          <DetailRow label="Organizer" icon={ClipboardIcon}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               {event.organizerLogo && <PartnerLogo {...event.organizerLogo} />}
               <p>{event.organizer}</p>

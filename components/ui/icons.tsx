@@ -49,6 +49,17 @@ export function CopyIcon(props: IconProps) {
   );
 }
 
+/** A clipboard with a list, for whoever organizes an event. */
+export function ClipboardIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8.5 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1.5" />
+      <rect x="8.5" y="3" width="7" height="4" rx="1.25" />
+      <path d="M9 12h6M9 16h4" />
+    </Icon>
+  );
+}
+
 /** A globe, for websites. */
 export function GlobeIcon(props: IconProps) {
   return (
