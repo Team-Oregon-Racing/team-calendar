@@ -13,7 +13,8 @@ import { useFieldError } from "./useFieldError";
 export function LabelText({ label, optional, marker = true }: { label: ReactNode; optional?: boolean; marker?: boolean }) {
   return (
     <span className="flex items-baseline gap-1 text-small text-strong">
-      {label}
+      {/* Kept together, so the gap never lands inside a label made of several parts. */}
+      <span>{label}</span>
       {!marker ? null : optional ? (
         <span className="text-tiny text-weak">(optional)</span>
       ) : (

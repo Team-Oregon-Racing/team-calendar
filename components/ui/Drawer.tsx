@@ -64,7 +64,8 @@ export function Drawer({
             </button>
           </div>
           {/* flex-auto, not flex-1: older Safari can shrink flex-1 to nothing when the drawer's height comes from its contents. */}
-          <div className="flex min-h-0 flex-auto flex-col gap-6 *:shrink-0 overflow-y-auto overscroll-contain p-4 pb-[calc(32px+env(safe-area-inset-bottom,0px))] md:p-6">{children}</div>
+          {/* relative: hidden parts, such as a star's own input, scroll with the contents. Otherwise reaching one pushes the title out of view. */}
+          <div className="relative flex min-h-0 flex-auto flex-col gap-6 *:shrink-0 overflow-y-auto overscroll-contain p-4 pb-[calc(32px+env(safe-area-inset-bottom,0px))] md:p-6">{children}</div>
         </>
       )}
     </dialog>

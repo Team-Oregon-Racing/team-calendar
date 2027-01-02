@@ -245,7 +245,7 @@ function RatingForm({
       optional
       maxLength={500}
       defaultValue={after.strava ?? ""}
-      hint="Paste its link from Strava. Only you see it here."
+      hint="Paste link from Strava. Only viewable by you."
     />
   );
   const privacy = (
