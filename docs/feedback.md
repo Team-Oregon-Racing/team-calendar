@@ -273,7 +273,7 @@ The list to work from now. These numbers belong to this list only. Items that ar
 - [x] ~~22. A dismissable message on every page when an admin makes you lead or sweep (was 36)~~
 - [ ] 12. An email when your suggestion is declined, once email is set up (was 22; the message in the app is done)
 - [ ] 26. Canceled events: they stay in your list, a message at the top tells you, and My events has a Canceled section when there are any. Messages at the top show one at a time (was 41; done, waiting to be checked)
-- [ ] 34. Warn when you say you're going to events that overlap
+- [ ] 34. Warn when you say you're going to events that overlap (done, waiting to be checked)
 - [ ] 25. Leads post an announcement, also to Slack (was 39)
 - [ ] 47. Turn on alerts for an event
 - [x] ~~2. Say whether one date or the whole series is canceled~~ (was 6)

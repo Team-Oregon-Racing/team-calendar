@@ -9,6 +9,7 @@ import { describeRule, repeatsText, withEnd } from "@/lib/recurrence";
 import { getWtfnbIds } from "@/lib/members";
 import { organizerLogo, type OrganizerLogo } from "@/lib/organizer-logo";
 import type { LeadRole, OfferStatus } from "@/lib/offers";
+import { getOverlaps, type Overlap } from "@/lib/overlaps";
 import { praiseByMember, type Praise } from "@/lib/ratings";
 import { staffOf, type Staff } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
@@ -106,6 +107,8 @@ export type EventDetail = {
   camp: Camp | null;
   /** For a team camp: every day of it, and who is there for only some. */
   campDays: string[];
+  /** Other events the member is going to at the same time. Empty once it's over or canceled. */
+  overlaps: Overlap[];
   daysOf: Record<string, string[]>;
   registrationUrl: string | null;
   websiteUrl: string | null;
@@ -491,7 +494,10 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     if (days.length > 0) daysOf[r.member_id] = days;
   }
 
-  const hiddenRow = await supabase.rpc("my_hidden_events").eq("event_id", row.id).maybeSingle<{ how: Hidden }>();
+  const [hiddenRow, overlaps] = await Promise.all([
+    supabase.rpc("my_hidden_events").eq("event_id", row.id).maybeSingle<{ how: Hidden }>(),
+    me && !ended && !row.canceled_at ? getOverlaps(supabase, me, { ...row, camp_id: row.camp?.id ?? null }) : [],
+  ]);
   if (hiddenRow.error) console.error("Could not tell if the event is hidden", hiddenRow.error.code, hiddenRow.error.message);
 
   const mine = row.rsvps.find((r) => r.member_id === me);
@@ -547,6 +553,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     series: row.series_id ? { summary: withEnd(describeRule(row.series?.rrule ?? null), seriesEnd), next: nextDates } : null,
     camp: row.camp,
     campDays,
+    overlaps,
     daysOf,
     registrationUrl: row.registration_url,
     websiteUrl: row.website_url,

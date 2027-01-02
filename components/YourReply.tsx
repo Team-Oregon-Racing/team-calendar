@@ -36,6 +36,7 @@ export type ReplyEvent = Pick<
   | "myRoles"
   | "myUnits"
   | "campDays"
+  | "overlaps"
 > & {
   /** Where racers sign up. */
   raceUrl: string | null;
@@ -270,6 +271,22 @@ function Fields({ event }: { event: ReplyEvent }) {
         {option("maybe", "Maybe")}
         {option("no", "Not going")}
       </ChoiceGroup>
+      {answer === "yes" && event.overlaps.length > 0 && (
+        <Alert tone="warning" title={`This may overlap with ${event.overlaps.length === 1 ? "another event" : "other events"} you're going to`}>
+          <ul className="flex flex-col gap-1">
+            {event.overlaps.map((o) => (
+              <li key={o.id}>
+                {/* In a new tab, so the reply stays as it is. */}
+                <TextLink href={`/events/${o.id}`} target="_blank">
+                  {o.title}
+                </TextLink>
+                <br />
+                {o.when}
+              </li>
+            ))}
+          </ul>
+        </Alert>
+      )}
       {answer === "no" && event.myRoles.length > 0 && (
         <Alert tone="warning" title={`You'll be taken off as ${rolesText(event)}`}>
           Admins will see that the spot is open. If it&apos;s soon, let one of them know as well.
