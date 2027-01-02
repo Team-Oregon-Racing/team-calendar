@@ -68,3 +68,10 @@ export function withFrom(href: string, from: unknown) {
 export function eventIn(from: unknown) {
   return typeof from === "string" ? (/^\/events\/([0-9a-f-]{36})(?:\?|$)/i.exec(from)?.[1] ?? null) : null;
 }
+
+/** The day of the calendar a `from` leads to, such as "2027-01-09" (and not "2027-02-31"), or null. */
+export function dayIn(from: unknown) {
+  if (typeof from !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(from)) return null;
+  const date = new Date(`${from}T00:00:00Z`);
+  return !isNaN(date.getTime()) && date.toISOString().startsWith(from) ? from : null;
+}

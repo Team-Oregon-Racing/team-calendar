@@ -12,6 +12,7 @@ part of it is built, and to Done when nothing is left. An asterisk (\*) means Ka
 - 9. Download icon on the calendar file
 - 13. Choose the virtual platform from a dropdown \*
 - 18. Calendar and location icons on the event page and form
+- 21. Suggest an event from a calendar day \*
 - 22. A message when an admin makes you lead or sweep
 - 23. No more "Also there"
 - 24. Your suggestions and You volunteered are easier to scan
@@ -62,7 +63,6 @@ Started, with something left to do.
 - 17. Feedback and bug reports in the app
 - 19. Overlapping photos for maybe and not going, opening a list of names
 - 20. Filter by organizer
-- 21. Suggest an event from a calendar day
 - 25. Leads post an announcement, also to Slack
 - 27. Add or change your race category afterwards
 - 28. Badge: GOAT for 10 wins

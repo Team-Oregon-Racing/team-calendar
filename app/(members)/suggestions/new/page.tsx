@@ -5,7 +5,7 @@ import { BackLink } from "@/components/BackLink";
 import { SuggestForm } from "@/components/SuggestForm";
 import { Heading } from "@/components/ui";
 import { getFormChoices } from "@/lib/admin-events";
-import { readFrom } from "@/lib/back";
+import { dayIn, readFrom } from "@/lib/back";
 import { emptyEventForm } from "@/lib/event-form";
 
 export const metadata: Metadata = {
@@ -43,7 +43,10 @@ async function Back(asked: Asked) {
 }
 
 async function Suggest(asked: Asked) {
-  const [choices, back] = await Promise.all([getFormChoices(true), backTo(asked)]);
+  const [choices, back, { from }] = await Promise.all([getFormChoices(true), backTo(asked), asked.searchParams]);
   if (!choices) notFound();
-  return <SuggestForm initial={emptyEventForm()} choices={choices} cancelHref={back.href} />;
+  // Suggested from a day of the calendar: that's the date.
+  const day = dayIn(from);
+  const initial = day ? { ...emptyEventForm(), startDate: day } : emptyEventForm();
+  return <SuggestForm initial={initial} choices={choices} cancelHref={back.href} />;
 }

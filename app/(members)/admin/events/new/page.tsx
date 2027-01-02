@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { EventForm } from "@/components/admin/EventForm";
 import { ArrowLink, Heading } from "@/components/ui";
 import { formAllowed, getEventForm, getFormChoices } from "@/lib/admin-events";
-import { eventIn, readFrom, withFrom } from "@/lib/back";
+import { dayIn, eventIn, readFrom, withFrom } from "@/lib/back";
 import { emptyEventForm } from "@/lib/event-form";
 import { duplicateForm } from "@/lib/series";
 
@@ -85,7 +85,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
   }
 
   // Added from a day of the calendar, such as "2027-01-09": that's the date.
-  const day = typeof from === "string" && isDay(from) ? from : null;
+  const day = dayIn(from);
   const back = readFrom(from) ?? { href: "/admin", label: choices.admin ? "Admin" : "Manage" };
   return (
     <>
@@ -100,10 +100,4 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/admin/events/new">, "
       />
     </>
   );
-}
-
-/** A real date, such as "2027-01-09", and not "2027-02-31". */
-function isDay(text: string) {
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(text) ? new Date(`${text}T00:00:00Z`) : null;
-  return !!date && !isNaN(date.getTime()) && date.toISOString().startsWith(text);
 }
