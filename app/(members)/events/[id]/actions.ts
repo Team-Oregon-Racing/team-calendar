@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { isRideOrRun, type EventType, type Response } from "@/lib/event-types";
 import { dayKey } from "@/lib/format";
+import { carryOver, getComingDates, type DateRow } from "@/lib/series-reply";
 import { createClient } from "@/lib/supabase/server";
 
 export type RsvpState =
@@ -10,6 +11,7 @@ export type RsvpState =
   | { status: "saved"; message: string }
   | { status: "error"; message: string };
 
+const DATES_CHANGED = "Some of these dates have changed. Reload the page, then try again.";
 const SOMETHING_WENT_WRONG = "Something went wrong saving your reply. Try again in a minute.";
 
 /**
@@ -26,10 +28,19 @@ export async function saveRsvp(form: FormData): Promise<RsvpState> {
   const eventId = String(form.get("eventId") ?? "");
   const { data: event } = await supabase
     .from("events")
-    .select("type, starts_at, ends_at")
+    .select("type, starts_at, ends_at, series_id, event_options (id, name), pace_groups (id, name)")
     .eq("id", eventId)
-    .maybeSingle<{ type: EventType; starts_at: string; ends_at: string | null }>();
+    .maybeSingle<{
+      type: EventType;
+      starts_at: string;
+      ends_at: string | null;
+      series_id: string | null;
+      event_options: { id: string; name: string }[];
+      pace_groups: { id: string; name: string }[];
+    }>();
   if (!event) return { status: "error", message: "This event no longer exists." };
+  const others = await otherDates(supabase, me, eventId, event.series_id, form);
+  if (!others) return { status: "error", message: DATES_CHANGED };
 
   const answer = String(form.get("answer") ?? "");
   const text = (name: string) => String(form.get(name) ?? "").trim() || null;
@@ -96,28 +107,52 @@ export async function saveRsvp(form: FormData): Promise<RsvpState> {
     }
   }
 
+  const nameOf = (rows: { id: string; name: string }[], id: string | null) => rows.find((r) => r.id === id)?.name ?? null;
+  const picked = { option: nameOf(event.event_options, row.option_id), group: nameOf(event.pace_groups, row.pace_group_id) };
+  const riding = isRideOrRun(event.type) && answer !== "no";
+  // All of them in one go: either every date is saved or none is.
   const { data: saved, error } = await supabase
     .from("rsvps")
-    .upsert({ event_id: eventId, member_id: me, ...row }, { onConflict: "event_id,member_id" })
-    .select("id")
-    .single();
+    .upsert(
+      [
+        { event_id: eventId, member_id: me, ...row },
+        ...others.map((date) => ({
+          event_id: date.id,
+          member_id: me,
+          ...row,
+          ...(riding ? carryOver(date, me, picked) : {}),
+          // Signing up on the race website is for one date, so the others stay as they were.
+          ...(row.racing && answer === "yes"
+            ? { response: date.rsvps[0]?.response === "registered" ? "registered" : "going" }
+            : {}),
+        })),
+      ],
+      { onConflict: "event_id,member_id" },
+    )
+    .select("id, event_id")
+    .returns<{ id: string; event_id: string }[]>();
   if (error) return { status: "error", message: friendly(error) };
 
   // Race categories: replace whatever was picked before.
   if (event.type === "race") {
-    const { error: clearError } = await supabase.from("rsvp_categories").delete().eq("rsvp_id", saved.id);
+    const { error: clearError } = await supabase.from("rsvp_categories").delete().in("rsvp_id", saved.map((r) => r.id));
     if (clearError) return { status: "error", message: friendly(clearError) };
     const categories = row.racing ? form.getAll("categoryIds").map(String).filter(Boolean) : [];
-    if (categories.length > 0) {
-      const { error: addError } = await supabase
-        .from("rsvp_categories")
-        .insert(categories.map((option_id) => ({ rsvp_id: saved.id, option_id })));
+    const names = categories.map((id) => nameOf(event.event_options, id));
+    const entries = saved.flatMap(({ id: rsvp_id, event_id }) => {
+      // Each date has its own categories, with the same names.
+      const date = others.find((d) => d.id === event_id);
+      const ids = date ? date.event_options.filter((o) => names.includes(o.name)).map((o) => o.id) : categories;
+      return ids.map((option_id) => ({ rsvp_id, option_id }));
+    });
+    if (entries.length > 0) {
+      const { error: addError } = await supabase.from("rsvp_categories").insert(entries);
       if (addError) return { status: "error", message: friendly(addError) };
     }
   }
 
   refresh();
-  return { status: "saved", message: "Your reply is saved." };
+  return { status: "saved", message: others.length > 0 ? `Your reply is saved for ${others.length + 1} dates.` : "Your reply is saved." };
 }
 
 /** For racers who said they're going and have now signed up on the race website. */
@@ -139,22 +174,46 @@ export async function markRegistered(form: FormData): Promise<RsvpState> {
   return { status: "saved", message: "You're marked as registered." };
 }
 
-/** Takes back the signed-in member's reply to an event. */
+/** Takes back the signed-in member's reply to an event, and to other dates of its series if they chose any. */
 export async function removeRsvp(form: FormData): Promise<RsvpState> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const me = auth?.claims?.sub;
   if (!me) return { status: "error", message: "You've been signed out. Sign in again, then try once more." };
 
-  const { error } = await supabase
+  const eventId = String(form.get("eventId") ?? "");
+  let others: DateRow[] | null = [];
+  if (form.has("alsoDates")) {
+    const { data: event } = await supabase.from("events").select("series_id").eq("id", eventId).maybeSingle<{ series_id: string | null }>();
+    others = await otherDates(supabase, me, eventId, event?.series_id ?? null, form);
+  }
+  if (!others) return { status: "error", message: DATES_CHANGED };
+
+  const { data: removed, error } = await supabase
     .from("rsvps")
     .delete()
-    .eq("event_id", String(form.get("eventId") ?? ""))
-    .eq("member_id", me);
+    .in("event_id", [eventId, ...others.map((d) => d.id)])
+    .eq("member_id", me)
+    .select("id");
   if (error) return { status: "error", message: friendly(error) };
 
   refresh();
-  return { status: "saved", message: "Your reply is removed." };
+  return { status: "saved", message: removed.length > 1 ? `Your ${removed.length} replies are removed.` : "Your reply is removed." };
+}
+
+/** The other dates of the series the member chose, or null when one of them is no longer on. */
+async function otherDates(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  me: string,
+  eventId: string,
+  seriesId: string | null,
+  form: FormData,
+): Promise<DateRow[] | null> {
+  const asked = new Set(form.getAll("alsoDates").map(String));
+  if (asked.size === 0) return [];
+  if (!seriesId) return null;
+  const dates = (await getComingDates(supabase, me, seriesId, eventId)).filter((d) => asked.has(d.id));
+  return dates.length === asked.size ? dates : null;
 }
 
 /** Rule messages from the database (raised as P0001) are already plain English. */

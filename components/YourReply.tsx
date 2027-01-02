@@ -19,6 +19,7 @@ import {
 } from "@/components/ui";
 import type { EventDetail, Option, PaceGroup } from "@/lib/event-detail";
 import { isRideOrRun } from "@/lib/event-types";
+import type { SeriesDate } from "@/lib/series-reply";
 import { formatCampDays, formatDistance, formatShortDay, formatGroupSpeed, isDistanceName, type Units } from "@/lib/format";
 
 /** What the reply needs from the event page's data. */
@@ -37,6 +38,7 @@ export type ReplyEvent = Pick<
   | "myUnits"
   | "campDays"
   | "overlaps"
+  | "seriesDates"
 > & {
   /** Where racers sign up. */
   raceUrl: string | null;
@@ -53,6 +55,10 @@ export function YourReply({ event }: { event: ReplyEvent }) {
   const [result, setResult] = useState<RsvpState>(idle);
   const [busy, setBusy] = useState<"save" | "remove" | "register" | null>(null);
   const [pending, start] = useTransition();
+  const [scope, setScope] = useState<Scope>("this");
+  const [chosen, setChosen] = useState<string[]>([]);
+  /** Goes up each time the form opens, so it starts from what's saved. */
+  const [opened, setOpened] = useState(0);
 
   const replied = event.myRsvp !== null;
   // WTFNB+ only events: members say so once, on their profile.
@@ -78,12 +84,17 @@ export function YourReply({ event }: { event: ReplyEvent }) {
   function sendFor(kind: "remove" | "register") {
     const form = new FormData();
     form.set("eventId", event.id);
+    if (kind === "remove") alsoReplied.forEach((d) => form.append("alsoDates", d.id));
     send(kind, form);
   }
 
   const mustRegister = canAnswer && event.myRsvp?.racing && event.myRsvp.response === "going";
 
   const summary = summarize(event);
+  /** The other dates this is also for. */
+  const also = !canAnswer || scope === "this" ? [] : event.seriesDates.filter((d) => scope === "all" || chosen.includes(d.id));
+  const alsoReplied = also.filter((d) => d.answer !== null);
+  const alsoLeading = also.filter((d) => d.roles.length > 0);
 
   return (
     <Card size="sm" className="flex flex-col gap-4">
@@ -120,6 +131,9 @@ export function YourReply({ event }: { event: ReplyEvent }) {
             variant={replied ? "secondary" : "primary"}
             onClick={() => {
               setResult(idle);
+              setScope("this");
+              setChosen([]);
+              setOpened(opened + 1);
               setOpen(true);
             }}
           >
@@ -168,10 +182,10 @@ export function YourReply({ event }: { event: ReplyEvent }) {
 
       <Drawer open={open} onClose={() => setOpen(false)} title={replied ? "Edit your reply" : "Reply"}>
         <p className="text-weak">{event.title}</p>
-        <form onSubmit={submit} className="flex flex-col gap-6">
+        <form key={opened} onSubmit={submit} className="flex flex-col gap-6">
           <input type="hidden" name="eventId" value={event.id} />
           {canAnswer ? (
-            <Fields event={event} />
+            <Fields event={event} also={also} scope={scope} setScope={setScope} chosen={chosen} setChosen={setChosen} />
           ) : (
             <p className="text-strong">
               {event.canceled
@@ -182,19 +196,27 @@ export function YourReply({ event }: { event: ReplyEvent }) {
 
           {result.status === "error" && <Alert tone="error" title={result.message} />}
 
-          {replied && event.myRoles.length > 0 && (
-            <p className="text-small text-weak">Removing your reply also takes you off as {rolesText(event)}.</p>
+          {replied && (event.myRoles.length > 0 || alsoLeading.length > 0) && (
+            <p className="text-small text-weak">
+              {alsoLeading.length === 0
+                ? `Removing your reply also takes you off as ${rolesText(event)}.`
+                : `Removing your replies also takes you off as ${leadingText(event, alsoLeading)}.`}
+            </p>
           )}
 
           <div className="flex flex-wrap items-center gap-4">
             {canAnswer && (
               <Button type="submit" disabled={pending}>
-                {pending && busy === "save" ? "Saving…" : "Save reply"}
+                {pending && busy === "save" ? "Saving…" : also.length > 0 ? `Save for ${also.length + 1} dates` : "Save reply"}
               </Button>
             )}
             {replied && (
               <Button variant="tertiary" tone="destructive" onClick={() => sendFor("remove")} disabled={pending}>
-                {pending && busy === "remove" ? "Removing…" : "Remove my reply"}
+                {pending && busy === "remove"
+                  ? "Removing…"
+                  : alsoReplied.length > 0
+                    ? `Remove my ${alsoReplied.length + 1} replies`
+                    : "Remove my reply"}
               </Button>
             )}
           </div>
@@ -245,14 +267,44 @@ function rolesText(event: ReplyEvent) {
   return event.myRoles.map((r) => (r.group ? `${r.role} of ${r.group}` : r.role)).join(" and ");
 }
 
+/** "lead on this date, and sweep on Tue, Jan 12", across several dates of a series. */
+function leadingText(event: ReplyEvent, dates: SeriesDate[]) {
+  return [
+    ...(event.myRoles.length > 0 ? [`${rolesText(event)} on this date`] : []),
+    ...dates.map((d) => `${d.roles.join(" and ")} on ${d.day}`),
+  ].join("; ");
+}
+
 type Answer = "yes" | "maybe" | "no";
 
+/** Which dates of a series a reply is for. */
+type Scope = "this" | "some" | "all";
+
 /** The questions, one step at a time: the rest appear once the first is answered. */
-function Fields({ event }: { event: ReplyEvent }) {
+function Fields({
+  event,
+  also,
+  scope,
+  setScope,
+  chosen,
+  setChosen,
+}: {
+  event: ReplyEvent;
+  /** The other dates of the series it's also for. */
+  also: SeriesDate[];
+  scope: Scope;
+  setScope: (scope: Scope) => void;
+  chosen: string[];
+  setChosen: (ids: string[]) => void;
+}) {
   const mine = event.myRsvp;
   const [answer, setAnswer] = useState<Answer | null>(
     mine ? ({ going: "yes", registered: "yes", maybe: "maybe", considering: "maybe", not_going: "no" } as const)[mine.response] : null,
   );
+  // The same other event can clash with this date only once, but with several dates of a series.
+  const overlaps = [...event.overlaps, ...also.flatMap((d) => d.overlaps)].filter((o, i, all) => all.findIndex((x) => x.id === o.id) === i);
+  const different = also.filter((d) => d.answer !== null && d.answer !== answer);
+  const leading = also.filter((d) => d.roles.length > 0);
   const option = (value: Answer, label: string) => (
     <Radio
       name="answer"
@@ -271,10 +323,34 @@ function Fields({ event }: { event: ReplyEvent }) {
         {option("maybe", "Maybe")}
         {option("no", "Not going")}
       </ChoiceGroup>
-      {answer === "yes" && event.overlaps.length > 0 && (
-        <Alert tone="warning" title={`This event may conflict with ${event.overlaps.length === 1 ? "another event" : "other events"} you're going to`}>
+      {also.map((d) => (
+        <input key={d.id} type="hidden" name="alsoDates" value={d.id} />
+      ))}
+      {answer && event.seriesDates.length > 0 && (
+        <ChoiceGroup legend="Which dates?" marker={false}>
+          <Radio name="scope" value="this" checked={scope === "this"} onChange={() => setScope("this")} label="Just this date" />
+          <Radio name="scope" value="some" checked={scope === "some"} onChange={() => setScope("some")} label="Choose dates" />
+          <Radio
+            name="scope"
+            value="all"
+            checked={scope === "all"}
+            onChange={() => setScope("all")}
+            label="All upcoming dates"
+            hint={`This one and ${event.seriesDates.length} more, through ${event.seriesDates.at(-1)!.day}`}
+          />
+        </ChoiceGroup>
+      )}
+      {answer && scope === "some" && <OtherDates dates={event.seriesDates} chosen={chosen} setChosen={setChosen} />}
+      {answer && different.length > 0 && (
+        <p className="text-small text-weak">
+          This also changes {different.length === 1 ? "1 date" : `${different.length} dates`} you replied to differently:{" "}
+          {different.map((d) => `${d.day} (${ANSWER_LABELS[d.answer!]})`).join("; ")}.
+        </p>
+      )}
+      {answer === "yes" && overlaps.length > 0 && (
+        <Alert tone="warning" title={`This event may conflict with ${overlaps.length === 1 ? "another event" : "other events"} you're going to`}>
           <ul className="flex flex-col gap-1">
-            {event.overlaps.map((o) => (
+            {overlaps.map((o) => (
               <li key={o.id}>
                 {/* In a new tab, so the reply stays as it is. */}
                 <TextLink href={`/events/${o.id}`} target="_blank">
@@ -287,15 +363,50 @@ function Fields({ event }: { event: ReplyEvent }) {
           </ul>
         </Alert>
       )}
-      {answer === "no" && event.myRoles.length > 0 && (
-        <Alert tone="warning" title={`You'll be taken off as ${rolesText(event)}`}>
+      {answer === "no" && (event.myRoles.length > 0 || leading.length > 0) && (
+        <Alert
+          tone="warning"
+          title={`You'll be taken off as ${leading.length === 0 ? rolesText(event) : leadingText(event, leading)}`}
+        >
           Admins will see that the spot is open. If it&apos;s soon, let one of them know as well.
         </Alert>
       )}
       {answer && answer !== "no" && isRideOrRun(event.type) && <RideFields event={event} />}
-      {answer && answer !== "no" && event.type === "race" && <RaceFields event={event} going={answer === "yes"} />}
+      {answer && answer !== "no" && event.type === "race" && <RaceFields event={event} going={answer === "yes"} several={also.length > 0} />}
       {answer && answer !== "no" && event.type === "camp" && event.campDays.length > 1 && <CampFields event={event} />}
     </>
+  );
+}
+
+const ANSWER_LABELS: Record<Answer, string> = { yes: "Going", maybe: "Maybe", no: "Not going" };
+
+/** A weekly ride can go on all year. The first few are enough for most. */
+const FIRST_DATES = 8;
+
+/** The other coming dates of a series, each with what the member said before. */
+function OtherDates({ dates, chosen, setChosen }: { dates: SeriesDate[]; chosen: string[]; setChosen: (ids: string[]) => void }) {
+  const [showAll, setShowAll] = useState(false);
+  return (
+    <ChoiceGroup legend="Which other dates?" marker={false} needsOne="Please pick at least one date, or choose Just this date">
+      {dates.filter((d, i) => showAll || i < FIRST_DATES || chosen.includes(d.id)).map((d) => (
+        <Checkbox
+          key={d.id}
+          checked={chosen.includes(d.id)}
+          onChange={(e) => setChosen(e.target.checked ? [...chosen, d.id] : chosen.filter((id) => id !== d.id))}
+          label={d.day}
+          hint={[d.answer && `You said ${ANSWER_LABELS[d.answer]}`, d.roles.length > 0 && `You're the ${d.roles.join(" and ")}`]
+            .filter(Boolean)
+            .join(" · ") || undefined}
+        />
+      ))}
+      {dates.length > FIRST_DATES && (
+        <div>
+          <Button variant="tertiary" size="sm" onClick={() => setShowAll(!showAll)}>
+            {showAll ? "Show fewer" : `Show all ${dates.length}`}
+          </Button>
+        </div>
+      )}
+    </ChoiceGroup>
   );
 }
 
@@ -411,7 +522,7 @@ function groupHint(g: PaceGroup, units: Units, run: boolean) {
 // Races: any mix of racing, volunteering and spectating
 // ---------------------------------------------------------------------------
 
-function RaceFields({ event, going }: { event: ReplyEvent; going: boolean }) {
+function RaceFields({ event, going, several }: { event: ReplyEvent; going: boolean; several: boolean }) {
   const mine = event.myRsvp;
   const [racing, setRacing] = useState(mine?.racing ?? false);
   const [volunteering, setVolunteering] = useState(mine?.volunteering ?? false);
@@ -440,7 +551,7 @@ function RaceFields({ event, going }: { event: ReplyEvent; going: boolean }) {
               name="registered"
               defaultChecked={mine?.response === "registered"}
               label="I've signed up on the race website"
-              hint="Not yet? Leave this empty and come back later."
+              hint={several ? "This counts for this date only." : "Not yet? Leave this empty and come back later."}
             />
           </ChoiceGroup>
           {event.raceUrl && (

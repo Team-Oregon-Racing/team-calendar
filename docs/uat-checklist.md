@@ -257,6 +257,9 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       typed in are converted.
 - [ ] **Conflicting events:** as Morgan, open Zwift Team Ride and press **Edit reply**. With **Going** chosen, it says it may
       conflict with Rocket Ride. Choose Maybe or Not going, and the warning goes. You can still save either way.
+- [ ] **Replying to a series:** open a Tuesday No-Drop and press **Reply**. Choose Going, then **All upcoming dates**, and
+      save. Each date now has your reply, except canceled ones. Edit it, press **Choose dates** and change only two. Then
+      remove your replies from all of them at once.
 - [ ] **Several dates:** add an event and press **Add another date** twice. Choose dates in any order, and save. Each
       date is its own event, and its page links to the others. With more than one date, **Add an end date** and
       **Recurring?** go away. Remove the extra dates with the ×, and they come back.

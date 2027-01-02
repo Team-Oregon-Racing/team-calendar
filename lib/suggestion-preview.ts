@@ -168,6 +168,7 @@ export async function previewSuggestion(id: string, form: EventForm, choices: Fo
     camp: null,
     campDays: [dayKey(startsAt)],
     overlaps: [],
+    seriesDates: [],
     daysOf: {},
     registrationUrl: f.type === "race" ? webAddress(f.registrationUrl) : null,
     websiteUrl: webAddress(f.websiteUrl),

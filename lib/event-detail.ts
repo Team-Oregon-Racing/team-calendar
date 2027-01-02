@@ -10,6 +10,7 @@ import { getWtfnbIds } from "@/lib/members";
 import { organizerLogo, type OrganizerLogo } from "@/lib/organizer-logo";
 import type { LeadRole, OfferStatus } from "@/lib/offers";
 import { getOverlaps, type Overlap } from "@/lib/overlaps";
+import { getComingDates, toSeriesDate, type SeriesDate } from "@/lib/series-reply";
 import { praiseByMember, type Praise } from "@/lib/ratings";
 import { staffOf, type Staff } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
@@ -109,6 +110,8 @@ export type EventDetail = {
   campDays: string[];
   /** Other events the member is going to at the same time. Empty once it's over or canceled. */
   overlaps: Overlap[];
+  /** The other coming dates of its series, which a reply can also be for. */
+  seriesDates: SeriesDate[];
   daysOf: Record<string, string[]>;
   registrationUrl: string | null;
   websiteUrl: string | null;
@@ -494,9 +497,12 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     if (days.length > 0) daysOf[r.member_id] = days;
   }
 
-  const [hiddenRow, overlaps] = await Promise.all([
+  // For replying: what clashes, and the other dates the reply could be for.
+  const replying = me && !ended && !row.canceled_at;
+  const [hiddenRow, overlapsWith, comingDates] = await Promise.all([
     supabase.rpc("my_hidden_events").eq("event_id", row.id).maybeSingle<{ how: Hidden }>(),
-    me && !ended && !row.canceled_at ? getOverlaps(supabase, me, { ...row, camp_id: row.camp?.id ?? null }) : [],
+    replying ? getOverlaps(supabase, me, new Date()) : null,
+    replying && row.series_id ? getComingDates(supabase, me, row.series_id, row.id) : [],
   ]);
   if (hiddenRow.error) console.error("Could not tell if the event is hidden", hiddenRow.error.code, hiddenRow.error.message);
 
@@ -553,7 +559,10 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     series: row.series_id ? { summary: withEnd(describeRule(row.series?.rrule ?? null), seriesEnd), next: nextDates } : null,
     camp: row.camp,
     campDays,
-    overlaps,
+    overlaps: overlapsWith?.({ ...row, camp_id: row.camp?.id ?? null }) ?? [],
+    seriesDates: comingDates
+      .filter((d) => !d.wtfnb_only || wtfnb.has(me ?? ""))
+      .map((d) => toSeriesDate(d, me ?? "", overlapsWith?.({ ...d, camp_id: null }) ?? [])),
     daysOf,
     registrationUrl: row.registration_url,
     websiteUrl: row.website_url,
