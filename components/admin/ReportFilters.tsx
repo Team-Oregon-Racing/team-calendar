@@ -12,7 +12,7 @@ const DEFAULTS = { range: "year", scope: "all", kind: "", discipline: "" };
 
 /**
  * What a report covers, behind a button as on the calendar. `beside` goes at the
- * other end of its row. Each choice goes in the address straight away, and the page comes back with the new numbers.
+ * other end of its row, or above it on a narrow screen. Each choice goes in the address straight away, and the page comes back with the new numbers.
  */
 export function ReportFilters({
   values,
@@ -62,7 +62,7 @@ export function ReportFilters({
 
   return (
     <div aria-busy={pending} className="flex flex-col gap-4 print:hidden">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-4">
         <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={fieldsId} onClick={() => setOpen(!open)}>
           Filter
           <ChevronDownIcon className={cn("size-4", open && "rotate-180")} />
@@ -72,7 +72,7 @@ export function ReportFilters({
             Clear filters
           </Button>
         )}
-        {beside && <div className="flex flex-wrap gap-2 sm:ml-auto">{beside}</div>}
+        {beside && <div className="flex flex-wrap gap-2 max-sm:order-first max-sm:w-full sm:ml-auto">{beside}</div>}
       </div>
       <div id={fieldsId} hidden={!open} className={cn("gap-4 sm:grid-cols-2", open && "grid", pending && "opacity-60")}>
       {select("range", "Dates", ranges)}
