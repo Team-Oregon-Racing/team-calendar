@@ -295,6 +295,14 @@ export function cleanForm(raw: unknown): EventForm {
       skipped: texts(r.skipped),
       extra: texts(r.extra),
     };
+    // Dates chosen one by one used to be skipped rather than removed.
+    if (form.repeat.pattern === "custom") {
+      const { extra, skipped } = form.repeat;
+      // They can be filled in in any order, but the event starts on the earliest.
+      const dates = [...new Set([form.startDate, ...extra.filter((d) => !skipped.includes(d))])].filter(isDate).sort();
+      if (dates.length > 0) form.startDate = dates[0];
+      form.repeat = { ...form.repeat, extra: dates.slice(1), skipped: [] };
+    }
   }
   form.leadsVary = form.repeat !== undefined && from.leadsVary === true;
   return form;

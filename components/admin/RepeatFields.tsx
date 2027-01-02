@@ -29,7 +29,6 @@ export function RepeatFields({
   const all = patternDates(repeat, startDate);
   const kept = repeatDates(repeat, startDate);
   const shown = showAll ? all : all.slice(0, FIRST);
-  const needsUntil = repeat.pattern !== "custom";
   const toggleDay = (day: number) =>
     set({
       weekdays: filled.weekdays.includes(day) ? filled.weekdays.filter((d) => d !== day) : [...filled.weekdays, day],
@@ -45,7 +44,6 @@ export function RepeatFields({
         <option value="weekly">Weekly</option>
         <option value="monthly_date">Monthly on the {ordinal(Number(startDate.slice(8)))}</option>
         <option value="monthly_weekday">Monthly on a weekday</option>
-        <option value="custom">On dates I choose</option>
       </Select>
 
       {repeat.pattern === "weekly" && (
@@ -88,21 +86,19 @@ export function RepeatFields({
         </div>
       )}
 
-      {needsUntil && (
-        <TextInput
-          label="Repeat until"
-          missing="Please choose the last date"
-          hint="Up to a year after the first date."
-          type="date"
-          min={startDate}
-          max={latestUntil(startDate)}
-          value={repeat.until}
-          onChange={(e) => set({ until: e.target.value })}
-        />
-      )}
+      <TextInput
+        label="Repeat until"
+        missing="Please choose the last date"
+        hint="Up to a year after the first date."
+        type="date"
+        min={startDate}
+        max={latestUntil(startDate)}
+        value={repeat.until}
+        onChange={(e) => set({ until: e.target.value })}
+      />
 
       <TextInput
-        label={repeat.pattern === "custom" ? "Add a date" : "Add an extra date"}
+        label="Add an extra date"
         optional
         type="date"
         min={startDate}

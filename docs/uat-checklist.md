@@ -253,6 +253,9 @@ Event managers add any event, and look after Team Oregon's own, without the rest
       replies to it, **Different races** keeps both.
 - [ ] **Kinds of run:** as an admin, add or edit a run and choose Road, Trail or Track under "Subtype". Its tag
       says so, such as "Run · Trail", and **Filter** finds it under "Runs". The form for suggesting an event has it too.
+- [ ] **Several dates:** add an event and press **Add another date** twice. Choose dates in any order, and save. Each
+      date is its own event, and its page links to the others. With more than one date, **Add an end date** and
+      **Recurring?** go away. Remove the extra dates with the ×, and they come back.
 - [ ] **Event form keeps a draft:** fill in part of a new event, then reload the page. Everything you chose is still
       there. Press **Discard event** and confirm, then add an event again: it starts empty.
 - [ ] **Track workouts:** add a run, choose a vibe other than Social, then **Track**, and **Workout** appears. Tick it. Its tag says

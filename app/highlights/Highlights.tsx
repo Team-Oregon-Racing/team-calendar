@@ -172,7 +172,7 @@ export function Highlights() {
             <Column title="Add events quickly">
               <Points
                 points={[
-                  ["Less retyping", "Set up a weekly ride once, or copy a past event."],
+                  ["Less retyping", "Set up a weekly ride once, pick several dates, or copy a past event."],
                   ["Fewer clashes", "Pick a date, and see what’s already on that day."],
                   ["Spotlight an event", "Feature something big, such as team camp."],
                 ]}

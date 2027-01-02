@@ -259,6 +259,15 @@ function Fields({
   );
   const repeat = form.repeat ?? noRepeat;
   const recurring = repeat.pattern !== "none";
+  /** Further dates chosen one by one. They're saved as a series too, just without a pattern. */
+  const moreDates = repeat.pattern === "custom" ? repeat.extra : [];
+  const setMoreDates = (extra: string[]) =>
+    set({ repeat: extra.length > 0 ? { ...noRepeat, pattern: "custom", extra } : undefined });
+  const addDate = () => {
+    // It's either several dates or several days in a row.
+    setExtras(extras.filter((e) => e !== "endDate"));
+    setMoreDates([...moreDates, ""]);
+  };
   /** Runs have all that rides do, except a discipline. */
   const isRide = isRideOrRun(kind);
   const noun = isRun ? "run" : "ride";
@@ -352,6 +361,28 @@ function Fields({
   /** An event already on the calendar only gets the warning when its dates change. */
   const newDays =
     !form.id || recurring || form.startDate !== initial.startDate || form.endDate !== initial.endDate ? daysOf(form) : [];
+
+  const canBeSeries = canRepeat && !series && !isCamp && !inCamp;
+  const leadsEachDate = isRide && ledByTeam && !form.noLeads && (
+    <ChoiceGroup legend="Leads and sweeps">
+      <Radio
+        name="leadsVary"
+        value="same"
+        label="The same every time"
+        hint="Whoever you choose below is signed up for every date."
+        checked={!form.leadsVary}
+        onChange={() => set({ leadsVary: false })}
+      />
+      <Radio
+        name="leadsVary"
+        value="vary"
+        label="Different for each date"
+        hint={suggesting ? "An admin chooses them for each date." : "Choose them for each date right after saving."}
+        checked={form.leadsVary === true}
+        onChange={() => set({ leadsVary: true })}
+      />
+    </ChoiceGroup>
+  );
 
   /** Under the date, or under the repeat pattern once there are several. */
   const sameDay = !suggesting && (
@@ -899,7 +930,7 @@ function Fields({
           <Section title="When" icon={CalendarIcon} aside="(Oregon time)">
             <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
               <TextInput
-                label="Date"
+                label={moreDates.length > 0 ? "Dates" : "Date"}
                 type="date"
                 missing="Please choose a date"
                 value={form.startDate}
@@ -919,8 +950,48 @@ function Fields({
               />
               )}
             </div>
-            {!isCamp && addButtons({ endDate: "Add an end date" })}
-            {canRepeat && !series && !isCamp && !inCamp && (
+            {/* Close to the first date, as they're the same question. */}
+            {moreDates.length > 0 && (
+              <div className="-mt-4 flex flex-col gap-2">
+                {moreDates.map((date, i) => (
+                  <div key={i} className="grid gap-4 sm:grid-cols-2">
+                    <TextInput
+                      label={`Date ${i + 2}`}
+                      labelHidden
+                      type="date"
+                      autoFocus={date === ""}
+                      missing="Please choose a date, or remove it"
+                      value={date}
+                      onChange={(e) => setMoreDates(moreDates.map((d, x) => (x === i ? e.target.value : d)))}
+                      onRemove={() => setMoreDates(moreDates.filter((_, x) => x !== i))}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+            {!isCamp && (
+              <div className="flex flex-col items-start gap-4">
+                {canBeSeries && !form.endDate && (!recurring || moreDates.length > 0) && (
+                  <div>
+                    <AddButton onClick={addDate}>Add another date</AddButton>
+                    {moreDates.length === 0 && <Hint>Separate days, each its own event.</Hint>}
+                  </div>
+                )}
+                {moreDates.length === 0 && !has("endDate") && (
+                  <div>
+                    {addButtons({ endDate: "Add an end date" })}
+                    <Hint>One event, several days in a row.</Hint>
+                  </div>
+                )}
+              </div>
+            )}
+            {moreDates.length > 0 && (
+              <>
+                <p className="text-small text-weak">Each date becomes its own event, with its own replies.</p>
+                {leadsEachDate}
+              </>
+            )}
+            {canBeSeries && moreDates.length === 0 && (
               <>
                 <Switch
                   label="Recurring?"
@@ -931,26 +1002,7 @@ function Fields({
                   <>
                     <p className="text-small text-weak">Each date becomes its own event, with its own replies.</p>
                     <RepeatFields repeat={repeat} startDate={form.startDate} onChange={(next) => set({ repeat: next })} />
-                    {isRide && ledByTeam && !form.noLeads && (
-                      <ChoiceGroup legend="Leads and sweeps">
-                        <Radio
-                          name="leadsVary"
-                          value="same"
-                          label="The same every time"
-                          hint="Whoever you choose below is signed up for every date."
-                          checked={!form.leadsVary}
-                          onChange={() => set({ leadsVary: false })}
-                        />
-                        <Radio
-                          name="leadsVary"
-                          value="vary"
-                          label="Different for each date"
-                          hint={suggesting ? "An admin chooses them for each date." : "Choose them for each date right after saving."}
-                          checked={form.leadsVary === true}
-                          onChange={() => set({ leadsVary: true })}
-                        />
-                      </ChoiceGroup>
-                    )}
+                    {leadsEachDate}
                   </>
                 )}
               </>

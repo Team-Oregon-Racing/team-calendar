@@ -64,14 +64,17 @@ export function withDefaults(r: Repeat, start: string) {
 /** Every date the pattern and the extra dates fall on, before skipping any. */
 export function patternDates(repeat: Repeat, start: string): string[] {
   if (!isDate(start) || repeat.pattern === "none") return [];
+  // Chosen one by one, in any order, so the first one filled in may not be the earliest.
+  if (repeat.pattern === "custom") {
+    const chosen = [...new Set([start, ...repeat.extra.filter(isDate)])].sort();
+    return chosen.filter((d) => d <= latestUntil(chosen[0]));
+  }
   const last = latestUntil(start);
   const until = isDate(repeat.until) && repeat.until < last ? repeat.until : last;
   const r = withDefaults(repeat, start);
   const dates = new Set(r.extra.filter((d) => isDate(d) && d >= start && d <= last));
 
-  if (r.pattern === "custom") {
-    dates.add(start);
-  } else if (isDate(repeat.until)) {
+  if (isDate(repeat.until)) {
     if (r.pattern === "weekly") {
       const every = Math.max(1, Math.min(12, Math.trunc(r.interval) || 1));
       // Weeks count from the Monday of the first week.

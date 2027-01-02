@@ -13,6 +13,10 @@ export function datesOf(form: EventForm): { dates: string[] } | { error: string 
   const repeat = form.repeat!;
   if (repeat.pattern !== "custom" && !repeat.until) return { error: "Choose the date to repeat until." };
   const dates = repeatDates(repeat, form.startDate);
+  if (repeat.pattern === "custom") {
+    if (dates.length < 2) return { error: "Choose at least two different dates, or remove the extra one." };
+    if (repeat.extra.some((d) => d && !dates.includes(d))) return { error: "All the dates have to be within a year of each other." };
+  }
   // An event that's already on the calendar keeps its own date.
   if (form.id && !dates.includes(form.startDate)) dates.unshift(form.startDate);
   if (dates.length < 2) {

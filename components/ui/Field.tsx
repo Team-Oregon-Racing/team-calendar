@@ -106,7 +106,8 @@ const NUMBER = "\\s*(\\d+\\.?\\d*|\\.\\d+)\\s*";
 
 /**
  * `onClear` adds a clear button while there is a value, for dates and times that
- * are hard to empty by hand. `action` is a button beside the field, such as "Add".
+ * are hard to empty by hand. `onRemove` adds one that takes the whole field away.
+ * `action` is a button beside the field, such as "Add".
  */
 export function TextInput({
   label,
@@ -116,13 +117,22 @@ export function TextInput({
   marker,
   missing,
   className,
+  labelHidden,
   onClear,
+  onRemove,
   action,
   ...props
-}: Common & InputHTMLAttributes<HTMLInputElement> & { marker?: boolean; onClear?: () => void; action?: ReactNode }) {
+}: Common &
+  InputHTMLAttributes<HTMLInputElement> & {
+    marker?: boolean;
+    labelHidden?: boolean;
+    onClear?: () => void;
+    onRemove?: () => void;
+    action?: ReactNode;
+  }) {
   const { errorFor, onInvalid, clear } = useFieldError(error, missing);
   return (
-    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional} marker={marker}>
+    <Field label={label} hint={hint} error={errorFor(props.value)} optional={optional} marker={marker} labelHidden={labelHidden}>
       {({ id, describedBy, invalid }) => (
         <div className="flex items-center gap-2">
           <input
@@ -148,11 +158,11 @@ export function TextInput({
               props.onChange?.(e);
             }}
           />
-          {onClear && props.value && (
+          {(onRemove || (onClear && props.value)) && (
             <button
               type="button"
-              onClick={onClear}
-              aria-label={`Clear ${label.toLowerCase()}`}
+              onClick={onRemove ?? onClear}
+              aria-label={`${onRemove ? "Remove" : "Clear"} ${label.toLowerCase()}`}
               className="state-layer grid size-12 shrink-0 cursor-pointer place-items-center rounded-sm text-icon"
             >
               <XIcon className="size-5" />
